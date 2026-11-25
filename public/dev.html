@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>DineDynamic • Developer Master Console</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root, html[data-theme="dark"] {
+    color-scheme: dark;
+    --bg-body: #070709;
+    --card-bg: #0d0d11;
+    --glass-bg: rgba(15, 15, 20, 0.85);
+    --border-subtle: rgba(255, 255, 255, 0.08);
+    --input-bg: #121217;
+    --input-border: rgba(255, 255, 255, 0.12);
+    --text-primary: #ffffff;
+    --text-secondary: #a1a1aa;
+    --text-muted: #71717a;
+    --accent-amber: #f59e0b;
+    --accent-emerald: #10b981;
+    --accent-rose: #f43f5e;
+    --btn-primary-bg: #ffffff;
+    --btn-primary-text: #000000;
+  }
+
+  html[data-theme="light"] {
+    color-scheme: light;
+    --bg-body: #f4f5f8;
+    --card-bg: #ffffff;
+    --glass-bg: rgba(255, 255, 255, 0.9);
+    --border-subtle: rgba(0, 0, 0, 0.08);
+    --input-bg: #ffffff;
+    --input-border: rgba(0, 0, 0, 0.15);
+    --text-primary: #09090b;
+    --text-secondary: #4b5563;
+    --text-muted: #6b7280;
+    --accent-amber: #d97706;
+    --accent-emerald: #059669;
+    --accent-rose: #e11d48;
+    --btn-primary-bg: #09090b;
+    --btn-primary-text: #ffffff;
+  }
+
+  body {
+    font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+    background-color: var(--bg-body);
+    color: var(--text-primary);
+    letter-spacing: -0.015em;
+  }
+
+  .font-mono-code { font-family: 'JetBrains Mono', monospace; }
+
+  .apple-glass {
+    background: var(--glass-bg);
+    backdrop-filter: blur(28px);
+    -webkit-backdrop-filter: blur(28px);
+    border: 1px solid var(--border-subtle);
+  }
+
+  .apple-card {
+    background: var(--card-bg);
+    border: 1px solid var(--border-subtle);
+  }
+
+  .input-field {
+    background-color: var(--input-bg) !important;
+    border: 1px solid var(--input-border) !important;
+    color: var(--text-primary) !important;
+    -webkit-text-fill-color: var(--text-primary) !important;
+    border-radius: 0.75rem;
+    padding: 0.75rem 1rem;
+    width: 100%;
+    font-size: 0.875rem;
+    outline: none;
+    box-sizing: border-box;
+  }
+</style>
+</head>
+<body class="min-h-screen pb-24 selection:bg-neutral-700 selection:text-white">
+
+  <!-- TOP NAV -->
+  <nav class="sticky top-0 z-50 apple-glass border-b px-6 py-4" style="border-color: var(--border-subtle);">
+    <div class="max-w-7xl mx-auto flex items-center justify-between">
+      <div class="flex items-center gap-2.5">
+        <div class="w-7 h-7 rounded-lg bg-rose-600 flex items-center justify-center text-white font-black text-sm">⚡</div>
+        <span class="font-bold tracking-tight text-base" style="color: var(--text-primary);">DineDynamic Developer Master Console</span>
+        <span class="text-[10px] font-mono bg-rose-500/10 text-rose-400 border border-rose-500/25 px-2 py-0.5 rounded-full ml-1">Super Admin</span>
+      </div>
+
+      <div class="flex items-center gap-3">
+        <!-- RESET TO ANCHORS BUTTON -->
+        <button onclick="handleResetCatalog()" class="text-xs font-semibold px-3 py-1.5 rounded-full apple-card border border-rose-500/30 text-rose-400 hover:bg-rose-500/10 transition cursor-pointer flex items-center gap-1.5">
+          <span>🔄</span>
+          <span>Reset Catalog to Anchors</span>
+        </button>
+
+        <!-- THEME TOGGLE -->
+        <button onclick="toggleTheme()" class="p-2 rounded-xl apple-card text-xs flex items-center gap-1.5 transition hover:opacity-80 cursor-pointer">
+          <span id="themeIcon">🌙</span>
+        </button>
+
+        <a href="/" class="text-xs font-semibold px-3 py-1.5 rounded-full transition" style="background-color: var(--btn-primary-bg); color: var(--btn-primary-text);">
+          Student Feed ↗
+        </a>
+      </div>
+    </div>
+  </nav>
+
+  <main class="max-w-7xl mx-auto px-6 pt-8 space-y-6">
+
+    <!-- DEV KEY AUTHENTICATION CARD -->
+    <section id="authSection" class="apple-glass rounded-3xl p-6 border shadow-xl max-w-xl mx-auto space-y-4" style="border-color: var(--border-subtle);">
+      <div class="flex items-center gap-2">
+        <span class="text-xl">🔐</span>
+        <div>
+          <h2 class="text-base font-bold" style="color: var(--text-primary);">Developer Authorization Required</h2>
+          <p class="text-xs" style="color: var(--text-secondary);">Enter the master developer secret key to view, inspect, and delete any cafe on the network.</p>
+        </div>
+      </div>
+
+      <div class="space-y-3 pt-2">
+        <div>
+          <label class="block text-xs font-medium mb-1" style="color: var(--text-secondary);">Developer Master Key</label>
+          <input type="password" id="devKeyInput" value="dd-master-dev-2026" placeholder="Enter Master Developer Key" class="input-field text-xs font-mono" />
+        </div>
+        <button onclick="authenticateDev()" class="w-full py-3 rounded-xl bg-white hover:bg-neutral-200 text-black font-extrabold text-xs tracking-wider uppercase transition cursor-pointer shadow-md">
+          Unlock Master Console
+        </button>
+      </div>
+      <p id="authMsg" class="text-xs font-semibold hidden"></p>
+    </section>
+
+    <!-- MAIN DASHBOARD CONTENT (SHOWN UPON AUTH) -->
+    <div id="dashboardSection" class="hidden space-y-6">
+      
+      <!-- STATS STRIP -->
+      <div class="grid grid-cols-1 sm:grid-cols-4 gap-4">
+        <div class="apple-card rounded-2xl p-4 border" style="border-color: var(--border-subtle);">
+          <span class="text-[11px] font-semibold uppercase tracking-wider block" style="color: var(--text-muted);">Total Cafes Live</span>
+          <span id="statVenuesCount" class="text-2xl font-black font-mono-code mt-1 block" style="color: var(--text-primary);">0</span>
+        </div>
+        <div class="apple-card rounded-2xl p-4 border" style="border-color: var(--border-subtle);">
+          <span class="text-[11px] font-semibold uppercase tracking-wider block" style="color: var(--text-muted);">Active Table Holds</span>
+          <span id="statHoldsCount" class="text-2xl font-black font-mono-code text-amber-500 mt-1 block">0</span>
+        </div>
+        <div class="apple-card rounded-2xl p-4 border" style="border-color: var(--border-subtle);">
+          <span class="text-[11px] font-semibold uppercase tracking-wider block" style="color: var(--text-muted);">Deletion Permissions</span>
+          <span class="text-xs font-bold text-emerald-400 mt-2 block flex items-center gap-1">✓ Master Override Active</span>
+        </div>
+        <div class="apple-card rounded-2xl p-4 border" style="border-color: var(--border-subtle);">
+          <span class="text-[11px] font-semibold uppercase tracking-wider block" style="color: var(--text-muted);">Platform Model</span>
+          <span class="text-xs font-bold mt-2 block" style="color: var(--text-primary);">2-5% Self-Serve / Direct Web</span>
+        </div>
+      </div>
+
+      <!-- VENUES MASTER REGISTRY TABLE -->
+      <section class="apple-glass rounded-3xl p-6 border shadow-2xl space-y-4" style="border-color: var(--border-subtle);">
+        <div class="flex items-center justify-between">
+          <div>
+            <h3 class="text-base font-bold" style="color: var(--text-primary);">Live Restaurant & Cafe Registry</h3>
+            <p class="text-xs" style="color: var(--text-secondary);">Manage, inspect, or delete any restaurant from the platform.</p>
+          </div>
+          <button onclick="loadVenues()" class="text-xs px-3 py-1.5 rounded-xl apple-card border hover:opacity-80 transition cursor-pointer" style="border-color: var(--border-subtle); color: var(--text-primary);">
+            ↻ Refresh List
+          </button>
+        </div>
+
+        <div class="overflow-x-auto">
+          <table class="w-full text-left text-xs">
+            <thead class="border-b" style="border-color: var(--border-subtle); color: var(--text-muted);">
+              <tr>
+                <th class="py-3 px-3">Cafe Name & ID</th>
+                <th class="py-3 px-3">Hub Area</th>
+                <th class="py-3 px-3">Owner Contact</th>
+                <th class="py-3 px-3">Owner Secret Key</th>
+                <th class="py-3 px-3">Dishes / Combos</th>
+                <th class="py-3 px-3">Menu Card</th>
+                <th class="py-3 px-3 text-right">Master Actions</th>
+              </tr>
+            </thead>
+            <tbody id="venuesTableBody" class="divide-y" style="divide-color: var(--border-subtle);">
+              <!-- Rendered via JS -->
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+    </div>
+
+  </main>
+
+  <script>
+    let devKey = sessionStorage.getItem('dd_dev_key') || 'dd-master-dev-2026';
+
+    function initTheme() {
+      const saved = localStorage.getItem('dd_theme') || 'dark';
+      document.documentElement.setAttribute('data-theme', saved);
+      document.getElementById('themeIcon').innerText = saved === 'dark' ? '🌙' : '☀️';
+    }
+
+    function toggleTheme() {
+      const current = document.documentElement.getAttribute('data-theme') || 'dark';
+      const target = current === 'dark' ? 'light' : 'dark';
+      document.documentElement.setAttribute('data-theme', target);
+      localStorage.setItem('dd_theme', target);
+      document.getElementById('themeIcon').innerText = target === 'dark' ? '🌙' : '☀️';
+    }
+
+    async function authenticateDev() {
+      const key = document.getElementById('devKeyInput').value.trim();
+      const msg = document.getElementById('authMsg');
+      try {
+        const res = await fetch(`/api/dev/venues?devKey=${encodeURIComponent(key)}`);
+        const data = await res.json();
+        if (data.success) {
+          devKey = key;
+          sessionStorage.setItem('dd_dev_key', key);
+          document.getElementById('authSection').classList.add('hidden');
+          document.getElementById('dashboardSection').classList.remove('hidden');
+          renderVenues(data.venues);
+        } else {
+          msg.classList.remove('hidden');
+          msg.className = 'text-xs font-semibold text-rose-400';
+          msg.innerText = `✗ ${data.error}`;
+        }
+      } catch (err) {
+        alert('Server unreachable on port 5000.');
+      }
+    }
+
+    async function loadVenues() {
+      try {
+        const res = await fetch(`/api/dev/venues?devKey=${encodeURIComponent(devKey)}`);
+        const data = await res.json();
+        if (data.success) {
+          renderVenues(data.venues);
+        }
+      } catch (err) {
+        console.error(err);
+      }
+    }
+
+    function renderVenues(venues) {
+      document.getElementById('statVenuesCount').innerText = venues.length;
+      const totalHolds = venues.reduce((acc, v) => acc + (v.activeReservations || 0), 0);
+      document.getElementById('statHoldsCount').innerText = totalHolds;
+
+      const tbody = document.getElementById('venuesTableBody');
+      tbody.innerHTML = venues.map(v => `
+        <tr class="hover:bg-white/[0.02] transition">
+          <td class="py-3.5 px-3">
+            <span class="font-bold block" style="color: var(--text-primary);">${v.name}</span>
+            <div class="flex items-center gap-2 mt-0.5">
+              <span class="font-mono-code text-[10px]" style="color: var(--text-muted);">${v.id}</span>
+              ${v.websiteUrl ? `
+                <a href="${v.websiteUrl}" target="_blank" class="text-amber-500 hover:underline text-[11px] font-semibold flex items-center gap-0.5">
+                  <span>Web Page</span> <span>↗</span>
+                </a>
+              ` : ''}
+            </div>
+          </td>
+          <td class="py-3.5 px-3" style="color: var(--text-secondary);">${v.hubArea}</td>
+          <td class="py-3.5 px-3 font-mono-code text-[11px]" style="color: var(--text-secondary);">${v.phone}</td>
+          <td class="py-3.5 px-3">
+            <span class="font-mono-code text-[11px] font-bold text-amber-500 bg-amber-500/10 px-2 py-0.5 rounded border border-amber-500/25">${v.ownerSecret}</span>
+          </td>
+          <td class="py-3.5 px-3" style="color: var(--text-secondary);">
+            <span>${v.menuCount} dishes</span> • <span class="font-bold text-amber-400">${v.combosCount} combos</span>
+          </td>
+          <td class="py-3.5 px-3">
+            ${v.hasMenuDoc ? '<span class="text-emerald-400 font-semibold text-[11px]">✓ Uploaded</span>' : '<span class="text-neutral-500 text-[11px]">None</span>'}
+          </td>
+          <td class="py-3.5 px-3 text-right">
+            <button onclick="handleDevDeleteVenue('${v.id}', '${v.name}')" class="px-3 py-1.5 rounded-lg bg-rose-600/20 hover:bg-rose-600 border border-rose-500/30 text-rose-300 hover:text-white font-bold text-xs transition cursor-pointer">
+              🗑️ Delete
+            </button>
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    async function handleDevDeleteVenue(venueId, venueName) {
+      if (!confirm(`DEVELOPER OVERRIDE:\n\nAre you sure you want to permanently delete '${venueName}' (ID: ${venueId})?`)) {
+        return;
+      }
+
+      try {
+        const res = await fetch('/api/dev/delete-venue', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ devKey, venueId })
+        });
+        const data = await res.json();
+        if (data.success) {
+          alert(`✓ ${data.message}`);
+          loadVenues();
+        } else {
+          alert(`Error: ${data.error}`);
+        }
+      } catch (err) {
+        alert('Failed to connect to server.');
+      }
+    }
+
+    async function handleResetCatalog() {
+      if (!confirm('DEVELOPER ACTION:\n\nReset catalog to initial 3 pristine Dehradun anchor cafes? This will delete any test cafes added during onboarding.')) {
+        return;
+      }
+
+      try {
+        const res = await fetch('/api/dev/reset-catalog', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ devKey })
+        });
+        const data = await res.json();
+        if (data.success) {
+          alert(`✓ ${data.message}`);
+          loadVenues();
+        } else {
+          alert(`Error: ${data.error}`);
+        }
+      } catch (err) {
+        alert('Failed to connect to server.');
+      }
+    }
+
+    initTheme();
+    if (devKey) {
+      document.getElementById('devKeyInput').value = devKey;
+      authenticateDev();
+    }
+  </script>
+
+</body>
+</html>

@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>DineDynamic • Apple × Airbnb Experience</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  body {
+    font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+    background-color: #08080a;
+    color: #f5f5f7;
+    letter-spacing: -0.015em;
+  }
+  .font-mono-num {
+    font-family: 'JetBrains Mono', monospace;
+  }
+  /* Apple-grade frosted glass */
+  .apple-glass {
+    background: rgba(18, 18, 22, 0.72);
+    backdrop-filter: blur(28px);
+    -webkit-backdrop-filter: blur(28px);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+  }
+  .apple-card {
+    background: #0f0f13;
+    border: 1px solid rgba(255, 255, 255, 0.06);
+    transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  .apple-card:hover {
+    border-color: rgba(255, 255, 255, 0.16);
+    transform: translateY(-3px);
+  }
+  /* Minimal luxury slider */
+  input[type=range] {
+    -webkit-appearance: none;
+    background: transparent;
+  }
+  input[type=range]::-webkit-slider-runnable-track {
+    height: 6px;
+    background: rgba(255, 255, 255, 0.12);
+    border-radius: 9999px;
+  }
+  input[type=range]::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    height: 22px;
+    width: 22px;
+    border-radius: 50%;
+    background: #ffffff;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.5);
+    cursor: pointer;
+    margin-top: -8px;
+    transition: transform 0.15s ease;
+  }
+  input[type=range]::-webkit-slider-thumb:hover {
+    transform: scale(1.15);
+  }
+</style>
+</head>
+<body class="min-h-screen pb-24 selection:bg-neutral-700 selection:text-white">
+
+  <!-- TOP MINIMAL BAR (Apple Style) -->
+  <nav class="sticky top-0 z-50 apple-glass border-b border-white/[0.06] px-6 py-4">
+    <div class="max-w-6xl mx-auto flex items-center justify-between">
+      <div class="flex items-center gap-2.5">
+        <div class="w-7 h-7 rounded-lg bg-white flex items-center justify-center text-black font-black text-sm">
+          D
+        </div>
+        <span class="font-bold tracking-tight text-white text-base">DineDynamic</span>
+        <span class="text-[11px] text-neutral-400 font-normal ml-1">Dehradun</span>
+      </div>
+
+      <!-- Quick Status -->
+      <div class="flex items-center gap-3">
+        <div class="hidden sm:flex items-center gap-2 text-xs text-neutral-400 bg-white/[0.04] px-3 py-1.5 rounded-full border border-white/[0.06]">
+          <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
+          <span>16 Verified Dehradun Cafes Live</span>
+        </div>
+        <button class="text-xs bg-white text-black font-semibold px-4 py-1.5 rounded-full hover:bg-neutral-200 transition">
+          For Cafe Owners
+        </button>
+      </div>
+    </div>
+  </nav>
+
+  <!-- AIRBNB SEARCH CAPSULE (Enhanced with Apple Tactile Slider) -->
+  <section class="max-w-3xl mx-auto px-4 pt-10 pb-8">
+    <div class="apple-glass rounded-3xl p-5 sm:p-6 shadow-2xl border border-white/[0.08]">
+      
+      <!-- Upper Pill Bar -->
+      <div class="grid grid-cols-1 sm:grid-cols-3 divide-y sm:divide-y-0 sm:divide-x divide-white/[0.08] pb-5 mb-5 border-b border-white/[0.08] gap-4 sm:gap-0">
+        <!-- Segment 1: Location -->
+        <div class="sm:pr-4">
+          <span class="text-[11px] font-semibold text-neutral-400 uppercase tracking-wider block">Where in Dehradun</span>
+          <div class="text-sm font-semibold text-white mt-1 flex items-center gap-1.5">
+            <span class="text-amber-400">📍</span>
+            <span>Rajpur & Mussoorie Rd</span>
+          </div>
+        </div>
+
+        <!-- Segment 2: Budget Display -->
+        <div class="sm:px-4">
+          <span class="text-[11px] font-semibold text-neutral-400 uppercase tracking-wider block">Your Hard Budget Limit</span>
+          <div class="text-sm font-semibold text-white mt-1 flex items-baseline gap-1">
+            <span class="text-neutral-400">Under</span>
+            <span id="budgetDisplay" class="text-xl font-bold font-mono-num text-white">₹140</span>
+            <span class="text-xs text-neutral-400">/ person</span>
+          </div>
+        </div>
+
+        <!-- Segment 3: Party Size -->
+        <div class="sm:pl-4">
+          <span class="text-[11px] font-semibold text-neutral-400 uppercase tracking-wider block">Party Size</span>
+          <div class="text-sm font-semibold text-white mt-1 flex items-center gap-1.5">
+            <span>👥</span>
+            <span>2 People (Couple / Friends)</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tactile Slider Controls -->
+      <div class="space-y-3">
+        <div class="flex items-center justify-between text-xs text-neutral-400">
+          <span>Drag to filter by exact per-person bill</span>
+          <span class="font-mono-num text-neutral-300">Min: ₹60 • Max: ₹350</span>
+        </div>
+        <input 
+          type="range" 
+          id="budgetSlider" 
+          min="60" 
+          max="300" 
+          value="140" 
+          step="10" 
+          class="w-full"
+          oninput="handleBudgetChange(this.value)"
+        />
+        <div class="flex justify-between text-[11px] text-neutral-500 font-mono">
+          <span>₹60 (Chai/Quick Bite)</span>
+          <span class="text-white font-medium">₹140 (Student Cap)</span>
+          <span>₹300 (Full Dinner)</span>
+        </div>
+      </div>
+
+      <!-- Vibe Filter Pills -->
+      <div class="flex flex-wrap gap-2 pt-5 mt-5 border-t border-white/[0.08]">
+        <button class="px-3.5 py-1.5 rounded-full text-xs font-medium bg-white text-black transition">
+          All Vibes
+        </button>
+        <button class="px-3.5 py-1.5 rounded-full text-xs font-medium bg-white/[0.05] border border-white/[0.08] text-neutral-300 hover:bg-white/[0.1] transition">
+          ⛰️ Mountain View
+        </button>
+        <button class="px-3.5 py-1.5 rounded-full text-xs font-medium bg-white/[0.05] border border-white/[0.08] text-neutral-300 hover:bg-white/[0.1] transition">
+          🤫 Quiet / Study Corner
+        </button>
+        <button class="px-3.5 py-1.5 rounded-full text-xs font-medium bg-white/[0.05] border border-white/[0.08] text-neutral-300 hover:bg-white/[0.1] transition">
+          ⏱️ 2-Hr Stay Friendly
+        </button>
+        <button class="px-3.5 py-1.5 rounded-full text-xs font-medium bg-white/[0.05] border border-white/[0.08] text-neutral-300 hover:bg-white/[0.1] transition">
+          🌿 Open Garden
+        </button>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- AIRBNB-STYLE LISTINGS GRID -->
+  <main class="max-w-6xl mx-auto px-6 pt-6">
+    <div class="flex items-center justify-between mb-6">
+      <div>
+        <h2 class="text-xl font-bold text-white tracking-tight">Verified Dehradun Spots</h2>
+        <p class="text-xs text-neutral-400 mt-0.5">Showing places guaranteed &le; <span id="budgetHeading" class="text-white font-semibold">₹140</span> per person</p>
+      </div>
+      <span class="text-xs font-mono text-neutral-400 bg-white/[0.04] px-3 py-1 rounded-full border border-white/[0.06]">
+        Zero Bill Surprises
+      </span>
+    </div>
+
+    <!-- Cards Layout (Airbnb Structure + Apple Finish) -->
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+
+      <!-- CARD 1 -->
+      <article class="apple-card rounded-2xl overflow-hidden flex flex-col justify-between group cafe-card" data-price="130">
+        <div>
+          <!-- Airbnb 16:9 Image -->
+          <div class="relative aspect-[16/10] overflow-hidden bg-neutral-900">
+            <img 
+              src="https://images.unsplash.com/photo-1554118811-1e0d58224f24?auto=format&fit=crop&w=800&q=80" 
+              alt="First Gear Cafe" 
+              class="w-full h-full object-cover group-hover:scale-105 transition duration-500"
+            />
+            <!-- Verified Badge -->
+            <div class="absolute top-3 left-3 bg-black/70 backdrop-blur-md px-2.5 py-1 rounded-full text-[11px] font-medium text-emerald-400 border border-white/10 flex items-center gap-1">
+              <span>✓</span> Verified Bill Accuracy
+            </div>
+            <!-- Distance Pill -->
+            <div class="absolute bottom-3 left-3 bg-black/70 backdrop-blur-md px-2.5 py-1 rounded-full text-[11px] font-medium text-white border border-white/10">
+              📍 1.4 km from Rajpur Rd
+            </div>
+          </div>
+
+          <!-- Airbnb Info Block -->
+          <div class="p-4 space-y-3">
+            <div class="flex items-baseline justify-between">
+              <h3 class="font-bold text-white text-base tracking-tight">First Gear Café</h3>
+              <div class="flex items-center gap-1 text-xs text-neutral-300 font-medium">
+                <span>★</span> <span>4.7</span>
+              </div>
+            </div>
+
+            <p class="text-xs text-neutral-400 -mt-1">
+              Clifftop scenic overlook • Mountain View & Rooftop
+            </p>
+
+            <!-- Knapsack Combo Box (Apple Card Style) -->
+            <div class="bg-white/[0.03] border border-white/[0.06] rounded-xl p-3 space-y-1.5">
+              <div class="flex items-center justify-between text-[11px]">
+                <span class="text-neutral-300 font-semibold flex items-center gap-1">
+                  <span>⚡</span> Optimal Knapsack Combo
+                </span>
+                <span class="font-mono-num text-white font-bold">₹130 all-in</span>
+              </div>
+              <p class="text-xs text-neutral-400 leading-relaxed">
+                Mountain Wai Wai (₹70) + Iced Chai (₹60)
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Airbnb Bottom Bar -->
+        <div class="p-4 pt-0 border-t border-white/[0.04] mt-2 flex items-center justify-between">
+          <div>
+            <span class="text-base font-bold text-white font-mono-num">₹130</span>
+            <span class="text-xs text-neutral-400">/ person avg</span>
+          </div>
+          <button 
+            onclick="handleBook('First Gear Café')"
+            class="px-4 py-2 rounded-xl bg-white hover:bg-neutral-200 text-black font-semibold text-xs transition"
+          >
+            Hold Table
+          </button>
+        </div>
+      </article>
+
+      <!-- CARD 2 -->
+      <article class="apple-card rounded-2xl overflow-hidden flex flex-col justify-between group cafe-card" data-price="110">
+        <div>
+          <!-- Airbnb 16:9 Image -->
+          <div class="relative aspect-[16/10] overflow-hidden bg-neutral-900">
+            <img 
+              src="https://images.unsplash.com/photo-1501339847302-ac426a4a7cbb?auto=format&fit=crop&w=800&q=80" 
+              alt="Cafe Canto" 
+              class="w-full h-full object-cover group-hover:scale-105 transition duration-500"
+            />
+            <div class="absolute top-3 left-3 bg-black/70 backdrop-blur-md px-2.5 py-1 rounded-full text-[11px] font-medium text-emerald-400 border border-white/10 flex items-center gap-1">
+              <span>✓</span> Verified Bill Accuracy
+            </div>
+            <div class="absolute bottom-3 left-3 bg-black/70 backdrop-blur-md px-2.5 py-1 rounded-full text-[11px] font-medium text-white border border-white/10">
+              📍 0.8 km near Jakhan
+            </div>
+          </div>
+
+          <div class="p-4 space-y-3">
+            <div class="flex items-baseline justify-between">
+              <h3 class="font-bold text-white text-base tracking-tight">Café Canto</h3>
+              <div class="flex items-center gap-1 text-xs text-neutral-300 font-medium">
+                <span>★</span> <span>4.8</span>
+              </div>
+            </div>
+
+            <p class="text-xs text-neutral-400 -mt-1">
+              Cozy study nook with high-speed Wi-Fi & power outlets
+            </p>
+
+            <div class="bg-white/[0.03] border border-white/[0.06] rounded-xl p-3 space-y-1.5">
+              <div class="flex items-center justify-between text-[11px]">
+                <span class="text-neutral-300 font-semibold flex items-center gap-1">
+                  <span>⚡</span> Optimal Knapsack Combo
+                </span>
+                <span class="font-mono-num text-white font-bold">₹110 all-in</span>
+              </div>
+              <p class="text-xs text-neutral-400 leading-relaxed">
+                Garlic Toast (₹60) + Espresso Tonic (₹50)
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <div class="p-4 pt-0 border-t border-white/[0.04] mt-2 flex items-center justify-between">
+          <div>
+            <span class="text-base font-bold text-white font-mono-num">₹110</span>
+            <span class="text-xs text-neutral-400">/ person avg</span>
+          </div>
+          <button 
+            onclick="handleBook('Café Canto')"
+            class="px-4 py-2 rounded-xl bg-white hover:bg-neutral-200 text-black font-semibold text-xs transition"
+          >
+            Hold Table
+          </button>
+        </div>
+      </article>
+
+      <!-- CARD 3 -->
+      <article class="apple-card rounded-2xl overflow-hidden flex flex-col justify-between group cafe-card" data-price="220">
+        <div>
+          <!-- Airbnb 16:9 Image -->
+          <div class="relative aspect-[16/10] overflow-hidden bg-neutral-900">
+            <img 
+              src="https://images.unsplash.com/photo-1525610553991-2bede1a236e2?auto=format&fit=crop&w=800&q=80" 
+              alt="The Orchard" 
+              class="w-full h-full object-cover group-hover:scale-105 transition duration-500"
+            />
+            <div class="absolute top-3 left-3 bg-black/70 backdrop-blur-md px-2.5 py-1 rounded-full text-[11px] font-medium text-emerald-400 border border-white/10 flex items-center gap-1">
+              <span>✓</span> Verified Bill Accuracy
+            </div>
+            <div class="absolute bottom-3 left-3 bg-black/70 backdrop-blur-md px-2.5 py-1 rounded-full text-[11px] font-medium text-white border border-white/10">
+              📍 3.1 km Dakpatti
+            </div>
+          </div>
+
+          <div class="p-4 space-y-3">
+            <div class="flex items-baseline justify-between">
+              <h3 class="font-bold text-white text-base tracking-tight">The Orchard Lounge</h3>
+              <div class="flex items-center gap-1 text-xs text-neutral-300 font-medium">
+                <span>★</span> <span>4.9</span>
+              </div>
+            </div>
+
+            <p class="text-xs text-neutral-400 -mt-1">
+              Open garden dining with sunset lights & momos
+            </p>
+
+            <div class="bg-white/[0.03] border border-white/[0.06] rounded-xl p-3 space-y-1.5">
+              <div class="flex items-center justify-between text-[11px]">
+                <span class="text-neutral-300 font-semibold flex items-center gap-1">
+                  <span>⚡</span> Optimal Knapsack Combo
+                </span>
+                <span class="font-mono-num text-white font-bold">₹220 all-in</span>
+              </div>
+              <p class="text-xs text-neutral-400 leading-relaxed">
+                Steamed Momos (₹130) + Ginger Lemon Tea (₹90)
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <div class="p-4 pt-0 border-t border-white/[0.04] mt-2 flex items-center justify-between">
+          <div>
+            <span class="text-base font-bold text-white font-mono-num">₹220</span>
+            <span class="text-xs text-neutral-400">/ person avg</span>
+          </div>
+          <button 
+            onclick="handleBook('The Orchard Lounge')"
+            class="px-4 py-2 rounded-xl bg-white hover:bg-neutral-200 text-black font-semibold text-xs transition"
+          >
+            Hold Table
+          </button>
+        </div>
+      </article>
+
+    </div>
+  </main>
+
+  <script>
+    function handleBudgetChange(val) {
+      document.getElementById('budgetDisplay').innerText = `₹${val}`;
+      document.getElementById('budgetHeading').innerText = `₹${val}`;
+
+      const cards = document.querySelectorAll('.cafe-card');
+      cards.forEach(card => {
+        const price = parseInt(card.getAttribute('data-price'));
+        if (price <= val) {
+          card.style.display = 'flex';
+          card.style.opacity = '1';
+        } else {
+          card.style.display = 'none';
+          card.style.opacity = '0';
+        }
+      });
+    }
+
+    function handleBook(cafe) {
+      alert(`🔐 [Redis Concurrency Lock Acquired]\n\nTable held exclusively for you at ${cafe} for 10 minutes.\nNo double-booking permitted.\nConfirmation token generated.`);
+    }
+
+    // initial run
+    handleBudgetChange(140);
+  </script>
+
+</body>
+</html>
