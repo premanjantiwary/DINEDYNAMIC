@@ -962,6 +962,7 @@ class DineDynamicHandler(http.server.SimpleHTTPRequestHandler):
         routes = {
             "/api/reserve": self.handle_reserve_table,
             "/api/order/calculate-bill": self.handle_calculate_bill,
+            "/api/ml/recommend-addons": self.handle_ml_recommend_addons,
             "/api/order/trigger-prep": self.handle_trigger_prep,
             "/api/owner/start-cooking": self.handle_owner_start_cooking,
             "/api/owner/kitchen-ready": self.handle_owner_kitchen_ready,
@@ -1108,10 +1109,29 @@ class DineDynamicHandler(http.server.SimpleHTTPRequestHandler):
             
             results.append(item)
 
-        # Sort by distance
-        results.sort(key=lambda x: x["distanceKm"])
+        # Sort by distance (or ML semantic match if search query `q` is provided)
+        search_q = (params.get("q", [""])[0] or "").strip()
+        if search_q:
+            results = ml_engine.smart_search_venues(search_q, results)
+        else:
+            results.sort(key=lambda x: x["distanceKm"])
 
         self.send_json_response({"success": True, "count": len(results), "venues": results})
+
+    def handle_ml_recommend_addons(self):
+        body = self.read_json()
+        venue_id = body.get("venueId")
+        items = body.get("items", [])
+        limit = int(body.get("limit", 3))
+
+        data = load_data()
+        venue = next((v for v in data.get("venues", []) if v.get("id") == venue_id), None)
+        if not venue:
+            self.send_json_response({"success": False, "error": "VENUE_NOT_FOUND"}, status=404)
+            return
+
+        recs = ml_engine.recommend_cart_addons(items, venue.get("menu", []), limit=limit)
+        self.send_json_response({"success": True, "venueId": venue_id, "recommendations": recs})
 
     def handle_parse_menu(self):
         body = self.read_json()
