@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Legal, Privacy & Refund Policy • DineDynamic</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    :root {
+      --page-bg: #09090b;
+      --card-bg: #141419;
+      --card-inner: #1c1c24;
+      --text-primary: #fafafa;
+      --text-secondary: #a1a1aa;
+      --border-subtle: rgba(255, 255, 255, 0.1);
+      --accent-amber: #f59e0b;
+    }
+    body { background: var(--page-bg); color: var(--text-primary); font-family: Inter, system-ui, -apple-system, sans-serif; }
+  </style>
+</head>
+<body class="min-h-screen antialiased">
+  <header class="border-b sticky top-0 z-20 backdrop-blur-md" style="background: rgba(9,9,11,0.85); border-color: var(--border-subtle);">
+    <div class="max-w-4xl mx-auto px-4 py-4 flex items-center justify-between">
+      <a href="/" class="flex items-center gap-2.5 font-extrabold text-sm">
+        <span class="w-8 h-8 rounded-xl bg-amber-500 text-black flex items-center justify-center font-black">D</span>
+        <span>DineDynamic</span>
+      </a>
+      <div class="flex items-center gap-4 text-xs" style="color: var(--text-secondary);">
+        <a href="#privacy" class="hover:text-amber-400">Privacy</a>
+        <a href="#refund" class="hover:text-amber-400">Refund Policy</a>
+        <a href="#terms" class="hover:text-amber-400">Terms</a>
+        <a href="/" class="px-3 py-1.5 rounded-xl bg-amber-500 text-black font-bold">← Back to App</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-4xl mx-auto px-4 py-10 space-y-8">
+    <div>
+      <span class="text-xs font-bold uppercase tracking-wider text-amber-400">Public Legal Compliance</span>
+      <h1 class="text-3xl font-extrabold mt-1">DineDynamic Policies</h1>
+      <p class="text-sm mt-2" style="color: var(--text-secondary);">Transparent privacy, cancellation, no-show, and settlement terms for diners and partner cafes.</p>
+    </div>
+
+    <section id="refund" class="rounded-3xl p-6 border space-y-3" style="background: var(--card-bg); border-color: var(--border-subtle);">
+      <h2 class="text-lg font-extrabold text-amber-400">1. Cancellation & No-Show Refund Policy</h2>
+      <ul class="text-sm space-y-2 list-disc pl-5" style="color: var(--text-secondary);">
+        <li><strong style="color: var(--text-primary);">Table Hold Grace Window (15 Minutes):</strong> Every confirmed table hold locks your table for 15 minutes from booking.</li>
+        <li><strong style="color: var(--text-primary);">Full Refund (100%):</strong> If you cancel your reservation <em>before</em> the 15-minute arrival window expires (or 30+ minutes before a scheduled slot) and before being marked Seated, 100% of your food deposit is eligible for an automatic refund to your original payment method within 5–7 business days.</li>
+        <li><strong style="color: var(--text-primary);">No-Show Forfeiture:</strong> If you do not check in with your 4-digit OTP within the 15-minute arrival window (or cancel after expiry), the reservation is marked as a No-Show and the deposit is forfeited to the partner cafe to cover kitchen prep and held seating.</li>
+        <li><strong style="color: var(--text-primary);">Platform Fee:</strong> The ₹20 platform convenience fee is non-refundable once a confirmed reservation or kitchen prep is initiated, unless the cafe cancels or cannot honor the table.</li>
+      </ul>
+    </section>
+
+    <section id="privacy" class="rounded-3xl p-6 border space-y-3" style="background: var(--card-bg); border-color: var(--border-subtle);">
+      <h2 class="text-lg font-extrabold text-amber-400">2. Privacy Policy</h2>
+      <ul class="text-sm space-y-2 list-disc pl-5" style="color: var(--text-secondary);">
+        <li><strong style="color: var(--text-primary);">Data Collected:</strong> We collect your name, phone/email for OTP authentication, reservation details, and split-bill participant contacts strictly to fulfill table holds and orders.</li>
+        <li><strong style="color: var(--text-primary);">Owner KYC & Bank Data:</strong> Partner FSSAI, PAN, GSTIN, and bank/UPI payout details are stored securely and are never exposed on public diner endpoints.</li>
+        <li><strong style="color: var(--text-primary);">Venue Data Isolation:</strong> Cafe table history, guest OTPs, and pre-orders are strictly isolated so each partner owner can only view their own establishment's records.</li>
+      </ul>
+    </section>
+
+    <section id="terms" class="rounded-3xl p-6 border space-y-3" style="background: var(--card-bg); border-color: var(--border-subtle);">
+      <h2 class="text-lg font-extrabold text-amber-400">3. Terms of Service</h2>
+      <ul class="text-sm space-y-2 list-disc pl-5" style="color: var(--text-secondary);">
+        <li><strong style="color: var(--text-primary);">Verified Diner Reviews:</strong> Only guests who physically checked in at the venue via 4-digit OTP and were marked Seated may submit a Verified Diner rating & review.</li>
+        <li><strong style="color: var(--text-primary);">Off-Peak Happy Hours:</strong> Happy Hour discounts apply automatically based on the partner cafe's configured time window and minimum bill threshold.</li>
+        <li><strong style="color: var(--text-primary);">Partner Settlements:</strong> Diner payments collected via DineDynamic are settled to the verified cafe's registered bank account/UPI after deducting the ₹20 diner platform fee and applicable payment gateway charges.</li>
+      </ul>
+    </section>
+  </main>
+</body>
+</html>

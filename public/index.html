@@ -1019,6 +1019,14 @@
                   📍 ${v.distanceKm || '3.5'} km • ${v.hubArea}
                 </div>
 
+                <!-- Live Crowd / Seat Meter -->
+                ${v.liveAvailability ? `
+                  <div class="absolute bottom-3 right-3 bg-black/80 backdrop-blur-md px-2.5 py-1 rounded-full text-[11px] font-bold border border-white/15 shadow-md flex items-center gap-1.5 ${v.liveAvailability.status === 'packed' ? 'text-rose-400' : (v.liveAvailability.status === 'filling' ? 'text-amber-400' : 'text-emerald-400')}">
+                    <span class="w-1.5 h-1.5 rounded-full ${v.liveAvailability.status === 'packed' ? 'bg-rose-400' : (v.liveAvailability.status === 'filling' ? 'bg-amber-400' : 'bg-emerald-400 animate-pulse')}"></span>
+                    <span>${v.liveAvailability.freeTables} of ${v.liveAvailability.totalTables} tables free</span>
+                  </div>
+                ` : ''}
+
                 <!-- Cafe Direct Web Link -->
                 ${v.websiteUrl ? `
                   <a href="${v.websiteUrl}" target="_blank" onclick="event.stopPropagation();" class="absolute top-3 right-3 bg-black/80 hover:bg-black text-white backdrop-blur-md px-3 py-1 rounded-full text-[11px] font-bold border border-white/20 flex items-center gap-1.5 transition hover:scale-105 z-10 shadow-lg" title="Open Cafe Website">
@@ -1031,9 +1039,10 @@
               <div class="p-4 space-y-2.5">
                 <div class="flex items-center justify-between gap-2">
                   <h3 class="font-extrabold text-base tracking-tight truncate" style="color: var(--text-primary);">${v.name}</h3>
-                  <div class="bg-emerald-700 text-white font-bold text-xs px-2 py-0.5 rounded-md flex items-center gap-0.5 shadow-sm shrink-0">
-                    <span>${starRating}</span>
+                  <div class="bg-emerald-700 text-white font-bold text-xs px-2 py-0.5 rounded-md flex items-center gap-1 shadow-sm shrink-0" title="${v.reviewsCount ? `${v.reviewsCount} Verified Diner Reviews` : 'Verified Rating'}">
+                    <span>${v.verifiedRating || starRating}</span>
                     <span class="text-[10px]">★</span>
+                    ${v.reviewsCount ? `<span class="text-[9px] opacity-85">(${v.reviewsCount})</span>` : ''}
                   </div>
                 </div>
 
@@ -1041,11 +1050,15 @@
                   ${(v.vibeTags || []).slice(0, 2).join(' • ')} • ₹${Math.round(v.avgSpendPaise / 100)} for one avg
                 </p>
 
-                ${(v.discountConfig && v.discountConfig.enabled) ? `
+                ${(v.effectiveDiscount && v.effectiveDiscount.isHappyHour) ? `
+                  <div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[10px] font-extrabold border bg-emerald-500/15 border-emerald-500/40 text-emerald-400">
+                    <span>⚡</span> ${v.effectiveDiscount.label}
+                  </div>
+                ` : ((v.discountConfig && v.discountConfig.enabled) ? `
                   <div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[10px] font-bold border" style="background: rgba(245, 158, 11, 0.12); border-color: rgba(245, 158, 11, 0.35); color: var(--accent-amber);">
                     <span>🏷️</span> Flat ${v.discountConfig.discountPercent}% Cafe Discount via DineDynamic Pay
                   </div>
-                ` : ''}
+                ` : '')}
 
                 ${comboHtml}
               </div>
@@ -3861,6 +3874,16 @@
     checkAuthStatus().then(() => checkFriendSplitNotifications());
     renderActiveBookingBanner();
   </script>
+
+  <footer class="max-w-6xl mx-auto px-4 py-8 mt-8 border-t text-center text-xs flex flex-wrap items-center justify-between gap-3" style="border-color: var(--border-subtle); color: var(--text-muted);">
+    <span>© 2026 DineDynamic • Dehradun Smart Cafe Discovery</span>
+    <div class="flex items-center gap-4">
+      <a href="/legal.html#privacy" class="hover:text-amber-400">Privacy Policy</a>
+      <a href="/legal.html#refund" class="hover:text-amber-400">Cancellation & Refund Policy</a>
+      <a href="/legal.html#terms" class="hover:text-amber-400">Terms of Service</a>
+      <a href="/owner.html" class="hover:text-amber-400">Partner Portal</a>
+    </div>
+  </footer>
 
 </body>
 </html>

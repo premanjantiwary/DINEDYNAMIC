@@ -824,15 +824,125 @@ def solve_knapsack_combo(menu, budget_paise):
         "isAuthenticPairing": True
     }
 
+def get_effective_discount(venue, now_dt=None):
+    """
+    Determine active discount config for a venue, checking Off-Peak Happy Hour first.
+    """
+    from datetime import datetime
+    now_dt = now_dt or datetime.now()
+    hh_cfg = venue.get("happyHourConfig") or {}
+    base_cfg = venue.get("discountConfig") or {"enabled": True, "discountPercent": 15, "minSpendPaise": 20000}
+
+    if hh_cfg.get("enabled"):
+        start_str = hh_cfg.get("startTime", "14:00")
+        end_str = hh_cfg.get("endTime", "17:00")
+        now_hhmm = now_dt.strftime("%H:%M")
+        weekdays_only = hh_cfg.get("weekdaysOnly", False)
+        is_weekday = now_dt.weekday() < 5
+        in_window = (start_str <= now_hhmm <= end_str) if start_str <= end_str else (now_hhmm >= start_str or now_hhmm <= end_str)
+        if (not weekdays_only or is_weekday) and in_window:
+            pct = int(hh_cfg.get("discountPercent", 25))
+            min_p = int(hh_cfg.get("minSpendPaise", 15000))
+            return {
+                "enabled": True,
+                "isHappyHour": True,
+                "discountPercent": pct,
+                "minSpendPaise": min_p,
+                "window": f"{start_str} - {end_str}",
+                "label": f"⚡ Happy Hour {pct}% OFF ({start_str}–{end_str})"
+            }
+
+    return {
+        "enabled": bool(base_cfg.get("enabled", True)),
+        "isHappyHour": False,
+        "discountPercent": int(base_cfg.get("discountPercent", 15)),
+        "minSpendPaise": int(base_cfg.get("minSpendPaise", 20000)),
+        "window": None,
+        "label": None
+    }
+
+
+def scan_menu_with_gemini_vision(file_name, file_data):
+    """
+    Calls Gemini Vision API if GEMINI_API_KEY is configured and file_data is a base64 image/PDF.
+    Returns (dishes_list, printed_combos_list) or (None, None) if unavailable.
+    """
+    api_key = os.environ.get("GEMINI_API_KEY", "").strip()
+    if not api_key or not isinstance(file_data, str) or not file_data.startswith("data:") or ";base64," not in file_data:
+        return None, None
+
+    header, b64_part = file_data.split(";base64,", 1)
+    mime_type = header[5:].split(";")[0].strip()
+    if not (mime_type.startswith("image/") or mime_type == "application/pdf"):
+        return None, None
+
+    prompt = (
+        "Extract every dish and price from this restaurant/cafe menu. "
+        "Return ONLY valid JSON with this exact shape: "
+        '{"dishes":[{"name":"string","priceRupees":120,"group":"main|beverage|snack|dessert"}],'
+        '"printedCombos":[{"name":"string","items":["string"],"priceRupees":199}]}. '
+        "No markdown fences, no commentary."
+    )
+    payload = {
+        "contents": [{
+            "parts": [
+                {"text": prompt},
+                {"inline_data": {"mime_type": mime_type, "data": b64_part}}
+            ]
+        }],
+        "generationConfig": {"temperature": 0.1}
+    }
+    url = f"https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key={api_key}"
+    req = urllib.request.Request(
+        url,
+        data=json.dumps(payload).encode("utf-8"),
+        headers={"Content-Type": "application/json"},
+        method="POST"
+    )
+    try:
+        with urllib.request.urlopen(req, timeout=20) as resp:
+            res_json = json.loads(resp.read().decode("utf-8"))
+        text_out = res_json["candidates"][0]["content"]["parts"][0]["text"].strip()
+        text_out = re.sub(r"^```(?:json)?\s*|\s*```$", "", text_out, flags=re.IGNORECASE).strip()
+        parsed = json.loads(text_out)
+        dishes = []
+        for d in parsed.get("dishes", []):
+            name = str(d.get("name", "")).strip()
+            price_rs = int(float(d.get("priceRupees", 0)))
+            grp = str(d.get("group", "main")).lower()
+            if grp not in ("main", "beverage", "snack", "dessert"):
+                grp = "main"
+            if name and price_rs > 0:
+                dishes.append({"name": name, "pricePaise": price_rs * 100, "group": grp, "rating": 4.8})
+        combos = []
+        for c in parsed.get("printedCombos", []):
+            cname = str(c.get("name", "")).strip()
+            cprice = int(float(c.get("priceRupees", 0)))
+            citems = [str(x).strip() for x in c.get("items", []) if str(x).strip()]
+            if cname and cprice > 0 and citems:
+                combos.append({"name": cname, "items": citems, "pricePaise": cprice * 100})
+        return dishes, combos
+    except Exception as e:
+        print(f"[Gemini Vision Menu Scan] fallback: {e}")
+        return None, None
+
+
 def parse_menu_document(file_name, file_type, file_data=None):
     """
     General menu document parser:
-    - If a text/CSV/JSON menu file is uploaded, extracts real dish names & prices from it.
-    - Never injects hardcoded demo dishes for real cafes; if a binary PDF/image is uploaded,
-      returns an empty list so the owner enters their own dishes & prices.
+    1. Uses Gemini Vision API (if GEMINI_API_KEY is set) for menu photos/PDFs.
+    2. Parses text/CSV menus directly if uploaded.
+    3. Never injects hardcoded demo dishes; returns empty list if manual entry is needed.
     """
+    scanner_mode = "manual"
     extracted_dishes = []
     printed_combos = []
+
+    ai_dishes, ai_combos = scan_menu_with_gemini_vision(file_name, file_data)
+    if ai_dishes:
+        extracted_dishes = ai_dishes
+        printed_combos = ai_combos or []
+        scanner_mode = "gemini_vision"
 
     raw_text = ""
     if isinstance(file_data, str) and file_data:
@@ -884,10 +994,15 @@ def parse_menu_document(file_name, file_type, file_data=None):
         "generatedCombos": [c for c in all_combos if not c.get("isPrePrinted")],
         "printedCombos": [c for c in all_combos if c.get("isPrePrinted")],
         "allCombos": all_combos,
+        "scannerMode": scanner_mode,
         "message": (
-            f"Extracted {len(extracted_dishes)} dishes from {file_name}."
-            if extracted_dishes
-            else f"{file_name} attached! Add your cafe's dishes and prices below."
+            f"AI Vision scanned {len(extracted_dishes)} dishes from {file_name}!"
+            if scanner_mode == "gemini_vision"
+            else (
+                f"Extracted {len(extracted_dishes)} dishes from {file_name}."
+                if extracted_dishes
+                else f"{file_name} attached! Add your cafe's dishes and prices below."
+            )
         )
     }
 
@@ -984,6 +1099,7 @@ class DineDynamicHandler(http.server.SimpleHTTPRequestHandler):
             "/api/split/create": self.handle_create_split,
             "/api/split/mark-paid": self.handle_mark_split_paid,
             "/api/owner/update-discount": self.handle_owner_update_discount,
+            "/api/venues/review": self.handle_submit_review,
             "/api/reservation/cancel": self.handle_cancel_reservation,
             "/api/owner/seat-reservation": self.handle_owner_seat_reservation,
             "/api/auth/send-otp": self.handle_auth_send_otp,
@@ -1070,6 +1186,37 @@ class DineDynamicHandler(http.server.SimpleHTTPRequestHandler):
             item.pop("kycDetails", None)
             item.pop("payoutDetails", None)
             item.pop("termsAccepted", None)
+
+            # Live Crowd / Seat Meter
+            now_ts = time.time()
+            total_tables = int(item.get("tableConfig", {}).get("totalTables", 8))
+            occupied_tables = len([
+                r for r in data.get("reservations", [])
+                if r.get("venueId") == item["id"]
+                and (
+                    r.get("status") in ("confirmed", "paid_confirmed", "seated")
+                    or (r.get("status") == "held" and r.get("expiresAt", 0) > now_ts)
+                )
+            ])
+            free_tables = max(0, total_tables - occupied_tables)
+            item["liveAvailability"] = {
+                "freeTables": free_tables,
+                "totalTables": total_tables,
+                "occupiedTables": occupied_tables,
+                "status": "packed" if free_tables == 0 else ("filling" if free_tables <= 2 else "available")
+            }
+
+            # Effective Discount (including Off-Peak Happy Hour)
+            eff_disc = get_effective_discount(item)
+            item["effectiveDiscount"] = eff_disc
+
+            # Verified Diner Reviews
+            reviews = item.get("reviews", [])
+            item["reviewsCount"] = len(reviews)
+            if reviews:
+                item["verifiedRating"] = round(sum(r.get("rating", 5) for r in reviews) / len(reviews), 1)
+            else:
+                item["verifiedRating"] = item.get("rating", 4.6)
             item["distanceKm"] = dist_km
             item["optimalCombo"] = combo
             
@@ -1251,6 +1398,9 @@ class DineDynamicHandler(http.server.SimpleHTTPRequestHandler):
         for r in data.get("reservations", []):
             if r.get("status") == "held" and r.get("expiresAt", 0) < now:
                 r["status"] = "expired"
+                r["refundStatus"] = "forfeited_to_cafe"
+                r["refundPercent"] = 0
+                r["policyReason"] = "No-show after 15-minute hold expiry — deposit forfeited to cafe."
 
         target_venue = next((v for v in data.get("venues", []) if v.get("id") == venue_id), None)
         max_tables = int((target_venue or {}).get("tableConfig", {}).get("totalTables", 8))
@@ -1406,6 +1556,14 @@ class DineDynamicHandler(http.server.SimpleHTTPRequestHandler):
             "minSpendPaise": 20000,
             "sponsoredBy": "cafe"
         })
+        happy_hour_cfg = body.get("happyHourConfig") or {
+            "enabled": False,
+            "startTime": "14:00",
+            "endTime": "17:00",
+            "discountPercent": 25,
+            "minSpendPaise": 15000,
+            "weekdaysOnly": False
+        }
 
         kyc_status = "verified" if (session and session.get("role") == "dev") else "pending_review"
 
@@ -1459,7 +1617,9 @@ class DineDynamicHandler(http.server.SimpleHTTPRequestHandler):
             "menu": menu,
             "menuDocument": menu_document,
             "combos": combos,
-            "discountConfig": discount_config
+            "discountConfig": discount_config,
+            "happyHourConfig": happy_hour_cfg,
+            "reviews": []
         }
 
         data = load_data()
@@ -1510,6 +1670,9 @@ class DineDynamicHandler(http.server.SimpleHTTPRequestHandler):
         for r in data.get("reservations", []):
             if r.get("status") == "held" and r.get("expiresAt", 0) < now:
                 r["status"] = "expired"
+                r["refundStatus"] = "forfeited_to_cafe"
+                r["refundPercent"] = 0
+                r["policyReason"] = "No-show after 15-minute hold expiry — deposit forfeited to cafe."
 
         all_res = data.get("reservations", [])
         if not is_dev:
@@ -1527,6 +1690,9 @@ class DineDynamicHandler(http.server.SimpleHTTPRequestHandler):
             if res.get("id") == res_id or res.get("holdId") == res_id:
                 if res.get("status") == "held" and res.get("expiresAt", 0) < now:
                     res["status"] = "expired"
+                    res["refundStatus"] = "forfeited_to_cafe"
+                    res["refundPercent"] = 0
+                    res["policyReason"] = "No-show after 15-minute hold expiry — deposit forfeited to cafe."
                 self.send_json_response({"success": True, "reservation": res})
                 return
         self.send_json_response({"success": False, "error": "Reservation not found"}, status=404)
@@ -1536,22 +1702,107 @@ class DineDynamicHandler(http.server.SimpleHTTPRequestHandler):
         res_id = body.get("reservationId") or body.get("holdId")
 
         data = load_data()
+        now = time.time()
         matched = False
         target_res = None
 
         for res in data.get("reservations", []):
             if res.get("id") == res_id or res.get("holdId") == res_id:
+                if res.get("status") == "seated":
+                    self.send_json_response({"success": False, "error": "ALREADY_SEATED: Seated bookings cannot be cancelled."}, status=400)
+                    return
                 res["status"] = "cancelled"
-                res["cancelledAt"] = time.time()
+                res["cancelledAt"] = now
+                expires_at = res.get("expiresAt", now)
+                # Automated Refund Policy:
+                # Cancelled before hold/arrival window expires => 100% refund eligible; after => forfeited
+                if now <= expires_at:
+                    res["refundStatus"] = "full_refund_eligible"
+                    res["refundPercent"] = 100
+                    res["policyReason"] = "Cancelled before arrival window expiry — 100% deposit refund eligible."
+                else:
+                    res["refundStatus"] = "forfeited_to_cafe"
+                    res["refundPercent"] = 0
+                    res["policyReason"] = "Cancelled after 15-minute arrival window — deposit forfeited to cafe."
                 matched = True
                 target_res = res
                 break
 
         if matched:
             save_data(data)
-            self.send_json_response({"success": True, "message": "Table hold cancelled. Table released.", "reservation": target_res})
+            self.send_json_response({
+                "success": True,
+                "message": f"Table hold cancelled. {target_res['policyReason']}",
+                "refundStatus": target_res["refundStatus"],
+                "refundPercent": target_res["refundPercent"],
+                "reservation": target_res
+            })
         else:
             self.send_json_response({"success": False, "error": "Reservation not found."}, status=404)
+
+    def handle_submit_review(self):
+        body = self.read_json()
+        venue_id = str(body.get("venueId") or "").strip()
+        reservation_id = str(body.get("reservationId") or "").strip()
+        otp = str(body.get("checkInOtp") or "").strip()
+        comment = str(body.get("comment") or "").strip()
+        try:
+            rating = int(body.get("rating", 5))
+        except (TypeError, ValueError):
+            rating = 5
+        rating = max(1, min(5, rating))
+
+        if not venue_id:
+            self.send_json_response({"success": False, "error": "MISSING_VENUE_ID"}, status=400)
+            return
+
+        session = self.get_authenticated_session()
+        data = load_data()
+        venue = next((v for v in data.get("venues", []) if v.get("id") == venue_id), None)
+        if not venue:
+            self.send_json_response({"success": False, "error": "VENUE_NOT_FOUND"}, status=404)
+            return
+
+        # Verified Diner Check: must match a SEATED reservation at this venue
+        matched_res = None
+        for r in data.get("reservations", []):
+            if r.get("venueId") != venue_id or r.get("status") != "seated":
+                continue
+            if (reservation_id and (r.get("id") == reservation_id or r.get("holdId") == reservation_id)) or (otp and r.get("checkInOtp") == otp):
+                matched_res = r
+                break
+
+        if not matched_res:
+            self.send_json_response({
+                "success": False,
+                "error": "VERIFIED_DINER_REQUIRED: Only diners who checked in via OTP and were seated can post a Verified Diner review."
+            }, status=403)
+            return
+
+        reviews = venue.setdefault("reviews", [])
+        if any(rv.get("reservationId") == matched_res["id"] for rv in reviews):
+            self.send_json_response({"success": False, "error": "ALREADY_REVIEWED: Review already submitted for this visit."}, status=409)
+            return
+
+        review_entry = {
+            "id": f"rev-{uuid.uuid4().hex[:8]}",
+            "reservationId": matched_res["id"],
+            "guestName": matched_res.get("guestName") or (session.get("name") if session else "Verified Diner"),
+            "rating": rating,
+            "comment": comment or "Great ambience and smooth check-in!",
+            "verifiedDiner": True,
+            "createdAt": time.time()
+        }
+        reviews.insert(0, review_entry)
+        venue["rating"] = round(sum(r.get("rating", 5) for r in reviews) / len(reviews), 1)
+        save_data(data)
+
+        self.send_json_response({
+            "success": True,
+            "review": review_entry,
+            "verifiedRating": venue["rating"],
+            "reviewsCount": len(reviews)
+        })
 
     def handle_owner_seat_reservation(self):
         body = self.read_json()
@@ -1652,7 +1903,7 @@ class DineDynamicHandler(http.server.SimpleHTTPRequestHandler):
                 "notes": notes
             })
 
-        discount_cfg = venue.get("discountConfig", {"enabled": True, "discountPercent": 15, "minSpendPaise": 20000})
+        discount_cfg = get_effective_discount(venue)
         discount_percent = 0
         discount_paise = 0
         if discount_cfg.get("enabled", True) and item_subtotal_paise >= discount_cfg.get("minSpendPaise", 0):
@@ -1788,7 +2039,7 @@ class DineDynamicHandler(http.server.SimpleHTTPRequestHandler):
             return
 
         # Check venue's discount configuration (funded 100% by the cafe)
-        discount_cfg = venue.get("discountConfig", {"enabled": True, "discountPercent": 15, "minSpendPaise": 20000})
+        discount_cfg = get_effective_discount(venue)
         discount_paise = 0
         discount_percent = 0
 
@@ -2712,7 +2963,9 @@ def kill_process_on_port(port):
         pass
 
 def open_in_chrome(url=f"http://localhost:{PORT}"):
-    """Directly launches Google Chrome on Windows to the given URL."""
+    """Directly launches Google Chrome on Windows to the given URL (skipped on cloud/headless hosts)."""
+    if os.environ.get("RENDER") or os.environ.get("RAILWAY_ENVIRONMENT") or os.environ.get("NO_BROWSER") or os.name != "nt":
+        return
     import subprocess
     import threading
 

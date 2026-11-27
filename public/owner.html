@@ -451,6 +451,43 @@
             ℹ️ You only fund discounts when a customer completes their meal and pays. DineDynamic collects a small platform fee from the user.
           </p>
         </div>
+
+        <!-- Off-Peak Happy Hour Pricing -->
+        <div class="apple-card rounded-2xl p-4 space-y-3">
+          <div class="flex items-center justify-between">
+            <div>
+              <span class="text-xs font-bold block" style="color: var(--text-primary);">⚡ Off-Peak Happy Hour Pricing (Optional)</span>
+              <p class="text-[11px]" style="color: var(--text-muted);">Auto-boost discounts during quiet hours (e.g. 2 PM – 5 PM) to fill empty seats</p>
+            </div>
+            <label class="relative inline-flex items-center cursor-pointer">
+              <input type="checkbox" id="happyHourToggle" class="sr-only peer" />
+              <div class="w-11 h-6 bg-neutral-800 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-neutral-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-emerald-500"></div>
+            </label>
+          </div>
+
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-1">
+            <div>
+              <label class="block text-xs font-medium mb-1" style="color: var(--text-secondary);">Start Time</label>
+              <input type="time" id="happyHourStart" value="14:00" class="input-field text-xs" />
+            </div>
+            <div>
+              <label class="block text-xs font-medium mb-1" style="color: var(--text-secondary);">End Time</label>
+              <input type="time" id="happyHourEnd" value="17:00" class="input-field text-xs" />
+            </div>
+            <div>
+              <label class="block text-xs font-medium mb-1" style="color: var(--text-secondary);">Happy Hour Discount</label>
+              <select id="happyHourPercent" class="input-field text-xs">
+                <option value="20">20% OFF</option>
+                <option value="25" selected>25% OFF</option>
+                <option value="30">30% OFF</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-medium mb-1" style="color: var(--text-secondary);">Min Bill (₹)</label>
+              <input type="number" id="happyHourMinSpend" value="150" min="50" step="50" class="input-field text-xs" />
+            </div>
+          </div>
+        </div>
       </div>
 
       <!-- STEP 4: LEGAL & FOOD SAFETY KYC (DISTRICT / DINEOUT STANDARD) -->
@@ -1047,6 +1084,13 @@
           minSpendPaise: parseInt(document.getElementById('promoMinSpend').value, 10) * 100,
           sponsoredBy: 'cafe'
         },
+        happyHourConfig: {
+          enabled: document.getElementById('happyHourToggle').checked,
+          startTime: document.getElementById('happyHourStart').value || '14:00',
+          endTime: document.getElementById('happyHourEnd').value || '17:00',
+          discountPercent: parseInt(document.getElementById('happyHourPercent').value, 10) || 25,
+          minSpendPaise: (parseInt(document.getElementById('happyHourMinSpend').value, 10) || 150) * 100
+        },
         openTime: document.getElementById('openTime').value,
         closeTime: document.getElementById('closeTime').value,
         tableConfig: {
@@ -1504,6 +1548,15 @@
       }
     });
   </script>
+
+  <footer class="max-w-5xl mx-auto px-4 py-6 mt-6 border-t text-center text-xs flex flex-wrap items-center justify-between gap-3" style="border-color: var(--border-subtle); color: var(--text-muted);">
+    <span>© 2026 DineDynamic Partner Portal</span>
+    <div class="flex items-center gap-4">
+      <a href="/legal.html#privacy" class="hover:text-amber-400">Privacy Policy</a>
+      <a href="/legal.html#refund" class="hover:text-amber-400">Cancellation & Refund Policy</a>
+      <a href="/legal.html#terms" class="hover:text-amber-400">Terms of Service</a>
+    </div>
+  </footer>
 
 </body>
 </html>
