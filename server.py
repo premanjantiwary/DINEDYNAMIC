@@ -1329,14 +1329,28 @@ class DineDynamicHandler(http.server.SimpleHTTPRequestHandler):
         })
 
     def handle_get_owner_reservations(self):
+        session = self.get_authenticated_session()
         data = load_data()
         now = time.time()
-        # Clean expired
+
+        # --- Scope: only dev sees all, owner sees only their venue ---
+        is_dev = session and session.get("role") == "dev"
+        linked_venue_id = session.get("linkedVenueId") if session else None
+
+        if not is_dev and not linked_venue_id:
+            self.send_json_response({"success": False, "error": "UNAUTHORIZED: Owner login required."}, status=403)
+            return
+
         for r in data.get("reservations", []):
             if r.get("status") == "held" and r.get("expiresAt", 0) < now:
                 r["status"] = "expired"
-        sorted_res = sorted(data.get("reservations", []), key=lambda x: x.get("createdAt", 0), reverse=True)
-        self.send_json_response({"success": True, "reservations": sorted_res})
+
+        all_res = data.get("reservations", [])
+        if not is_dev:
+            all_res = [r for r in all_res if r.get("venueId") == linked_venue_id]
+
+        sorted_res = sorted(all_res, key=lambda x: x.get("createdAt", 0), reverse=True)
+        self.send_json_response({"success": True, "reservations": sorted_res, "venueId": linked_venue_id})
 
     def handle_get_reservation_status(self, parsed):
         params = urllib.parse.parse_qs(parsed.query)
@@ -1376,6 +1390,13 @@ class DineDynamicHandler(http.server.SimpleHTTPRequestHandler):
     def handle_owner_seat_reservation(self):
         body = self.read_json()
         res_id = body.get("reservationId")
+        session = self.get_authenticated_session()
+        linked_venue_id = session.get("linkedVenueId") if session else None
+        is_dev = session and session.get("role") == "dev"
+
+        if not is_dev and not linked_venue_id:
+            self.send_json_response({"success": False, "error": "UNAUTHORIZED: Owner login required."}, status=403)
+            return
 
         data = load_data()
         matched = False
@@ -1383,6 +1404,10 @@ class DineDynamicHandler(http.server.SimpleHTTPRequestHandler):
 
         for res in data.get("reservations", []):
             if res.get("id") == res_id:
+                # Enforce ownership: owner can only act on their own venue
+                if not is_dev and res.get("venueId") != linked_venue_id:
+                    self.send_json_response({"success": False, "error": "FORBIDDEN: This reservation belongs to another venue."}, status=403)
+                    return
                 res["status"] = "seated"
                 res["seatedAt"] = time.time()
                 matched = True
@@ -1398,6 +1423,13 @@ class DineDynamicHandler(http.server.SimpleHTTPRequestHandler):
     def handle_verify_checkin(self):
         body = self.read_json()
         otp = body.get("otp")
+        session = self.get_authenticated_session()
+        linked_venue_id = session.get("linkedVenueId") if session else None
+        is_dev = session and session.get("role") == "dev"
+
+        if not is_dev and not linked_venue_id:
+            self.send_json_response({"success": False, "error": "UNAUTHORIZED: Owner login required."}, status=403)
+            return
 
         data = load_data()
         matched = False
@@ -1405,6 +1437,10 @@ class DineDynamicHandler(http.server.SimpleHTTPRequestHandler):
 
         for res in data["reservations"]:
             if res.get("checkInOtp") == otp and res["status"] in ["held", "confirmed", "paid_confirmed"]:
+                # Scope: owner can only check-in guests from their own venue
+                if not is_dev and res.get("venueId") != linked_venue_id:
+                    self.send_json_response({"success": False, "error": "FORBIDDEN: This booking is at a different venue."}, status=403)
+                    return
                 res["status"] = "seated"
                 res["seatedAt"] = time.time()
                 matched = True
@@ -1508,11 +1544,21 @@ class DineDynamicHandler(http.server.SimpleHTTPRequestHandler):
     def handle_owner_start_cooking(self):
         body = self.read_json()
         res_id = body.get("reservationId") or body.get("holdId")
+        session = self.get_authenticated_session()
+        linked_venue_id = session.get("linkedVenueId") if session else None
+        is_dev = session and session.get("role") == "dev"
+
+        if not is_dev and not linked_venue_id:
+            self.send_json_response({"success": False, "error": "UNAUTHORIZED: Owner login required."}, status=403)
+            return
 
         data = load_data()
         target = None
         for res in data.get("reservations", []):
             if res.get("id") == res_id or res.get("holdId") == res_id:
+                if not is_dev and res.get("venueId") != linked_venue_id:
+                    self.send_json_response({"success": False, "error": "FORBIDDEN: This order belongs to another venue."}, status=403)
+                    return
                 res["prepStatus"] = "cooking"
                 res["prepStartedAt"] = time.time()
                 target = res
@@ -1531,11 +1577,21 @@ class DineDynamicHandler(http.server.SimpleHTTPRequestHandler):
     def handle_owner_kitchen_ready(self):
         body = self.read_json()
         res_id = body.get("reservationId")
+        session = self.get_authenticated_session()
+        linked_venue_id = session.get("linkedVenueId") if session else None
+        is_dev = session and session.get("role") == "dev"
+
+        if not is_dev and not linked_venue_id:
+            self.send_json_response({"success": False, "error": "UNAUTHORIZED: Owner login required."}, status=403)
+            return
 
         data = load_data()
         target = None
         for res in data.get("reservations", []):
             if res.get("id") == res_id:
+                if not is_dev and res.get("venueId") != linked_venue_id:
+                    self.send_json_response({"success": False, "error": "FORBIDDEN: This order belongs to another venue."}, status=403)
+                    return
                 res["prepStatus"] = "ready"
                 res["prepCompletedAt"] = time.time()
                 target = res
