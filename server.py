@@ -949,6 +949,7 @@ class DineDynamicHandler(http.server.SimpleHTTPRequestHandler):
             "/api/owner/delete-venue": self.handle_owner_delete_venue,
             "/api/owner/verify-checkin": self.handle_verify_checkin,
             "/api/dev/delete-venue": self.handle_dev_delete_venue,
+            "/api/dev/approve-venue": self.handle_dev_approve_venue,
             "/api/dev/reset-catalog": self.handle_dev_reset_catalog,
             "/api/payment/create-order": self.handle_payment_create_order,
             "/api/payment/verify": self.handle_payment_verify,
@@ -1034,8 +1035,13 @@ class DineDynamicHandler(http.server.SimpleHTTPRequestHandler):
                 continue # Invariant: Do not show venue if no full meal fits budget
 
             item = dict(venue)
-            # Strip ownerSecret from public student endpoint for security
+            if item.get("kycStatus") == "rejected":
+                continue
+            # Strip sensitive owner/KYC/bank fields from public student endpoint
             item.pop("ownerSecret", None)
+            item.pop("kycDetails", None)
+            item.pop("payoutDetails", None)
+            item.pop("termsAccepted", None)
             item["distanceKm"] = dist_km
             item["optimalCombo"] = combo
             
@@ -1122,7 +1128,11 @@ class DineDynamicHandler(http.server.SimpleHTTPRequestHandler):
                 "menuCount": len(v.get("menu", [])),
                 "combosCount": len(v.get("combos", [])),
                 "hasMenuDoc": bool(v.get("menuDocument")),
-                "activeReservations": res_count
+                "activeReservations": res_count,
+                "kycStatus": v.get("kycStatus", "verified"),
+                "tableConfig": v.get("tableConfig", {"totalTables": 8}),
+                "kycDetails": v.get("kycDetails", {}),
+                "payoutDetails": {k: val for k, val in v.get("payoutDetails", {}).items() if k != "accountNumber"}
             })
 
         self.send_json_response({
@@ -1130,6 +1140,30 @@ class DineDynamicHandler(http.server.SimpleHTTPRequestHandler):
             "totalVenues": len(venues_report),
             "venues": venues_report
         })
+
+    def handle_dev_approve_venue(self):
+        body = self.read_json()
+        dev_key = body.get("devKey", "") or self.headers.get("X-Dev-Key", "")
+        venue_id = body.get("venueId", "").strip()
+        status = body.get("status", "verified").strip()
+
+        session = self.get_authenticated_session()
+        is_dev = (session and session.get("role") == "dev") or (dev_key == DEV_ADMIN_KEY)
+        if not is_dev:
+            self.send_json_response({"success": False, "error": "UNAUTHORIZED: Invalid developer master key."}, status=401)
+            return
+        if status not in ("verified", "pending_review", "rejected"):
+            self.send_json_response({"success": False, "error": "INVALID_STATUS"}, status=400)
+            return
+
+        data = load_data()
+        for v in data.get("venues", []):
+            if v.get("id") == venue_id:
+                v["kycStatus"] = status
+                save_data(data)
+                self.send_json_response({"success": True, "venueId": venue_id, "kycStatus": status})
+                return
+        self.send_json_response({"success": False, "error": "VENUE_NOT_FOUND"}, status=404)
 
     def handle_dev_delete_venue(self):
         body = self.read_json()
@@ -1190,15 +1224,18 @@ class DineDynamicHandler(http.server.SimpleHTTPRequestHandler):
             if r.get("status") == "held" and r.get("expiresAt", 0) < now:
                 r["status"] = "expired"
 
+        target_venue = next((v for v in data.get("venues", []) if v.get("id") == venue_id), None)
+        max_tables = int((target_venue or {}).get("tableConfig", {}).get("totalTables", 8))
+
         active_holds = [
             r for r in data.get("reservations", [])
             if r["venueId"] == venue_id and r["status"] in ["held", "confirmed", "paid_confirmed"] and r.get("expiresAt", 0) > now
         ]
 
-        if len(active_holds) >= 8:
+        if len(active_holds) >= max_tables:
             self.send_json_response({
                 "success": False,
-                "error": "ALL_TABLES_HELD: All 8 tables currently occupied or on hold. Please retry in 10 minutes."
+                "error": f"ALL_TABLES_HELD: All {max_tables} tables currently occupied or on hold. Please retry in 10 minutes."
             }, status=409)
             return
 
@@ -1263,16 +1300,61 @@ class DineDynamicHandler(http.server.SimpleHTTPRequestHandler):
 
     def handle_owner_register(self):
         body = self.read_json()
+        session = self.get_authenticated_session()
 
-        name = body.get("name", "New Cafe")
-        address = body.get("address", "")
+        name = body.get("name", "New Cafe").strip()
+        address = body.get("address", "").strip()
         hub_area = body.get("hubArea", "Rajpur Road")
-        website_url = body.get("websiteUrl", "")
+        website_url = body.get("websiteUrl", "").strip()
         min_spend_paise = int(body.get("minSpendPaise", 8000))
         avg_spend_paise = int(body.get("avgSpendPaise", 14000))
         vibe_tags = body.get("vibeTags", ["Student Budget", "Quiet Study"])
         menu_document = body.get("menuDocument", None)
         printed_combos = body.get("printedCombos", [])
+
+        # --- 1. Legal & Food Safety KYC (District / Dineout Standard) ---
+        kyc = body.get("kycDetails") or {}
+        fssai_number = str(kyc.get("fssaiNumber") or body.get("fssaiNumber") or "").strip()
+        pan_number = str(kyc.get("panNumber") or body.get("panNumber") or "").strip().upper()
+        gstin = str(kyc.get("gstin") or body.get("gstin") or "").strip().upper()
+        business_type = str(kyc.get("businessType") or body.get("businessType") or "Sole Proprietorship").strip()
+        owner_email = str(kyc.get("ownerEmail") or body.get("ownerEmail") or "").strip()
+
+        if not re.fullmatch(r"\d{14}", fssai_number):
+            self.send_json_response({"success": False, "error": "INVALID_FSSAI: Please enter a valid 14-digit FSSAI license/registration number."}, status=400)
+            return
+        if not re.fullmatch(r"[A-Z]{5}\d{4}[A-Z]", pan_number):
+            self.send_json_response({"success": False, "error": "INVALID_PAN: Please enter a valid 10-character PAN (e.g. ABCDE1234F)."}, status=400)
+            return
+        if gstin and not re.fullmatch(r"\d{2}[A-Z]{5}\d{4}[A-Z][1-9A-Z]Z[0-9A-Z]", gstin):
+            self.send_json_response({"success": False, "error": "INVALID_GSTIN: GSTIN must be 15 characters (or leave blank if exempt)."}, status=400)
+            return
+
+        # --- 2. Bank / Payout Settlement Details (to receive diner pre-order payouts) ---
+        payout = body.get("payoutDetails") or {}
+        bank_holder = str(payout.get("accountHolder") or body.get("bankAccountHolder") or "").strip()
+        bank_account = str(payout.get("accountNumber") or body.get("bankAccountNumber") or "").strip()
+        ifsc_code = str(payout.get("ifscCode") or body.get("ifscCode") or "").strip().upper()
+        upi_id = str(payout.get("upiId") or body.get("upiId") or "").strip()
+
+        if not bank_holder or not bank_account or not re.fullmatch(r"[A-Z]{4}0[A-Z0-9]{6}", ifsc_code):
+            self.send_json_response({"success": False, "error": "INVALID_BANK_DETAILS: Account holder name, account number, and valid 11-char IFSC code (e.g. HDFC0001234) are required for payouts."}, status=400)
+            return
+
+        # --- 3. Operating Hours & Custom Table Inventory ---
+        open_time = str(body.get("openTime") or "09:00").strip()
+        close_time = str(body.get("closeTime") or "23:00").strip()
+        tbl_in = body.get("tableConfig") or {}
+        two_seaters = max(0, int(tbl_in.get("twoSeaters", 3)))
+        four_seaters = max(0, int(tbl_in.get("fourSeaters", 3)))
+        six_seaters = max(0, int(tbl_in.get("sixSeaters", 2)))
+        total_tables = max(1, two_seaters + four_seaters + six_seaters)
+
+        # --- 4. Mandatory 3-Box Partner Terms & Conditions ---
+        terms = body.get("termsAccepted") or {}
+        if not (terms.get("accuracyKyc") is True and terms.get("payoutCommission") is True and terms.get("platformPolicyRead") is True):
+            self.send_json_response({"success": False, "error": "TERMS_NOT_ACCEPTED: Please read and check all 3 Partner Terms & Conditions boxes before publishing."}, status=400)
+            return
 
         menu = body.get("menu", [
             {"name": "House Special Chai", "pricePaise": 4000, "group": "beverage", "rating": 4.5},
@@ -1293,6 +1375,8 @@ class DineDynamicHandler(http.server.SimpleHTTPRequestHandler):
             "sponsoredBy": "cafe"
         })
 
+        kyc_status = "verified" if (session and session.get("role") == "dev") else "pending_review"
+
         new_venue = {
             "id": venue_id,
             "slug": name.lower().replace(" ", "-"),
@@ -1310,6 +1394,36 @@ class DineDynamicHandler(http.server.SimpleHTTPRequestHandler):
             "billAccuracyScore": 100.0,
             "vibeTags": vibe_tags,
             "coverImage": body.get("coverImage", "https://images.unsplash.com/photo-1554118811-1e0d58224f24?auto=format&fit=crop&w=800&q=80"),
+            "openTime": open_time,
+            "closeTime": close_time,
+            "tableConfig": {
+                "twoSeaters": two_seaters,
+                "fourSeaters": four_seaters,
+                "sixSeaters": six_seaters,
+                "totalTables": total_tables,
+                "totalSeats": two_seaters * 2 + four_seaters * 4 + six_seaters * 6
+            },
+            "kycStatus": kyc_status,
+            "kycDetails": {
+                "fssaiNumber": fssai_number,
+                "panNumber": pan_number,
+                "gstin": gstin,
+                "businessType": business_type,
+                "ownerEmail": owner_email
+            },
+            "payoutDetails": {
+                "accountHolder": bank_holder,
+                "accountNumberMasked": f"XXXX{bank_account[-4:]}" if len(bank_account) >= 4 else "XXXX",
+                "accountNumber": bank_account,
+                "ifscCode": ifsc_code,
+                "upiId": upi_id
+            },
+            "termsAccepted": {
+                "accuracyKyc": True,
+                "payoutCommission": True,
+                "platformPolicyRead": True,
+                "acceptedAt": time.time()
+            },
             "menu": menu,
             "menuDocument": menu_document,
             "combos": combos,
@@ -1318,14 +1432,34 @@ class DineDynamicHandler(http.server.SimpleHTTPRequestHandler):
 
         data = load_data()
         data["venues"].append(new_venue)
+
+        # Auto-link newly registered cafe to the logged-in owner's account & active session
+        if session and session.get("role") == "owner":
+            session_token = None
+            auth_header = self.headers.get("Authorization", "")
+            if auth_header.startswith("Bearer "):
+                session_token = auth_header[7:].strip()
+            elif "session_token=" in self.headers.get("Cookie", ""):
+                m = re.search(r"session_token=([^;]+)", self.headers.get("Cookie", ""))
+                if m:
+                    session_token = m.group(1).strip()
+            if session_token and session_token in data.get("sessions", {}):
+                data["sessions"][session_token]["linkedVenueId"] = venue_id
+            for u in data.get("users", []):
+                if u.get("id") == session.get("userId"):
+                    u["linkedVenueId"] = venue_id
+                    break
+
         save_data(data)
 
         self.send_json_response({
             "success": True,
             "venueId": new_venue["id"],
             "ownerSecret": owner_secret,
+            "kycStatus": kyc_status,
+            "totalTables": total_tables,
             "combosCount": len(combos),
-            "message": f"'{name}' successfully onboarded! It is now live in the student budget feed."
+            "message": f"'{name}' onboarded with {total_tables} tables! KYC status: {kyc_status}."
         })
 
     def handle_get_owner_reservations(self):

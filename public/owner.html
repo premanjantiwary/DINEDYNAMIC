@@ -453,6 +453,141 @@
         </div>
       </div>
 
+      <!-- STEP 4: LEGAL & FOOD SAFETY KYC (DISTRICT / DINEOUT STANDARD) -->
+      <div class="space-y-4 pt-4 border-t" style="border-color: var(--border-subtle);">
+        <div class="flex items-center justify-between flex-wrap gap-2">
+          <h3 class="text-sm font-bold flex items-center gap-2" style="color: var(--text-primary);">
+            <span>🏛️</span> Legal & Food Safety KYC
+          </h3>
+          <span class="text-[11px] text-amber-400 font-semibold">Mandatory for Verification</span>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label class="block text-xs font-medium mb-1" style="color: var(--text-secondary);">14-Digit FSSAI License / Reg No. *</label>
+            <input type="text" id="kycFssai" required maxlength="14" pattern="\d{14}" placeholder="e.g. 12624005000123" class="input-field font-mono text-xs" />
+          </div>
+          <div>
+            <label class="block text-xs font-medium mb-1" style="color: var(--text-secondary);">Business / Owner PAN *</label>
+            <input type="text" id="kycPan" required maxlength="10" placeholder="e.g. ABCDE1234F" class="input-field font-mono uppercase text-xs" />
+          </div>
+          <div>
+            <label class="block text-xs font-medium mb-1" style="color: var(--text-secondary);">GSTIN (Optional if exempt)</label>
+            <input type="text" id="kycGstin" maxlength="15" placeholder="e.g. 05ABCDE1234F1Z5" class="input-field font-mono uppercase text-xs" />
+          </div>
+          <div>
+            <label class="block text-xs font-medium mb-1" style="color: var(--text-secondary);">Business Entity Type *</label>
+            <select id="kycBusinessType" class="input-field text-xs">
+              <option value="Sole Proprietorship">Sole Proprietorship</option>
+              <option value="Partnership">Partnership</option>
+              <option value="Private Limited / LLP">Private Limited / LLP</option>
+            </select>
+          </div>
+          <div class="sm:col-span-2">
+            <label class="block text-xs font-medium mb-1" style="color: var(--text-secondary);">Owner Contact Email (for Payout Statements & Alerts)</label>
+            <input type="email" id="kycOwnerEmail" placeholder="owner@yourcafe.in" class="input-field text-xs" />
+          </div>
+        </div>
+      </div>
+
+      <!-- STEP 5: BANK & PAYOUT SETTLEMENT DETAILS -->
+      <div class="space-y-4 pt-4 border-t" style="border-color: var(--border-subtle);">
+        <div class="flex items-center justify-between flex-wrap gap-2">
+          <h3 class="text-sm font-bold flex items-center gap-2" style="color: var(--text-primary);">
+            <span>🏦</span> Bank & Payout Settlement Details
+          </h3>
+          <span class="text-[11px] text-emerald-400 font-semibold">Receive Diner Payments</span>
+        </div>
+
+        <div class="p-3 rounded-xl text-[11px] border" style="background: var(--card-inner); border-color: var(--border-subtle); color: var(--text-secondary);">
+          💡 <strong>You never pay anything here.</strong> When diners book a table or pre-order food on DineDynamic, we collect their payment and transfer your cafe's earnings directly to this bank account / UPI (minus the ₹20 diner platform fee).
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label class="block text-xs font-medium mb-1" style="color: var(--text-secondary);">Account Holder Name (Match PAN/FSSAI) *</label>
+            <input type="text" id="bankHolder" required placeholder="e.g. First Gear Cafe Pvt Ltd" class="input-field text-xs" />
+          </div>
+          <div>
+            <label class="block text-xs font-medium mb-1" style="color: var(--text-secondary);">Bank Account Number *</label>
+            <input type="text" id="bankAccount" required placeholder="e.g. 50100234567890" class="input-field font-mono text-xs" />
+          </div>
+          <div>
+            <label class="block text-xs font-medium mb-1" style="color: var(--text-secondary);">IFSC Code *</label>
+            <input type="text" id="bankIfsc" required maxlength="11" placeholder="e.g. HDFC0001234" class="input-field font-mono uppercase text-xs" />
+          </div>
+          <div>
+            <label class="block text-xs font-medium mb-1" style="color: var(--text-secondary);">Business UPI ID (Optional Instant Payout)</label>
+            <input type="text" id="bankUpi" placeholder="e.g. firstgearcafe@hdfcbank" class="input-field text-xs" />
+          </div>
+        </div>
+      </div>
+
+      <!-- STEP 6: OPERATING HOURS & CUSTOM TABLE INVENTORY -->
+      <div class="space-y-4 pt-4 border-t" style="border-color: var(--border-subtle);">
+        <div class="flex items-center justify-between flex-wrap gap-2">
+          <h3 class="text-sm font-bold flex items-center gap-2" style="color: var(--text-primary);">
+            <span>🪑</span> Operating Hours & Table Inventory
+          </h3>
+          <span id="totalTablesBadge" class="text-[11px] font-mono font-bold px-2.5 py-1 rounded-full" style="background: var(--card-inner); color: var(--accent-amber);">8 Tables • 30 Seats</span>
+        </div>
+
+        <div class="grid grid-cols-2 sm:grid-cols-5 gap-3">
+          <div>
+            <label class="block text-xs font-medium mb-1" style="color: var(--text-secondary);">Opens At</label>
+            <input type="time" id="openTime" value="09:00" class="input-field text-xs" />
+          </div>
+          <div>
+            <label class="block text-xs font-medium mb-1" style="color: var(--text-secondary);">Closes At</label>
+            <input type="time" id="closeTime" value="23:00" class="input-field text-xs" />
+          </div>
+          <div>
+            <label class="block text-xs font-medium mb-1" style="color: var(--text-secondary);">2-Seater Tables</label>
+            <input type="number" id="tablesTwo" value="3" min="0" max="50" oninput="updateTableSummary()" class="input-field text-xs" />
+          </div>
+          <div>
+            <label class="block text-xs font-medium mb-1" style="color: var(--text-secondary);">4-Seater Tables</label>
+            <input type="number" id="tablesFour" value="3" min="0" max="50" oninput="updateTableSummary()" class="input-field text-xs" />
+          </div>
+          <div>
+            <label class="block text-xs font-medium mb-1" style="color: var(--text-secondary);">6-Seater Tables</label>
+            <input type="number" id="tablesSix" value="2" min="0" max="50" oninput="updateTableSummary()" class="input-field text-xs" />
+          </div>
+        </div>
+      </div>
+
+      <!-- STEP 7: PARTNER TERMS & CONDITIONS (1-MINUTE READ + 3 CHECKBOXES) -->
+      <div class="space-y-4 pt-4 border-t" style="border-color: var(--border-subtle);">
+        <div class="flex items-center justify-between flex-wrap gap-2">
+          <h3 class="text-sm font-bold flex items-center gap-2" style="color: var(--text-primary);">
+            <span>📜</span> Partner Terms & Conditions
+          </h3>
+          <span class="text-[11px] font-semibold px-2.5 py-0.5 rounded-full" style="background: var(--card-inner); color: var(--text-secondary);">⏱️ 1-Minute Read</span>
+        </div>
+
+        <div class="rounded-2xl p-4 border max-h-44 overflow-y-auto space-y-2 text-[11px] leading-relaxed" style="background: var(--card-inner); border-color: var(--border-subtle); color: var(--text-secondary);">
+          <p><strong style="color: var(--text-primary);">1. Eligibility & Legal Compliance:</strong> By onboarding onto DineDynamic, you certify that your establishment holds a valid 14-digit FSSAI license/registration, accurate PAN, and GSTIN (where applicable), and that all menu prices match your dine-in rates.</p>
+          <p><strong style="color: var(--text-primary);">2. Payouts, Platform Fee & Discounts:</strong> DineDynamic collects pre-order deposits and digital bill payments from diners and settles your net share to your registered bank account/UPI on a T+1/T+2 cycle. A flat ₹20 platform convenience fee is charged to the diner; any cafe-funded discount selected above applies only to completed bills.</p>
+          <p><strong style="color: var(--text-primary);">3. Table Holds, No-Shows & Kitchen Prep SLA:</strong> Table holds last 15 minutes with a 4-digit check-in OTP. When a diner taps "I'm on my way" for a pre-paid order, you agree to tap "Start Cooking" promptly so food is freshly plated upon arrival. DineDynamic reserves the right to pause or delist venues with repeated unfulfilled holds or invalid KYC.</p>
+          <p><strong style="color: var(--text-primary);">4. Data Privacy & Venue Isolation:</strong> Your table history, guest OTPs, and order logs are strictly scoped to your authenticated Owner account and are never shared with competing cafes.</p>
+        </div>
+
+        <div class="space-y-2.5">
+          <label class="flex items-start gap-2.5 cursor-pointer text-xs" style="color: var(--text-secondary);">
+            <input type="checkbox" id="tcAccuracyKyc" required class="mt-0.5 accent-amber-500 w-4 h-4 shrink-0" />
+            <span><strong>1. Legal & KYC Accuracy:</strong> I confirm my FSSAI, PAN, GSTIN (if applicable), and bank/UPI details are genuine and belong to this cafe.</span>
+          </label>
+          <label class="flex items-start gap-2.5 cursor-pointer text-xs" style="color: var(--text-secondary);">
+            <input type="checkbox" id="tcPayoutCommission" required class="mt-0.5 accent-amber-500 w-4 h-4 shrink-0" />
+            <span><strong>2. Settlements & Discounts:</strong> I agree that diner pre-orders & deposits are settled to my bank/UPI after deducting the ₹20 diner platform fee, and cafe-funded discounts apply on completed bills.</span>
+          </label>
+          <label class="flex items-start gap-2.5 cursor-pointer text-xs" style="color: var(--text-secondary);">
+            <input type="checkbox" id="tcPlatformPolicyRead" required class="mt-0.5 accent-amber-500 w-4 h-4 shrink-0" />
+            <span><strong>3. 1-Minute Read Acknowledgement:</strong> I have taken 1 minute to read and agree to the DineDynamic Partner Terms & Conditions, Table Hold rules, and Kitchen Prep SLA.</span>
+          </label>
+        </div>
+      </div>
+
       <!-- SUBMIT BUTTON -->
       <div class="pt-4 border-t" style="border-color: var(--border-subtle);">
         <button type="submit" id="submitBtn" class="w-full py-3.5 rounded-2xl font-extrabold text-xs tracking-wider uppercase transition shadow-lg flex items-center justify-center gap-2 cursor-pointer" style="background-color: var(--btn-primary-bg); color: var(--btn-primary-text);">
@@ -841,8 +976,26 @@
     }
 
     // FORM SUBMISSION & OWNER SECRET ISSUANCE
+    function updateTableSummary() {
+      const t2 = parseInt(document.getElementById('tablesTwo')?.value || '0', 10) || 0;
+      const t4 = parseInt(document.getElementById('tablesFour')?.value || '0', 10) || 0;
+      const t6 = parseInt(document.getElementById('tablesSix')?.value || '0', 10) || 0;
+      const totalTables = Math.max(1, t2 + t4 + t6);
+      const totalSeats = t2 * 2 + t4 * 4 + t6 * 6;
+      const badge = document.getElementById('totalTablesBadge');
+      if (badge) badge.innerText = `${totalTables} Tables • ${totalSeats} Seats`;
+    }
+
     async function handleRegister(e) {
       e.preventDefault();
+      const tc1 = document.getElementById('tcAccuracyKyc').checked;
+      const tc2 = document.getElementById('tcPayoutCommission').checked;
+      const tc3 = document.getElementById('tcPlatformPolicyRead').checked;
+      if (!tc1 || !tc2 || !tc3) {
+        alert('Please read the Partner Terms & Conditions and check all 3 agreement boxes before publishing.');
+        return;
+      }
+
       const btn = document.getElementById('submitBtn');
       btn.innerText = 'Publishing to Network...';
       btn.disabled = true;
@@ -884,6 +1037,31 @@
           discountPercent: parseInt(document.getElementById('promoDiscountPercent').value, 10),
           minSpendPaise: parseInt(document.getElementById('promoMinSpend').value, 10) * 100,
           sponsoredBy: 'cafe'
+        },
+        openTime: document.getElementById('openTime').value,
+        closeTime: document.getElementById('closeTime').value,
+        tableConfig: {
+          twoSeaters: parseInt(document.getElementById('tablesTwo').value || '0', 10),
+          fourSeaters: parseInt(document.getElementById('tablesFour').value || '0', 10),
+          sixSeaters: parseInt(document.getElementById('tablesSix').value || '0', 10)
+        },
+        kycDetails: {
+          fssaiNumber: document.getElementById('kycFssai').value.trim(),
+          panNumber: document.getElementById('kycPan').value.trim().toUpperCase(),
+          gstin: document.getElementById('kycGstin').value.trim().toUpperCase(),
+          businessType: document.getElementById('kycBusinessType').value,
+          ownerEmail: document.getElementById('kycOwnerEmail').value.trim()
+        },
+        payoutDetails: {
+          accountHolder: document.getElementById('bankHolder').value.trim(),
+          accountNumber: document.getElementById('bankAccount').value.trim(),
+          ifscCode: document.getElementById('bankIfsc').value.trim().toUpperCase(),
+          upiId: document.getElementById('bankUpi').value.trim()
+        },
+        termsAccepted: {
+          accuracyKyc: tc1,
+          payoutCommission: tc2,
+          platformPolicyRead: tc3
         }
       };
 
@@ -891,6 +1069,7 @@
         const res = await fetch('/api/owner/register', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
+          credentials: 'include',
           body: JSON.stringify(payload)
         });
         const data = await res.json();
