@@ -25,6 +25,10 @@ def base_payload():
         "phone": "+91 98765 43210",
         "openTime": "08:30",
         "closeTime": "23:30",
+        "menu": [
+            {"name": "Tandoori Paneer Platter", "pricePaise": 22000, "group": "main", "rating": 4.8},
+            {"name": "Fresh Lime Soda", "pricePaise": 6000, "group": "beverage", "rating": 4.7}
+        ],
         "tableConfig": {"twoSeaters": 1, "fourSeaters": 1, "sixSeaters": 0},
         "kycDetails": {
             "fssaiNumber": "12624005000123",

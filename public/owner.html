@@ -745,18 +745,10 @@
 
     // STATE: EXTRACTED DISHES, COMBOS & UPLOADED MENU DOC
     let menuItems = [
-      { name: "Mountain Stuffed Aloo Paratha", price: 85, group: "main" },
-      { name: "Special Veg Club Grilled Sandwich", price: 95, group: "main" },
-      { name: "Kulhad Masala Adrak Chai", price: 35, group: "beverage" },
-      { name: "Artisan Cold Brew Coffee", price: 80, group: "beverage" }
+      { name: "", price: "", group: "main" },
+      { name: "", price: "", group: "beverage" }
     ];
-    let printedCombos = [
-      {
-        name: "Cafe All-Day Student Thali Combo",
-        items: ["2 Stuffed Parathas", "Fresh Curd", "Pickle", "Kulhad Chai"],
-        price: 120
-      }
-    ];
+    let printedCombos = [];
     let uploadedMenuDoc = null;
 
     function renderDishes() {
@@ -764,8 +756,8 @@
       container.innerHTML = menuItems.map((item, idx) => `
         <div class="grid grid-cols-12 gap-2 items-center">
           <div class="col-span-5">
-            <input type="text" value="${item.name}" placeholder="Dish Name" 
-              onchange="updateDish(${idx}, 'name', this.value)" class="input-field text-xs py-2" required />
+            <input type="text" value="${item.name}" placeholder="Dish name (e.g. Paneer Tikka)" 
+              oninput="updateDish(${idx}, 'name', this.value)" class="input-field text-xs py-2" required />
           </div>
           <div class="col-span-3">
             <select onchange="updateDish(${idx}, 'group', this.value)" class="input-field text-xs py-2">
@@ -776,11 +768,11 @@
             </select>
           </div>
           <div class="col-span-3">
-            <input type="number" value="${item.price}" placeholder="₹ Price" 
-              onchange="updateDish(${idx}, 'price', parseInt(this.value) || 0)" class="input-field text-xs py-2" required />
+            <input type="number" min="1" value="${item.price}" placeholder="₹ Price" 
+              oninput="updateDish(${idx}, 'price', parseInt(this.value) || '')" class="input-field text-xs py-2" required />
           </div>
           <div class="col-span-1 text-center">
-            ${menuItems.length > 2 ? `
+            ${menuItems.length > 1 ? `
               <button type="button" onclick="removeDish(${idx})" class="text-rose-400 hover:text-rose-300 text-sm font-bold cursor-pointer" title="Delete">✕</button>
             ` : `<span class="text-neutral-500 text-xs">•</span>`}
           </div>
@@ -796,12 +788,12 @@
     }
 
     function addNewDishRow() {
-      menuItems.push({ name: "Crispy Peri Peri Fries", price: 70, group: "snack" });
+      menuItems.push({ name: "", price: "", group: "main" });
       renderDishes();
     }
 
     function removeDish(index) {
-      if (menuItems.length <= 2) return;
+      if (menuItems.length <= 1) return;
       menuItems.splice(index, 1);
       renderDishes();
     }
@@ -809,10 +801,11 @@
     // CALCULATE COMBOS (2, 3, 4 ITEMS SCALED TO BUDGET + PRINTED AT LAST)
     function renderCombos() {
       const container = document.getElementById('combosListContainer');
-      const mains = menuItems.filter(i => i.group === 'main');
-      const bevs = menuItems.filter(i => i.group === 'beverage');
-      const snacks = menuItems.filter(i => i.group === 'snack');
-      const desserts = menuItems.filter(i => i.group === 'dessert');
+      const validItems = menuItems.filter(i => i.name && i.name.trim() && Number(i.price) > 0);
+      const mains = validItems.filter(i => i.group === 'main');
+      const bevs = validItems.filter(i => i.group === 'beverage');
+      const snacks = validItems.filter(i => i.group === 'snack');
+      const desserts = validItems.filter(i => i.group === 'dessert');
 
       const generatedCombos = [];
 
@@ -862,6 +855,11 @@
         ...generatedCombos.map(c => ({ ...c, isPrePrinted: false })),
         ...printedCombos.map(p => ({ ...p, isPrePrinted: true, badge: "🏷️ Cafe House Combo (Printed on Menu)" }))
       ];
+
+      if (allDisplayCombos.length === 0) {
+        container.innerHTML = `<div class="p-4 rounded-xl text-center text-xs border" style="background: var(--input-bg); border-color: var(--border-subtle); color: var(--text-muted);">Add at least 1 Main Dish and 1 Beverage above to preview auto-calculated combos for your cafe.</div>`;
+        return;
+      }
 
       container.innerHTML = allDisplayCombos.map((c, i) => `
         <div class="p-3 rounded-xl flex items-center justify-between border" style="background: ${c.isPrePrinted ? 'rgba(245, 158, 11, 0.08)' : 'var(--input-bg)'}; border-color: ${c.isPrePrinted ? 'rgba(245, 158, 11, 0.3)' : 'var(--border-subtle)'};">
@@ -944,17 +942,19 @@
             `Scanned "${file.name}": Loaded ${data.dishes.length} dishes + generated combos with printed combos appended at the end!`;
 
           // Populate extracted dishes
-          menuItems = data.dishes.map(d => ({
-            name: d.name,
-            price: Math.round(d.pricePaise / 100),
-            group: d.group
-          }));
+          if (data.dishes && data.dishes.length > 0) {
+            menuItems = data.dishes.map(d => ({
+              name: d.name,
+              price: Math.round(d.pricePaise / 100),
+              group: d.group
+            }));
+          }
 
-          // Populate printed combos
+          // Populate printed combos only if found in uploaded document
           printedCombos = (data.printedCombos || []).map(p => ({
             name: p.title || p.name,
             items: p.items,
-            price: Math.round(p.totalCostPaise / 100)
+            price: Math.round((p.totalCostPaise || p.pricePaise || 0) / 100)
           }));
 
           renderDishes();
@@ -1005,12 +1005,21 @@
         checkedVibes.push(cb.value);
       });
 
-      const formattedMenu = menuItems.map(item => ({
-        name: item.name.trim(),
-        pricePaise: item.price * 100,
-        group: item.group,
-        rating: 4.8
-      }));
+      const formattedMenu = menuItems
+        .filter(item => item.name && item.name.trim() && Number(item.price) > 0)
+        .map(item => ({
+          name: item.name.trim(),
+          pricePaise: Number(item.price) * 100,
+          group: item.group,
+          rating: 4.8
+        }));
+
+      if (formattedMenu.length === 0) {
+        alert('Please add at least 1 dish with a name and price before publishing.');
+        btn.innerText = '🚀 Publish Restaurant & Go Live Now';
+        btn.disabled = false;
+        return;
+      }
 
       const formattedPrinted = printedCombos.map(p => ({
         name: p.name,

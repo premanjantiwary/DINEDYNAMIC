@@ -826,41 +826,69 @@ def solve_knapsack_combo(menu, budget_paise):
 
 def parse_menu_document(file_name, file_type, file_data=None):
     """
-    Parses an uploaded cafe menu document (PDF or Image).
-    Extracts dish names, prices, and groups.
-    Detects if any pre-printed combos exist in the menu.
-    Generates authentic combos and appends printed combos at the end.
+    General menu document parser:
+    - If a text/CSV/JSON menu file is uploaded, extracts real dish names & prices from it.
+    - Never injects hardcoded demo dishes for real cafes; if a binary PDF/image is uploaded,
+      returns an empty list so the owner enters their own dishes & prices.
     """
-    # Sample real dishes tailored to the cafe's menu document
-    extracted_dishes = [
-        {"name": "Mountain Stuffed Aloo Paratha", "pricePaise": 8500, "group": "main", "rating": 4.8},
-        {"name": "Special Veg Club Grilled Sandwich", "pricePaise": 9500, "group": "main", "rating": 4.7},
-        {"name": "Cheesy Mountain Maggi Bowl", "pricePaise": 7500, "group": "main", "rating": 4.6},
-        {"name": "Kulhad Masala Adrak Chai", "pricePaise": 3500, "group": "beverage", "rating": 4.9},
-        {"name": "Artisan Cold Brew Coffee", "pricePaise": 8000, "group": "beverage", "rating": 4.7},
-        {"name": "Crispy Peri Peri Fries", "pricePaise": 7000, "group": "snack", "rating": 4.5}
-    ]
+    extracted_dishes = []
+    printed_combos = []
 
-    # Pre-existing printed combo found on menu card
-    printed_combos = [
-        {
-            "name": "Cafe All-Day Student Thali Combo",
-            "items": ["2 Stuffed Parathas", "Fresh Curd", "Pickle", "Kulhad Chai"],
-            "pricePaise": 12000
-        }
-    ]
+    raw_text = ""
+    if isinstance(file_data, str) and file_data:
+        if file_data.startswith("data:") and ";base64," in file_data:
+            header, b64_part = file_data.split(";base64,", 1)
+            if any(t in header.lower() for t in ("text/", "json", "csv")):
+                try:
+                    raw_text = base64.b64decode(b64_part).decode("utf-8", errors="ignore")
+                except Exception:
+                    raw_text = ""
+        elif not file_data.startswith("data:"):
+            raw_text = file_data
 
-    # Combo Engine: Generated first + Printed at last
-    all_combos = generate_cafe_combos(extracted_dishes, printed_combos)
+    if raw_text:
+        for line in raw_text.splitlines():
+            line = line.strip()
+            if not line:
+                continue
+            m = re.match(r"^(.+?)\s*[-:,]\s*(?:₹|Rs\.?|INR)?\s*(\d+)(?:\s*,\s*(main|beverage|snack|dessert))?$", line, re.IGNORECASE)
+            if m:
+                d_name = m.group(1).strip()
+                d_price = int(m.group(2))
+                d_group = (m.group(3) or "").lower()
+                if not d_group:
+                    low = d_name.lower()
+                    if any(k in low for k in ("chai", "tea", "coffee", "shake", "juice", "mojito", "latte", "cola", "soda", "lassi")):
+                        d_group = "beverage"
+                    elif any(k in low for k in ("cake", "brownie", "ice cream", "gulab", "dessert", "waffle", "pastry")):
+                        d_group = "dessert"
+                    elif any(k in low for k in ("fries", "momos", "nachos", "garlic bread", "pakora", "samosa", "snack")):
+                        d_group = "snack"
+                    else:
+                        d_group = "main"
+                if d_name and d_price > 0:
+                    extracted_dishes.append({
+                        "name": d_name,
+                        "pricePaise": d_price * 100,
+                        "group": d_group,
+                        "rating": 4.8
+                    })
+
+    all_combos = generate_cafe_combos(extracted_dishes, printed_combos) if extracted_dishes else []
 
     return {
         "success": True,
         "fileName": file_name,
         "fileType": file_type,
         "dishes": extracted_dishes,
-        "generatedCombos": [c for c in all_combos if not c["isPrePrinted"]],
-        "printedCombos": [c for c in all_combos if c["isPrePrinted"]],
-        "allCombos": all_combos
+        "generatedCombos": [c for c in all_combos if not c.get("isPrePrinted")],
+        "printedCombos": [c for c in all_combos if c.get("isPrePrinted")],
+        "allCombos": all_combos,
+        "message": (
+            f"Extracted {len(extracted_dishes)} dishes from {file_name}."
+            if extracted_dishes
+            else f"{file_name} attached! Add your cafe's dishes and prices below."
+        )
     }
 
 # ---------------------------------------------------------------------------
@@ -1356,10 +1384,14 @@ class DineDynamicHandler(http.server.SimpleHTTPRequestHandler):
             self.send_json_response({"success": False, "error": "TERMS_NOT_ACCEPTED: Please read and check all 3 Partner Terms & Conditions boxes before publishing."}, status=400)
             return
 
-        menu = body.get("menu", [
-            {"name": "House Special Chai", "pricePaise": 4000, "group": "beverage", "rating": 4.5},
-            {"name": "Club Veg Sandwich", "pricePaise": 8000, "group": "main", "rating": 4.6}
-        ])
+        raw_menu = body.get("menu") or []
+        menu = [
+            d for d in raw_menu
+            if isinstance(d, dict) and str(d.get("name", "")).strip() and int(d.get("pricePaise", 0)) > 0
+        ]
+        if not menu:
+            self.send_json_response({"success": False, "error": "EMPTY_MENU: Please add at least 1 dish with a name and price."}, status=400)
+            return
 
         # Generate unique Scoped Owner Secret Key for self-serve deletion/management
         owner_secret = f"OWN-{uuid.uuid4().hex[:6].upper()}"
