@@ -1495,12 +1495,14 @@
             <div class="grid grid-cols-2 gap-2.5">
               <div>
                 <label class="block text-[11px] font-semibold mb-1" style="color: var(--text-muted);">Arrival Time Slot</label>
-                <select id="liveBookSlot" class="input-field text-xs cursor-pointer">
-                  <option value="Immediate (Next 15 Mins)">⚡ Immediate (Next 15 Mins)</option>
-                  <option value="In 30 Minutes">🕒 In 30 Minutes</option>
-                  <option value="In 1 Hour">🕒 In 1 Hour</option>
-                  <option value="Tonight (8:00 PM)">🌙 Tonight (8:00 PM)</option>
+                <select id="liveBookSlot" onchange="toggleScheduledPicker()" class="input-field text-xs cursor-pointer">
+                  <option value="Immediate (Next 15 Mins)">⚡ Now (15-Min Hold)</option>
+                  <option value="scheduled">📅 Schedule Specific Date & Time</option>
                 </select>
+                <div id="scheduledPickerRow" class="hidden grid grid-cols-2 gap-1.5 mt-1.5">
+                  <input type="date" id="liveBookDate" class="input-field text-[11px] py-1.5" />
+                  <input type="time" id="liveBookTime" value="20:00" class="input-field text-[11px] py-1.5" />
+                </div>
               </div>
 
               <div>
@@ -1535,6 +1537,21 @@
       `;
     }
 
+    function toggleScheduledPicker() {
+      const sel = document.getElementById('liveBookSlot');
+      const row = document.getElementById('scheduledPickerRow');
+      if (!sel || !row) return;
+      if (sel.value === 'scheduled') {
+        row.classList.remove('hidden');
+        const dateEl = document.getElementById('liveBookDate');
+        if (dateEl && !dateEl.value) {
+          dateEl.value = new Date().toISOString().split('T')[0];
+        }
+      } else {
+        row.classList.add('hidden');
+      }
+    }
+
     function closeBookingModal() {
       document.getElementById('bookingModal').classList.add('hidden');
       if (liveHoldTimerInterval) clearInterval(liveHoldTimerInterval);
@@ -1565,6 +1582,10 @@
       btn.disabled = true;
       btn.innerHTML = `<span class="animate-spin">⏳</span> <span>Locking Table with Cafe Floor...</span>`;
 
+      const isScheduled = timeSlot === 'scheduled';
+      const scheduledDate = document.getElementById('liveBookDate')?.value || '';
+      const scheduledTime = document.getElementById('liveBookTime')?.value || '';
+
       try {
         const res = await fetch('/api/reserve', {
           method: 'POST',
@@ -1574,6 +1595,9 @@
             guestName: guestName,
             phone: phone,
             timeSlot: timeSlot,
+            slotMode: isScheduled ? 'scheduled' : 'now',
+            scheduledDate: scheduledDate,
+            scheduledTime: scheduledTime,
             seatingPref: seatingPref,
             partySize: currentPartySize,
             partyType: currentPartyLabel

@@ -31,6 +31,8 @@ import secrets
 import smtplib
 from email.mime.text import MIMEText
 from email.mime.multipart import MIMEMultipart
+import db
+import ml_engine
 
 def load_env_file():
     """Load key=value pairs from .env file into os.environ without external dependencies."""
@@ -475,26 +477,17 @@ INITIAL_VENUES = [
 ]
 
 def load_data():
-    if os.path.exists(DATA_FILE):
-        try:
-            with open(DATA_FILE, "r", encoding="utf-8") as f:
-                data = json.load(f)
-                data.setdefault("venues", INITIAL_VENUES)
-                data.setdefault("reservations", [])
-                data.setdefault("payments", [])
-                data.setdefault("users", [])
-                data.setdefault("sessions", {})
-                data.setdefault("otps", {})
-                return data
-        except Exception:
-            pass
-    store = {"venues": INITIAL_VENUES, "reservations": [], "payments": [], "users": [], "sessions": {}, "otps": {}}
-    save_data(store)
-    return store
+    data = db.load_data(initial_venues=INITIAL_VENUES)
+    data.setdefault("venues", INITIAL_VENUES)
+    data.setdefault("reservations", [])
+    data.setdefault("payments", [])
+    data.setdefault("users", [])
+    data.setdefault("sessions", {})
+    data.setdefault("otps", {})
+    return data
 
 def save_data(data):
-    with open(DATA_FILE, "w", encoding="utf-8") as f:
-        json.dump(data, f, indent=2, ensure_ascii=False)
+    db.save_data(data)
 
 # ---------------------------------------------------------------------------
 # ALGORITHMIC CORE
@@ -862,128 +855,14 @@ def get_effective_discount(venue, now_dt=None):
     }
 
 
-def scan_menu_with_gemini_vision(file_name, file_data):
-    """
-    Calls Gemini Vision API if GEMINI_API_KEY is configured and file_data is a base64 image/PDF.
-    Returns (dishes_list, printed_combos_list) or (None, None) if unavailable.
-    """
-    api_key = os.environ.get("GEMINI_API_KEY", "").strip()
-    if not api_key or not isinstance(file_data, str) or not file_data.startswith("data:") or ";base64," not in file_data:
-        return None, None
-
-    header, b64_part = file_data.split(";base64,", 1)
-    mime_type = header[5:].split(";")[0].strip()
-    if not (mime_type.startswith("image/") or mime_type == "application/pdf"):
-        return None, None
-
-    prompt = (
-        "Extract every dish and price from this restaurant/cafe menu. "
-        "Return ONLY valid JSON with this exact shape: "
-        '{"dishes":[{"name":"string","priceRupees":120,"group":"main|beverage|snack|dessert"}],'
-        '"printedCombos":[{"name":"string","items":["string"],"priceRupees":199}]}. '
-        "No markdown fences, no commentary."
-    )
-    payload = {
-        "contents": [{
-            "parts": [
-                {"text": prompt},
-                {"inline_data": {"mime_type": mime_type, "data": b64_part}}
-            ]
-        }],
-        "generationConfig": {"temperature": 0.1}
-    }
-    url = f"https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key={api_key}"
-    req = urllib.request.Request(
-        url,
-        data=json.dumps(payload).encode("utf-8"),
-        headers={"Content-Type": "application/json"},
-        method="POST"
-    )
-    try:
-        with urllib.request.urlopen(req, timeout=20) as resp:
-            res_json = json.loads(resp.read().decode("utf-8"))
-        text_out = res_json["candidates"][0]["content"]["parts"][0]["text"].strip()
-        text_out = re.sub(r"^```(?:json)?\s*|\s*```$", "", text_out, flags=re.IGNORECASE).strip()
-        parsed = json.loads(text_out)
-        dishes = []
-        for d in parsed.get("dishes", []):
-            name = str(d.get("name", "")).strip()
-            price_rs = int(float(d.get("priceRupees", 0)))
-            grp = str(d.get("group", "main")).lower()
-            if grp not in ("main", "beverage", "snack", "dessert"):
-                grp = "main"
-            if name and price_rs > 0:
-                dishes.append({"name": name, "pricePaise": price_rs * 100, "group": grp, "rating": 4.8})
-        combos = []
-        for c in parsed.get("printedCombos", []):
-            cname = str(c.get("name", "")).strip()
-            cprice = int(float(c.get("priceRupees", 0)))
-            citems = [str(x).strip() for x in c.get("items", []) if str(x).strip()]
-            if cname and cprice > 0 and citems:
-                combos.append({"name": cname, "items": citems, "pricePaise": cprice * 100})
-        return dishes, combos
-    except Exception as e:
-        print(f"[Gemini Vision Menu Scan] fallback: {e}")
-        return None, None
-
-
 def parse_menu_document(file_name, file_type, file_data=None):
     """
-    General menu document parser:
-    1. Uses Gemini Vision API (if GEMINI_API_KEY is set) for menu photos/PDFs.
-    2. Parses text/CSV menus directly if uploaded.
-    3. Never injects hardcoded demo dishes; returns empty list if manual entry is needed.
+    100% Self-Hosted DineDynamic Personal ML Menu Scanner:
+    Uses local RapidOCR + PyMuPDF + trained TF-IDF Dish Classifier (ml_engine.py).
+    Zero external AI API calls.
     """
-    scanner_mode = "manual"
-    extracted_dishes = []
-    printed_combos = []
-
-    ai_dishes, ai_combos = scan_menu_with_gemini_vision(file_name, file_data)
-    if ai_dishes:
-        extracted_dishes = ai_dishes
-        printed_combos = ai_combos or []
-        scanner_mode = "gemini_vision"
-
-    raw_text = ""
-    if isinstance(file_data, str) and file_data:
-        if file_data.startswith("data:") and ";base64," in file_data:
-            header, b64_part = file_data.split(";base64,", 1)
-            if any(t in header.lower() for t in ("text/", "json", "csv")):
-                try:
-                    raw_text = base64.b64decode(b64_part).decode("utf-8", errors="ignore")
-                except Exception:
-                    raw_text = ""
-        elif not file_data.startswith("data:"):
-            raw_text = file_data
-
-    if raw_text:
-        for line in raw_text.splitlines():
-            line = line.strip()
-            if not line:
-                continue
-            m = re.match(r"^(.+?)\s*[-:,]\s*(?:₹|Rs\.?|INR)?\s*(\d+)(?:\s*,\s*(main|beverage|snack|dessert))?$", line, re.IGNORECASE)
-            if m:
-                d_name = m.group(1).strip()
-                d_price = int(m.group(2))
-                d_group = (m.group(3) or "").lower()
-                if not d_group:
-                    low = d_name.lower()
-                    if any(k in low for k in ("chai", "tea", "coffee", "shake", "juice", "mojito", "latte", "cola", "soda", "lassi")):
-                        d_group = "beverage"
-                    elif any(k in low for k in ("cake", "brownie", "ice cream", "gulab", "dessert", "waffle", "pastry")):
-                        d_group = "dessert"
-                    elif any(k in low for k in ("fries", "momos", "nachos", "garlic bread", "pakora", "samosa", "snack")):
-                        d_group = "snack"
-                    else:
-                        d_group = "main"
-                if d_name and d_price > 0:
-                    extracted_dishes.append({
-                        "name": d_name,
-                        "pricePaise": d_price * 100,
-                        "group": d_group,
-                        "rating": 4.8
-                    })
-
+    extracted_dishes, printed_combos = ml_engine.scan_menu_local(file_name, file_type, file_data)
+    _, ml_meta = ml_engine.get_dish_model()
     all_combos = generate_cafe_combos(extracted_dishes, printed_combos) if extracted_dishes else []
 
     return {
@@ -994,15 +873,12 @@ def parse_menu_document(file_name, file_type, file_data=None):
         "generatedCombos": [c for c in all_combos if not c.get("isPrePrinted")],
         "printedCombos": [c for c in all_combos if c.get("isPrePrinted")],
         "allCombos": all_combos,
-        "scannerMode": scanner_mode,
+        "scannerMode": "dinedynamic_personal_ml",
+        "mlAccuracy": ml_meta.get("accuracy"),
         "message": (
-            f"AI Vision scanned {len(extracted_dishes)} dishes from {file_name}!"
-            if scanner_mode == "gemini_vision"
-            else (
-                f"Extracted {len(extracted_dishes)} dishes from {file_name}."
-                if extracted_dishes
-                else f"{file_name} attached! Add your cafe's dishes and prices below."
-            )
+            f"DineDynamic Personal ML scanned {len(extracted_dishes)} dishes from {file_name}!"
+            if extracted_dishes
+            else f"{file_name} attached! Add your cafe's dishes and prices below."
         )
     }
 
@@ -1067,7 +943,9 @@ class DineDynamicHandler(http.server.SimpleHTTPRequestHandler):
             "/api/venues": lambda: self.handle_get_venues(parsed),
             "/api/locations": self.handle_get_locations,
             "/api/owner/reservations": self.handle_get_owner_reservations,
+            "/api/owner/earnings": self.handle_get_owner_earnings,
             "/api/dev/venues": lambda: self.handle_get_dev_venues(parsed),
+            "/api/dev/ml-status": lambda: self.handle_dev_ml_status(parsed),
             "/api/reservation/status": lambda: self.handle_get_reservation_status(parsed),
             "/api/split/status": lambda: self.handle_get_split_status(parsed),
             "/api/auth/me": self.handle_auth_me,
@@ -1093,6 +971,7 @@ class DineDynamicHandler(http.server.SimpleHTTPRequestHandler):
             "/api/owner/verify-checkin": self.handle_verify_checkin,
             "/api/dev/delete-venue": self.handle_dev_delete_venue,
             "/api/dev/approve-venue": self.handle_dev_approve_venue,
+            "/api/dev/ml-retrain": self.handle_dev_ml_retrain,
             "/api/dev/reset-catalog": self.handle_dev_reset_catalog,
             "/api/payment/create-order": self.handle_payment_create_order,
             "/api/payment/verify": self.handle_payment_verify,
@@ -1194,8 +1073,12 @@ class DineDynamicHandler(http.server.SimpleHTTPRequestHandler):
                 r for r in data.get("reservations", [])
                 if r.get("venueId") == item["id"]
                 and (
-                    r.get("status") in ("confirmed", "paid_confirmed", "seated")
-                    or (r.get("status") == "held" and r.get("expiresAt", 0) > now_ts)
+                    r.get("status") == "seated"
+                    or (
+                        r.get("status") in ("held", "confirmed", "paid_confirmed")
+                        and r.get("expiresAt", 0) > now_ts
+                        and r.get("scheduledAt", now_ts) <= now_ts + 2700
+                    )
                 )
             ])
             free_tables = max(0, total_tables - occupied_tables)
@@ -1238,6 +1121,89 @@ class DineDynamicHandler(http.server.SimpleHTTPRequestHandler):
 
         result = parse_menu_document(file_name, file_type, file_data)
         self.send_json_response(result)
+
+    def handle_dev_ml_status(self, parsed):
+        params = urllib.parse.parse_qs(parsed.query)
+        dev_key = params.get("devKey", [""])[0] or self.headers.get("X-Dev-Key", "")
+        session = self.get_authenticated_session()
+        is_dev = (session and session.get("role") == "dev") or (dev_key == DEV_ADMIN_KEY)
+        if not is_dev:
+            self.send_json_response({"success": False, "error": "UNAUTHORIZED"}, status=401)
+            return
+        _, meta = ml_engine.get_dish_model()
+        self.send_json_response({"success": True, "engine": "DineDynamic Personal ML (RapidOCR + TF-IDF)", "meta": meta})
+
+    def handle_dev_ml_retrain(self):
+        body = self.read_json()
+        dev_key = body.get("devKey", "") or self.headers.get("X-Dev-Key", "")
+        session = self.get_authenticated_session()
+        is_dev = (session and session.get("role") == "dev") or (dev_key == DEV_ADMIN_KEY)
+        if not is_dev:
+            self.send_json_response({"success": False, "error": "UNAUTHORIZED"}, status=401)
+            return
+        meta = ml_engine.train_and_save_model()
+        self.send_json_response({"success": True, "message": "Personal ML model retrained!", "meta": meta})
+
+    def handle_get_owner_earnings(self):
+        session = self.get_authenticated_session()
+        is_dev = session and session.get("role") == "dev"
+        linked_venue_id = session.get("linkedVenueId") if session else None
+
+        if not is_dev and not linked_venue_id:
+            self.send_json_response({"success": False, "error": "UNAUTHORIZED: Owner login required."}, status=403)
+            return
+
+        data = load_data()
+        venues = data.get("venues", [])
+        target_venue = next((v for v in venues if v.get("id") == linked_venue_id), None)
+
+        reservations = data.get("reservations", [])
+        payments = data.get("payments", [])
+        if not is_dev:
+            reservations = [r for r in reservations if r.get("venueId") == linked_venue_id]
+            payments = [p for p in payments if p.get("venueId") == linked_venue_id]
+
+        gross_food_paise = 0
+        discount_funded_paise = 0
+        platform_fee_paise = 0
+        forfeited_noshow_paise = 0
+        paid_orders_count = 0
+
+        for p in payments:
+            if p.get("status") in ("paid", "captured", "settled"):
+                gross_food_paise += int(p.get("billPaise") or p.get("itemSubtotalPaise") or 0)
+                discount_funded_paise += int(p.get("discountPaise") or 0)
+                platform_fee_paise += int(p.get("platformFeePaise") or 2000)
+                paid_orders_count += 1
+
+        for r in reservations:
+            if r.get("refundStatus") == "forfeited_to_cafe":
+                forfeited_noshow_paise += int(r.get("depositPaise") or r.get("paidPaise") or 0)
+
+        net_cafe_earnings_paise = max(0, gross_food_paise - discount_funded_paise) + forfeited_noshow_paise
+        payout_info = {}
+        if target_venue and target_venue.get("payoutDetails"):
+            pd = target_venue["payoutDetails"]
+            payout_info = {
+                "accountHolder": pd.get("accountHolder", ""),
+                "accountNumberMasked": pd.get("accountNumberMasked", "XXXX"),
+                "ifscCode": pd.get("ifscCode", ""),
+                "upiId": pd.get("upiId", "")
+            }
+
+        self.send_json_response({
+            "success": True,
+            "venueId": linked_venue_id,
+            "venueName": target_venue.get("name") if target_venue else "All Venues (Developer)",
+            "paidOrdersCount": paid_orders_count,
+            "totalReservations": len(reservations),
+            "grossFoodPaise": gross_food_paise,
+            "discountFundedPaise": discount_funded_paise,
+            "platformFeePaise": platform_fee_paise,
+            "forfeitedNoShowPaise": forfeited_noshow_paise,
+            "netCafeEarningsPaise": net_cafe_earnings_paise,
+            "payoutAccount": payout_info
+        })
 
     def handle_owner_delete_venue(self):
         body = self.read_json()
@@ -1390,9 +1356,27 @@ class DineDynamicHandler(http.server.SimpleHTTPRequestHandler):
         party_size = int(body.get("partySize", 2))
         party_type = body.get("partyType", "Couple")
 
+        slot_mode = str(body.get("slotMode") or "now").strip().lower()
+        scheduled_date = str(body.get("scheduledDate") or "").strip()
+        scheduled_time = str(body.get("scheduledTime") or "").strip()
+
         data = load_data()
         now = time.time()
         hold_ttl_seconds = 900 # 15 minutes live hold
+
+        scheduled_at = now
+        if slot_mode == "scheduled" and scheduled_date and scheduled_time:
+            try:
+                from datetime import datetime
+                dt = datetime.strptime(f"{scheduled_date} {scheduled_time}", "%Y-%m-%d %H:%M")
+                scheduled_at = dt.timestamp()
+                if scheduled_at < now - 300:
+                    self.send_json_response({"success": False, "error": "PAST_SLOT: Please choose a future date and time slot."}, status=400)
+                    return
+                time_slot = f"Scheduled: {dt.strftime('%d %b, %I:%M %p')}"
+            except ValueError:
+                self.send_json_response({"success": False, "error": "INVALID_SLOT: Use YYYY-MM-DD and HH:MM."}, status=400)
+                return
 
         # Mark expired holds
         for r in data.get("reservations", []):
@@ -1405,9 +1389,13 @@ class DineDynamicHandler(http.server.SimpleHTTPRequestHandler):
         target_venue = next((v for v in data.get("venues", []) if v.get("id") == venue_id), None)
         max_tables = int((target_venue or {}).get("tableConfig", {}).get("totalTables", 8))
 
+        # Check table collisions within +/- 45 minutes of requested slot
         active_holds = [
             r for r in data.get("reservations", [])
-            if r["venueId"] == venue_id and r["status"] in ["held", "confirmed", "paid_confirmed"] and r.get("expiresAt", 0) > now
+            if r["venueId"] == venue_id
+            and r["status"] in ["held", "confirmed", "paid_confirmed", "seated"]
+            and r.get("expiresAt", 0) > now
+            and abs(r.get("scheduledAt", r.get("createdAt", now)) - scheduled_at) < 2700
         ]
 
         if len(active_holds) >= max_tables:
@@ -1449,6 +1437,8 @@ class DineDynamicHandler(http.server.SimpleHTTPRequestHandler):
             "phone": phone,
             "partySize": party_size,
             "partyType": party_type,
+            "slotMode": slot_mode,
+            "scheduledAt": scheduled_at,
             "timeSlot": time_slot,
             "seatingPref": seating_pref,
             "tableNum": table_num,
@@ -1457,7 +1447,7 @@ class DineDynamicHandler(http.server.SimpleHTTPRequestHandler):
             "checkInOtp": check_in_otp,
             "status": "held",
             "createdAt": now,
-            "expiresAt": now + hold_ttl_seconds,
+            "expiresAt": scheduled_at + hold_ttl_seconds,
             "platformFeePaise": 2000
         }
 
@@ -1641,6 +1631,12 @@ class DineDynamicHandler(http.server.SimpleHTTPRequestHandler):
                 if u.get("id") == session.get("userId"):
                     u["linkedVenueId"] = venue_id
                     break
+
+        # Continuous Personal ML Self-Learning: record verified menu items
+        try:
+            ml_engine.record_training_samples(menu)
+        except Exception:
+            pass
 
         save_data(data)
 

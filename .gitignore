@@ -3,6 +3,8 @@
 
 # Runtime User & Session Data
 data_store.json
+dinedynamic.db*
+ml_training_data.jsonl
 
 # Python Cache
 __pycache__/

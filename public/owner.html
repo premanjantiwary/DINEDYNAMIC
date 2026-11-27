@@ -637,6 +637,41 @@
 
     </form>
 
+    <!-- OWNER EARNINGS & PAYOUTS LEDGER -->
+    <section class="apple-glass rounded-3xl p-6 space-y-4" style="border: 1px solid rgba(245, 158, 11, 0.35);">
+      <div class="flex items-center justify-between flex-wrap gap-2">
+        <div class="flex items-center gap-2.5">
+          <div class="w-8 h-8 rounded-xl bg-gradient-to-tr from-amber-500 to-orange-500 flex items-center justify-center text-black font-black text-sm shadow-md">
+            💰
+          </div>
+          <div>
+            <h3 class="text-base font-extrabold" style="color: var(--text-primary);">Earnings & Payouts</h3>
+            <span class="text-[11px]" style="color: var(--text-secondary);" id="earningsVenueLabel">Loading cafe settlement summary...</span>
+          </div>
+        </div>
+        <span id="earningsBankBadge" class="text-[11px] font-mono px-3 py-1 rounded-full border" style="background: var(--card-inner); border-color: var(--border-subtle); color: var(--text-secondary);">Bank/UPI: --</span>
+      </div>
+
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+        <div class="p-3.5 rounded-2xl border" style="background: var(--card-inner); border-color: var(--border-subtle);">
+          <span class="text-[10px] uppercase tracking-wider font-bold block" style="color: var(--text-muted);">Net Cafe Earnings</span>
+          <span id="earnNetCafe" class="text-lg font-extrabold font-mono text-emerald-400">₹0</span>
+        </div>
+        <div class="p-3.5 rounded-2xl border" style="background: var(--card-inner); border-color: var(--border-subtle);">
+          <span class="text-[10px] uppercase tracking-wider font-bold block" style="color: var(--text-muted);">Gross Food Orders</span>
+          <span id="earnGrossFood" class="text-lg font-extrabold font-mono" style="color: var(--text-primary);">₹0</span>
+        </div>
+        <div class="p-3.5 rounded-2xl border" style="background: var(--card-inner); border-color: var(--border-subtle);">
+          <span class="text-[10px] uppercase tracking-wider font-bold block" style="color: var(--text-muted);">Discounts Funded</span>
+          <span id="earnDiscounts" class="text-lg font-extrabold font-mono text-amber-400">₹0</span>
+        </div>
+        <div class="p-3.5 rounded-2xl border" style="background: var(--card-inner); border-color: var(--border-subtle);">
+          <span class="text-[10px] uppercase tracking-wider font-bold block" style="color: var(--text-muted);">No-Show Deposits</span>
+          <span id="earnNoShow" class="text-lg font-extrabold font-mono" style="color: var(--text-primary);">₹0</span>
+        </div>
+      </div>
+    </section>
+
     <!-- LIVE FLOOR DESK & TABLE RESERVATIONS -->
     <section class="apple-glass rounded-3xl p-6 space-y-5" style="border: 1px solid rgba(16, 185, 129, 0.35);">
       <div class="flex items-center justify-between flex-wrap gap-2">
@@ -1538,13 +1573,34 @@
       }
     }
 
+    async function fetchOwnerEarnings() {
+      try {
+        const res = await fetch('/api/owner/earnings', { credentials: 'include' });
+        if (!res.ok) return;
+        const data = await res.json();
+        if (!data.success) return;
+        const fmt = (p) => `₹${Math.round((p || 0) / 100).toLocaleString('en-IN')}`;
+        document.getElementById('earnNetCafe').innerText = fmt(data.netCafeEarningsPaise);
+        document.getElementById('earnGrossFood').innerText = fmt(data.grossFoodPaise);
+        document.getElementById('earnDiscounts').innerText = fmt(data.discountFundedPaise);
+        document.getElementById('earnNoShow').innerText = fmt(data.forfeitedNoShowPaise);
+        document.getElementById('earningsVenueLabel').innerText = `${data.venueName || 'Your Cafe'} • ${data.paidOrdersCount || 0} Paid Orders • ${data.totalReservations || 0} Bookings`;
+        const pa = data.payoutAccount || {};
+        if (pa.accountNumberMasked || pa.upiId) {
+          document.getElementById('earningsBankBadge').innerText = pa.upiId ? `UPI: ${pa.upiId}` : `Bank: ${pa.accountNumberMasked} (${pa.ifscCode})`;
+        }
+      } catch (e) {}
+    }
+
     initTheme();
     renderDishes();
     checkOwnerAuth();
     verifyOwnerAccess().then(ok => {
       if (ok) {
         fetchLiveFloorReservations();
+        fetchOwnerEarnings();
         setInterval(fetchLiveFloorReservations, 3000);
+        setInterval(fetchOwnerEarnings, 10000);
       }
     });
   </script>
