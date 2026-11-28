@@ -177,6 +177,37 @@
 
   <main class="max-w-3xl mx-auto px-6 pt-10 space-y-8">
 
+    <!-- MASTER DEVELOPER CONTROL BAR (VISIBLE ONLY TO DEV ROLE) -->
+    <section id="masterDevControlBar" class="hidden rounded-3xl p-5 border space-y-3 shadow-xl" style="background: linear-gradient(135deg, rgba(245,158,11,0.14), rgba(16,185,129,0.08)); border-color: rgba(245,158,11,0.45);">
+      <div class="flex items-center justify-between flex-wrap gap-2">
+        <div class="flex items-center gap-2">
+          <span class="px-2.5 py-1 rounded-full text-[11px] font-black bg-amber-500 text-black">⚡ MASTER DEV MODE</span>
+          <span class="text-xs font-bold" style="color: var(--text-primary);">Inspect Any Registered Cafe as Its Owner</span>
+        </div>
+        <a href="/" class="px-3 py-1.5 rounded-xl text-xs font-bold border hover:opacity-85 transition" style="background: var(--card-bg); border-color: var(--border-subtle); color: var(--text-primary);">
+          🎓 Switch to Student / Diner View →
+        </a>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-12 gap-2.5 items-center">
+        <div class="sm:col-span-8">
+          <select id="devVenueSwitcher" onchange="devSwitchVenue(this.value)" class="input-field text-xs font-semibold cursor-pointer">
+            <option value="all">🌐 All Registered Cafes (Master View)</option>
+          </select>
+        </div>
+        <div class="sm:col-span-4 flex items-center gap-2">
+          <button type="button" id="devApproveBtn" onclick="devApproveSelectedVenue('verified')" class="hidden flex-1 py-2 px-3 rounded-xl text-[11px] font-bold bg-emerald-500 text-black hover:opacity-90 cursor-pointer">
+            ✓ Approve KYC
+          </button>
+          <button type="button" id="devRejectBtn" onclick="devApproveSelectedVenue('rejected')" class="hidden py-2 px-3 rounded-xl text-[11px] font-bold bg-rose-500/20 text-rose-400 border border-rose-500/30 hover:opacity-90 cursor-pointer">
+            ✕
+          </button>
+        </div>
+      </div>
+
+      <div id="devSelectedCafeInfo" class="hidden text-[11px] p-3 rounded-2xl border flex flex-wrap items-center justify-between gap-2" style="background: var(--card-bg); border-color: var(--border-subtle); color: var(--text-secondary);"></div>
+    </section>
+
     <!-- HERO HEADER -->
     <header class="space-y-3">
       <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-semibold" style="background: rgba(16, 185, 129, 0.12); border: 1px solid rgba(16, 185, 129, 0.3); color: var(--accent-emerald);">
@@ -1556,6 +1587,77 @@
         </div>`;
     }
 
+    let devVenuesList = [];
+
+    async function loadDevControlBar(currentImpersonatedId) {
+      const bar = document.getElementById('masterDevControlBar');
+      if (!bar) return;
+      bar.classList.remove('hidden');
+      try {
+        const res = await fetch('/api/dev/venues', { credentials: 'include' });
+        const data = await res.json();
+        if (!data.success) return;
+        devVenuesList = data.venues || [];
+        const sel = document.getElementById('devVenueSwitcher');
+        sel.innerHTML = `<option value="all">🌐 All Registered Cafes (${devVenuesList.length} Total)</option>` +
+          devVenuesList.map(v => `<option value="${v.id}" ${currentImpersonatedId === v.id ? 'selected' : ''}>🏢 ${v.name} (${v.hubArea}) • ${v.kycStatus || 'verified'} • ${v.activeReservations} bookings</option>`).join('');
+        updateDevCafeDetails(currentImpersonatedId);
+      } catch (e) {}
+    }
+
+    function updateDevCafeDetails(venueId) {
+      const info = document.getElementById('devSelectedCafeInfo');
+      const appBtn = document.getElementById('devApproveBtn');
+      const rejBtn = document.getElementById('devRejectBtn');
+      const v = devVenuesList.find(x => x.id === venueId);
+      if (!v) {
+        info.classList.add('hidden');
+        appBtn.classList.add('hidden');
+        rejBtn.classList.add('hidden');
+        return;
+      }
+      const tbls = (v.tableConfig && v.tableConfig.totalTables) || 8;
+      const bank = (v.payoutDetails && (v.payoutDetails.upiId || v.payoutDetails.accountNumberMasked)) || 'Not set';
+      info.innerHTML = `
+        <span><strong>${v.name}</strong> • Secret: <code class="text-amber-400">${v.ownerSecret}</code> • Tables: <strong>${tbls}</strong> • Payout: <strong>${bank}</strong></span>
+        <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${v.kycStatus === 'verified' ? 'bg-emerald-500/20 text-emerald-400' : 'bg-amber-500/20 text-amber-400'}">KYC: ${v.kycStatus}</span>
+      `;
+      info.classList.remove('hidden');
+      appBtn.classList.remove('hidden');
+      rejBtn.classList.remove('hidden');
+    }
+
+    async function devSwitchVenue(venueId) {
+      try {
+        await fetch('/api/dev/impersonate-venue', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          credentials: 'include',
+          body: JSON.stringify({ venueId: venueId })
+        });
+        updateDevCafeDetails(venueId);
+        fetchLiveFloorReservations();
+        fetchOwnerEarnings();
+      } catch (e) {}
+    }
+
+    async function devApproveSelectedVenue(status) {
+      const venueId = document.getElementById('devVenueSwitcher').value;
+      if (!venueId || venueId === 'all') return;
+      try {
+        const res = await fetch('/api/dev/approve-venue', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          credentials: 'include',
+          body: JSON.stringify({ venueId, status })
+        });
+        const data = await res.json();
+        if (data.success) {
+          await loadDevControlBar(venueId);
+        }
+      } catch (e) {}
+    }
+
     async function verifyOwnerAccess() {
       try {
         const res = await fetch('/api/auth/me', { credentials: 'include' });
@@ -1565,6 +1667,9 @@
         if (!user || (user.role !== 'owner' && user.role !== 'dev')) {
           showAuthError('This dashboard is only for registered Cafe Owners. Please log in with your owner account.');
           return false;
+        }
+        if (user.role === 'dev') {
+          loadDevControlBar(user.impersonatedVenueId || 'all');
         }
         return true;
       } catch (e) {
