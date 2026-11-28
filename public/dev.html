@@ -273,38 +273,12 @@
             ${v.hasMenuDoc ? '<span class="text-emerald-400 font-semibold text-[11px]">✓ Uploaded</span>' : '<span class="text-neutral-500 text-[11px]">None</span>'}
           </td>
           <td class="py-3.5 px-3 text-right">
-            <div class="flex items-center justify-end gap-1.5">
-              <button onclick="devInspectOwner('${v.id}')" class="px-3 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-400 text-black font-bold text-xs transition cursor-pointer" title="Open Owner Dashboard as this Cafe">
-                👁️ Owner View
-              </button>
-              <button onclick="handleDevDeleteVenue('${v.id}', '${v.name}')" class="px-3 py-1.5 rounded-lg bg-rose-600/20 hover:bg-rose-600 border border-rose-500/30 text-rose-300 hover:text-white font-bold text-xs transition cursor-pointer">
-                🗑️ Delete
-              </button>
-            </div>
+            <button onclick="handleDevDeleteVenue('${v.id}', '${v.name}')" class="px-3 py-1.5 rounded-lg bg-rose-600/20 hover:bg-rose-600 border border-rose-500/30 text-rose-300 hover:text-white font-bold text-xs transition cursor-pointer">
+              🗑️ Delete
+            </button>
           </td>
         </tr>
       `).join('');
-    }
-
-    async function devInspectOwner(venueId) {
-      try {
-        // Ensure browser has an authenticated dev session cookie
-        await fetch('/api/auth/dev-login', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          credentials: 'include',
-          body: JSON.stringify({ devKey })
-        });
-        await fetch('/api/dev/impersonate-venue', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          credentials: 'include',
-          body: JSON.stringify({ devKey, venueId })
-        });
-        window.location.href = '/owner.html';
-      } catch (err) {
-        alert('Could not switch to Owner View.');
-      }
     }
 
     async function handleDevDeleteVenue(venueId, venueName) {

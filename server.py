@@ -972,7 +972,6 @@ class DineDynamicHandler(http.server.SimpleHTTPRequestHandler):
             "/api/owner/verify-checkin": self.handle_verify_checkin,
             "/api/dev/delete-venue": self.handle_dev_delete_venue,
             "/api/dev/approve-venue": self.handle_dev_approve_venue,
-            "/api/dev/impersonate-venue": self.handle_dev_impersonate_venue,
             "/api/dev/ml-retrain": self.handle_dev_ml_retrain,
             "/api/dev/reset-catalog": self.handle_dev_reset_catalog,
             "/api/payment/create-order": self.handle_payment_create_order,
@@ -1165,59 +1164,24 @@ class DineDynamicHandler(http.server.SimpleHTTPRequestHandler):
         meta = ml_engine.train_and_save_model()
         self.send_json_response({"success": True, "message": "Personal ML model retrained!", "meta": meta})
 
-    def handle_dev_impersonate_venue(self):
-        body = self.read_json()
-        dev_key = body.get("devKey", "") or self.headers.get("X-Dev-Key", "")
-        session = self.get_authenticated_session()
-        is_dev = (session and session.get("role") == "dev") or (dev_key == DEV_ADMIN_KEY)
-        if not is_dev:
-            self.send_json_response({"success": False, "error": "UNAUTHORIZED: Developer access required."}, status=401)
-            return
-
-        venue_id = str(body.get("venueId") or "").strip()
-        if venue_id in ("", "all", "none", "null"):
-            venue_id = None
-
-        data = load_data()
-        if venue_id and not any(v.get("id") == venue_id for v in data.get("venues", [])):
-            self.send_json_response({"success": False, "error": "VENUE_NOT_FOUND"}, status=404)
-            return
-
-        session_token = None
-        auth_header = self.headers.get("Authorization", "")
-        if auth_header.startswith("Bearer "):
-            session_token = auth_header[7:].strip()
-        elif "session_token=" in self.headers.get("Cookie", ""):
-            m = re.search(r"session_token=([^;]+)", self.headers.get("Cookie", ""))
-            if m:
-                session_token = m.group(1).strip()
-
-        if session_token and session_token in data.get("sessions", {}):
-            data["sessions"][session_token]["impersonatedVenueId"] = venue_id
-            save_data(data)
-
-        self.send_json_response({"success": True, "impersonatedVenueId": venue_id})
-
     def handle_get_owner_earnings(self):
         session = self.get_authenticated_session()
         is_dev = session and session.get("role") == "dev"
-        effective_venue_id = (
-            session.get("impersonatedVenueId") if is_dev else (session.get("linkedVenueId") if session else None)
-        )
+        linked_venue_id = session.get("linkedVenueId") if session else None
 
-        if not is_dev and not effective_venue_id:
+        if not is_dev and not linked_venue_id:
             self.send_json_response({"success": False, "error": "UNAUTHORIZED: Owner login required."}, status=403)
             return
 
         data = load_data()
         venues = data.get("venues", [])
-        target_venue = next((v for v in venues if v.get("id") == effective_venue_id), None)
+        target_venue = next((v for v in venues if v.get("id") == linked_venue_id), None)
 
         reservations = data.get("reservations", [])
         payments = data.get("payments", [])
-        if effective_venue_id:
-            reservations = [r for r in reservations if r.get("venueId") == effective_venue_id]
-            payments = [p for p in payments if p.get("venueId") == effective_venue_id]
+        if not is_dev:
+            reservations = [r for r in reservations if r.get("venueId") == linked_venue_id]
+            payments = [p for p in payments if p.get("venueId") == linked_venue_id]
 
         gross_food_paise = 0
         discount_funded_paise = 0
@@ -1249,7 +1213,7 @@ class DineDynamicHandler(http.server.SimpleHTTPRequestHandler):
 
         self.send_json_response({
             "success": True,
-            "venueId": effective_venue_id,
+            "venueId": linked_venue_id,
             "venueName": target_venue.get("name") if target_venue else "All Venues (Developer)",
             "paidOrdersCount": paid_orders_count,
             "totalReservations": len(reservations),
@@ -1711,13 +1675,11 @@ class DineDynamicHandler(http.server.SimpleHTTPRequestHandler):
         data = load_data()
         now = time.time()
 
-        # --- Scope: only dev (without impersonation) sees all; owner or impersonating dev sees that venue ---
+        # --- Scope: only dev sees all, owner sees only their venue ---
         is_dev = session and session.get("role") == "dev"
-        effective_venue_id = (
-            session.get("impersonatedVenueId") if is_dev else (session.get("linkedVenueId") if session else None)
-        )
+        linked_venue_id = session.get("linkedVenueId") if session else None
 
-        if not is_dev and not effective_venue_id:
+        if not is_dev and not linked_venue_id:
             self.send_json_response({"success": False, "error": "UNAUTHORIZED: Owner login required."}, status=403)
             return
 
@@ -1729,11 +1691,11 @@ class DineDynamicHandler(http.server.SimpleHTTPRequestHandler):
                 r["policyReason"] = "No-show after 15-minute hold expiry — deposit forfeited to cafe."
 
         all_res = data.get("reservations", [])
-        if effective_venue_id:
-            all_res = [r for r in all_res if r.get("venueId") == effective_venue_id]
+        if not is_dev:
+            all_res = [r for r in all_res if r.get("venueId") == linked_venue_id]
 
         sorted_res = sorted(all_res, key=lambda x: x.get("createdAt", 0), reverse=True)
-        self.send_json_response({"success": True, "reservations": sorted_res, "venueId": effective_venue_id})
+        self.send_json_response({"success": True, "reservations": sorted_res, "venueId": linked_venue_id})
 
     def handle_get_reservation_status(self, parsed):
         params = urllib.parse.parse_qs(parsed.query)
@@ -2476,14 +2438,10 @@ class DineDynamicHandler(http.server.SimpleHTTPRequestHandler):
             self.send_json_response({"success": True, "authenticated": False, "user": None})
             return
 
-        sanitized = sanitize_user(user)
-        if session.get("role") == "dev":
-            sanitized["impersonatedVenueId"] = session.get("impersonatedVenueId")
-
         self.send_json_response({
             "success": True,
             "authenticated": True,
-            "user": sanitized
+            "user": sanitize_user(user)
         })
 
     def handle_auth_smtp_status(self):
