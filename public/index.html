@@ -123,30 +123,29 @@
   /* 3-Panel Discovery Layout & Responsive Shell */
   .dd-page-shell {
     width: 100%;
-    max-width: 1600px;
+    max-width: none;
     padding-inline: clamp(16px, 2vw, 32px);
-    margin-left: 0;
-    margin-right: auto;
+    margin: 0;
   }
 
   .dd-cards-grid {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
-    gap: 18px;
+    gap: 20px;
     align-items: stretch;
   }
 
   .dd-split-layout {
     display: grid;
     grid-template-columns: 1fr;
-    gap: 18px;
+    gap: 20px;
     align-items: start;
   }
 
   .dd-workspace-cols {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
-    gap: 18px;
+    gap: 20px;
     align-items: start;
   }
 
@@ -170,31 +169,55 @@
   }
   #leftContainer[data-mode="selected"] .dd-card-hero {
     aspect-ratio: auto;
-    height: 76px;
+    height: 80px;
   }
   #leftContainer[data-mode="selected"] .dd-card-body {
-    padding: 10px 12px;
+    padding: 12px 14px;
+  }
+
+  .dd-form-grid-2 {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 16px;
+  }
+
+  .dd-form-input {
+    min-height: 48px;
+    font-size: 1rem;
+    line-height: 1.4;
+  }
+
+  .dd-slots-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(108px, 1fr));
+    gap: 10px;
+  }
+
+  .dd-table-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(96px, 1fr));
+    gap: 10px;
   }
 
   @media (min-width: 1024px) {
     .dd-split-layout.has-selection {
-      grid-template-columns: 300px 1fr;
+      grid-template-columns: 300px minmax(0, 1fr);
     }
     #workspacePanel {
       position: sticky;
       top: 84px;
       height: calc(100dvh - 100px);
       overflow-y: auto;
-      padding-bottom: 24px;
+      padding-bottom: 32px;
     }
   }
 
   @media (min-width: 1280px) {
     .dd-split-layout.has-selection {
-      grid-template-columns: 320px 1fr;
+      grid-template-columns: 300px minmax(0, 1fr);
     }
     .dd-workspace-cols {
-      grid-template-columns: minmax(300px, 1fr) minmax(300px, 380px);
+      grid-template-columns: minmax(0, 1.1fr) minmax(440px, 0.9fr);
     }
   }
 
@@ -520,21 +543,21 @@
       <!-- RIGHT WORKSPACE: SINGLE SCROLL CONTAINER (Details | Booking) -->
       <section id="workspacePanel" aria-label="Selected cafe workspace" class="hidden space-y-4">
         <div class="flex items-center justify-between gap-2 pb-1">
-          <button type="button" onclick="resetSplitView()" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full text-xs font-bold border transition hover:opacity-85 cursor-pointer" style="background: var(--card-bg); border-color: var(--border-subtle); color: var(--text-primary);">
+          <button type="button" onclick="resetSplitView()" class="inline-flex items-center gap-2 px-4 py-2.5 min-h-[44px] rounded-full text-sm font-bold border transition hover:opacity-85 cursor-pointer" style="background: var(--card-bg); border-color: var(--border-subtle); color: var(--text-primary);">
             <span>←</span>
             <span>Back to all cafes</span>
           </button>
-          <span class="hidden lg:inline text-[11px] font-mono" style="color: var(--text-muted);">Press Esc to close</span>
+          <span class="hidden lg:inline text-xs font-mono" style="color: var(--text-muted);">Press Esc to close</span>
         </div>
 
         <div class="dd-workspace-cols">
           <!-- DETAILS COLUMN -->
-          <aside id="rightPanel" aria-label="Cafe details" class="apple-glass rounded-3xl p-5 border shadow-2xl space-y-5" style="border-color: var(--border-subtle);">
+          <aside id="rightPanel" aria-label="Cafe details" class="apple-glass rounded-3xl p-6 border shadow-2xl space-y-5" style="border-color: var(--border-subtle);">
             <!-- Populated via openDetailPanel() -->
           </aside>
 
           <!-- BOOKING COLUMN -->
-          <aside id="bookingPanel" aria-label="Booking panel" class="apple-glass rounded-3xl p-4 border shadow-2xl space-y-3" style="border-color: var(--border-subtle);">
+          <aside id="bookingPanel" aria-label="Booking panel" class="apple-glass rounded-3xl p-6 border shadow-2xl space-y-5" style="border-color: var(--border-subtle);">
             <!-- Populated via renderRightBookingPanel() -->
           </aside>
         </div>
@@ -1229,15 +1252,15 @@
 
                 <!-- Live Crowd / Seat Meter -->
                 ${v.liveAvailability ? `
-                  <div class="absolute bottom-2 right-2 bg-black/80 backdrop-blur-md px-2 py-0.5 rounded-full text-[10px] font-bold border border-white/15 shadow-md flex items-center gap-1 ${v.liveAvailability.status === 'packed' ? 'text-rose-400' : (v.liveAvailability.status === 'filling' ? 'text-amber-400' : 'text-emerald-400')}">
-                    <span class="w-1.5 h-1.5 rounded-full ${v.liveAvailability.status === 'packed' ? 'bg-rose-400' : (v.liveAvailability.status === 'filling' ? 'bg-amber-400' : 'bg-emerald-400 animate-pulse')}"></span>
-                    <span>${v.liveAvailability.freeTables} of ${v.liveAvailability.totalTables} tables free</span>
+                  <div class="absolute bottom-2 right-2 bg-black/80 backdrop-blur-md px-2.5 py-1 rounded-full text-xs font-bold border border-white/15 shadow-md flex items-center gap-1.5 ${v.liveAvailability.status === 'packed' ? 'text-rose-400' : (v.liveAvailability.status === 'filling' ? 'text-amber-400' : 'text-emerald-400')}">
+                    <span class="w-2 h-2 rounded-full ${v.liveAvailability.status === 'packed' ? 'bg-rose-400' : (v.liveAvailability.status === 'filling' ? 'bg-amber-400' : 'bg-emerald-400 animate-pulse')}"></span>
+                    <span>${v.liveAvailability.freeTables} of ${v.liveAvailability.totalTables} free now</span>
                   </div>
                 ` : ''}
 
                 <!-- Cafe Direct Web Link -->
                 ${v.websiteUrl ? `
-                  <a href="${v.websiteUrl}" target="_blank" onclick="event.stopPropagation();" class="dd-card-compact-hide absolute top-3 right-3 bg-black/80 hover:bg-black text-white backdrop-blur-md px-3 py-1 rounded-full text-[11px] font-bold border border-white/20 flex items-center gap-1.5 transition hover:scale-105 z-10 shadow-lg" title="Open Cafe Website">
+                  <a href="${v.websiteUrl}" target="_blank" onclick="event.stopPropagation();" class="dd-card-compact-hide absolute top-3 right-3 bg-black/80 hover:bg-black text-white backdrop-blur-md px-3 py-1 rounded-full text-xs font-bold border border-white/20 flex items-center gap-1.5 transition hover:scale-105 z-10 shadow-lg" title="Open Cafe Website">
                     <span>🌐 Web</span> <span>↗</span>
                   </a>
                 ` : ''}
@@ -1245,26 +1268,26 @@
 
               <!-- District Typography & Rating Block -->
               <div class="dd-card-body p-4 space-y-2.5">
-                <div class="flex items-center justify-between gap-2">
-                  <h3 class="font-extrabold text-base tracking-tight truncate" style="color: var(--text-primary);">${v.name}</h3>
-                  <div class="bg-emerald-700 text-white font-bold text-xs px-2 py-0.5 rounded-md flex items-center gap-1 shadow-sm shrink-0" title="${v.reviewsCount ? `${v.reviewsCount} Verified Diner Reviews` : 'Verified Rating'}">
+                <div class="flex items-start justify-between gap-2">
+                  <h3 class="font-extrabold text-[1.1875rem] leading-snug tracking-tight line-clamp-2" style="color: var(--text-primary);">${v.name}</h3>
+                  <div class="bg-emerald-700 text-white font-bold text-xs px-2.5 py-1 rounded-md flex items-center gap-1 shadow-sm shrink-0" title="${v.reviewsCount ? `${v.reviewsCount} Verified Diner Reviews` : 'Verified Rating'}">
                     <span>${v.verifiedRating || starRating}</span>
-                    <span class="text-[10px]">★</span>
-                    ${v.reviewsCount ? `<span class="text-[9px] opacity-85">(${v.reviewsCount})</span>` : ''}
+                    <span class="text-xs">★</span>
+                    ${v.reviewsCount ? `<span class="text-xs opacity-90">(${v.reviewsCount})</span>` : ''}
                   </div>
                 </div>
 
-                <p class="text-xs font-medium truncate" style="color: var(--text-secondary);">
-                  ${(v.vibeTags || []).slice(0, 2).join(' • ')} • ₹${Math.round(v.avgSpendPaise / 100)} for one avg
+                <p class="text-sm font-medium truncate" style="color: var(--text-secondary);">
+                  ${(v.vibeTags || []).slice(0, 2).join(' • ')} • ₹${Math.round(v.avgSpendPaise / 100)} avg
                 </p>
 
                 <div class="dd-card-compact-hide space-y-2.5">
                   ${(v.effectiveDiscount && v.effectiveDiscount.isHappyHour) ? `
-                    <div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[10px] font-extrabold border bg-emerald-500/15 border-emerald-500/40 text-emerald-400">
+                    <div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-extrabold border bg-emerald-500/15 border-emerald-500/40 text-emerald-400">
                       <span>⚡</span> ${v.effectiveDiscount.label}
                     </div>
                   ` : ((v.discountConfig && v.discountConfig.enabled) ? `
-                    <div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[10px] font-bold border" style="background: rgba(245, 158, 11, 0.12); border-color: rgba(245, 158, 11, 0.35); color: var(--accent-amber);">
+                    <div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-bold border" style="background: rgba(245, 158, 11, 0.12); border-color: rgba(245, 158, 11, 0.35); color: var(--accent-amber);">
                       <span>🏷️</span> Flat ${effDiscountPct}% Cafe Discount via DineDynamic Pay
                     </div>
                   ` : '')}
@@ -1371,52 +1394,52 @@
       ` : '';
 
       const availSummary = venue.liveAvailability
-        ? `${venue.liveAvailability.freeTables} of ${venue.liveAvailability.totalTables} tables free`
+        ? `${venue.liveAvailability.freeTables} of ${venue.liveAvailability.totalTables} tables free now`
         : 'Live inventory active';
 
       right.innerHTML = `
-        <div class="relative aspect-[16/9] min-h-[190px] max-h-[220px] w-full rounded-2xl overflow-hidden bg-neutral-900 border" style="border-color: var(--border-subtle);">
+        <div class="relative aspect-[16/9] min-h-[200px] max-h-[230px] w-full rounded-2xl overflow-hidden bg-neutral-900 border" style="border-color: var(--border-subtle);">
           <img src="${venue.coverImage}" alt="${venue.name}" class="w-full h-full object-cover" />
-          <div class="absolute inset-0 bg-gradient-to-t from-black/85 via-black/20 to-black/30"></div>
+          <div class="absolute inset-0 bg-gradient-to-t from-black/85 via-black/25 to-black/30"></div>
           
-          <button type="button" onclick="resetSplitView()" aria-label="Close details" class="xl:hidden absolute top-3 right-3 z-20 bg-black/80 hover:bg-black text-white w-9 h-9 rounded-full flex items-center justify-center text-sm font-bold transition border border-white/20 cursor-pointer shadow-lg">
+          <button type="button" onclick="resetSplitView()" aria-label="Close details" class="xl:hidden absolute top-3 right-3 z-20 bg-black/80 hover:bg-black text-white w-10 h-10 rounded-full flex items-center justify-center text-sm font-bold transition border border-white/20 cursor-pointer shadow-lg">
             ✕
           </button>
           
           <div class="absolute bottom-0 left-0 right-0 p-4 flex items-end justify-between gap-3">
             <div class="min-w-0">
-              <span class="text-[11px] font-semibold text-emerald-400 bg-black/70 px-2.5 py-0.5 rounded-full border border-white/10">✓ Verified Menu</span>
-              <h2 class="text-xl font-black text-white mt-1 truncate">${venue.name}</h2>
-              <p class="text-xs text-neutral-200 truncate">${venue.address || venue.hubArea}</p>
+              <span class="text-xs font-semibold text-emerald-400 bg-black/75 px-2.5 py-0.5 rounded-full border border-white/10">✓ Verified Menu</span>
+              <h2 class="text-[1.75rem] sm:text-[1.875rem] leading-tight font-black text-white mt-1.5">${venue.name}</h2>
+              <p class="text-[0.9375rem] text-neutral-200 mt-0.5">${venue.address || venue.hubArea}</p>
               ${venue.websiteUrl ? `
-                <a href="${venue.websiteUrl}" target="_blank" rel="noopener noreferrer" class="mt-2 inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-bold bg-white text-black hover:bg-neutral-200 transition shadow-md cursor-pointer">
+                <a href="${venue.websiteUrl}" target="_blank" rel="noopener noreferrer" class="mt-2.5 inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-bold bg-white text-black hover:bg-neutral-200 transition shadow-md cursor-pointer">
                   <span>🌐 Direct to Cafe's Web Page / Instagram</span> <span>↗</span>
                 </a>
               ` : ''}
             </div>
             <div class="text-right shrink-0">
-              <span class="text-lg font-extrabold text-white font-mono-num">₹${Math.round(venue.avgSpendPaise / 100)}</span>
-              <span class="text-[10px] text-neutral-300 block">avg spend</span>
+              <span class="text-2xl font-extrabold text-white font-mono-num">₹${Math.round(venue.avgSpendPaise / 100)}</span>
+              <span class="text-xs text-neutral-200 block">avg spend</span>
             </div>
           </div>
         </div>
 
         <!-- Location & Live Availability Summary -->
-        <div class="flex items-center justify-between flex-wrap gap-2 text-xs px-3 py-2.5 rounded-xl border" style="background: var(--card-inner); border-color: var(--border-subtle);">
+        <div class="flex items-center justify-between flex-wrap gap-2 text-sm px-3.5 py-3 rounded-xl border" style="background: var(--card-inner); border-color: var(--border-subtle);">
           <span class="font-semibold" style="color: var(--text-secondary);">📍 ${venue.hubArea || 'Dehradun'} • ★ ${venue.verifiedRating || '4.8'}</span>
           <span class="font-bold text-emerald-500">🟢 ${availSummary}</span>
         </div>
 
-        <!-- COMPACT SINGLE-COLUMN COMBOS SECTION (No Duplicate Text) -->
-        <div class="space-y-2.5">
+        <!-- COMPACT SINGLE-COLUMN COMBOS SECTION (16px text, No Duplicate Text) -->
+        <div class="space-y-3">
           <div class="flex items-center justify-between flex-wrap gap-2">
-            <span class="text-xs font-bold uppercase tracking-wider flex items-center gap-1.5" style="color: var(--text-secondary);">
+            <span class="text-sm font-bold uppercase tracking-wider flex items-center gap-1.5" style="color: var(--text-secondary);">
               <span>⚡</span> Combos (${rawCombos.length})
             </span>
             ${physicalMenuBtn}
           </div>
 
-          <div class="grid grid-cols-1 gap-2.5">
+          <div class="grid grid-cols-1 gap-3">
             ${rawCombos.map((c, i) => {
               const costRupees = c.totalCostPaise ? Math.round(c.totalCostPaise / 100) : c.cost;
               const isPrePrinted = c.isPrePrinted;
@@ -1427,14 +1450,14 @@
               const normComboStr = s => s.toLowerCase().replace(/\s*[+&]\s*/g, ' ').replace(/\s+/g, ' ').trim();
               const showTitle = rawTitle && normComboStr(rawTitle) !== normComboStr(itemsText) && !normComboStr(itemsText).includes(normComboStr(rawTitle));
               return `
-                <div class="rounded-xl p-3 space-y-1.5 transition border" style="background: ${isPrePrinted ? 'rgba(245, 158, 11, 0.05)' : 'var(--card-inner)'}; border-color: ${isPrePrinted ? 'rgba(245, 158, 11, 0.35)' : 'var(--card-inner-border)'};">
-                  <div class="flex items-center justify-between text-xs gap-2">
-                    <span class="font-bold text-[10px] px-2 py-0.5 rounded ${badgeClass}">${badgeText}</span>
-                    <span class="font-mono-num font-bold" style="color: var(--text-primary);">₹${costRupees}</span>
+                <div class="rounded-xl p-4 space-y-2 transition border" style="background: ${isPrePrinted ? 'rgba(245, 158, 11, 0.05)' : 'var(--card-inner)'}; border-color: ${isPrePrinted ? 'rgba(245, 158, 11, 0.35)' : 'var(--card-inner-border)'};">
+                  <div class="flex items-center justify-between text-base gap-2">
+                    <span class="font-bold text-xs px-2.5 py-1 rounded ${badgeClass}">${badgeText}</span>
+                    <span class="font-mono-num font-bold text-base" style="color: var(--text-primary);">₹${costRupees}</span>
                   </div>
-                  ${showTitle ? `<h4 class="text-xs font-bold" style="color: var(--text-primary);">${rawTitle}</h4>` : ''}
-                  <p class="text-xs leading-snug font-medium" style="color: var(--text-primary);">${itemsText}</p>
-                  <div class="text-[10px] ${costRupees <= currentBudget ? 'text-emerald-500' : 'text-neutral-400'} font-medium">
+                  ${showTitle ? `<h4 class="text-base font-bold" style="color: var(--text-primary);">${rawTitle}</h4>` : ''}
+                  <p class="text-base leading-relaxed font-medium" style="color: var(--text-primary);">${itemsText}</p>
+                  <div class="text-xs ${costRupees <= currentBudget ? 'text-emerald-500' : 'text-neutral-400'} font-semibold">
                     ${costRupees <= currentBudget ? `✓ Under ₹${currentBudget} budget` : `Requires ₹${costRupees} budget`}
                   </div>
                 </div>
@@ -1444,39 +1467,39 @@
         </div>
 
         <!-- EXPLORE SEATING AREAS (VISUAL GALLERY) -->
-        <div class="space-y-3 pt-2 border-t" style="border-color: var(--border-subtle);">
+        <div class="space-y-3 pt-3 border-t" style="border-color: var(--border-subtle);">
           <div class="flex items-center justify-between flex-wrap gap-2">
             <div>
-              <span class="text-xs font-bold uppercase tracking-wider block" style="color: var(--text-secondary);">
+              <span class="text-sm font-bold uppercase tracking-wider block" style="color: var(--text-secondary);">
                 🪑 Explore Seating Areas
               </span>
-              <span class="text-[11px]" style="color: var(--text-muted);">See actual seating photos &amp; available tables</span>
+              <span class="text-xs" style="color: var(--text-muted);">See actual seating photos &amp; available tables</span>
             </div>
-            <span class="text-[10px] font-bold px-2.5 py-1 rounded-full border border-emerald-500/30 bg-emerald-500/10 text-emerald-500">📸 Restaurant Uploaded Photos</span>
+            <span class="text-xs font-bold px-2.5 py-1 rounded-full border border-emerald-500/30 bg-emerald-500/10 text-emerald-500">📸 Restaurant Uploaded Photos</span>
           </div>
           <div id="profileSeatingAreasGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <div class="col-span-full text-xs py-4 text-center" style="color: var(--text-muted);">Loading seating areas...</div>
+            <div class="col-span-full text-sm py-4 text-center" style="color: var(--text-muted);">Loading seating areas...</div>
           </div>
         </div>
 
         <!-- FULL CATEGORIZED MENU -->
-        <div class="space-y-3 pt-2 pb-6 border-t" style="border-color: var(--border-subtle);">
+        <div class="space-y-3 pt-3 pb-6 border-t" style="border-color: var(--border-subtle);">
           <div class="flex items-center justify-between flex-wrap gap-2">
-            <span class="text-xs font-bold uppercase tracking-wider block" style="color: var(--text-secondary);">
+            <span class="text-sm font-bold uppercase tracking-wider block" style="color: var(--text-secondary);">
               Complete Menu &amp; Price List
             </span>
             ${physicalMenuBtn}
           </div>
           <div class="space-y-2">
             ${(venue.menu || []).map(m => `
-              <div class="flex items-center justify-between py-2 border-b text-xs" style="border-color: var(--card-inner-border);">
+              <div class="flex items-center justify-between py-2.5 border-b text-base" style="border-color: var(--card-inner-border);">
                 <div>
                   <span class="font-medium" style="color: var(--text-primary);">${m.name}</span>
-                  <span class="text-[10px] uppercase ml-1.5 font-mono" style="color: var(--text-muted);">(${m.group})</span>
+                  <span class="text-xs uppercase ml-1.5 font-mono" style="color: var(--text-muted);">(${m.group})</span>
                 </div>
                 <div class="flex items-center gap-3 shrink-0">
-                  <span class="text-[11px]" style="color: var(--text-muted);">★ ${m.rating || '4.5'}</span>
-                  <span class="font-mono-num font-semibold" style="color: var(--text-primary);">₹${Math.round(m.pricePaise / 100)}</span>
+                  <span class="text-xs" style="color: var(--text-muted);">★ ${m.rating || '4.5'}</span>
+                  <span class="font-mono-num font-bold text-base" style="color: var(--text-primary);">₹${Math.round(m.pricePaise / 100)}</span>
                 </div>
               </div>
             `).join('')}
@@ -1825,99 +1848,101 @@
       const safeName = (venue.name || '').replace(/'/g, "\\'");
 
       container.innerHTML = `
-        <div class="space-y-3.5">
-          <div class="rounded-2xl p-3 border flex items-center justify-between gap-2" style="background: var(--card-inner); border-color: var(--border-subtle);">
+        <div class="space-y-5">
+          <div class="rounded-2xl p-4 border flex items-center justify-between gap-2" style="background: var(--card-inner); border-color: var(--border-subtle);">
             <div class="min-w-0">
-              <span class="text-[10px] font-bold uppercase tracking-wider block text-amber-500">Booking at</span>
-              <h3 class="font-extrabold text-sm truncate" style="color: var(--text-primary);">${venue.name || ''}</h3>
-              <p class="text-[11px] truncate" style="color: var(--text-secondary);">📍 ${venue.hubArea || 'Dehradun'} • ${venue.openTime || '09:00'}–${venue.closeTime || '23:00'}</p>
+              <span class="text-xs font-bold uppercase tracking-wider block text-amber-500">Booking at</span>
+              <h3 class="font-extrabold text-lg leading-snug truncate" style="color: var(--text-primary);">${venue.name || ''}</h3>
+              <p class="text-sm truncate" style="color: var(--text-secondary);">📍 ${venue.hubArea || 'Dehradun'} • ${venue.openTime || '09:00'}–${venue.closeTime || '23:00'}</p>
             </div>
-            <span class="text-[11px] px-2.5 py-1 rounded-full font-bold bg-emerald-500/15 text-emerald-500 border border-emerald-500/30 shrink-0">🟢 Live</span>
+            <span class="text-xs px-3 py-1 rounded-full font-bold bg-emerald-500/15 text-emerald-500 border border-emerald-500/30 shrink-0">🟢 Live</span>
           </div>
 
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+          <div class="dd-form-grid-2">
             <div>
-              <label class="block text-[10px] font-semibold mb-1" style="color: var(--text-muted);">Guest Name *</label>
-              <input type="text" id="liveBookName" placeholder="e.g. Rohan Verma" value="${currentUser?.name || localStorage.getItem('dd_guest_name') || ''}" class="input-field text-xs" />
+              <label for="liveBookName" class="block text-sm font-bold mb-1.5" style="color: var(--text-secondary);">Guest Name *</label>
+              <input type="text" id="liveBookName" placeholder="e.g. Rohan Verma" value="${currentUser?.name || localStorage.getItem('dd_guest_name') || ''}" class="input-field dd-form-input" />
             </div>
             <div>
-              <label class="block text-[10px] font-semibold mb-1" style="color: var(--text-muted);">WhatsApp / Mobile *</label>
-              <input type="tel" id="liveBookPhone" placeholder="e.g. +91 98765 43210" value="${currentUser?.phone || localStorage.getItem('dd_guest_phone') || ''}" class="input-field text-xs font-mono" />
+              <label for="liveBookPhone" class="block text-sm font-bold mb-1.5" style="color: var(--text-secondary);">WhatsApp / Mobile *</label>
+              <input type="tel" id="liveBookPhone" placeholder="e.g. +91 98765 43210" value="${currentUser?.phone || localStorage.getItem('dd_guest_phone') || ''}" class="input-field dd-form-input font-mono" />
             </div>
           </div>
 
           <!-- 1. Flexible Date & Duration Selection -->
-          <div class="space-y-1.5">
-            <div class="flex items-center justify-between flex-wrap gap-1.5">
-              <label class="text-[10px] font-bold uppercase tracking-wider" style="color: var(--text-muted);">1. Date, Duration &amp; Guests</label>
-              <div class="flex items-center gap-1">
-                <button type="button" onclick="setBookingDate('${todayStr}')" class="px-2.5 py-1 rounded-full text-[10px] font-bold border cursor-pointer" style="background: var(--card-inner); border-color: var(--border-subtle); color: var(--text-primary);">Today</button>
-                <button type="button" onclick="setBookingDate('${tmrwStr}')" class="px-2.5 py-1 rounded-full text-[10px] font-bold border cursor-pointer" style="background: var(--card-inner); border-color: var(--border-subtle); color: var(--text-primary);">Tomorrow</button>
+          <div class="space-y-2.5">
+            <div class="flex items-center justify-between flex-wrap gap-2">
+              <label class="text-sm font-bold uppercase tracking-wider" style="color: var(--text-secondary);">1. Date, Duration &amp; Guests</label>
+              <div class="flex items-center gap-2">
+                <button type="button" onclick="setBookingDate('${todayStr}')" class="min-h-[40px] px-3.5 py-1.5 rounded-full text-sm font-bold border cursor-pointer" style="background: var(--card-inner); border-color: var(--border-subtle); color: var(--text-primary);">Today</button>
+                <button type="button" onclick="setBookingDate('${tmrwStr}')" class="min-h-[40px] px-3.5 py-1.5 rounded-full text-sm font-bold border cursor-pointer" style="background: var(--card-inner); border-color: var(--border-subtle); color: var(--text-primary);">Tomorrow</button>
               </div>
             </div>
-            <div class="grid grid-cols-3 gap-1.5">
-              <input type="date" id="liveBookDate" value="${todayStr}" min="${todayStr}" onchange="loadBookingAvailability()" class="input-field text-[11px]" />
-              <select id="liveBookDuration" onchange="loadBookingAvailability()" class="input-field text-[11px] cursor-pointer">
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <input type="date" id="liveBookDate" value="${todayStr}" min="${todayStr}" onchange="loadBookingAvailability()" class="input-field dd-form-input" aria-label="Booking date" />
+              <select id="liveBookDuration" onchange="loadBookingAvailability()" class="input-field dd-form-input cursor-pointer" aria-label="Booking duration">
                 <option value="60" selected>60 mins</option>
                 <option value="90">90 mins</option>
                 <option value="120">120 mins</option>
               </select>
-              <input type="number" id="liveBookGuests" value="${currentPartySize}" min="1" max="20" onchange="loadBookingAvailability()" class="input-field text-[11px]" title="Number of guests" />
+              <input type="number" id="liveBookGuests" value="${currentPartySize}" min="1" max="20" onchange="loadBookingAvailability()" class="input-field dd-form-input" title="Number of guests" aria-label="Number of guests" />
             </div>
           </div>
 
           <!-- 2. Dynamic Available Time Slots -->
-          <div class="space-y-1">
-            <label class="text-[10px] font-bold uppercase tracking-wider block" style="color: var(--text-muted);">2. Available Time Slots</label>
-            <div id="bookingSlotsGrid" class="flex flex-wrap gap-1.5 p-2 rounded-xl border" style="background: var(--card-inner); border-color: var(--border-subtle);">
-              <span class="text-xs" style="color: var(--text-muted);">Loading slots...</span>
+          <div class="space-y-2">
+            <label class="text-sm font-bold uppercase tracking-wider block" style="color: var(--text-secondary);">2. Available Time Slots</label>
+            <div id="bookingSlotsGrid" class="dd-slots-grid p-3 rounded-2xl border" style="background: var(--card-inner); border-color: var(--border-subtle);">
+              <span class="text-base" style="color: var(--text-muted);">Loading slots...</span>
             </div>
           </div>
 
           <!-- 3. Seat Type Chips + Availability -->
-          <div class="space-y-1.5">
-            <label class="text-[10px] font-bold uppercase tracking-wider block" style="color: var(--text-muted);">3. Seat Type &amp; Availability</label>
-            <div id="bookingSeatingPills" class="flex flex-wrap gap-1.5"></div>
-            <div id="bookingSeatingPreview" class="hidden rounded-2xl border p-2.5 space-y-2" style="background: var(--card-inner); border-color: var(--border-subtle);"></div>
-            <div class="flex items-center gap-2 pt-0.5">
-              <label class="text-[10px] font-bold uppercase shrink-0" style="color: var(--text-muted);">Alternative:</label>
-              <select id="liveBookAltSeating" class="flex-1 px-2 py-1.5 rounded-xl border text-[11px] font-semibold" style="background: var(--card-inner); border-color: var(--border-subtle); color: var(--text-primary);">
+          <div class="space-y-2.5">
+            <div class="flex items-center justify-between flex-wrap gap-1">
+              <label class="text-sm font-bold uppercase tracking-wider block" style="color: var(--text-secondary);">3. Seat Type &amp; Availability</label>
+              <span id="slotVsNowHint" class="text-xs font-medium" style="color: var(--text-muted);"></span>
+            </div>
+            <div id="bookingSeatingPills" class="flex flex-wrap gap-2"></div>
+            <div id="bookingSeatingPreview" class="hidden rounded-2xl border p-3.5 space-y-2.5" style="background: var(--card-inner); border-color: var(--border-subtle);"></div>
+            <div class="space-y-1.5 pt-1">
+              <label for="liveBookAltSeating" class="text-sm font-bold uppercase block" style="color: var(--text-secondary);">Alternative Preference</label>
+              <select id="liveBookAltSeating" class="input-field dd-form-input font-semibold cursor-pointer">
                 <option value="">No Alternative (Notify me)</option>
               </select>
             </div>
-            <div id="seatingAltNotice" class="hidden text-[11px] p-2 rounded-xl border border-amber-500/40 text-amber-500"></div>
+            <div id="seatingAltNotice" class="hidden text-sm p-3 rounded-xl border border-amber-500/40 text-amber-500"></div>
           </div>
 
           <!-- 4. Interactive Floor Table Map -->
-          <div class="space-y-1.5">
-            <div class="flex items-center justify-between flex-wrap gap-1">
-              <label class="text-[10px] font-bold uppercase tracking-wider" style="color: var(--text-muted);">4. Select Table</label>
-              <div class="flex items-center gap-1.5 text-[10px]" style="color: var(--text-secondary);">
+          <div class="space-y-2">
+            <div class="flex items-center justify-between flex-wrap gap-2">
+              <label class="text-sm font-bold uppercase tracking-wider" style="color: var(--text-secondary);">4. Select Table</label>
+              <div class="flex items-center gap-2 text-xs font-medium" style="color: var(--text-secondary);">
                 <span>🟢 Free</span><span>🟡 Held</span><span>🔴 Booked</span>
               </div>
             </div>
-            <div id="bookingTableMap" class="grid grid-cols-2 sm:grid-cols-3 gap-1.5 p-2 rounded-2xl border" style="background: var(--card-inner); border-color: var(--border-subtle);"></div>
+            <div id="bookingTableMap" class="dd-table-grid p-3 rounded-2xl border" style="background: var(--card-inner); border-color: var(--border-subtle);"></div>
           </div>
 
           <div>
-            <input type="text" id="liveBookRequests" placeholder="Special requests (e.g. Birthday setup, quiet corner)" class="input-field text-xs" />
+            <label for="liveBookRequests" class="block text-sm font-bold mb-1.5" style="color: var(--text-secondary);">Special Requests</label>
+            <input type="text" id="liveBookRequests" placeholder="e.g. Birthday setup, quiet corner" class="input-field dd-form-input" />
           </div>
 
-          <!-- Consolidated Actions: Hold/Book + Pre-Order + Pay -->
-          <div class="space-y-2 pt-1">
-            <button type="button" onclick="executeTableHold(5)" id="liveBookSubmitBtn" class="w-full min-h-[44px] py-3 rounded-xl font-black text-xs uppercase tracking-wider transition shadow-lg cursor-pointer bg-emerald-500 hover:opacity-95 text-black flex items-center justify-center gap-2">
-              <span>🪑 HOLD &amp; BOOK TABLE (5 Min Hold)</span>
+          <!-- Consolidated Actions: Hold/Book + Pre-Order + Pay (52px tall, 16px text, full width) -->
+          <div class="space-y-2.5 pt-1">
+            <button type="button" onclick="executeTableHold(5)" id="liveBookSubmitBtn" class="w-full min-h-[52px] py-3 px-4 rounded-xl font-black text-base uppercase tracking-wider transition shadow-lg cursor-pointer bg-emerald-500 hover:opacity-95 text-black flex items-center justify-center gap-2">
+              <span>🪑 Hold &amp; Book Table (5 Min Hold)</span>
               <span>→</span>
             </button>
             ${!isModal ? `
-              <div class="grid grid-cols-2 gap-2">
-                <button type="button" onclick="openPreOrderModal('${venue.id}')" class="min-h-[44px] py-2.5 px-2 rounded-xl font-black text-[11px] uppercase tracking-wide transition shadow-sm cursor-pointer bg-gradient-to-r from-amber-500 to-orange-500 text-black hover:opacity-95 flex items-center justify-center gap-1 whitespace-nowrap">
-                  <span>🍽️ Pre-Order</span>
-                </button>
-                <button type="button" onclick="openPaymentModal('${venue.id}', '${safeName}')" class="min-h-[44px] py-2.5 px-2 rounded-xl font-bold text-[11px] uppercase tracking-wide transition border hover:opacity-85 cursor-pointer flex items-center justify-center gap-1 whitespace-nowrap" style="background: var(--card-inner); border-color: var(--border-subtle); color: var(--text-primary);">
-                  <span>⚡ Pay (${effPct}% OFF)</span>
-                </button>
-              </div>
+              <button type="button" onclick="openPreOrderModal('${venue.id}')" class="w-full min-h-[52px] py-3 px-4 rounded-xl font-black text-base uppercase tracking-wide transition shadow-sm cursor-pointer bg-gradient-to-r from-amber-500 to-orange-500 text-black hover:opacity-95 flex items-center justify-center gap-2">
+                <span>🍽️ Pre-Order Food</span>
+              </button>
+              <button type="button" onclick="openPaymentModal('${venue.id}', '${safeName}')" class="w-full min-h-[52px] py-3 px-4 rounded-xl font-bold text-base uppercase tracking-wide transition border hover:opacity-85 cursor-pointer flex items-center justify-center gap-2" style="background: var(--card-inner); border-color: var(--border-subtle); color: var(--text-primary);">
+                <span>⚡ Pay (${effPct}% OFF)</span>
+              </button>
             ` : ''}
           </div>
         </div>
@@ -1950,11 +1975,11 @@
       if (grid) {
         grid.innerHTML = slots.length ? slots.map(s => `
           <button type="button" ${!s.isAvailable ? 'disabled' : ''} onclick="selectBookingSlot('${s.time}')"
-            class="px-2.5 py-1.5 rounded-lg text-[11px] font-bold border transition ${!s.isAvailable ? 'opacity-35 cursor-not-allowed line-through' : 'cursor-pointer'}"
+            class="min-h-[44px] px-3 py-2 rounded-xl text-[0.9375rem] font-bold border transition ${!s.isAvailable ? 'opacity-35 cursor-not-allowed line-through' : 'cursor-pointer'}"
             style="${selectedSlotTime === s.time && s.isAvailable ? 'background: var(--btn-primary-bg); color: var(--btn-primary-text); border-color: transparent;' : 'background: var(--card-bg); color: var(--text-primary); border-color: var(--border-subtle);'}">
-            ${s.label} <span class="text-[9px] opacity-75">(${s.availableCount})</span>
+            ${s.label} <span class="text-xs opacity-80">(${s.availableCount})</span>
           </button>
-        `).join('') : `<span class="text-xs" style="color: var(--text-muted);">No slots remaining today — try Tomorrow!</span>`;
+        `).join('') : `<span class="text-sm col-span-full" style="color: var(--text-muted);">No slots remaining today — try Tomorrow!</span>`;
       }
 
       const cats = ['Any Available', ...(data.seatingCategories || [])];
@@ -2003,45 +2028,45 @@
               <div class="relative overflow-hidden">
                 <img src="${a.primaryPhotoUrl}" alt="${a.areaName}" loading="lazy" class="w-full h-32 object-cover group-hover:scale-105 transition duration-500">
                 <div class="absolute top-2 left-2 flex items-center gap-1 flex-wrap">
-                  <span class="px-2 py-0.5 rounded-full text-[10px] font-black bg-black/75 text-white">${a.displayLabel}</span>
-                  ${a.isPremium ? '<span class="px-2 py-0.5 rounded-full text-[10px] font-black bg-amber-500 text-black">★ PREMIUM</span>' : ''}
-                  ${a.verified ? '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500 text-black">✓ Verified</span>' : ''}
+                  <span class="px-2.5 py-0.5 rounded-full text-xs font-black bg-black/75 text-white">${a.displayLabel}</span>
+                  ${a.isPremium ? '<span class="px-2.5 py-0.5 rounded-full text-xs font-black bg-amber-500 text-black">★ PREMIUM</span>' : ''}
+                  ${a.verified ? '<span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-500 text-black">✓ Verified</span>' : ''}
                 </div>
-                <span class="absolute bottom-2 right-2 px-2 py-0.5 rounded-full text-[10px] font-bold bg-black/75 text-white">📷 ${a.photos.length}</span>
+                <span class="absolute bottom-2 right-2 px-2.5 py-0.5 rounded-full text-xs font-bold bg-black/75 text-white">📷 ${a.photos.length}</span>
               </div>
           ` : `
               <div class="px-3 pt-3 flex items-center justify-between gap-2 flex-wrap">
                 <div class="flex items-center gap-1 flex-wrap">
-                  <span class="px-2 py-0.5 rounded-full text-[10px] font-black bg-black/75 text-white">${a.displayLabel}</span>
-                  ${a.isPremium ? '<span class="px-2 py-0.5 rounded-full text-[10px] font-black bg-amber-500 text-black">★ PREMIUM</span>' : ''}
+                  <span class="px-2.5 py-0.5 rounded-full text-xs font-black bg-black/75 text-white">${a.displayLabel}</span>
+                  ${a.isPremium ? '<span class="px-2.5 py-0.5 rounded-full text-xs font-black bg-amber-500 text-black">★ PREMIUM</span>' : ''}
                 </div>
-                <span class="text-[10px] font-medium" style="color: var(--text-muted);">📷 No photos yet</span>
+                <span class="text-xs font-medium" style="color: var(--text-muted);">📷 No photos yet</span>
               </div>
           `;
           const chargeBadge = a.extraChargeRupees > 0
-            ? `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-500/20 text-amber-500 border border-amber-500/30">+₹${a.extraChargeRupees}</span>`
-            : `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/15 text-emerald-500">No Extra Fee</span>`;
+            ? `<span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-amber-500/20 text-amber-500 border border-amber-500/30">+₹${a.extraChargeRupees}</span>`
+            : `<span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-500/15 text-emerald-500">No Extra Fee</span>`;
           const availBadge = a.hasOpenTables
-            ? `<span class="text-[10px] font-bold text-emerald-500">🟢 ${a.availableCount}/${a.totalTables} Free (${a.availableTableIds.join(', ')})</span>`
-            : `<span class="text-[10px] font-bold text-rose-500">🔴 Currently Full</span>`;
+            ? `<span class="text-xs font-bold text-emerald-500">🟢 ${a.availableCount}/${a.totalTables} Free (${a.availableTableIds.join(', ')})</span>`
+            : `<span class="text-xs font-bold text-rose-500">🔴 Currently Full</span>`;
           return `
             <div class="rounded-2xl border overflow-hidden group flex flex-col" style="background: var(--card-inner); border-color: var(--border-subtle);">
               ${headerMedia}
-              <div class="p-3 space-y-2 flex-1 flex flex-col justify-between">
-                <div class="space-y-1">
+              <div class="p-3.5 space-y-2 flex-1 flex flex-col justify-between">
+                <div class="space-y-1.5">
                   <div class="flex items-center justify-between gap-2">
-                    <h4 class="text-xs font-extrabold truncate" style="color: var(--text-primary);">${a.areaName}</h4>
+                    <h4 class="text-sm font-extrabold truncate" style="color: var(--text-primary);">${a.areaName}</h4>
                     ${chargeBadge}
                   </div>
-                  <p class="text-[11px] line-clamp-2" style="color: var(--text-secondary);">${a.description}</p>
-                  <div class="text-[10px] font-semibold" style="color: var(--text-muted);">Capacity: ${a.capacityRange} • Tables: ${a.tableIds.join(', ') || 'Auto'}</div>
+                  <p class="text-xs line-clamp-2" style="color: var(--text-secondary);">${a.description}</p>
+                  <div class="text-xs font-semibold" style="color: var(--text-muted);">Capacity: ${a.capacityRange} • Tables: ${a.tableIds.join(', ') || 'Auto'}</div>
                   <div>${availBadge}</div>
                 </div>
-                <div class="flex items-center gap-1.5 pt-1">
-                  <button type="button" onclick="openSeatingGalleryModal('${venueId}', '${(venueName || '').replace(/'/g, "\\'")}', '${a.category}')" class="flex-1 py-1.5 px-2.5 rounded-xl text-[11px] font-bold border cursor-pointer hover:opacity-85" style="background: var(--card-bg); border-color: var(--border-subtle); color: var(--text-primary);">
+                <div class="flex items-center gap-2 pt-1">
+                  <button type="button" onclick="openSeatingGalleryModal('${venueId}', '${(venueName || '').replace(/'/g, "\\'")}', '${a.category}')" class="flex-1 min-h-[40px] py-1.5 px-3 rounded-xl text-xs font-bold border cursor-pointer hover:opacity-85" style="background: var(--card-bg); border-color: var(--border-subtle); color: var(--text-primary);">
                     🖼️ View Photos ${hasPhotos ? `(${a.photos.length})` : ''}
                   </button>
-                  <button type="button" onclick="selectedSeatingCategory='${a.category}'; openBookingModal('${venueId}', '${(venueName || '').replace(/'/g, "\\'")}')" class="py-1.5 px-2.5 rounded-xl text-[11px] font-black bg-emerald-500 text-black cursor-pointer hover:opacity-90">
+                  <button type="button" onclick="selectedSeatingCategory='${a.category}'; openBookingModal('${venueId}', '${(venueName || '').replace(/'/g, "\\'")}')" class="min-h-[40px] py-1.5 px-3 rounded-xl text-xs font-black bg-emerald-500 text-black cursor-pointer hover:opacity-90">
                     Book
                   </button>
                 </div>
@@ -2174,8 +2199,17 @@
 
       currentBookingSeatingAreas = data.seatingAreas || [];
       const pills = document.getElementById('bookingSeatingPills');
+      const allFreeCount = (data.tables || []).filter(t => t.status === 'available').length;
+      const hintEl = document.getElementById('slotVsNowHint');
+      if (hintEl) {
+        const nowFree = currentBookingVenue.liveAvailability ? currentBookingVenue.liveAvailability.freeTables : null;
+        if (nowFree !== null && nowFree !== allFreeCount && selectedSlotTime) {
+          hintEl.textContent = `${nowFree} free now · ${allFreeCount} free at ${selectedSlotTime}`;
+        } else {
+          hintEl.textContent = selectedSlotTime ? `${allFreeCount} free for ${selectedSlotTime}` : '';
+        }
+      }
       if (pills && currentBookingSeatingAreas.length) {
-        const allFreeCount = (data.tables || []).filter(t => t.status === 'available').length;
         const chips = [
           { category: 'Any Available', label: `Any (${allFreeCount} free)`, charge: 0 },
           ...currentBookingSeatingAreas.map(a => ({
@@ -2185,7 +2219,7 @@
           }))
         ];
         pills.innerHTML = chips.map(ch => `
-          <button type="button" onclick="selectSeatingCategory('${ch.category}')" class="px-2.5 py-1 rounded-full text-[11px] font-bold border cursor-pointer transition"
+          <button type="button" onclick="selectSeatingCategory('${ch.category}')" class="min-h-[40px] px-3.5 py-1.5 rounded-full text-sm font-bold border cursor-pointer transition"
             style="${selectedSeatingCategory === ch.category ? 'background: var(--btn-primary-bg); color: var(--btn-primary-text); border-color: transparent;' : 'background: var(--card-inner); color: var(--text-secondary); border-color: var(--border-subtle);'}">
             ${ch.label}${ch.charge > 0 ? ` +₹${ch.charge}` : ''}
           </button>
@@ -2199,23 +2233,23 @@
         if (activeArea) {
           const thumbs = (activeArea.photos || []).slice(0, 3);
           previewEl.innerHTML = `
-            <div class="flex items-start gap-2.5">
-              ${activeArea.primaryPhotoUrl ? `<img src="${activeArea.primaryPhotoUrl}" alt="${activeArea.areaName}" class="w-16 h-16 rounded-xl object-cover shrink-0 border" style="border-color: var(--border-subtle);">` : `<div class="w-16 h-16 rounded-xl flex items-center justify-center shrink-0 text-xl border" style="background: var(--card-bg); border-color: var(--border-subtle);">🪑</div>`}
+            <div class="flex items-start gap-3">
+              ${activeArea.primaryPhotoUrl ? `<img src="${activeArea.primaryPhotoUrl}" alt="${activeArea.areaName}" class="w-[72px] h-[72px] rounded-xl object-cover shrink-0 border" style="border-color: var(--border-subtle);">` : `<div class="w-[72px] h-[72px] rounded-xl flex items-center justify-center shrink-0 text-2xl border" style="background: var(--card-bg); border-color: var(--border-subtle);">🪑</div>`}
               <div class="flex-1 min-w-0 space-y-1">
                 <div class="flex items-center justify-between gap-1">
-                  <span class="text-xs font-extrabold truncate" style="color: var(--text-primary);">${activeArea.areaName}</span>
-                  ${activeArea.extraChargeRupees > 0 ? `<span class="text-[10px] font-bold text-amber-500">+₹${activeArea.extraChargeRupees}</span>` : `<span class="text-[10px] font-bold text-emerald-500">Included</span>`}
+                  <span class="text-[0.9375rem] font-extrabold truncate" style="color: var(--text-primary);">${activeArea.areaName}</span>
+                  ${activeArea.extraChargeRupees > 0 ? `<span class="text-xs font-bold text-amber-500">+₹${activeArea.extraChargeRupees}</span>` : `<span class="text-xs font-bold text-emerald-500">Included</span>`}
                 </div>
-                <p class="text-[10px] line-clamp-2" style="color: var(--text-secondary);">${activeArea.description}</p>
+                <p class="text-[0.9375rem] leading-snug line-clamp-2" style="color: var(--text-secondary);">${activeArea.description}</p>
                 <div class="flex items-center justify-between gap-2 pt-0.5">
-                  <span class="text-[10px]" style="color: var(--text-muted);">${activeArea.capacityRange} • ${activeArea.availableCount} free</span>
-                  <button type="button" onclick="openSeatingGalleryModal('${currentBookingVenue.id}', '${(currentBookingVenue.name || '').replace(/'/g, "\\'")}', '${activeArea.category}', currentBookingSeatingAreas)" class="text-[10px] font-bold text-amber-500 underline cursor-pointer">
+                  <span class="text-xs" style="color: var(--text-muted);">${activeArea.capacityRange} • ${activeArea.availableCount} free</span>
+                  <button type="button" onclick="openSeatingGalleryModal('${currentBookingVenue.id}', '${(currentBookingVenue.name || '').replace(/'/g, "\\'")}', '${activeArea.category}', currentBookingSeatingAreas)" class="text-xs font-bold text-amber-500 underline cursor-pointer">
                     🖼️ View Photos (${(activeArea.photos || []).length})
                   </button>
                 </div>
               </div>
             </div>
-            ${thumbs.length > 1 ? `<div class="flex gap-1.5 pt-1">${thumbs.map(p => `<img src="${p.url}" class="w-10 h-8 rounded-lg object-cover border" style="border-color: var(--border-subtle);">`).join('')}</div>` : ''}
+            ${thumbs.length > 1 ? `<div class="flex gap-2 pt-1">${thumbs.map(p => `<img src="${p.url}" class="w-12 h-9 rounded-lg object-cover border" style="border-color: var(--border-subtle);">`).join('')}</div>` : ''}
           `;
           previewEl.classList.remove('hidden');
         } else {
@@ -2242,18 +2276,19 @@
           const isAvail = t.status === 'available';
           const isSel = selectedTableId === t.tableId;
           const badge = t.status === 'available' ? '🟢' : (t.status === 'held' ? '🟡' : (t.status === 'booked' ? '🔴' : '⬛'));
+          const statusLabel = t.status === 'available' ? 'Free' : (t.status === 'held' ? 'Held' : (t.status === 'booked' ? 'Booked' : 'Blocked'));
           return `
             <button type="button" ${!isAvail ? 'disabled' : ''} onclick="selectSpecificTable('${t.tableId}')"
-              class="p-2.5 rounded-xl border text-left transition ${!isAvail ? 'opacity-45 cursor-not-allowed' : 'cursor-pointer hover:border-amber-500'} ${isSel ? 'ring-2 ring-amber-500 border-amber-500' : ''}"
+              class="min-h-[64px] p-2.5 rounded-xl border text-left transition flex flex-col justify-between ${!isAvail ? 'opacity-50 cursor-not-allowed' : 'cursor-pointer hover:border-amber-500'} ${isSel ? 'ring-2 ring-amber-500 border-amber-500' : ''}"
               style="background: var(--card-bg); border-color: var(--border-subtle);">
-              <div class="flex items-center justify-between text-xs font-extrabold" style="color: var(--text-primary);">
-                <span>${badge} ${t.tableId}</span>
-                <span class="text-[10px] font-mono" style="color: var(--text-muted);">${t.capacity}p</span>
+              <div class="flex items-center justify-between gap-1">
+                <span class="text-base font-extrabold" style="color: var(--text-primary);">${badge} ${t.tableId}</span>
+                <span class="text-xs font-mono font-semibold" style="color: var(--text-muted);">${t.capacity}p</span>
               </div>
-              <div class="text-[10px] truncate mt-0.5" style="color: var(--text-secondary);">${t.seatingCategory}</div>
+              <div class="text-xs font-semibold truncate mt-1" style="color: var(--text-secondary);">${statusLabel} • ${t.seatingCategory}</div>
             </button>
           `;
-        }).join('') : `<div class="col-span-full text-center text-xs py-2" style="color: var(--text-muted);">No tables in ${selectedSeatingCategory}.</div>`;
+        }).join('') : `<div class="col-span-full text-center text-sm py-2" style="color: var(--text-muted);">No tables in ${selectedSeatingCategory}.</div>`;
       }
     }
 
