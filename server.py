@@ -1002,6 +1002,8 @@ class DineDynamicHandler(http.server.SimpleHTTPRequestHandler):
             "/api/locations": self.handle_get_locations,
             "/api/owner/reservations": self.handle_get_owner_reservations,
             "/api/owner/earnings": self.handle_get_owner_earnings,
+            "/api/owner/menu": self.handle_get_owner_menu,
+            "/api/passport": self.handle_get_passport,
             "/api/dev/venues": lambda: self.handle_get_dev_venues(parsed),
             "/api/dev/ml-status": lambda: self.handle_dev_ml_status(parsed),
             "/api/dev/audit-logs": lambda: self.handle_dev_audit_logs(parsed),
@@ -1027,6 +1029,8 @@ class DineDynamicHandler(http.server.SimpleHTTPRequestHandler):
             "/api/order/trigger-prep": self.handle_trigger_prep,
             "/api/order/report-delay": self.handle_report_delay,
             "/api/owner/confirm-items": self.handle_owner_confirm_items,
+            "/api/owner/menu-toggle": self.handle_owner_menu_toggle,
+            "/api/owner/prep-time": self.handle_owner_prep_time,
             "/api/owner/start-cooking": self.handle_owner_start_cooking,
             "/api/owner/kitchen-ready": self.handle_owner_kitchen_ready,
             "/api/owner/register": self.handle_owner_register,
@@ -1354,6 +1358,130 @@ class DineDynamicHandler(http.server.SimpleHTTPRequestHandler):
             "forfeitedNoShowPaise": forfeited_noshow_paise,
             "netCafeEarningsPaise": net_cafe_earnings_paise,
             "payoutAccount": payout_info
+        })
+
+    def handle_get_owner_menu(self):
+        session = self.get_authenticated_session()
+        is_dev = session and session.get("role") == "dev"
+        venue_id = session.get("linkedVenueId") if session else None
+        if not is_dev and not venue_id:
+            self.send_json_response({"success": False, "error": "UNAUTHORIZED: Owner login required."}, status=403)
+            return
+        data = load_data()
+        venue = next((v for v in data.get("venues", []) if v.get("id") == venue_id), None)
+        if not venue and is_dev:
+            venue = data.get("venues", [None])[0]
+        if not venue:
+            self.send_json_response({"success": False, "error": "VENUE_NOT_FOUND"}, status=404)
+            return
+        self.send_json_response({
+            "success": True,
+            "venueId": venue["id"],
+            "venueName": venue["name"],
+            "defaultPrepMinutes": venue.get("defaultPrepMinutes", 15),
+            "menu": venue.get("menu", []),
+            "reviews": venue.get("reviews", [])
+        })
+
+    def handle_owner_menu_toggle(self):
+        body = self.read_json()
+        dish_name = str(body.get("dishName") or "").strip()
+        is_available = bool(body.get("isAvailable", True))
+        new_price_paise = body.get("pricePaise")
+        session = self.get_authenticated_session()
+        is_dev = session and session.get("role") == "dev"
+        venue_id = session.get("linkedVenueId") if session else None
+        if not is_dev and not venue_id:
+            self.send_json_response({"success": False, "error": "UNAUTHORIZED: Owner login required."}, status=403)
+            return
+
+        data = load_data()
+        venue = next((v for v in data.get("venues", []) if v.get("id") == venue_id), None)
+        if not venue:
+            self.send_json_response({"success": False, "error": "VENUE_NOT_FOUND"}, status=404)
+            return
+        item = next((m for m in venue.get("menu", []) if m.get("name", "").lower() == dish_name.lower()), None)
+        if not item:
+            self.send_json_response({"success": False, "error": "DISH_NOT_FOUND"}, status=404)
+            return
+        item["isAvailable"] = is_available
+        if new_price_paise is not None and int(new_price_paise) > 0:
+            item["pricePaise"] = int(new_price_paise)
+        save_data(data)
+        self.send_json_response({"success": True, "item": item})
+
+    def handle_owner_prep_time(self):
+        body = self.read_json()
+        mins = max(5, min(90, int(body.get("defaultPrepMinutes", 15))))
+        session = self.get_authenticated_session()
+        is_dev = session and session.get("role") == "dev"
+        venue_id = session.get("linkedVenueId") if session else None
+        if not is_dev and not venue_id:
+            self.send_json_response({"success": False, "error": "UNAUTHORIZED"}, status=403)
+            return
+        data = load_data()
+        venue = next((v for v in data.get("venues", []) if v.get("id") == venue_id), None)
+        if not venue:
+            self.send_json_response({"success": False, "error": "VENUE_NOT_FOUND"}, status=404)
+            return
+        venue["defaultPrepMinutes"] = mins
+        save_data(data)
+        self.send_json_response({"success": True, "defaultPrepMinutes": mins})
+
+    def handle_get_passport(self):
+        session = self.get_authenticated_session()
+        if not session:
+            self.send_json_response({"success": False, "error": "AUTH_REQUIRED"}, status=401)
+            return
+        data = load_data()
+        user = next((u for u in data.get("users", []) if u.get("id") == session.get("userId")), None) or {}
+        u_name = (user.get("name") or "").strip().lower()
+        u_phone = re.sub(r"\D", "", user.get("phone") or "")[-10:]
+
+        # ONLY reward verified 'seated' visits — never cancelled, expired, or rejected!
+        verified_visits = []
+        for r in data.get("reservations", []):
+            if r.get("status") != "seated":
+                continue
+            r_phone = re.sub(r"\D", "", r.get("phone") or "")[-10:]
+            r_name = (r.get("guestName") or "").strip().lower()
+            if (u_phone and r_phone == u_phone) or (u_name and r_name == u_name) or r.get("userId") == session.get("userId"):
+                verified_visits.append(r)
+
+        venue_ids = [r.get("venueId") for r in verified_visits if r.get("venueId")]
+        unique_cafes = sorted(list(set(venue_ids)))
+        repeat_visits = max(0, len(venue_ids) - len(unique_cafes))
+        combos_tried = sum(1 for r in verified_visits if r.get("orderItems"))
+
+        venues_map = {v["id"]: v for v in data.get("venues", [])}
+        experiences = set()
+        verified_reviews_count = 0
+        for vid in unique_cafes:
+            v = venues_map.get(vid, {})
+            for tag in v.get("views", []) + v.get("ambience", []):
+                experiences.add(tag)
+        for v in data.get("venues", []):
+            for rv in v.get("reviews", []):
+                if rv.get("verifiedDiner") and u_name and (rv.get("guestName", "").strip().lower() == u_name):
+                    verified_reviews_count += 1
+
+        reward_points = (len(verified_visits) * 50) + (verified_reviews_count * 20)
+        tier = "Connoisseur" if reward_points >= 300 else ("Foodie" if reward_points >= 100 else "Explorer")
+
+        self.send_json_response({
+            "success": True,
+            "passport": {
+                "userName": user.get("name", "DineDynamic Explorer"),
+                "tier": tier,
+                "rewardPoints": reward_points,
+                "visitsCount": len(verified_visits),
+                "cafesDiscovered": len(unique_cafes),
+                "repeatVisits": repeat_visits,
+                "combosTried": combos_tried,
+                "experiencesCount": len(experiences),
+                "experiences": sorted(list(experiences)),
+                "verifiedReviews": verified_reviews_count
+            }
         })
 
     def handle_owner_delete_venue(self):

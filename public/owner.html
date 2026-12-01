@@ -672,6 +672,37 @@
       </div>
     </section>
 
+    <!-- LIVE MENU AVAILABILITY & CUSTOMER FEEDBACK (PHASE 7) -->
+    <section class="apple-glass rounded-3xl p-6 space-y-4" style="border: 1px solid rgba(59, 130, 246, 0.35);">
+      <div class="flex items-center justify-between flex-wrap gap-2">
+        <div class="flex items-center gap-2.5">
+          <div class="w-8 h-8 rounded-xl bg-blue-500 flex items-center justify-center text-white font-black text-sm shadow-md">🍽️</div>
+          <div>
+            <h3 class="text-base font-extrabold" style="color: var(--text-primary);">Menu Availability & Verified Feedback</h3>
+            <span class="text-[11px]" style="color: var(--text-secondary);">Toggle dishes In/Out of Stock in real time & read Verified Diner reviews</span>
+          </div>
+        </div>
+        <div class="flex items-center gap-2 text-xs">
+          <span style="color: var(--text-secondary);">Default Prep:</span>
+          <select id="ownerPrepMinutes" onchange="updateOwnerPrepTime(this.value)" class="input-field text-xs py-1 w-24">
+            <option value="10">10 mins</option>
+            <option value="15" selected>15 mins</option>
+            <option value="20">20 mins</option>
+            <option value="30">30 mins</option>
+          </select>
+        </div>
+      </div>
+
+      <div id="ownerLiveMenuGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs">
+        <div class="p-3 rounded-xl border text-center" style="border-color: var(--border-subtle); color: var(--text-muted);">Loading menu...</div>
+      </div>
+
+      <div class="pt-3 border-t space-y-2" style="border-color: var(--border-subtle);">
+        <div class="text-xs font-bold" style="color: var(--text-primary);">★ Verified Diner Feedback</div>
+        <div id="ownerFeedbackList" class="space-y-2 text-xs" style="color: var(--text-secondary);">No verified reviews yet.</div>
+      </div>
+    </section>
+
     <!-- LIVE FLOOR DESK & TABLE RESERVATIONS -->
     <section class="apple-glass rounded-3xl p-6 space-y-5" style="border: 1px solid rgba(16, 185, 129, 0.35);">
       <div class="flex items-center justify-between flex-wrap gap-2">
@@ -1632,6 +1663,64 @@
       } catch (e) {}
     }
 
+    async function fetchOwnerMenuAndFeedback() {
+      try {
+        const res = await fetch('/api/owner/menu', { credentials: 'include' });
+        if (!res.ok) return;
+        const data = await res.json();
+        if (!data.success) return;
+        const prepSel = document.getElementById('ownerPrepMinutes');
+        if (prepSel && data.defaultPrepMinutes) prepSel.value = String(data.defaultPrepMinutes);
+
+        const grid = document.getElementById('ownerLiveMenuGrid');
+        if (grid) {
+          grid.innerHTML = (data.menu || []).map(m => {
+            const avail = m.isAvailable !== false;
+            return `
+              <div class="p-3 rounded-xl border flex items-center justify-between gap-2" style="background: var(--card-inner); border-color: var(--border-subtle);">
+                <div>
+                  <div class="font-bold" style="color: var(--text-primary);">${m.name}</div>
+                  <div class="text-[11px] font-mono text-amber-400">₹${Math.round((m.pricePaise || 0) / 100)}</div>
+                </div>
+                <button onclick="toggleOwnerDish('${m.name.replace(/'/g, "\\'")}', ${!avail})" class="px-3 py-1 rounded-full text-[11px] font-bold cursor-pointer ${avail ? 'bg-emerald-500/20 text-emerald-400 border border-emerald-500/40' : 'bg-rose-500/20 text-rose-400 border border-rose-500/40'}">
+                  ${avail ? '✓ In Stock' : '✕ Out of Stock'}
+                </button>
+              </div>
+            `;
+          }).join('') || '<div class="text-xs" style="color: var(--text-muted);">No dishes yet.</div>';
+        }
+
+        const fb = document.getElementById('ownerFeedbackList');
+        if (fb) {
+          fb.innerHTML = (data.reviews && data.reviews.length) ? data.reviews.map(r => `
+            <div class="p-2.5 rounded-xl border flex items-center justify-between" style="background: var(--card-inner); border-color: var(--border-subtle);">
+              <span><strong>${r.guestName}</strong> <span class="text-emerald-400 text-[10px]">✓ Verified Diner</span>: "${r.comment}"</span>
+              <span class="font-bold text-amber-400">${r.rating} ★</span>
+            </div>
+          `).join('') : '<div style="color: var(--text-muted);">No verified diner reviews yet.</div>';
+        }
+      } catch (e) {}
+    }
+
+    async function toggleOwnerDish(dishName, isAvailable) {
+      await fetch('/api/owner/menu-toggle', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        credentials: 'include',
+        body: JSON.stringify({ dishName, isAvailable })
+      });
+      fetchOwnerMenuAndFeedback();
+    }
+
+    async function updateOwnerPrepTime(mins) {
+      await fetch('/api/owner/prep-time', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        credentials: 'include',
+        body: JSON.stringify({ defaultPrepMinutes: parseInt(mins, 10) })
+      });
+    }
+
     initTheme();
     renderDishes();
     checkOwnerAuth();
@@ -1639,6 +1728,7 @@
       if (ok) {
         fetchLiveFloorReservations();
         fetchOwnerEarnings();
+        fetchOwnerMenuAndFeedback();
         setInterval(fetchLiveFloorReservations, 3000);
         setInterval(fetchOwnerEarnings, 10000);
       }

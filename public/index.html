@@ -3028,6 +3028,11 @@
               </a>
             ` : ''}
 
+            <button onclick="openDiningPassport(); toggleUserDropdown();" class="w-full text-left px-2.5 py-1.5 rounded-xl text-xs font-bold flex items-center gap-2 hover:bg-neutral-800/40 transition text-emerald-400 cursor-pointer">
+              <span>🪪</span>
+              <span>My Dining Passport</span>
+            </button>
+
             <button onclick="openBookingModal(allVenues[0]?.id, allVenues[0]?.name); toggleUserDropdown();" class="w-full text-left px-2.5 py-1.5 rounded-xl text-xs flex items-center gap-2 hover:bg-neutral-800/40 transition cursor-pointer" style="color: var(--text-primary);">
               <span>🪑</span>
               <span>Reserve a Table</span>
@@ -4066,6 +4071,57 @@
       <div id="compareModalBody"></div>
     </div>
   </div>
+
+  <!-- DINING PASSPORT MODAL (PHASE 8) -->
+  <div id="passportModal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="w-full max-w-lg rounded-3xl p-6 border space-y-4 shadow-2xl" style="background: var(--card-bg); border-color: var(--border-subtle);">
+      <div class="flex items-center justify-between">
+        <h3 class="text-lg font-extrabold" style="color: var(--text-primary);">🪪 Dining Passport & Loyalty</h3>
+        <button onclick="document.getElementById('passportModal').classList.add('hidden')" class="text-sm font-bold px-3 py-1 rounded-xl border cursor-pointer" style="border-color: var(--border-subtle); color: var(--text-secondary);">✕ Close</button>
+      </div>
+      <div id="passportBody" class="space-y-3 text-xs"></div>
+    </div>
+  </div>
+
+  <script>
+    async function openDiningPassport() {
+      const modal = document.getElementById('passportModal');
+      const body = document.getElementById('passportBody');
+      if (!modal || !body) return;
+      modal.classList.remove('hidden');
+      body.innerHTML = `<div class="py-6 text-center" style="color: var(--text-muted);">Loading your verified visits...</div>`;
+      try {
+        const res = await fetch('/api/passport', { credentials: 'include' });
+        const data = await res.json();
+        if (!data.success) {
+          body.innerHTML = `<div class="p-4 rounded-2xl border text-center" style="border-color: var(--border-subtle); color: var(--text-secondary);">Please log in to view your Dining Passport & verified reward points.</div>`;
+          return;
+        }
+        const p = data.passport;
+        body.innerHTML = `
+          <div class="p-4 rounded-2xl border flex items-center justify-between" style="background: var(--card-inner); border-color: rgba(245,158,11,0.4);">
+            <div>
+              <div class="text-sm font-extrabold" style="color: var(--text-primary);">${p.userName}</div>
+              <span class="inline-block mt-1 px-2.5 py-0.5 rounded-full text-[10px] font-black bg-amber-500 text-black">${p.tier} Tier</span>
+            </div>
+            <div class="text-right">
+              <div class="text-2xl font-black font-mono text-emerald-400">${p.rewardPoints}</div>
+              <div class="text-[10px] uppercase font-bold" style="color: var(--text-muted);">Verified Points</div>
+            </div>
+          </div>
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-center">
+            <div class="p-3 rounded-xl border" style="background: var(--card-inner); border-color: var(--border-subtle);"><div class="text-base font-black">${p.visitsCount}</div><div class="text-[10px]" style="color: var(--text-muted);">Verified Visits</div></div>
+            <div class="p-3 rounded-xl border" style="background: var(--card-inner); border-color: var(--border-subtle);"><div class="text-base font-black">${p.cafesDiscovered}</div><div class="text-[10px]" style="color: var(--text-muted);">Cafes Tried</div></div>
+            <div class="p-3 rounded-xl border" style="background: var(--card-inner); border-color: var(--border-subtle);"><div class="text-base font-black">${p.combosTried}</div><div class="text-[10px]" style="color: var(--text-muted);">Combos Ordered</div></div>
+            <div class="p-3 rounded-xl border" style="background: var(--card-inner); border-color: var(--border-subtle);"><div class="text-base font-black">${p.experiencesCount}</div><div class="text-[10px]" style="color: var(--text-muted);">Experiences</div></div>
+          </div>
+          <p class="text-[11px]" style="color: var(--text-muted);">✓ Only OTP-verified seated visits & verified reviews earn Dining Passport points. Cancelled or no-show bookings earn 0 points.</p>
+        `;
+      } catch (e) {
+        body.innerHTML = `<div class="text-rose-400">Could not load Dining Passport.</div>`;
+      }
+    }
+  </script>
 
   <!-- GROUP DINING SESSION MODAL (PHASE 4) -->
   <div id="groupDiningModal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
