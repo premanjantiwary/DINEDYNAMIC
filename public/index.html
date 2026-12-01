@@ -119,29 +119,119 @@
   ::-webkit-scrollbar-track { background: transparent; }
   ::-webkit-scrollbar-thumb { background: rgba(150, 150, 150, 0.3); border-radius: 3px; }
   ::-webkit-scrollbar-thumb:hover { background: rgba(150, 150, 150, 0.5); }
+
+  /* 3-Panel Discovery Layout & Responsive Shell */
+  .dd-page-shell {
+    width: 100%;
+    max-width: 1600px;
+    padding-inline: clamp(16px, 2vw, 32px);
+    margin-left: 0;
+    margin-right: auto;
+  }
+
+  .dd-cards-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    gap: 18px;
+    align-items: stretch;
+  }
+
+  .dd-split-layout {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 18px;
+    align-items: start;
+  }
+
+  .dd-sticky-panel {
+    position: static;
+  }
+
+  .dd-card-selected {
+    border-color: var(--accent-amber);
+    box-shadow: var(--active-card-shadow);
+  }
+
+  @media (min-width: 768px) and (max-width: 1279px) {
+    .dd-split-layout.has-selection {
+      grid-template-columns: minmax(320px, 1fr) minmax(320px, 420px);
+    }
+    .dd-sticky-panel {
+      position: sticky;
+      top: 84px;
+      max-height: calc(100dvh - 100px);
+      overflow-y: auto;
+    }
+  }
+
+  @media (min-width: 1280px) {
+    .dd-split-layout.has-selection {
+      grid-template-columns: minmax(340px, 1fr) minmax(320px, 420px) minmax(300px, 360px);
+    }
+    .dd-sticky-panel {
+      position: sticky;
+      top: 84px;
+      max-height: calc(100dvh - 100px);
+      overflow-y: auto;
+    }
+    .dd-footer-desktop-hide {
+      display: none;
+    }
+  }
+
+  @media (max-width: 1279px) {
+    #bookingPanel {
+      display: none;
+    }
+  }
+
+  @media (max-width: 1023px) {
+    #rightPanel.dd-mobile-sheet {
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      max-height: 100dvh;
+      border-radius: 0;
+      padding-top: 16px;
+      padding-bottom: calc(84px + env(safe-area-inset-bottom));
+      overflow-y: auto;
+    }
+  }
+
+  button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible {
+    outline: 2px solid var(--accent-amber);
+    outline-offset: 2px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      transition-duration: 0.01ms;
+      animation-duration: 0.01ms;
+    }
+  }
 </style>
 </head>
 <body class="min-h-screen pb-24 selection:bg-neutral-700 selection:text-white">
 
   <!-- TOP MINIMAL BAR (Apple Style) -->
-  <nav class="sticky top-0 z-50 apple-glass border-b px-6 py-4" style="border-color: var(--nav-border);">
-    <div class="max-w-7xl mx-auto flex items-center justify-between">
+  <nav id="mainHeader" class="sticky top-0 z-50 apple-glass border-b py-3.5" style="border-color: var(--nav-border);">
+    <div class="dd-page-shell flex items-center justify-between gap-3">
       <div class="flex items-center gap-2.5 cursor-pointer" onclick="resetSplitView()">
         <div class="w-7 h-7 rounded-lg flex items-center justify-center font-black text-sm" style="background-color: var(--btn-primary-bg); color: var(--btn-primary-text);">
           D
         </div>
-        <span class="font-bold tracking-tight text-base" style="color: var(--text-primary);">DineDynamic</span>
-        <span class="text-[11px] font-normal ml-1" style="color: var(--text-muted);">Dehradun</span>
+        <span class="font-bold tracking-tight text-sm lg:text-base" style="color: var(--text-primary);">DineDynamic</span>
+        <span class="text-[11px] font-normal ml-1 hidden lg:inline" style="color: var(--text-muted);">Dehradun</span>
       </div>
 
-      <div class="flex items-center gap-3">
-        <div class="hidden sm:flex items-center gap-2 text-xs px-3 py-1.5 rounded-full border" style="background: var(--card-inner); border-color: var(--border-subtle); color: var(--text-secondary);">
+      <div class="flex items-center gap-1.5 lg:gap-3 shrink-0">
+        <div class="hidden lg:flex items-center gap-2 text-xs px-3 py-1.5 rounded-full border" style="background: var(--card-inner); border-color: var(--border-subtle); color: var(--text-secondary);">
           <span class="w-1.5 h-1.5 rounded-full" style="background-color: var(--accent-emerald);"></span>
           <span id="headerCount">Verified Dehradun Cafes Live</span>
         </div>
 
         <!-- DEV MASTER CONSOLE BUTTON -->
-        <a href="/dev.html" class="text-xs px-3 py-1.5 rounded-full apple-card border transition hover:opacity-80 flex items-center gap-1 font-mono" style="border-color: var(--border-subtle); color: var(--text-secondary);">
+        <a href="/dev.html" class="hidden lg:flex text-xs px-3 py-1.5 rounded-full apple-card border transition hover:opacity-80 items-center gap-1 font-mono" style="border-color: var(--border-subtle); color: var(--text-secondary);">
           <span>⚡</span>
           <span>Dev Console</span>
         </a>
@@ -149,11 +239,12 @@
         <!-- THEME TOGGLE (Sun / Moon) -->
         <button onclick="toggleTheme()" id="themeToggleBtn" class="p-2 rounded-xl apple-card text-xs flex items-center gap-1.5 transition hover:opacity-80 cursor-pointer" title="Toggle Dark/Light Mode">
           <span id="themeIcon">🌙</span>
-          <span id="themeLabel" class="text-[11px] font-semibold hidden sm:inline">Dark</span>
+          <span id="themeLabel" class="text-[11px] font-semibold hidden lg:inline">Dark</span>
         </button>
 
-        <a href="/owner.html" class="text-xs font-semibold px-3.5 py-1.5 rounded-full transition shadow-sm hover:opacity-90" style="background-color: var(--btn-primary-bg); color: var(--btn-primary-text);">
-          For Cafe Owners
+        <a href="/owner.html" class="text-[11px] lg:text-xs font-semibold px-2.5 lg:px-3.5 py-1.5 rounded-full transition shadow-sm hover:opacity-90 whitespace-nowrap" style="background-color: var(--btn-primary-bg); color: var(--btn-primary-text);">
+          <span class="lg:hidden">Owners</span>
+          <span class="hidden lg:inline">For Cafe Owners</span>
         </a>
 
         <!-- AUTH STATUS & LOGIN PILL -->
@@ -173,10 +264,10 @@
   </nav>
 
   <!-- UNIFIED HERO WORKSPACE (Wide Search Capsule + Side-by-Side Live Action Slot) -->
-  <section id="heroWorkspaceGrid" class="max-w-7xl mx-auto px-4 sm:px-6 pt-6 pb-4">
+  <section id="heroWorkspaceGrid" class="dd-page-shell pt-5 pb-3">
     <div id="heroGridInner" class="block">
       <!-- LEFT / MAIN: AIRBNB SEARCH CAPSULE (Large Space) -->
-      <div id="searchCapsuleCol" class="max-w-5xl mx-auto">
+      <div id="searchCapsuleCol" class="w-full">
         <div class="apple-glass rounded-3xl p-5 sm:p-6 shadow-2xl h-full flex flex-col justify-between">
       
       <!-- Upper Pill Bar -->
@@ -374,17 +465,17 @@
     </div>
   </section>
 
-  <!-- DYNAMIC SPLIT-SCREEN MAIN CONTAINER -->
-  <main class="max-w-7xl mx-auto px-6 pt-4">
+  <!-- DYNAMIC 3-PANEL DISCOVERY CONTAINER -->
+  <main class="dd-page-shell pt-3">
     
     <!-- Title Bar -->
-    <div class="flex items-center justify-between mb-5">
+    <div class="flex items-center justify-between mb-4 flex-wrap gap-2">
       <div>
         <h2 class="text-xl font-bold tracking-tight" style="color: var(--text-primary);">Verified Dehradun Spots</h2>
         <p class="text-xs mt-0.5" style="color: var(--text-secondary);">Showing places guaranteed ≤ <span id="budgetHeading" class="font-semibold" style="color: var(--text-primary);">₹140</span> per person</p>
       </div>
       <div class="flex items-center gap-2">
-        <span id="closeSplitBtn" onclick="resetSplitView()" class="hidden text-xs px-3.5 py-1.5 rounded-full border cursor-pointer transition hover:opacity-80" style="background: var(--card-inner); border-color: var(--border-subtle); color: var(--text-primary);">
+        <span id="closeSplitBtn" onclick="resetSplitView()" class="hidden xl:hidden text-xs px-3.5 py-1.5 rounded-full border cursor-pointer transition hover:opacity-80" style="background: var(--card-inner); border-color: var(--border-subtle); color: var(--text-primary);">
           ✕ Show All Cards
         </span>
         <span class="text-xs font-mono px-3 py-1 rounded-full border" style="background: var(--card-inner); border-color: var(--border-subtle); color: var(--text-muted);">
@@ -393,22 +484,33 @@
       </div>
     </div>
 
-    <!-- The Flex Layout: Slides to Left Reel on Card Click -->
-    <div id="splitWrapper" class="flex flex-col lg:flex-row gap-6 items-start transition-all duration-500">
+    <!-- Tablet Sticky Action Bar (768px - 1279px) -->
+    <div id="tabletActionBar" class="hidden md:flex xl:hidden sticky top-[68px] z-30 apple-glass rounded-2xl p-2.5 mb-4 border shadow-lg items-center justify-between gap-2 flex-wrap" style="border-color: var(--border-subtle);"></div>
+
+    <!-- 3-Panel Grid: Cafe List | Cafe Details | Booking Panel -->
+    <div id="splitWrapper" class="dd-split-layout">
       
-      <!-- LEFT CONTAINER (Full Grid or Left Reel) -->
-      <div id="leftContainer" class="w-full transition-all duration-500 ease-out">
-        <div id="cardsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 transition-all duration-500">
+      <!-- PANEL 1: CAFE LIST (Left, Widest) -->
+      <div id="leftContainer" class="w-full min-w-0">
+        <div id="cardsGrid" class="dd-cards-grid">
           <!-- Cards populated via fetchLiveVenues() -->
         </div>
       </div>
 
-      <!-- RIGHT CONTAINER: Interactive Menu & Multi-Combo Inspector Panel -->
-      <div id="rightPanel" class="w-full lg:w-[58%] apple-glass rounded-3xl p-6 border shadow-2xl space-y-6 hidden transition-all duration-500 sticky top-24 max-h-[85vh] overflow-y-auto" style="border-color: var(--border-subtle);">
+      <!-- PANEL 2: CAFE DETAILS (Middle, Sticky In-Flow on >=1024px, Sheet on <1024px) -->
+      <aside id="rightPanel" aria-label="Cafe details" class="dd-sticky-panel apple-glass rounded-3xl p-5 border shadow-2xl space-y-5 hidden" style="border-color: var(--border-subtle);">
         <!-- Populated via openDetailPanel() -->
-      </div>
+      </aside>
+
+      <!-- PANEL 3: BOOKING PANEL (Right, Sticky on >=1280px) -->
+      <aside id="bookingPanel" aria-label="Booking panel" class="dd-sticky-panel apple-glass rounded-3xl p-4 border shadow-2xl space-y-3 hidden" style="border-color: var(--border-subtle);">
+        <!-- Populated via renderRightBookingPanel() -->
+      </aside>
 
     </div>
+
+    <!-- Mobile Docked Action Bar (<768px when details sheet is open) -->
+    <div id="mobileBottomDock" class="hidden md:hidden fixed bottom-0 left-0 right-0 z-[65] apple-glass border-t px-2.5 py-2 flex items-center gap-1.5" style="border-color: var(--border-subtle); padding-bottom: calc(8px + env(safe-area-inset-bottom));"></div>
 
   </main>
 
@@ -1014,8 +1116,10 @@
 
         if (selectedVenueId) {
           const match = allVenues.find(v => v.id === selectedVenueId);
-          if (match) openDetailPanel(match.id);
+          if (match) openDetailPanel(match.id, false);
           else resetSplitView();
+        } else if (window.innerWidth >= 1280 && allVenues.length > 0) {
+          openDetailPanel(allVenues[0].id, false);
         }
       } catch (err) {
         console.error('Fetch error:', err);
@@ -1072,9 +1176,10 @@
 
         const isSelected = v.id === selectedVenueId;
         const starRating = v.billAccuracyScore ? (v.billAccuracyScore / 20).toFixed(1) : '4.8';
+        const effDiscountPct = (v.effectiveDiscount && v.effectiveDiscount.discountPercent) || (v.discountConfig && v.discountConfig.discountPercent) || 15;
 
         return `
-          <article onclick="openDetailPanel('${v.id}')" class="apple-card rounded-2xl overflow-hidden flex flex-col justify-between group cafe-card cursor-pointer transition-all duration-300 hover:shadow-2xl hover:-translate-y-1 ${isSelected ? 'active-card' : ''}" data-price="${Math.round(v.avgSpendPaise / 100)}">
+          <article onclick="openDetailPanel('${v.id}')" data-venue-id="${v.id}" aria-current="${isSelected ? 'true' : 'false'}" class="apple-card rounded-2xl overflow-hidden flex flex-col justify-between h-full group cafe-card cursor-pointer transition-all duration-300 hover:shadow-2xl hover:-translate-y-0.5 ${isSelected ? 'active-card dd-card-selected ring-2 ring-amber-500' : ''}" data-price="${Math.round(v.avgSpendPaise / 100)}">
             <div>
               <!-- District Wide Aspect Ratio Real Photography -->
               <div class="relative aspect-[16/10] overflow-hidden bg-neutral-900">
@@ -1128,7 +1233,7 @@
                   </div>
                 ` : ((v.discountConfig && v.discountConfig.enabled) ? `
                   <div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[10px] font-bold border" style="background: rgba(245, 158, 11, 0.12); border-color: rgba(245, 158, 11, 0.35); color: var(--accent-amber);">
-                    <span>🏷️</span> Flat ${v.discountConfig.discountPercent}% Cafe Discount via DineDynamic Pay
+                    <span>🏷️</span> Flat ${effDiscountPct}% Cafe Discount via DineDynamic Pay
                   </div>
                 ` : '')}
 
@@ -1136,31 +1241,23 @@
               </div>
             </div>
 
-            <!-- Bottom Action Footer -->
-            <div class="p-4 pt-2 border-t mt-1 flex items-center justify-between" style="border-color: var(--card-inner-border);">
-              <div>
+            <!-- Bottom Action Footer (Group, Compare, Combos — Pre-Order/Pay/Book live in Panel 3 / Action Bar) -->
+            <div class="p-4 pt-2.5 border-t mt-1 flex items-center justify-between gap-2 flex-wrap" style="border-color: var(--card-inner-border);">
+              <div class="shrink-0">
                 <span class="text-xs" style="color: var(--text-muted);">From </span>
                 <span class="text-sm font-bold font-mono-num" style="color: var(--text-primary);">₹${Math.round(v.minSpendPaise / 100)}</span>
-                <span class="text-xs" style="color: var(--text-muted);"> min spend</span>
+                <span class="text-xs" style="color: var(--text-muted);"> min</span>
               </div>
-              <div class="flex items-center gap-1.5">
-                <button onclick="event.stopPropagation(); openGroupDiningModal('${v.id}')" class="text-[11px] font-bold px-2.5 py-1.5 rounded-full border transition cursor-pointer" style="background: var(--card-inner); border-color: var(--border-subtle); color: var(--text-primary);" title="Start a Group Dining Session with Friends">
+              <div class="flex items-center gap-1.5 flex-wrap">
+                <button type="button" onclick="event.stopPropagation(); openGroupDiningModal('${v.id}')" class="text-[11px] font-bold px-2.5 py-1.5 rounded-full border transition cursor-pointer whitespace-nowrap" style="background: var(--card-inner); border-color: var(--border-subtle); color: var(--text-primary);" title="Start a Group Dining Session with Friends">
                   👥 Group
                 </button>
-                <button onclick="event.stopPropagation(); toggleCompareVenue('${v.id}')" class="text-[11px] font-bold px-2.5 py-1.5 rounded-full border transition cursor-pointer ${compareVenueIds.includes(v.id) ? 'bg-amber-500 text-black border-amber-500' : ''}" style="${compareVenueIds.includes(v.id) ? '' : 'background: var(--card-inner); border-color: var(--border-subtle); color: var(--text-secondary);'}" title="Compare Side-by-Side">
+                <button type="button" onclick="event.stopPropagation(); toggleCompareVenue('${v.id}')" class="text-[11px] font-bold px-2.5 py-1.5 rounded-full border transition cursor-pointer whitespace-nowrap ${compareVenueIds.includes(v.id) ? 'bg-amber-500 text-black border-amber-500' : ''}" style="${compareVenueIds.includes(v.id) ? '' : 'background: var(--card-inner); border-color: var(--border-subtle); color: var(--text-secondary);'}" title="Compare Side-by-Side">
                   ⚖️ ${compareVenueIds.includes(v.id) ? 'Added' : 'Compare'}
                 </button>
-                <button onclick="event.stopPropagation(); openPreOrderModal('${v.id}')" class="text-xs font-bold transition flex items-center gap-1 px-2.5 py-1.5 rounded-full hover:opacity-85 cursor-pointer bg-gradient-to-r from-amber-500 to-orange-500 text-black shadow-sm" title="Pre-order food ready on arrival">
-                  <span>🍽️</span>
-                  <span>Pre-Order</span>
-                </button>
-                <button onclick="event.stopPropagation(); openBookingModal('${v.id}', '${v.name.replace(/'/g, "\\'")}')" class="text-xs font-bold transition flex items-center gap-1 px-3 py-1.5 rounded-full hover:opacity-85 cursor-pointer bg-emerald-500/15 text-emerald-500 border border-emerald-500/30" title="Book a Table">
-                  <span>🪑</span>
-                  <span>Book a Table</span>
-                </button>
-                <span class="text-xs font-semibold transition flex items-center gap-1 px-3 py-1.5 rounded-full group-hover:opacity-100" style="background: var(--card-inner); color: var(--accent-amber); border: 1px solid var(--border-subtle);">
+                <button type="button" onclick="event.stopPropagation(); openDetailPanel('${v.id}')" class="text-[11px] font-bold transition flex items-center gap-1 px-2.5 py-1.5 rounded-full cursor-pointer whitespace-nowrap" style="background: var(--card-inner); color: var(--accent-amber); border: 1px solid var(--border-subtle);">
                   <span>Combos</span> <span>→</span>
-                </span>
+                </button>
               </div>
             </div>
           </article>
@@ -1168,100 +1265,144 @@
       }).join('');
     }
 
-    // SLIDE TO SPLIT-SCREEN REEL & OPEN RIGHT MENU PANEL
-    function openDetailPanel(venueId) {
+    // 3-PANEL DISCOVERY INSPECTOR & BOOKING ENGINE
+    function openDetailPanel(venueId, scrollCard = true) {
       selectedVenueId = venueId;
       const venue = allVenues.find(v => v.id === venueId);
       if (!venue) return;
 
+      const wrapper = document.getElementById('splitWrapper');
       const left = document.getElementById('leftContainer');
       const grid = document.getElementById('cardsGrid');
       const right = document.getElementById('rightPanel');
+      const bookingPanel = document.getElementById('bookingPanel');
       const closeBtn = document.getElementById('closeSplitBtn');
+      const tabletBar = document.getElementById('tabletActionBar');
+      const mobileDock = document.getElementById('mobileBottomDock');
 
-      // 1. Transition Left Container into a compact scrolling reel (1 column)
-      left.className = 'w-full lg:w-[42%] transition-all duration-500 ease-out';
-      grid.className = 'grid grid-cols-1 gap-4 transition-all duration-500';
+      wrapper.classList.add('has-selection');
+      left.className = 'w-full min-w-0';
+      grid.className = 'dd-cards-grid';
 
-      // 2. Open Right Inspector
       right.classList.remove('hidden');
-      closeBtn.classList.remove('hidden');
+      if (window.innerWidth < 1024) right.classList.add('dd-mobile-sheet');
+      else right.classList.remove('dd-mobile-sheet');
 
-      // 3. Retrieve Cafe Combos (AI Pairings first + Pre-printed combos at last)
+      if (bookingPanel) {
+        if (window.innerWidth >= 1280) bookingPanel.classList.remove('hidden');
+        else bookingPanel.classList.add('hidden');
+      }
+      if (closeBtn) closeBtn.classList.remove('hidden');
+
       const rawCombos = venue.combos && venue.combos.length > 0
         ? venue.combos
         : computeMultipleCombos(venue.menu || [], currentBudget * 100);
 
-      const websiteBtn = venue.websiteUrl ? `
-        <a href="${venue.websiteUrl}" target="_blank" class="px-5 py-3 rounded-xl border hover:opacity-80 text-xs font-bold flex items-center gap-1.5 transition uppercase tracking-wider" style="border-color: var(--border-subtle); background: var(--card-inner); color: var(--text-primary);" title="Direct to Cafe Web Page">
-          <span>🌐 Cafe Web Page</span> <span>↗</span>
-        </a>
-      ` : '';
+      const effPct = (venue.effectiveDiscount && venue.effectiveDiscount.discountPercent) || (venue.discountConfig && venue.discountConfig.discountPercent) || 15;
+      const safeName = venue.name.replace(/'/g, "\\'");
 
-      // Physical Menu Card Button (PDF / Image)
+      const actionButtonsHtml = `
+        <button type="button" onclick="openPreOrderModal('${venue.id}')" class="flex-1 min-h-[44px] py-2 px-2 sm:px-3 rounded-xl font-black text-[11px] sm:text-xs tracking-wide uppercase transition shadow-md cursor-pointer flex items-center justify-center gap-1 bg-gradient-to-r from-amber-500 to-orange-500 text-black hover:opacity-95 whitespace-nowrap">
+          <span>🍽️ Pre-Order</span>
+        </button>
+        <button type="button" onclick="openPaymentModal('${venue.id}', '${safeName}')" class="min-h-[44px] py-2 px-2 sm:px-3 rounded-xl font-bold text-[11px] sm:text-xs tracking-wide uppercase transition border hover:opacity-85 flex items-center justify-center gap-1 cursor-pointer whitespace-nowrap" style="background: var(--card-inner); border-color: var(--border-subtle); color: var(--text-primary);">
+          <span>⚡ Pay (${effPct}%)</span>
+        </button>
+        <button type="button" onclick="openBookingModal('${venue.id}', '${safeName}')" class="min-h-[44px] py-2 px-2.5 sm:px-3 rounded-xl font-bold text-[11px] sm:text-xs tracking-wide uppercase transition border border-emerald-500/30 bg-emerald-500/15 text-emerald-500 hover:opacity-85 flex items-center justify-center gap-1 cursor-pointer whitespace-nowrap">
+          <span>🪑 Book</span>
+        </button>
+      `;
+
+      if (tabletBar) {
+        tabletBar.innerHTML = `
+          <div class="flex items-center gap-2 min-w-0">
+            <span class="text-xs font-extrabold truncate" style="color: var(--text-primary);">Selected: ${venue.name}</span>
+          </div>
+          <div class="flex items-center gap-2 flex-1 sm:flex-initial justify-end">${actionButtonsHtml}</div>
+        `;
+        if (window.innerWidth >= 768 && window.innerWidth < 1280) tabletBar.classList.remove('hidden');
+        else tabletBar.classList.add('hidden');
+      }
+      if (mobileDock) {
+        mobileDock.innerHTML = actionButtonsHtml;
+        if (window.innerWidth < 768) mobileDock.classList.remove('hidden');
+        else mobileDock.classList.add('hidden');
+      }
+
       const menuDoc = venue.menuDocument;
       const physicalMenuBtn = menuDoc ? `
-        <button onclick="viewPhysicalMenu('${venue.id}')" class="px-3.5 py-1.5 rounded-full text-xs font-semibold flex items-center gap-1.5 border transition cursor-pointer hover:opacity-80" style="background: rgba(245, 158, 11, 0.1); border-color: rgba(245, 158, 11, 0.3); color: var(--accent-amber);">
+        <button type="button" onclick="viewPhysicalMenu('${venue.id}')" class="px-3 py-1.5 rounded-full text-xs font-semibold flex items-center gap-1.5 border transition cursor-pointer hover:opacity-80" style="background: rgba(245, 158, 11, 0.1); border-color: rgba(245, 158, 11, 0.3); color: var(--accent-amber);">
           <span>📄</span>
           <span>View Menu Card (${menuDoc.type === 'pdf' ? 'PDF' : 'Photo'})</span>
         </button>
       ` : '';
 
-      // Populate Right Panel Content with exact Apple x Airbnb Design
+      const availSummary = venue.liveAvailability
+        ? `${venue.liveAvailability.freeTables} of ${venue.liveAvailability.totalTables} tables free`
+        : 'Live inventory active';
+
       right.innerHTML = `
-        <div class="relative aspect-[16/9] rounded-2xl overflow-hidden bg-neutral-900 border" style="border-color: var(--border-subtle);">
+        <div class="relative aspect-[16/9] min-h-[190px] max-h-[220px] w-full rounded-2xl overflow-hidden bg-neutral-900 border" style="border-color: var(--border-subtle);">
           <img src="${venue.coverImage}" alt="${venue.name}" class="w-full h-full object-cover" />
-          <div class="absolute inset-0 bg-gradient-to-t from-black/85 via-transparent to-black/30"></div>
+          <div class="absolute inset-0 bg-gradient-to-t from-black/85 via-black/20 to-black/30"></div>
           
-          <button onclick="resetSplitView()" class="absolute top-3 right-3 bg-black/60 hover:bg-black/90 text-white w-8 h-8 rounded-full flex items-center justify-center text-xs transition border border-white/10 cursor-pointer">
+          <button type="button" onclick="resetSplitView()" aria-label="Close details" class="xl:hidden absolute top-3 right-3 z-20 bg-black/80 hover:bg-black text-white w-9 h-9 rounded-full flex items-center justify-center text-sm font-bold transition border border-white/20 cursor-pointer shadow-lg">
             ✕
           </button>
           
-          <div class="absolute bottom-3 left-4 right-4 flex items-end justify-between">
-            <div>
-              <span class="text-[11px] font-semibold text-emerald-400 bg-black/60 px-2.5 py-0.5 rounded-full border border-white/10">✓ Verified Menu</span>
-              <h2 class="text-2xl font-black text-white mt-1">${venue.name}</h2>
-              <p class="text-xs text-neutral-300">${venue.address}</p>
+          <div class="absolute bottom-0 left-0 right-0 p-4 flex items-end justify-between gap-3">
+            <div class="min-w-0">
+              <span class="text-[11px] font-semibold text-emerald-400 bg-black/70 px-2.5 py-0.5 rounded-full border border-white/10">✓ Verified Menu</span>
+              <h2 class="text-xl font-black text-white mt-1 truncate">${venue.name}</h2>
+              <p class="text-xs text-neutral-200 truncate">${venue.address || venue.hubArea}</p>
               ${venue.websiteUrl ? `
-                <a href="${venue.websiteUrl}" target="_blank" class="mt-2.5 inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-bold bg-white text-black hover:bg-neutral-200 transition shadow-lg hover:scale-105 cursor-pointer">
+                <a href="${venue.websiteUrl}" target="_blank" rel="noopener noreferrer" class="mt-2 inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-bold bg-white text-black hover:bg-neutral-200 transition shadow-md cursor-pointer">
                   <span>🌐 Direct to Cafe's Web Page / Instagram</span> <span>↗</span>
                 </a>
               ` : ''}
             </div>
-            <div class="text-right">
+            <div class="text-right shrink-0">
               <span class="text-lg font-extrabold text-white font-mono-num">₹${Math.round(venue.avgSpendPaise / 100)}</span>
-              <span class="text-[10px] text-neutral-400 block">avg spend</span>
+              <span class="text-[10px] text-neutral-300 block">avg spend</span>
             </div>
           </div>
         </div>
 
-        <!-- MULTIPLE PER-PERSON COMBOS SECTION -->
-        <div class="space-y-3">
-          <div class="flex items-center justify-between">
+        <!-- Location & Live Availability Summary -->
+        <div class="flex items-center justify-between flex-wrap gap-2 text-xs px-3 py-2.5 rounded-xl border" style="background: var(--card-inner); border-color: var(--border-subtle);">
+          <span class="font-semibold" style="color: var(--text-secondary);">📍 ${venue.hubArea || 'Dehradun'} • ★ ${venue.verifiedRating || '4.8'}</span>
+          <span class="font-bold text-emerald-500">🟢 ${availSummary}</span>
+        </div>
+
+        <!-- COMPACT SINGLE-COLUMN COMBOS SECTION (No Duplicate Text) -->
+        <div class="space-y-2.5">
+          <div class="flex items-center justify-between flex-wrap gap-2">
             <span class="text-xs font-bold uppercase tracking-wider flex items-center gap-1.5" style="color: var(--text-secondary);">
-              <span>⚡</span> Combos for this Cafe (${rawCombos.length} Options)
+              <span>⚡</span> Combos (${rawCombos.length})
             </span>
-            <div class="flex items-center gap-2">
-              ${physicalMenuBtn}
-            </div>
+            ${physicalMenuBtn}
           </div>
 
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div class="grid grid-cols-1 gap-2.5">
             ${rawCombos.map((c, i) => {
               const costRupees = c.totalCostPaise ? Math.round(c.totalCostPaise / 100) : c.cost;
               const isPrePrinted = c.isPrePrinted;
-              const badgeText = isPrePrinted ? "🏷️ Cafe House Combo (Printed on Menu)" : (c.badge || `⚡ Option ${i + 1}`);
-              const badgeClass = isPrePrinted ? "bg-amber-500/20 text-amber-500 border border-amber-500/30" : "bg-emerald-500/10 text-emerald-400";
+              const badgeText = isPrePrinted ? "🏷️ House Combo" : (c.badge || `⚡ Option ${i + 1}`);
+              const badgeClass = isPrePrinted ? "bg-amber-500/20 text-amber-500 border border-amber-500/30" : "bg-emerald-500/15 text-emerald-500";
+              const itemsText = (c.items || []).join(' + ');
+              const rawTitle = (c.title || c.name || '').trim();
+              const normComboStr = s => s.toLowerCase().replace(/\s*[+&]\s*/g, ' ').replace(/\s+/g, ' ').trim();
+              const showTitle = rawTitle && normComboStr(rawTitle) !== normComboStr(itemsText) && !normComboStr(itemsText).includes(normComboStr(rawTitle));
               return `
-                <div class="rounded-xl p-3.5 space-y-2 transition border" style="background: ${isPrePrinted ? 'rgba(245, 158, 11, 0.05)' : 'var(--card-inner)'}; border-color: ${isPrePrinted ? 'rgba(245, 158, 11, 0.35)' : 'var(--card-inner-border)'};">
-                  <div class="flex items-center justify-between text-xs">
+                <div class="rounded-xl p-3 space-y-1.5 transition border" style="background: ${isPrePrinted ? 'rgba(245, 158, 11, 0.05)' : 'var(--card-inner)'}; border-color: ${isPrePrinted ? 'rgba(245, 158, 11, 0.35)' : 'var(--card-inner-border)'};">
+                  <div class="flex items-center justify-between text-xs gap-2">
                     <span class="font-bold text-[10px] px-2 py-0.5 rounded ${badgeClass}">${badgeText}</span>
                     <span class="font-mono-num font-bold" style="color: var(--text-primary);">₹${costRupees}</span>
                   </div>
-                  <h4 class="text-xs font-bold" style="color: var(--text-primary);">${c.title || c.name}</h4>
-                  <p class="text-xs leading-snug" style="color: var(--text-secondary);">${c.items.join(' + ')}</p>
+                  ${showTitle ? `<h4 class="text-xs font-bold" style="color: var(--text-primary);">${rawTitle}</h4>` : ''}
+                  <p class="text-xs leading-snug font-medium" style="color: var(--text-primary);">${itemsText}</p>
                   <div class="text-[10px] ${costRupees <= currentBudget ? 'text-emerald-500' : 'text-neutral-400'} font-medium">
-                    ${costRupees <= currentBudget ? `✓ Guaranteed under ₹${currentBudget} budget` : `Requires ₹${costRupees} budget`}
+                    ${costRupees <= currentBudget ? `✓ Under ₹${currentBudget} budget` : `Requires ₹${costRupees} budget`}
                   </div>
                 </div>
               `;
@@ -1276,7 +1417,7 @@
               <span class="text-xs font-bold uppercase tracking-wider block" style="color: var(--text-secondary);">
                 🪑 Explore Seating Areas
               </span>
-              <span class="text-[11px]" style="color: var(--text-muted);">See actual restaurant seating photos &amp; available tables before booking</span>
+              <span class="text-[11px]" style="color: var(--text-muted);">See actual seating photos &amp; available tables</span>
             </div>
             <span class="text-[10px] font-bold px-2.5 py-1 rounded-full border border-emerald-500/30 bg-emerald-500/10 text-emerald-500">📸 Restaurant Uploaded Photos</span>
           </div>
@@ -1286,10 +1427,10 @@
         </div>
 
         <!-- FULL CATEGORIZED MENU -->
-        <div class="space-y-3 pt-2 border-t" style="border-color: var(--border-subtle);">
-          <div class="flex items-center justify-between">
+        <div class="space-y-3 pt-2 pb-6 border-t" style="border-color: var(--border-subtle);">
+          <div class="flex items-center justify-between flex-wrap gap-2">
             <span class="text-xs font-bold uppercase tracking-wider block" style="color: var(--text-secondary);">
-              Complete Menu & Price List
+              Complete Menu &amp; Price List
             </span>
             ${physicalMenuBtn}
           </div>
@@ -1300,7 +1441,7 @@
                   <span class="font-medium" style="color: var(--text-primary);">${m.name}</span>
                   <span class="text-[10px] uppercase ml-1.5 font-mono" style="color: var(--text-muted);">(${m.group})</span>
                 </div>
-                <div class="flex items-center gap-3">
+                <div class="flex items-center gap-3 shrink-0">
                   <span class="text-[11px]" style="color: var(--text-muted);">★ ${m.rating || '4.5'}</span>
                   <span class="font-mono-num font-semibold" style="color: var(--text-primary);">₹${Math.round(m.pricePaise / 100)}</span>
                 </div>
@@ -1308,33 +1449,35 @@
             `).join('')}
           </div>
         </div>
-
-        <!-- BOTTOM STICKY ACTION BAR -->
-        <div class="pt-4 border-t flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-2 sticky bottom-0 apple-glass p-3.5 -mx-6 -mb-6 rounded-b-3xl" style="border-color: var(--border-subtle);">
-          <button onclick="openPreOrderModal('${venue.id}')" class="flex-1 py-3 px-3.5 rounded-xl font-black text-xs tracking-wider uppercase transition shadow-lg cursor-pointer flex items-center justify-center gap-1.5 bg-gradient-to-r from-amber-500 to-orange-500 text-black hover:opacity-95">
-            <span>🍽️ Pre-Order & Head-Start</span>
-            <span class="px-1.5 py-0.5 rounded text-[9px] font-black bg-black text-amber-400">READY ON ARRIVAL</span>
-          </button>
-          <button onclick="openPaymentModal('${venue.id}', '${venue.name}')" class="py-3 px-3 rounded-xl font-bold text-xs tracking-wider uppercase transition border hover:opacity-85 flex items-center justify-center gap-1 cursor-pointer" style="background: var(--card-inner); border-color: var(--border-subtle); color: var(--text-primary);">
-            <span>⚡ Pay (${venue.discountConfig ? venue.discountConfig.discountPercent : 15}% OFF)</span>
-          </button>
-          <button onclick="openBookingModal('${venue.id}', '${venue.name.replace(/'/g, "\\'")}')" class="py-3 px-3.5 rounded-xl font-bold text-xs tracking-wider uppercase transition border border-emerald-500/30 bg-emerald-500/15 text-emerald-500 hover:opacity-85 flex items-center justify-center gap-1 cursor-pointer">
-            <span>🪑 Book a Table</span>
-          </button>
-          ${websiteBtn}
-        </div>
       `;
 
       renderCards();
+      if (scrollCard) {
+        const cardEl = document.querySelector(`[data-venue-id="${venue.id}"]`);
+        if (cardEl) cardEl.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      }
       loadProfileSeatingAreas(venue.id, venue.name);
+      if (window.innerWidth >= 1280) {
+        renderRightBookingPanel(venue);
+      }
     }
 
-    // RESET TO FULL 3-COLUMN GRID
+    // RESET TO FULL GRID (Tablet/Mobile)
     function resetSplitView() {
       selectedVenueId = null;
-      document.getElementById('leftContainer').className = 'w-full transition-all duration-500 ease-out';
-      document.getElementById('cardsGrid').className = 'grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 transition-all duration-500';
-      document.getElementById('rightPanel').classList.add('hidden');
+      const wrapper = document.getElementById('splitWrapper');
+      if (wrapper) wrapper.classList.remove('has-selection');
+      document.getElementById('leftContainer').className = 'w-full min-w-0';
+      document.getElementById('cardsGrid').className = 'dd-cards-grid';
+      const right = document.getElementById('rightPanel');
+      right.classList.add('hidden');
+      right.classList.remove('dd-mobile-sheet');
+      const bp = document.getElementById('bookingPanel');
+      if (bp) bp.classList.add('hidden');
+      const tb = document.getElementById('tabletActionBar');
+      if (tb) tb.classList.add('hidden');
+      const md = document.getElementById('mobileBottomDock');
+      if (md) md.classList.add('hidden');
       document.getElementById('closeSplitBtn').classList.add('hidden');
       renderCards();
     }
@@ -1601,108 +1744,145 @@
     let selectedSeatingCategory = 'Any Available';
     let selectedTableId = null;
 
+    function getActiveBookingContainer() {
+      const modal = document.getElementById('bookingModal');
+      if (modal && !modal.classList.contains('hidden')) {
+        return document.getElementById('bookingModalBody');
+      }
+      return document.getElementById('bookingPanel');
+    }
+
+    function renderRightBookingPanel(venue) {
+      const panel = document.getElementById('bookingPanel');
+      if (!panel || !venue) return;
+      const modalBody = document.getElementById('bookingModalBody');
+      if (modalBody) modalBody.innerHTML = '';
+      currentBookingVenue = venue;
+      selectedSlotTime = '';
+      selectedTableId = null;
+      renderBookingFormInto(panel, venue, false);
+    }
+
     function openBookingModal(venueId, venueName) {
       const v = allVenues.find(item => item.id === venueId);
       currentBookingVenue = v || { id: venueId, name: venueName };
       selectedSlotTime = '';
-      selectedSeatingCategory = 'Any Available';
       selectedTableId = null;
+
+      const panel = document.getElementById('bookingPanel');
+      if (panel) panel.innerHTML = '';
 
       const modal = document.getElementById('bookingModal');
       const body = document.getElementById('bookingModalBody');
       modal.classList.remove('hidden');
+      renderBookingFormInto(body, currentBookingVenue, true);
+    }
 
+    function renderBookingFormInto(container, venue, isModal) {
       if (liveHoldTimerInterval) clearInterval(liveHoldTimerInterval);
       if (liveHoldStatusPollInterval) clearInterval(liveHoldStatusPollInterval);
 
       const todayStr = new Date().toISOString().split('T')[0];
       const tmrwStr = new Date(Date.now() + 86400000).toISOString().split('T')[0];
+      const effPct = (venue.effectiveDiscount && venue.effectiveDiscount.discountPercent) || (venue.discountConfig && venue.discountConfig.discountPercent) || 15;
+      const safeName = (venue.name || '').replace(/'/g, "\\'");
 
-      body.innerHTML = `
-        <div class="space-y-4">
-          <div class="rounded-2xl p-3.5 border flex items-center gap-3" style="background: var(--card-inner); border-color: var(--border-subtle);">
-            <div class="w-12 h-12 rounded-xl overflow-hidden bg-neutral-800 shrink-0">
-              <img src="${currentBookingVenue.coverImage || ''}" alt="" class="w-full h-full object-cover" onerror="this.style.display='none'" />
+      container.innerHTML = `
+        <div class="space-y-3.5">
+          <div class="rounded-2xl p-3 border flex items-center justify-between gap-2" style="background: var(--card-inner); border-color: var(--border-subtle);">
+            <div class="min-w-0">
+              <span class="text-[10px] font-bold uppercase tracking-wider block text-amber-500">Booking at</span>
+              <h3 class="font-extrabold text-sm truncate" style="color: var(--text-primary);">${venue.name || ''}</h3>
+              <p class="text-[11px] truncate" style="color: var(--text-secondary);">📍 ${venue.hubArea || 'Dehradun'} • ${venue.openTime || '09:00'}–${venue.closeTime || '23:00'}</p>
             </div>
-            <div class="min-w-0 flex-1">
-              <h4 class="font-extrabold text-sm truncate" style="color: var(--text-primary);">${currentBookingVenue.name || venueName}</h4>
-              <p class="text-[11px]" style="color: var(--text-secondary);">📍 ${currentBookingVenue.hubArea || 'Dehradun'} • ${currentBookingVenue.openTime || '09:00'} – ${currentBookingVenue.closeTime || '23:00'}</p>
-            </div>
-            <span class="text-xs px-2.5 py-1 rounded-full font-bold bg-emerald-500/15 text-emerald-500 border border-emerald-500/30 shrink-0">🟢 Live</span>
+            <span class="text-[11px] px-2.5 py-1 rounded-full font-bold bg-emerald-500/15 text-emerald-500 border border-emerald-500/30 shrink-0">🟢 Live</span>
           </div>
 
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
             <div>
-              <label class="block text-[11px] font-semibold mb-1" style="color: var(--text-muted);">Guest Full Name *</label>
+              <label class="block text-[10px] font-semibold mb-1" style="color: var(--text-muted);">Guest Name *</label>
               <input type="text" id="liveBookName" placeholder="e.g. Rohan Verma" value="${currentUser?.name || localStorage.getItem('dd_guest_name') || ''}" class="input-field text-xs" />
             </div>
             <div>
-              <label class="block text-[11px] font-semibold mb-1" style="color: var(--text-muted);">WhatsApp / Mobile Number *</label>
+              <label class="block text-[10px] font-semibold mb-1" style="color: var(--text-muted);">WhatsApp / Mobile *</label>
               <input type="tel" id="liveBookPhone" placeholder="e.g. +91 98765 43210" value="${currentUser?.phone || localStorage.getItem('dd_guest_phone') || ''}" class="input-field text-xs font-mono" />
             </div>
           </div>
 
           <!-- 1. Flexible Date & Duration Selection -->
-          <div class="space-y-2">
-            <div class="flex items-center justify-between flex-wrap gap-2">
-              <label class="text-[11px] font-bold uppercase tracking-wider" style="color: var(--text-muted);">1. Select Date & Duration</label>
-              <div class="flex items-center gap-1.5">
-                <button type="button" onclick="setBookingDate('${todayStr}')" class="px-2.5 py-1 rounded-full text-[11px] font-bold border cursor-pointer" style="background: var(--card-inner); border-color: var(--border-subtle); color: var(--text-primary);">Today</button>
-                <button type="button" onclick="setBookingDate('${tmrwStr}')" class="px-2.5 py-1 rounded-full text-[11px] font-bold border cursor-pointer" style="background: var(--card-inner); border-color: var(--border-subtle); color: var(--text-primary);">Tomorrow</button>
+          <div class="space-y-1.5">
+            <div class="flex items-center justify-between flex-wrap gap-1.5">
+              <label class="text-[10px] font-bold uppercase tracking-wider" style="color: var(--text-muted);">1. Date, Duration &amp; Guests</label>
+              <div class="flex items-center gap-1">
+                <button type="button" onclick="setBookingDate('${todayStr}')" class="px-2.5 py-1 rounded-full text-[10px] font-bold border cursor-pointer" style="background: var(--card-inner); border-color: var(--border-subtle); color: var(--text-primary);">Today</button>
+                <button type="button" onclick="setBookingDate('${tmrwStr}')" class="px-2.5 py-1 rounded-full text-[10px] font-bold border cursor-pointer" style="background: var(--card-inner); border-color: var(--border-subtle); color: var(--text-primary);">Tomorrow</button>
               </div>
             </div>
-            <div class="grid grid-cols-3 gap-2">
-              <input type="date" id="liveBookDate" value="${todayStr}" min="${todayStr}" onchange="loadBookingAvailability()" class="input-field text-xs" />
-              <select id="liveBookDuration" onchange="loadBookingAvailability()" class="input-field text-xs cursor-pointer">
-                <option value="60" selected>⏱️ 60 mins</option>
-                <option value="90">⏱️ 90 mins</option>
-                <option value="120">⏱️ 120 mins</option>
+            <div class="grid grid-cols-3 gap-1.5">
+              <input type="date" id="liveBookDate" value="${todayStr}" min="${todayStr}" onchange="loadBookingAvailability()" class="input-field text-[11px]" />
+              <select id="liveBookDuration" onchange="loadBookingAvailability()" class="input-field text-[11px] cursor-pointer">
+                <option value="60" selected>60 mins</option>
+                <option value="90">90 mins</option>
+                <option value="120">120 mins</option>
               </select>
-              <input type="number" id="liveBookGuests" value="${currentPartySize}" min="1" max="20" onchange="loadBookingAvailability()" class="input-field text-xs" title="Guests" />
+              <input type="number" id="liveBookGuests" value="${currentPartySize}" min="1" max="20" onchange="loadBookingAvailability()" class="input-field text-[11px]" title="Number of guests" />
             </div>
           </div>
 
           <!-- 2. Dynamic Available Time Slots -->
-          <div class="space-y-1.5">
-            <label class="text-[11px] font-bold uppercase tracking-wider block" style="color: var(--text-muted);">2. Available Time Slots (Live Inventory)</label>
-            <div id="bookingSlotsGrid" class="flex flex-wrap gap-1.5 max-h-28 overflow-y-auto p-2 rounded-xl border" style="background: var(--card-inner); border-color: var(--border-subtle);">
+          <div class="space-y-1">
+            <label class="text-[10px] font-bold uppercase tracking-wider block" style="color: var(--text-muted);">2. Available Time Slots</label>
+            <div id="bookingSlotsGrid" class="flex flex-wrap gap-1.5 max-h-24 overflow-y-auto p-2 rounded-xl border" style="background: var(--card-inner); border-color: var(--border-subtle);">
               <span class="text-xs" style="color: var(--text-muted);">Loading slots...</span>
             </div>
           </div>
 
-          <!-- 3. Seating Preference Categories (Venue-Specific) -->
-          <div class="space-y-2">
-            <label class="text-[11px] font-bold uppercase tracking-wider block" style="color: var(--text-muted);">3. Preferred Seating Area</label>
+          <!-- 3. Seat Type Chips + Availability -->
+          <div class="space-y-1.5">
+            <label class="text-[10px] font-bold uppercase tracking-wider block" style="color: var(--text-muted);">3. Seat Type &amp; Availability</label>
             <div id="bookingSeatingPills" class="flex flex-wrap gap-1.5"></div>
             <div id="bookingSeatingPreview" class="hidden rounded-2xl border p-2.5 space-y-2" style="background: var(--card-inner); border-color: var(--border-subtle);"></div>
             <div class="flex items-center gap-2 pt-0.5">
-              <label class="text-[10px] font-bold uppercase shrink-0" style="color: var(--text-muted);">Alternative Preference:</label>
-              <select id="liveBookAltSeating" class="flex-1 px-2.5 py-1.5 rounded-xl border text-[11px] font-semibold" style="background: var(--card-inner); border-color: var(--border-subtle); color: var(--text-primary);">
+              <label class="text-[10px] font-bold uppercase shrink-0" style="color: var(--text-muted);">Alternative:</label>
+              <select id="liveBookAltSeating" class="flex-1 px-2 py-1.5 rounded-xl border text-[11px] font-semibold" style="background: var(--card-inner); border-color: var(--border-subtle); color: var(--text-primary);">
                 <option value="">No Alternative (Notify me)</option>
               </select>
             </div>
             <div id="seatingAltNotice" class="hidden text-[11px] p-2 rounded-xl border border-amber-500/40 text-amber-500"></div>
           </div>
 
-          <!-- 4. Interactive Visual Table Map -->
-          <div class="space-y-2">
+          <!-- 4. Interactive Floor Table Map -->
+          <div class="space-y-1.5">
             <div class="flex items-center justify-between flex-wrap gap-1">
-              <label class="text-[11px] font-bold uppercase tracking-wider" style="color: var(--text-muted);">4. Interactive Floor Table Map</label>
-              <div class="flex items-center gap-2 text-[10px]" style="color: var(--text-secondary);">
-                <span>🟢 Free</span><span>🟡 Held</span><span>🔴 Booked</span><span>⬛ Blocked</span>
+              <label class="text-[10px] font-bold uppercase tracking-wider" style="color: var(--text-muted);">4. Select Table</label>
+              <div class="flex items-center gap-1.5 text-[10px]" style="color: var(--text-secondary);">
+                <span>🟢 Free</span><span>🟡 Held</span><span>🔴 Booked</span>
               </div>
             </div>
-            <div id="bookingTableMap" class="grid grid-cols-2 sm:grid-cols-4 gap-2 p-3 rounded-2xl border" style="background: var(--card-inner); border-color: var(--border-subtle);"></div>
+            <div id="bookingTableMap" class="grid grid-cols-2 sm:grid-cols-3 gap-1.5 p-2 rounded-2xl border max-h-36 overflow-y-auto" style="background: var(--card-inner); border-color: var(--border-subtle);"></div>
           </div>
 
           <div>
-            <input type="text" id="liveBookRequests" placeholder="Special requests (e.g. Birthday setup, high chair, quiet corner)" class="input-field text-xs" />
+            <input type="text" id="liveBookRequests" placeholder="Special requests (e.g. Birthday setup, quiet corner)" class="input-field text-xs" />
           </div>
 
-          <button onclick="executeTableHold(5)" id="liveBookSubmitBtn" class="w-full py-3.5 rounded-xl font-black text-xs uppercase tracking-wider transition shadow-xl cursor-pointer bg-gradient-to-r from-amber-500 to-orange-500 hover:opacity-95 text-black flex items-center justify-center gap-2">
-            <span>⏳ HOLD THIS TABLE (5 Mins)</span>
-            <span>→</span>
-          </button>
+          <!-- Consolidated Actions: Hold/Book + Pre-Order + Pay -->
+          <div class="space-y-2 pt-1">
+            <button type="button" onclick="executeTableHold(5)" id="liveBookSubmitBtn" class="w-full min-h-[44px] py-3 rounded-xl font-black text-xs uppercase tracking-wider transition shadow-lg cursor-pointer bg-emerald-500 hover:opacity-95 text-black flex items-center justify-center gap-2">
+              <span>🪑 HOLD &amp; BOOK TABLE (5 Min Hold)</span>
+              <span>→</span>
+            </button>
+            ${!isModal ? `
+              <div class="grid grid-cols-2 gap-2">
+                <button type="button" onclick="openPreOrderModal('${venue.id}')" class="min-h-[44px] py-2.5 px-2 rounded-xl font-black text-[11px] uppercase tracking-wide transition shadow-sm cursor-pointer bg-gradient-to-r from-amber-500 to-orange-500 text-black hover:opacity-95 flex items-center justify-center gap-1 whitespace-nowrap">
+                  <span>🍽️ Pre-Order</span>
+                </button>
+                <button type="button" onclick="openPaymentModal('${venue.id}', '${safeName}')" class="min-h-[44px] py-2.5 px-2 rounded-xl font-bold text-[11px] uppercase tracking-wide transition border hover:opacity-85 cursor-pointer flex items-center justify-center gap-1 whitespace-nowrap" style="background: var(--card-inner); border-color: var(--border-subtle); color: var(--text-primary);">
+                  <span>⚡ Pay (${effPct}% OFF)</span>
+                </button>
+              </div>
+            ` : ''}
+          </div>
         </div>
       `;
       loadBookingAvailability();
@@ -1948,6 +2128,24 @@
       if (!data.success) return;
 
       currentBookingSeatingAreas = data.seatingAreas || [];
+      const pills = document.getElementById('bookingSeatingPills');
+      if (pills && currentBookingSeatingAreas.length) {
+        const allFreeCount = (data.tables || []).filter(t => t.status === 'available').length;
+        const chips = [
+          { category: 'Any Available', label: `Any (${allFreeCount} free)`, charge: 0 },
+          ...currentBookingSeatingAreas.map(a => ({
+            category: a.category,
+            label: `${a.displayLabel || a.category} (${a.availableCount})`,
+            charge: a.extraChargeRupees || 0
+          }))
+        ];
+        pills.innerHTML = chips.map(ch => `
+          <button type="button" onclick="selectSeatingCategory('${ch.category}')" class="px-2.5 py-1 rounded-full text-[11px] font-bold border cursor-pointer transition"
+            style="${selectedSeatingCategory === ch.category ? 'background: var(--btn-primary-bg); color: var(--btn-primary-text); border-color: transparent;' : 'background: var(--card-inner); color: var(--text-secondary); border-color: var(--border-subtle);'}">
+            ${ch.label}${ch.charge > 0 ? ` +₹${ch.charge}` : ''}
+          </button>
+        `).join('');
+      }
       const previewEl = document.getElementById('bookingSeatingPreview');
       if (previewEl) {
         const activeArea = selectedSeatingCategory !== 'Any Available'
@@ -2016,10 +2214,25 @@
 
     function selectSpecificTable(tid) { selectedTableId = (selectedTableId === tid) ? null : tid; loadBookingTableMap(); }
 
+    let _ddResizeTimer = null;
+    window.addEventListener('resize', () => {
+      clearTimeout(_ddResizeTimer);
+      _ddResizeTimer = setTimeout(() => {
+        if (selectedVenueId) {
+          openDetailPanel(selectedVenueId, false);
+        } else if (window.innerWidth >= 1280 && allVenues.length > 0) {
+          openDetailPanel(allVenues[0].id, false);
+        }
+      }, 150);
+    });
+
     function closeBookingModal() {
       document.getElementById('bookingModal').classList.add('hidden');
       if (liveHoldTimerInterval) clearInterval(liveHoldTimerInterval);
       if (liveHoldStatusPollInterval) clearInterval(liveHoldStatusPollInterval);
+      if (window.innerWidth >= 1280 && currentBookingVenue) {
+        renderRightBookingPanel(currentBookingVenue);
+      }
     }
 
     async function executeTableHold(holdMinutes = 5) {
@@ -2098,7 +2311,8 @@
     }
 
     function renderBookingPass(res) {
-      const body = document.getElementById('bookingModalBody');
+      const body = getActiveBookingContainer();
+      if (!body) return;
       const expiresAt = res.expiresAt;
 
       function updateTimer() {
