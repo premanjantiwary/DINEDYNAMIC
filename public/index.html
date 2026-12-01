@@ -131,7 +131,7 @@
 
   .dd-cards-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
     gap: 18px;
     align-items: stretch;
   }
@@ -143,8 +143,16 @@
     align-items: start;
   }
 
-  .dd-sticky-panel {
-    position: static;
+  .dd-workspace-cols {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 18px;
+    align-items: start;
+  }
+
+  .dd-workspace-cols > * {
+    min-width: 0;
+    max-width: 100%;
   }
 
   .dd-card-selected {
@@ -152,50 +160,65 @@
     box-shadow: var(--active-card-shadow);
   }
 
-  @media (min-width: 768px) and (max-width: 1279px) {
+  /* Compact card mode in Selected mode (same card component, CSS-driven) */
+  #leftContainer[data-mode="selected"] .dd-cards-grid {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+  #leftContainer[data-mode="selected"] .dd-card-compact-hide {
+    display: none;
+  }
+  #leftContainer[data-mode="selected"] .dd-card-hero {
+    aspect-ratio: auto;
+    height: 76px;
+  }
+  #leftContainer[data-mode="selected"] .dd-card-body {
+    padding: 10px 12px;
+  }
+
+  @media (min-width: 1024px) {
     .dd-split-layout.has-selection {
-      grid-template-columns: minmax(320px, 1fr) minmax(320px, 420px);
+      grid-template-columns: 300px 1fr;
     }
-    .dd-sticky-panel {
+    #workspacePanel {
       position: sticky;
       top: 84px;
-      max-height: calc(100dvh - 100px);
+      height: calc(100dvh - 100px);
       overflow-y: auto;
+      padding-bottom: 24px;
     }
   }
 
   @media (min-width: 1280px) {
     .dd-split-layout.has-selection {
-      grid-template-columns: minmax(340px, 1fr) minmax(320px, 420px) minmax(300px, 360px);
+      grid-template-columns: 320px 1fr;
     }
-    .dd-sticky-panel {
-      position: sticky;
-      top: 84px;
-      max-height: calc(100dvh - 100px);
-      overflow-y: auto;
-    }
-    .dd-footer-desktop-hide {
-      display: none;
+    .dd-workspace-cols {
+      grid-template-columns: minmax(300px, 1fr) minmax(300px, 380px);
     }
   }
 
-  @media (max-width: 1279px) {
+  @media (max-width: 1023px) {
+    #workspacePanel.dd-mobile-sheet {
+      position: fixed;
+      inset: 0;
+      z-index: 55;
+      background-color: var(--bg-body);
+      height: 100dvh;
+      max-height: 100dvh;
+      border-radius: 0;
+      padding: 12px;
+      padding-bottom: calc(88px + env(safe-area-inset-bottom));
+      overflow-y: auto;
+      overflow-x: hidden;
+    }
     #bookingPanel {
       display: none;
     }
   }
 
-  @media (max-width: 1023px) {
-    #rightPanel.dd-mobile-sheet {
-      position: fixed;
-      inset: 0;
-      z-index: 60;
-      max-height: 100dvh;
-      border-radius: 0;
-      padding-top: 16px;
-      padding-bottom: calc(84px + env(safe-area-inset-bottom));
-      overflow-y: auto;
-    }
+  #bookingModal, #paymentModal, #preOrderModal, #menuModal, #compareModal, #groupDiningModal, #seatingGalleryModal {
+    z-index: 75;
   }
 
   button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible {
@@ -484,33 +507,43 @@
       </div>
     </div>
 
-    <!-- Tablet Sticky Action Bar (768px - 1279px) -->
-    <div id="tabletActionBar" class="hidden md:flex xl:hidden sticky top-[68px] z-30 apple-glass rounded-2xl p-2.5 mb-4 border shadow-lg items-center justify-between gap-2 flex-wrap" style="border-color: var(--border-subtle);"></div>
-
-    <!-- 3-Panel Grid: Cafe List | Cafe Details | Booking Panel -->
+    <!-- Two-Mode Discovery Layout: Browse Mode (Full Width) | Selected Mode (Compact List + Single-Scroll Workspace) -->
     <div id="splitWrapper" class="dd-split-layout">
       
-      <!-- PANEL 1: CAFE LIST (Left, Widest) -->
-      <div id="leftContainer" class="w-full min-w-0">
+      <!-- LEFT: CAFE LIST -->
+      <div id="leftContainer" data-mode="browse" class="w-full min-w-0">
         <div id="cardsGrid" class="dd-cards-grid">
           <!-- Cards populated via fetchLiveVenues() -->
         </div>
       </div>
 
-      <!-- PANEL 2: CAFE DETAILS (Middle, Sticky In-Flow on >=1024px, Sheet on <1024px) -->
-      <aside id="rightPanel" aria-label="Cafe details" class="dd-sticky-panel apple-glass rounded-3xl p-5 border shadow-2xl space-y-5 hidden" style="border-color: var(--border-subtle);">
-        <!-- Populated via openDetailPanel() -->
-      </aside>
+      <!-- RIGHT WORKSPACE: SINGLE SCROLL CONTAINER (Details | Booking) -->
+      <section id="workspacePanel" aria-label="Selected cafe workspace" class="hidden space-y-4">
+        <div class="flex items-center justify-between gap-2 pb-1">
+          <button type="button" onclick="resetSplitView()" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full text-xs font-bold border transition hover:opacity-85 cursor-pointer" style="background: var(--card-bg); border-color: var(--border-subtle); color: var(--text-primary);">
+            <span>←</span>
+            <span>Back to all cafes</span>
+          </button>
+          <span class="hidden lg:inline text-[11px] font-mono" style="color: var(--text-muted);">Press Esc to close</span>
+        </div>
 
-      <!-- PANEL 3: BOOKING PANEL (Right, Sticky on >=1280px) -->
-      <aside id="bookingPanel" aria-label="Booking panel" class="dd-sticky-panel apple-glass rounded-3xl p-4 border shadow-2xl space-y-3 hidden" style="border-color: var(--border-subtle);">
-        <!-- Populated via renderRightBookingPanel() -->
-      </aside>
+        <div class="dd-workspace-cols">
+          <!-- DETAILS COLUMN -->
+          <aside id="rightPanel" aria-label="Cafe details" class="apple-glass rounded-3xl p-5 border shadow-2xl space-y-5" style="border-color: var(--border-subtle);">
+            <!-- Populated via openDetailPanel() -->
+          </aside>
+
+          <!-- BOOKING COLUMN -->
+          <aside id="bookingPanel" aria-label="Booking panel" class="apple-glass rounded-3xl p-4 border shadow-2xl space-y-3" style="border-color: var(--border-subtle);">
+            <!-- Populated via renderRightBookingPanel() -->
+          </aside>
+        </div>
+      </section>
 
     </div>
 
-    <!-- Mobile Docked Action Bar (<768px when details sheet is open) -->
-    <div id="mobileBottomDock" class="hidden md:hidden fixed bottom-0 left-0 right-0 z-[65] apple-glass border-t px-2.5 py-2 flex items-center gap-1.5" style="border-color: var(--border-subtle); padding-bottom: calc(8px + env(safe-area-inset-bottom));"></div>
+    <!-- Mobile Docked Action Bar (<1024px when workspace sheet is open) -->
+    <div id="mobileBottomDock" class="hidden lg:hidden fixed bottom-0 left-0 right-0 z-[58] apple-glass border-t px-2.5 py-2 flex items-center gap-1.5" style="border-color: var(--border-subtle); padding-bottom: calc(8px + env(safe-area-inset-bottom));"></div>
 
   </main>
 
@@ -1118,8 +1151,6 @@
           const match = allVenues.find(v => v.id === selectedVenueId);
           if (match) openDetailPanel(match.id, false);
           else resetSplitView();
-        } else if (window.innerWidth >= 1280 && allVenues.length > 0) {
-          openDetailPanel(allVenues[0].id, false);
         }
       } catch (err) {
         console.error('Fetch error:', err);
@@ -1182,23 +1213,23 @@
           <article onclick="openDetailPanel('${v.id}')" data-venue-id="${v.id}" aria-current="${isSelected ? 'true' : 'false'}" class="apple-card rounded-2xl overflow-hidden flex flex-col justify-between h-full group cafe-card cursor-pointer transition-all duration-300 hover:shadow-2xl hover:-translate-y-0.5 ${isSelected ? 'active-card dd-card-selected ring-2 ring-amber-500' : ''}" data-price="${Math.round(v.avgSpendPaise / 100)}">
             <div>
               <!-- District Wide Aspect Ratio Real Photography -->
-              <div class="relative aspect-[16/10] overflow-hidden bg-neutral-900">
+              <div class="dd-card-hero relative aspect-[16/10] overflow-hidden bg-neutral-900">
                 <img src="${v.coverImage}" alt="${v.name}" class="w-full h-full object-cover group-hover:scale-105 transition duration-700" loading="lazy" />
                 <div class="absolute inset-0 bg-gradient-to-t from-black/65 via-transparent to-black/25 pointer-events-none"></div>
 
                 <!-- Verified Bill Accuracy Badge -->
-                <div class="absolute top-3 left-3 bg-black/75 backdrop-blur-md px-2.5 py-1 rounded-full text-[11px] font-semibold text-emerald-400 border border-white/10 flex items-center gap-1 shadow-md">
+                <div class="dd-card-compact-hide absolute top-3 left-3 bg-black/75 backdrop-blur-md px-2.5 py-1 rounded-full text-[11px] font-semibold text-emerald-400 border border-white/10 flex items-center gap-1 shadow-md">
                   <span>✓</span> 100% Bill Accuracy
                 </div>
 
                 <!-- District Area & Distance Tag -->
-                <div class="absolute bottom-3 left-3 bg-black/75 backdrop-blur-md px-2.5 py-1 rounded-full text-[11px] font-medium text-white border border-white/10 shadow-md">
+                <div class="dd-card-compact-hide absolute bottom-3 left-3 bg-black/75 backdrop-blur-md px-2.5 py-1 rounded-full text-[11px] font-medium text-white border border-white/10 shadow-md">
                   📍 ${v.distanceKm || '3.5'} km • ${v.hubArea}
                 </div>
 
                 <!-- Live Crowd / Seat Meter -->
                 ${v.liveAvailability ? `
-                  <div class="absolute bottom-3 right-3 bg-black/80 backdrop-blur-md px-2.5 py-1 rounded-full text-[11px] font-bold border border-white/15 shadow-md flex items-center gap-1.5 ${v.liveAvailability.status === 'packed' ? 'text-rose-400' : (v.liveAvailability.status === 'filling' ? 'text-amber-400' : 'text-emerald-400')}">
+                  <div class="absolute bottom-2 right-2 bg-black/80 backdrop-blur-md px-2 py-0.5 rounded-full text-[10px] font-bold border border-white/15 shadow-md flex items-center gap-1 ${v.liveAvailability.status === 'packed' ? 'text-rose-400' : (v.liveAvailability.status === 'filling' ? 'text-amber-400' : 'text-emerald-400')}">
                     <span class="w-1.5 h-1.5 rounded-full ${v.liveAvailability.status === 'packed' ? 'bg-rose-400' : (v.liveAvailability.status === 'filling' ? 'bg-amber-400' : 'bg-emerald-400 animate-pulse')}"></span>
                     <span>${v.liveAvailability.freeTables} of ${v.liveAvailability.totalTables} tables free</span>
                   </div>
@@ -1206,14 +1237,14 @@
 
                 <!-- Cafe Direct Web Link -->
                 ${v.websiteUrl ? `
-                  <a href="${v.websiteUrl}" target="_blank" onclick="event.stopPropagation();" class="absolute top-3 right-3 bg-black/80 hover:bg-black text-white backdrop-blur-md px-3 py-1 rounded-full text-[11px] font-bold border border-white/20 flex items-center gap-1.5 transition hover:scale-105 z-10 shadow-lg" title="Open Cafe Website">
+                  <a href="${v.websiteUrl}" target="_blank" onclick="event.stopPropagation();" class="dd-card-compact-hide absolute top-3 right-3 bg-black/80 hover:bg-black text-white backdrop-blur-md px-3 py-1 rounded-full text-[11px] font-bold border border-white/20 flex items-center gap-1.5 transition hover:scale-105 z-10 shadow-lg" title="Open Cafe Website">
                     <span>🌐 Web</span> <span>↗</span>
                   </a>
                 ` : ''}
               </div>
 
               <!-- District Typography & Rating Block -->
-              <div class="p-4 space-y-2.5">
+              <div class="dd-card-body p-4 space-y-2.5">
                 <div class="flex items-center justify-between gap-2">
                   <h3 class="font-extrabold text-base tracking-tight truncate" style="color: var(--text-primary);">${v.name}</h3>
                   <div class="bg-emerald-700 text-white font-bold text-xs px-2 py-0.5 rounded-md flex items-center gap-1 shadow-sm shrink-0" title="${v.reviewsCount ? `${v.reviewsCount} Verified Diner Reviews` : 'Verified Rating'}">
@@ -1227,22 +1258,24 @@
                   ${(v.vibeTags || []).slice(0, 2).join(' • ')} • ₹${Math.round(v.avgSpendPaise / 100)} for one avg
                 </p>
 
-                ${(v.effectiveDiscount && v.effectiveDiscount.isHappyHour) ? `
-                  <div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[10px] font-extrabold border bg-emerald-500/15 border-emerald-500/40 text-emerald-400">
-                    <span>⚡</span> ${v.effectiveDiscount.label}
-                  </div>
-                ` : ((v.discountConfig && v.discountConfig.enabled) ? `
-                  <div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[10px] font-bold border" style="background: rgba(245, 158, 11, 0.12); border-color: rgba(245, 158, 11, 0.35); color: var(--accent-amber);">
-                    <span>🏷️</span> Flat ${effDiscountPct}% Cafe Discount via DineDynamic Pay
-                  </div>
-                ` : '')}
+                <div class="dd-card-compact-hide space-y-2.5">
+                  ${(v.effectiveDiscount && v.effectiveDiscount.isHappyHour) ? `
+                    <div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[10px] font-extrabold border bg-emerald-500/15 border-emerald-500/40 text-emerald-400">
+                      <span>⚡</span> ${v.effectiveDiscount.label}
+                    </div>
+                  ` : ((v.discountConfig && v.discountConfig.enabled) ? `
+                    <div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[10px] font-bold border" style="background: rgba(245, 158, 11, 0.12); border-color: rgba(245, 158, 11, 0.35); color: var(--accent-amber);">
+                      <span>🏷️</span> Flat ${effDiscountPct}% Cafe Discount via DineDynamic Pay
+                    </div>
+                  ` : '')}
 
-                ${comboHtml}
+                  ${comboHtml}
+                </div>
               </div>
             </div>
 
-            <!-- Bottom Action Footer (Group, Compare, Combos — Pre-Order/Pay/Book live in Panel 3 / Action Bar) -->
-            <div class="p-4 pt-2.5 border-t mt-1 flex items-center justify-between gap-2 flex-wrap" style="border-color: var(--card-inner-border);">
+            <!-- Bottom Action Footer (Hidden in Selected Compact Mode) -->
+            <div class="dd-card-compact-hide p-4 pt-2.5 border-t mt-1 flex items-center justify-between gap-2 flex-wrap" style="border-color: var(--card-inner-border);">
               <div class="shrink-0">
                 <span class="text-xs" style="color: var(--text-muted);">From </span>
                 <span class="text-sm font-bold font-mono-num" style="color: var(--text-primary);">₹${Math.round(v.minSpendPaise / 100)}</span>
@@ -1265,8 +1298,14 @@
       }).join('');
     }
 
-    // 3-PANEL DISCOVERY INSPECTOR & BOOKING ENGINE
+    let savedBrowseScrollY = 0;
+
+    // TWO-MODE DISCOVERY WORKSPACE (Browse Mode <-> Selected Mode)
     function openDetailPanel(venueId, scrollCard = true) {
+      const wasInBrowseMode = !selectedVenueId;
+      if (wasInBrowseMode) {
+        savedBrowseScrollY = window.scrollY;
+      }
       selectedVenueId = venueId;
       const venue = allVenues.find(v => v.id === venueId);
       if (!venue) return;
@@ -1274,22 +1313,26 @@
       const wrapper = document.getElementById('splitWrapper');
       const left = document.getElementById('leftContainer');
       const grid = document.getElementById('cardsGrid');
+      const workspace = document.getElementById('workspacePanel');
       const right = document.getElementById('rightPanel');
       const bookingPanel = document.getElementById('bookingPanel');
       const closeBtn = document.getElementById('closeSplitBtn');
-      const tabletBar = document.getElementById('tabletActionBar');
       const mobileDock = document.getElementById('mobileBottomDock');
 
       wrapper.classList.add('has-selection');
+      left.dataset.mode = 'selected';
       left.className = 'w-full min-w-0';
       grid.className = 'dd-cards-grid';
 
-      right.classList.remove('hidden');
-      if (window.innerWidth < 1024) right.classList.add('dd-mobile-sheet');
-      else right.classList.remove('dd-mobile-sheet');
+      if (workspace) {
+        workspace.classList.remove('hidden');
+        if (window.innerWidth < 1024) workspace.classList.add('dd-mobile-sheet');
+        else workspace.classList.remove('dd-mobile-sheet');
+        if (wasInBrowseMode) workspace.scrollTop = 0;
+      }
 
       if (bookingPanel) {
-        if (window.innerWidth >= 1280) bookingPanel.classList.remove('hidden');
+        if (window.innerWidth >= 1024) bookingPanel.classList.remove('hidden');
         else bookingPanel.classList.add('hidden');
       }
       if (closeBtn) closeBtn.classList.remove('hidden');
@@ -1313,19 +1356,9 @@
         </button>
       `;
 
-      if (tabletBar) {
-        tabletBar.innerHTML = `
-          <div class="flex items-center gap-2 min-w-0">
-            <span class="text-xs font-extrabold truncate" style="color: var(--text-primary);">Selected: ${venue.name}</span>
-          </div>
-          <div class="flex items-center gap-2 flex-1 sm:flex-initial justify-end">${actionButtonsHtml}</div>
-        `;
-        if (window.innerWidth >= 768 && window.innerWidth < 1280) tabletBar.classList.remove('hidden');
-        else tabletBar.classList.add('hidden');
-      }
       if (mobileDock) {
         mobileDock.innerHTML = actionButtonsHtml;
-        if (window.innerWidth < 768) mobileDock.classList.remove('hidden');
+        if (window.innerWidth < 1024) mobileDock.classList.remove('hidden');
         else mobileDock.classList.add('hidden');
       }
 
@@ -1457,29 +1490,33 @@
         if (cardEl) cardEl.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
       }
       loadProfileSeatingAreas(venue.id, venue.name);
-      if (window.innerWidth >= 1280) {
+      if (window.innerWidth >= 1024) {
         renderRightBookingPanel(venue);
       }
     }
 
-    // RESET TO FULL GRID (Tablet/Mobile)
+    // RESET TO BROWSE MODE (Full Width List + Restore Scroll)
     function resetSplitView() {
+      const wasSelected = Boolean(selectedVenueId);
       selectedVenueId = null;
       const wrapper = document.getElementById('splitWrapper');
       if (wrapper) wrapper.classList.remove('has-selection');
-      document.getElementById('leftContainer').className = 'w-full min-w-0';
+      const left = document.getElementById('leftContainer');
+      left.dataset.mode = 'browse';
+      left.className = 'w-full min-w-0';
       document.getElementById('cardsGrid').className = 'dd-cards-grid';
-      const right = document.getElementById('rightPanel');
-      right.classList.add('hidden');
-      right.classList.remove('dd-mobile-sheet');
-      const bp = document.getElementById('bookingPanel');
-      if (bp) bp.classList.add('hidden');
-      const tb = document.getElementById('tabletActionBar');
-      if (tb) tb.classList.add('hidden');
+      const workspace = document.getElementById('workspacePanel');
+      if (workspace) {
+        workspace.classList.add('hidden');
+        workspace.classList.remove('dd-mobile-sheet');
+      }
       const md = document.getElementById('mobileBottomDock');
       if (md) md.classList.add('hidden');
       document.getElementById('closeSplitBtn').classList.add('hidden');
       renderCards();
+      if (wasSelected) {
+        requestAnimationFrame(() => window.scrollTo({ top: savedBrowseScrollY, behavior: 'instant' }));
+      }
     }
 
     // MULTI-COMBO GENERATOR (Budget-Adaptive 2, 3, 4 Item Solver)
@@ -1832,7 +1869,7 @@
           <!-- 2. Dynamic Available Time Slots -->
           <div class="space-y-1">
             <label class="text-[10px] font-bold uppercase tracking-wider block" style="color: var(--text-muted);">2. Available Time Slots</label>
-            <div id="bookingSlotsGrid" class="flex flex-wrap gap-1.5 max-h-24 overflow-y-auto p-2 rounded-xl border" style="background: var(--card-inner); border-color: var(--border-subtle);">
+            <div id="bookingSlotsGrid" class="flex flex-wrap gap-1.5 p-2 rounded-xl border" style="background: var(--card-inner); border-color: var(--border-subtle);">
               <span class="text-xs" style="color: var(--text-muted);">Loading slots...</span>
             </div>
           </div>
@@ -1859,7 +1896,7 @@
                 <span>🟢 Free</span><span>🟡 Held</span><span>🔴 Booked</span>
               </div>
             </div>
-            <div id="bookingTableMap" class="grid grid-cols-2 sm:grid-cols-3 gap-1.5 p-2 rounded-2xl border max-h-36 overflow-y-auto" style="background: var(--card-inner); border-color: var(--border-subtle);"></div>
+            <div id="bookingTableMap" class="grid grid-cols-2 sm:grid-cols-3 gap-1.5 p-2 rounded-2xl border" style="background: var(--card-inner); border-color: var(--border-subtle);"></div>
           </div>
 
           <div>
@@ -1962,9 +1999,25 @@
         }
         grid.innerHTML = currentProfileSeatingAreas.map(a => {
           const hasPhotos = a.photos && a.photos.length > 0;
-          const imgHtml = hasPhotos
-            ? `<img src="${a.primaryPhotoUrl}" alt="${a.areaName}" loading="lazy" class="w-full h-36 object-cover group-hover:scale-105 transition duration-500">`
-            : `<div class="w-full h-36 flex flex-col items-center justify-center text-center px-3" style="background: var(--card-bg); color: var(--text-muted);"><span class="text-2xl mb-1">🪑</span><span class="text-[11px] font-semibold">Owner has not uploaded photos for ${a.displayLabel} yet</span></div>`;
+          const headerMedia = hasPhotos ? `
+              <div class="relative overflow-hidden">
+                <img src="${a.primaryPhotoUrl}" alt="${a.areaName}" loading="lazy" class="w-full h-32 object-cover group-hover:scale-105 transition duration-500">
+                <div class="absolute top-2 left-2 flex items-center gap-1 flex-wrap">
+                  <span class="px-2 py-0.5 rounded-full text-[10px] font-black bg-black/75 text-white">${a.displayLabel}</span>
+                  ${a.isPremium ? '<span class="px-2 py-0.5 rounded-full text-[10px] font-black bg-amber-500 text-black">★ PREMIUM</span>' : ''}
+                  ${a.verified ? '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500 text-black">✓ Verified</span>' : ''}
+                </div>
+                <span class="absolute bottom-2 right-2 px-2 py-0.5 rounded-full text-[10px] font-bold bg-black/75 text-white">📷 ${a.photos.length}</span>
+              </div>
+          ` : `
+              <div class="px-3 pt-3 flex items-center justify-between gap-2 flex-wrap">
+                <div class="flex items-center gap-1 flex-wrap">
+                  <span class="px-2 py-0.5 rounded-full text-[10px] font-black bg-black/75 text-white">${a.displayLabel}</span>
+                  ${a.isPremium ? '<span class="px-2 py-0.5 rounded-full text-[10px] font-black bg-amber-500 text-black">★ PREMIUM</span>' : ''}
+                </div>
+                <span class="text-[10px] font-medium" style="color: var(--text-muted);">📷 No photos yet</span>
+              </div>
+          `;
           const chargeBadge = a.extraChargeRupees > 0
             ? `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-500/20 text-amber-500 border border-amber-500/30">+₹${a.extraChargeRupees}</span>`
             : `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/15 text-emerald-500">No Extra Fee</span>`;
@@ -1973,15 +2026,7 @@
             : `<span class="text-[10px] font-bold text-rose-500">🔴 Currently Full</span>`;
           return `
             <div class="rounded-2xl border overflow-hidden group flex flex-col" style="background: var(--card-inner); border-color: var(--border-subtle);">
-              <div class="relative overflow-hidden">
-                ${imgHtml}
-                <div class="absolute top-2 left-2 flex items-center gap-1 flex-wrap">
-                  <span class="px-2 py-0.5 rounded-full text-[10px] font-black bg-black/75 text-white">${a.displayLabel}</span>
-                  ${a.isPremium ? '<span class="px-2 py-0.5 rounded-full text-[10px] font-black bg-amber-500 text-black">★ PREMIUM</span>' : ''}
-                  ${a.verified ? '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500 text-black">✓ Verified</span>' : ''}
-                </div>
-                ${hasPhotos ? `<span class="absolute bottom-2 right-2 px-2 py-0.5 rounded-full text-[10px] font-bold bg-black/75 text-white">📷 ${a.photos.length}</span>` : ''}
-              </div>
+              ${headerMedia}
               <div class="p-3 space-y-2 flex-1 flex flex-col justify-between">
                 <div class="space-y-1">
                   <div class="flex items-center justify-between gap-2">
@@ -2220,10 +2265,20 @@
       _ddResizeTimer = setTimeout(() => {
         if (selectedVenueId) {
           openDetailPanel(selectedVenueId, false);
-        } else if (window.innerWidth >= 1280 && allVenues.length > 0) {
-          openDetailPanel(allVenues[0].id, false);
         }
       }, 150);
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key !== 'Escape') return;
+      const openModal = ['menuModal', 'bookingModal', 'paymentModal', 'preOrderModal', 'compareModal', 'groupModal', 'seatingGalleryModal']
+        .some(id => {
+          const el = document.getElementById(id);
+          return el && !el.classList.contains('hidden');
+        });
+      if (!openModal && selectedVenueId) {
+        resetSplitView();
+      }
     });
 
     function closeBookingModal() {
