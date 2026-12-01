@@ -576,7 +576,7 @@
           <h2 class="text-2xl font-black tracking-tight mt-0.5" style="color: var(--text-primary);">🎉 Make Every Occasion Special</h2>
           <p class="text-sm mt-1" style="color: var(--text-secondary);">Book decorated tables, reserve private sections, or book an entire cafe with surprise mode &amp; advance deposits.</p>
         </div>
-        <button type="button" onclick="openCelebrationBuilder(null, 'Custom Occasion', 'entire_venue')" class="min-h-[48px] px-5 py-2.5 rounded-2xl font-black text-sm uppercase tracking-wider bg-gradient-to-r from-amber-500 to-orange-500 text-black shadow-lg hover:opacity-95 cursor-pointer">
+        <button type="button" onclick="openCelebrationBuilder(null, 'Birthday Celebration', 'entire_venue')" class="min-h-[48px] px-5 py-2.5 rounded-2xl font-black text-sm uppercase tracking-wider bg-gradient-to-r from-amber-500 to-orange-500 text-black shadow-lg hover:opacity-95 cursor-pointer">
           🏛️ Book Entire Cafe / Restaurant
         </button>
       </div>
@@ -5250,7 +5250,6 @@
             <div class="flex flex-wrap items-center gap-2 pt-1">
               <span class="text-xs font-bold" style="color: var(--text-secondary);">Try alternatives:</span>
               ${altTimeBtns} ${altDateBtns}
-              <button type="button" onclick="document.getElementById('celOccasionSelect').value='Custom Occasion'; discoverCelebrationRestaurants();" class="px-2.5 py-1 rounded-lg bg-amber-500 text-black text-xs font-bold cursor-pointer">Custom Quotation</button>
             </div>
             ${hiCapHtml ? `<div class="text-xs pt-1" style="color: var(--text-secondary);">Higher capacity venues: ${hiCapHtml}</div>` : ''}
           </div>

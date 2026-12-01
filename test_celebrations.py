@@ -41,9 +41,9 @@ def main():
         tomorrow = (datetime.now() + timedelta(days=1)).strftime("%Y-%m-%d")
         day_after = (datetime.now() + timedelta(days=2)).strftime("%Y-%m-%d")
 
-        print("1. Verify 10 Occasion Categories & Venue Config...")
+        print("1. Verify 5 Occasion Categories & Venue Config...")
         st, occ = req("/api/celebrations/occasions")
-        assert st == 200 and len(occ["occasions"]) == 10
+        assert st == 200 and len(occ["occasions"]) == 5
 
         print("2. Verify access permissions on owner celebration endpoints (403)...")
         st, _ = req("/api/owner/celebrations")
@@ -130,7 +130,7 @@ def main():
         print("7. Entire Venue Request, Capacity Validation & Custom Quotation Flow...")
         st, over_cap = req("/api/celebrations/request", "POST", {
             "venueId": "v2",
-            "occasion": "Corporate Gathering",
+            "occasion": "Private Dinner",
             "bookingType": "entire_venue",
             "eventDate": day_after,
             "startTime": "18:00",
@@ -143,7 +143,7 @@ def main():
 
         st, ev = req("/api/celebrations/request", "POST", {
             "venueId": "v2",
-            "occasion": "Corporate Gathering",
+            "occasion": "Private Dinner",
             "bookingType": "entire_venue",
             "eventDate": day_after,
             "startTime": "18:00",

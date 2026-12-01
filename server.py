@@ -746,14 +746,9 @@ def get_overlapping_reservations(reservations, venue_id, req_start, duration_min
 OCCASION_CATEGORIES = [
     {"id": "birthday", "name": "Birthday Celebration", "icon": "🎂", "description": "Custom cakes, balloons, candles & reserved celebration tables.", "image": "https://images.unsplash.com/photo-1530103862676-de8c9debad1d?auto=format&fit=crop&w=800&q=80"},
     {"id": "anniversary", "name": "Anniversary", "icon": "🥂", "description": "Romantic candlelight setups, rose petals & curated dinner menus.", "image": "https://images.unsplash.com/photo-1519225421980-715cb0215aed?auto=format&fit=crop&w=800&q=80"},
-    {"id": "proposal", "name": "Marriage Proposal", "icon": "💍", "description": "Private rooftop corners, floral arches & discreet staff coordination.", "image": "https://images.unsplash.com/photo-1515934751635-c81c6bc9a2d8?auto=format&fit=crop&w=800&q=80"},
-    {"id": "surprise", "name": "Surprise Celebration", "icon": "🤫", "description": "Organiser-only private alerts, timed decor & confidential guest lists.", "image": "https://images.unsplash.com/photo-1513151233558-d860c5398176?auto=format&fit=crop&w=800&q=80"},
     {"id": "friends_party", "name": "Friends Party", "icon": "🎉", "description": "Group-friendly platters, music setups & easy per-person bill splits.", "image": "https://images.unsplash.com/photo-1528605248644-14dd04022da1?auto=format&fit=crop&w=800&q=80"},
-    {"id": "graduation", "name": "Graduation Party", "icon": "🎓", "description": "Celebrate milestones with custom banners, cakes & group combos.", "image": "https://images.unsplash.com/photo-1523580494863-6f3031224c94?auto=format&fit=crop&w=800&q=80"},
     {"id": "private_dinner", "name": "Private Dinner", "icon": "🕯️", "description": "Intimate private dining rooms with dedicated service & custom menus.", "image": "https://images.unsplash.com/photo-1414235077428-338989a2e8c0?auto=format&fit=crop&w=800&q=80"},
-    {"id": "corporate", "name": "Corporate Gathering", "icon": "💼", "description": "Team offsites, mixers & exclusive lounge buyouts with fixed packages.", "image": "https://images.unsplash.com/photo-1511578314322-379afb476865?auto=format&fit=crop&w=800&q=80"},
     {"id": "family", "name": "Family Celebration", "icon": "🏡", "description": "Spacious garden & indoor seating with veg/non-veg family feasts.", "image": "https://images.unsplash.com/photo-1555396273-367ea4eb4db5?auto=format&fit=crop&w=800&q=80"},
-    {"id": "custom", "name": "Custom Occasion", "icon": "✨", "description": "Tailored decorations, custom quotations & bespoke venue setups.", "image": "https://images.unsplash.com/photo-1464366400600-7168b8af9bc3?auto=format&fit=crop&w=800&q=80"},
 ]
 
 VALID_CELEBRATION_TRANSITIONS = {
