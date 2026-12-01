@@ -268,8 +268,12 @@
         </div>
       </div>
 
-      <!-- Tactile Slider Controls -->
+      <!-- Budget Presets + Tactile Slider Controls -->
       <div class="space-y-2.5">
+        <div class="flex flex-wrap items-center gap-1.5">
+          <span class="text-[11px] font-semibold mr-1" style="color: var(--text-muted);">Quick Budget:</span>
+          ${[100, 150, 200, 300, 500, 1000].map(b => `<button type="button" onclick="setBudgetPreset(${b})" class="px-2.5 py-1 rounded-full text-[11px] font-bold border hover:border-amber-500 transition cursor-pointer" style="background: var(--card-inner); border-color: var(--border-subtle); color: var(--text-primary);">₹${b}</button>`).join('')}
+        </div>
         <div class="flex items-center justify-between text-xs" style="color: var(--text-secondary);">
           <span>Drag to filter by exact per-person bill</span>
           <span class="font-mono-num font-medium" style="color: var(--text-primary);">Min: ₹60 • Max: ₹2,000</span>
@@ -299,6 +303,59 @@
         <button onclick="setVibe('Quiet Study')" class="vibe-btn px-3.5 py-1.5 rounded-full text-xs font-medium border transition" style="background: var(--card-inner); border-color: var(--border-subtle); color: var(--text-secondary);">🤫 Quiet / Study</button>
         <button onclick="setVibe('Sunset')" class="vibe-btn px-3.5 py-1.5 rounded-full text-xs font-medium border transition" style="background: var(--card-inner); border-color: var(--border-subtle); color: var(--text-secondary);">🌅 Sunset View</button>
         <button onclick="setVibe('Garden Dining')" class="vibe-btn px-3.5 py-1.5 rounded-full text-xs font-medium border transition" style="background: var(--card-inner); border-color: var(--border-subtle); color: var(--text-secondary);">🌿 Open Garden</button>
+        <button type="button" onclick="toggleExpFilterPanel()" class="px-3.5 py-1.5 rounded-full text-xs font-bold border border-amber-500/40 text-amber-400 hover:bg-amber-500/10 transition cursor-pointer">🎛️ Multi-Filters & Veg</button>
+      </div>
+
+      <!-- Multi-Select Experience Filters Drawer -->
+      <div id="expFilterPanel" class="hidden mt-3 p-4 rounded-2xl border space-y-3 text-xs" style="background: var(--card-inner); border-color: var(--border-subtle);">
+        <div class="flex items-center justify-between">
+          <span class="font-bold" style="color: var(--text-primary);">Combine Experiences & Dietary Rules</span>
+          <div class="flex items-center gap-3">
+            <label class="flex items-center gap-1.5 cursor-pointer font-bold text-emerald-400">
+              <input type="checkbox" id="filterVegOnly" onchange="fetchLiveVenues()" class="accent-emerald-500" />
+              <span>🥬 Pure Veg Only</span>
+            </label>
+            <button type="button" onclick="clearExpFilters()" class="text-[11px] underline cursor-pointer" style="color: var(--text-muted);">Clear All</button>
+          </div>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+          <div>
+            <span class="text-[10px] font-bold uppercase block mb-1" style="color: var(--text-muted);">Views</span>
+            <div class="flex flex-wrap gap-1.5">
+              <label class="px-2 py-1 rounded-lg border cursor-pointer" style="border-color: var(--border-subtle);"><input type="checkbox" class="exp-filter" data-group="views" value="Mountain view" onchange="fetchLiveVenues()"> Mountain</label>
+              <label class="px-2 py-1 rounded-lg border cursor-pointer" style="border-color: var(--border-subtle);"><input type="checkbox" class="exp-filter" data-group="views" value="Valley view" onchange="fetchLiveVenues()"> Valley</label>
+              <label class="px-2 py-1 rounded-lg border cursor-pointer" style="border-color: var(--border-subtle);"><input type="checkbox" class="exp-filter" data-group="views" value="River view" onchange="fetchLiveVenues()"> River</label>
+              <label class="px-2 py-1 rounded-lg border cursor-pointer" style="border-color: var(--border-subtle);"><input type="checkbox" class="exp-filter" data-group="views" value="City view" onchange="fetchLiveVenues()"> City</label>
+            </div>
+          </div>
+          <div>
+            <span class="text-[10px] font-bold uppercase block mb-1" style="color: var(--text-muted);">Seating</span>
+            <div class="flex flex-wrap gap-1.5">
+              <label class="px-2 py-1 rounded-lg border cursor-pointer" style="border-color: var(--border-subtle);"><input type="checkbox" class="exp-filter" data-group="seating" value="Rooftop" onchange="fetchLiveVenues()"> Rooftop</label>
+              <label class="px-2 py-1 rounded-lg border cursor-pointer" style="border-color: var(--border-subtle);"><input type="checkbox" class="exp-filter" data-group="seating" value="Outdoor" onchange="fetchLiveVenues()"> Outdoor</label>
+              <label class="px-2 py-1 rounded-lg border cursor-pointer" style="border-color: var(--border-subtle);"><input type="checkbox" class="exp-filter" data-group="seating" value="Indoor" onchange="fetchLiveVenues()"> Indoor</label>
+              <label class="px-2 py-1 rounded-lg border cursor-pointer" style="border-color: var(--border-subtle);"><input type="checkbox" class="exp-filter" data-group="seating" value="Private seating" onchange="fetchLiveVenues()"> Private</label>
+            </div>
+          </div>
+          <div>
+            <span class="text-[10px] font-bold uppercase block mb-1" style="color: var(--text-muted);">Ambience</span>
+            <div class="flex flex-wrap gap-1.5">
+              <label class="px-2 py-1 rounded-lg border cursor-pointer" style="border-color: var(--border-subtle);"><input type="checkbox" class="exp-filter" data-group="ambience" value="Romantic" onchange="fetchLiveVenues()"> Romantic</label>
+              <label class="px-2 py-1 rounded-lg border cursor-pointer" style="border-color: var(--border-subtle);"><input type="checkbox" class="exp-filter" data-group="ambience" value="Aesthetic" onchange="fetchLiveVenues()"> Aesthetic</label>
+              <label class="px-2 py-1 rounded-lg border cursor-pointer" style="border-color: var(--border-subtle);"><input type="checkbox" class="exp-filter" data-group="ambience" value="Cozy" onchange="fetchLiveVenues()"> Cozy</label>
+              <label class="px-2 py-1 rounded-lg border cursor-pointer" style="border-color: var(--border-subtle);"><input type="checkbox" class="exp-filter" data-group="ambience" value="Peaceful" onchange="fetchLiveVenues()"> Peaceful</label>
+            </div>
+          </div>
+          <div>
+            <span class="text-[10px] font-bold uppercase block mb-1" style="color: var(--text-muted);">Occasion</span>
+            <div class="flex flex-wrap gap-1.5">
+              <label class="px-2 py-1 rounded-lg border cursor-pointer" style="border-color: var(--border-subtle);"><input type="checkbox" class="exp-filter" data-group="occasions" value="Date" onchange="fetchLiveVenues()"> Date</label>
+              <label class="px-2 py-1 rounded-lg border cursor-pointer" style="border-color: var(--border-subtle);"><input type="checkbox" class="exp-filter" data-group="occasions" value="Friends" onchange="fetchLiveVenues()"> Friends</label>
+              <label class="px-2 py-1 rounded-lg border cursor-pointer" style="border-color: var(--border-subtle);"><input type="checkbox" class="exp-filter" data-group="occasions" value="Birthday" onchange="fetchLiveVenues()"> Birthday</label>
+              <label class="px-2 py-1 rounded-lg border cursor-pointer" style="border-color: var(--border-subtle);"><input type="checkbox" class="exp-filter" data-group="occasions" value="Solo dining" onchange="fetchLiveVenues()"> Solo</label>
+            </div>
+          </div>
+        </div>
       </div>
 
         </div>
@@ -929,8 +986,18 @@
       if (currentVibe) url += `&vibe=${encodeURIComponent(currentVibe)}`;
       if (currentLat && currentLng) {
         url += `&lat=${currentLat}&lng=${currentLng}`;
-      } else if (currentLocality) {
-        url += `&locality=${encodeURIComponent(currentLocality)}`;
+      if (currentLocality) {
+        if (!currentLat || !currentLng) url += `&locality=${encodeURIComponent(currentLocality)}`;
+      }
+      const expGroups = { views: [], ambience: [], seating: [], occasions: [] };
+      document.querySelectorAll('.exp-filter:checked').forEach(cb => {
+        if (expGroups[cb.dataset.group]) expGroups[cb.dataset.group].push(cb.value);
+      });
+      Object.keys(expGroups).forEach(g => {
+        if (expGroups[g].length) url += `&${g}=${encodeURIComponent(expGroups[g].join(','))}`;
+      });
+      if (document.getElementById('filterVegOnly')?.checked) {
+        url += `&vegOnly=true`;
       }
 
       try {
@@ -992,8 +1059,8 @@
               ${combo.items.map(it => it.name).join(' + ')}
             </p>
             <div class="text-[10px] text-emerald-500 font-semibold flex items-center justify-between pt-0.5">
-              <span>✓ ${combo.itemCount || combo.items.length} Category Items included</span>
-              <span class="font-mono text-[10px]" style="color: var(--text-muted);">Guaranteed ≤ ₹${currentBudget}</span>
+              <span>✓ ${combo.itemCount || combo.items.length} Items • ₹${Math.round((v.remainingBudgetPaise || 0) / 100)} left</span>
+              <span class="font-mono text-[10px]" style="color: var(--text-muted);">≤ ₹${currentBudget}</span>
             </div>
           </div>
         ` : '';
@@ -1072,6 +1139,9 @@
                 <span class="text-xs" style="color: var(--text-muted);"> min spend</span>
               </div>
               <div class="flex items-center gap-1.5">
+                <button onclick="event.stopPropagation(); toggleCompareVenue('${v.id}')" class="text-[11px] font-bold px-2.5 py-1.5 rounded-full border transition cursor-pointer ${compareVenueIds.includes(v.id) ? 'bg-amber-500 text-black border-amber-500' : ''}" style="${compareVenueIds.includes(v.id) ? '' : 'background: var(--card-inner); border-color: var(--border-subtle); color: var(--text-secondary);'}" title="Compare Side-by-Side">
+                  ⚖️ ${compareVenueIds.includes(v.id) ? 'Added' : 'Compare'}
+                </button>
                 <button onclick="event.stopPropagation(); openPreOrderModal('${v.id}')" class="text-xs font-bold transition flex items-center gap-1 px-2.5 py-1.5 rounded-full hover:opacity-85 cursor-pointer bg-gradient-to-r from-amber-500 to-orange-500 text-black shadow-sm" title="Pre-order food ready on arrival">
                   <span>🍽️</span>
                   <span>Pre-Order</span>
@@ -1411,6 +1481,66 @@
 
     function closeMenuModal() {
       document.getElementById('menuModal').classList.add('hidden');
+    }
+
+    function setBudgetPreset(val) {
+      const slider = document.getElementById('budgetSlider');
+      if (slider) slider.value = val;
+      handleBudgetChange(val);
+    }
+
+    function toggleExpFilterPanel() {
+      document.getElementById('expFilterPanel')?.classList.toggle('hidden');
+    }
+
+    function clearExpFilters() {
+      document.querySelectorAll('.exp-filter').forEach(cb => cb.checked = false);
+      const veg = document.getElementById('filterVegOnly');
+      if (veg) veg.checked = false;
+      fetchLiveVenues();
+    }
+
+    let compareVenueIds = [];
+    function toggleCompareVenue(venueId) {
+      if (compareVenueIds.includes(venueId)) {
+        compareVenueIds = compareVenueIds.filter(id => id !== venueId);
+      } else {
+        if (compareVenueIds.length >= 3) compareVenueIds.shift();
+        compareVenueIds.push(venueId);
+      }
+      renderCards();
+      const bar = document.getElementById('compareFloatingBar');
+      const count = document.getElementById('compareCountLabel');
+      if (bar && count) {
+        count.innerText = `${compareVenueIds.length} cafe${compareVenueIds.length > 1 ? 's' : ''} selected`;
+        bar.classList.toggle('hidden', compareVenueIds.length < 2);
+      }
+    }
+
+    function openCompareModal() {
+      const modal = document.getElementById('compareModal');
+      const body = document.getElementById('compareModalBody');
+      if (!modal || !body) return;
+      const items = compareVenueIds.map(id => allVenues.find(v => v.id === id)).filter(Boolean);
+      if (items.length < 2) return;
+      body.innerHTML = `
+        <div class="grid grid-cols-1 md:grid-cols-${items.length} gap-4">
+          ${items.map(v => `
+            <div class="p-4 rounded-2xl border space-y-2.5 text-xs" style="background: var(--card-inner); border-color: var(--border-subtle);">
+              <h4 class="font-extrabold text-sm" style="color: var(--text-primary);">${v.name}</h4>
+              <div class="space-y-1.5" style="color: var(--text-secondary);">
+                <div>📍 Distance: <strong style="color: var(--text-primary);">${v.distanceKm} km</strong> (${v.hubArea})</div>
+                <div>★ Rating: <strong class="text-emerald-400">${v.verifiedRating || 4.8}</strong></div>
+                <div>🍽️ Best Combo: <strong class="text-amber-400">₹${v.optimalCombo ? Math.round(v.optimalCombo.totalCostPaise/100) : '--'}</strong> (₹${Math.round((v.remainingBudgetPaise||0)/100)} left)</div>
+                <div>🪑 Free Tables: <strong>${v.liveAvailability ? `${v.liveAvailability.freeTables}/${v.liveAvailability.totalTables}` : '8/8'}</strong></div>
+                <div>🕒 Hours: <strong>${v.openTime || '09:00'} – ${v.closeTime || '23:00'}</strong></div>
+                <div>✨ Seating: <strong>${(v.seatingTypes || v.vibeTags || []).slice(0,3).join(', ')}</strong></div>
+              </div>
+              <button onclick="document.getElementById('compareModal').classList.add('hidden'); openBookingModal('${v.id}', '${v.name.replace(/'/g, "\\'")}')" class="w-full py-2 rounded-xl font-bold bg-amber-500 text-black cursor-pointer">Book This Cafe →</button>
+            </div>
+          `).join('')}
+        </div>`;
+      modal.classList.remove('hidden');
     }
 
     function handleBudgetChange(val) {
@@ -3898,6 +4028,22 @@
     checkAuthStatus().then(() => checkFriendSplitNotifications());
     renderActiveBookingBanner();
   </script>
+
+  <!-- FLOATING COMPARE BAR & MODAL -->
+  <div id="compareFloatingBar" class="hidden fixed bottom-5 left-1/2 -translate-x-1/2 z-40 px-5 py-3 rounded-full shadow-2xl border flex items-center gap-4 text-xs" style="background: var(--card-bg); border-color: rgba(245,158,11,0.5);">
+    <span id="compareCountLabel" class="font-bold" style="color: var(--text-primary);">2 cafes selected</span>
+    <button onclick="openCompareModal()" class="px-4 py-1.5 rounded-full font-extrabold bg-amber-500 text-black cursor-pointer">⚖️ Compare Side-by-Side</button>
+  </div>
+
+  <div id="compareModal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="w-full max-w-4xl rounded-3xl p-6 border space-y-4 shadow-2xl" style="background: var(--card-bg); border-color: var(--border-subtle);">
+      <div class="flex items-center justify-between">
+        <h3 class="text-lg font-extrabold" style="color: var(--text-primary);">⚖️ Side-by-Side Cafe Comparison</h3>
+        <button onclick="document.getElementById('compareModal').classList.add('hidden')" class="text-sm font-bold px-3 py-1 rounded-xl border cursor-pointer" style="border-color: var(--border-subtle); color: var(--text-secondary);">✕ Close</button>
+      </div>
+      <div id="compareModalBody"></div>
+    </div>
+  </div>
 
   <footer class="max-w-6xl mx-auto px-4 py-8 mt-8 border-t text-center text-xs flex flex-wrap items-center justify-between gap-3" style="border-color: var(--border-subtle); color: var(--text-muted);">
     <span>© 2026 DineDynamic • Dehradun Smart Cafe Discovery</span>

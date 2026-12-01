@@ -344,12 +344,19 @@ INITIAL_VENUES = [
         "avgSpendPaise": 13000,  # ₹130
         "billAccuracyScore": 98.5,
         "vibeTags": ["Mountain View", "Rooftop", "Sunset", "Student Budget"],
+        "views": ["Mountain view", "Valley view"],
+        "ambience": ["Cozy", "Lively"],
+        "seatingTypes": ["Rooftop", "Outdoor", "Window seating"],
+        "occasions": ["Friends", "Date", "Solo dining"],
+        "venueType": "Cafe",
+        "openTime": "08:30",
+        "closeTime": "22:30",
         "coverImage": "https://images.unsplash.com/photo-1554118811-1e0d58224f24?auto=format&fit=crop&w=800&q=80",
         "menu": [
-            {"name": "Mountain Cheese Maggi", "pricePaise": 8000, "group": "main", "rating": 4.6},
-            {"name": "Spicy Wai Wai Bowl", "pricePaise": 7000, "group": "main", "rating": 4.3},
-            {"name": "Kulhad Masala Chai", "pricePaise": 4000, "group": "beverage", "rating": 4.7},
-            {"name": "Iced Peach Lemonade", "pricePaise": 6000, "group": "beverage", "rating": 4.4}
+            {"name": "Mountain Cheese Maggi", "pricePaise": 8000, "group": "main", "rating": 4.6, "isVeg": True, "allergens": ["dairy", "gluten"], "isAvailable": True},
+            {"name": "Spicy Wai Wai Bowl", "pricePaise": 7000, "group": "main", "rating": 4.3, "isVeg": True, "allergens": ["gluten"], "isAvailable": True},
+            {"name": "Kulhad Masala Chai", "pricePaise": 4000, "group": "beverage", "rating": 4.7, "isVeg": True, "allergens": ["dairy"], "isAvailable": True},
+            {"name": "Iced Peach Lemonade", "pricePaise": 6000, "group": "beverage", "rating": 4.4, "isVeg": True, "allergens": [], "isAvailable": True}
         ],
         "menuDocument": {
             "type": "image",
@@ -402,12 +409,19 @@ INITIAL_VENUES = [
         "avgSpendPaise": 11000,  # ₹110
         "billAccuracyScore": 99.2,
         "vibeTags": ["Quiet Study", "Work Friendly", "Aesthetic", "Power Sockets"],
+        "views": ["City view"],
+        "ambience": ["Aesthetic", "Peaceful", "Cozy"],
+        "seatingTypes": ["Indoor", "Window seating"],
+        "occasions": ["Solo dining", "Date", "Friends"],
+        "venueType": "Cafe",
+        "openTime": "09:00",
+        "closeTime": "23:00",
         "coverImage": "https://images.unsplash.com/photo-1501339847302-ac426a4a7cbb?auto=format&fit=crop&w=800&q=80",
         "menu": [
-            {"name": "Artisanal Garlic Toast", "pricePaise": 6000, "group": "main", "rating": 4.8},
-            {"name": "Classic Grilled Cheese", "pricePaise": 8000, "group": "main", "rating": 4.5},
-            {"name": "Espresso Tonic", "pricePaise": 5000, "group": "beverage", "rating": 4.7},
-            {"name": "Classic Cold Brew", "pricePaise": 6000, "group": "beverage", "rating": 4.9}
+            {"name": "Artisanal Garlic Toast", "pricePaise": 6000, "group": "main", "rating": 4.8, "isVeg": True, "allergens": ["gluten", "dairy"], "isAvailable": True},
+            {"name": "Classic Grilled Cheese", "pricePaise": 8000, "group": "main", "rating": 4.5, "isVeg": True, "allergens": ["gluten", "dairy"], "isAvailable": True},
+            {"name": "Espresso Tonic", "pricePaise": 5000, "group": "beverage", "rating": 4.7, "isVeg": True, "allergens": [], "isAvailable": True},
+            {"name": "Classic Cold Brew", "pricePaise": 6000, "group": "beverage", "rating": 4.9, "isVeg": True, "allergens": [], "isAvailable": True}
         ],
         "combos": [
             {
@@ -446,12 +460,19 @@ INITIAL_VENUES = [
         "avgSpendPaise": 22000,  # ₹220
         "billAccuracyScore": 96.8,
         "vibeTags": ["Garden Dining", "Mountain View", "Romantic", "Sunset Lights"],
+        "views": ["Mountain view", "Valley view"],
+        "ambience": ["Romantic", "Peaceful", "Aesthetic"],
+        "seatingTypes": ["Outdoor", "Private seating", "Balcony"],
+        "occasions": ["Date", "Anniversary", "Birthday", "Family"],
+        "venueType": "Casual dining",
+        "openTime": "11:00",
+        "closeTime": "23:30",
         "coverImage": "https://images.unsplash.com/photo-1525610553991-2bede1a236e2?auto=format&fit=crop&w=800&q=80",
         "menu": [
-            {"name": "Steamed Tibetan Momos", "pricePaise": 13000, "group": "main", "rating": 4.9},
-            {"name": "Thukpa Noodle Soup", "pricePaise": 14000, "group": "main", "rating": 4.7},
-            {"name": "Fresh Ginger Lemon Tea", "pricePaise": 9000, "group": "beverage", "rating": 4.8},
-            {"name": "Himalayan Spiced Cooler", "pricePaise": 8000, "group": "beverage", "rating": 4.5}
+            {"name": "Steamed Tibetan Momos", "pricePaise": 13000, "group": "main", "rating": 4.9, "isVeg": True, "allergens": ["gluten"], "isAvailable": True},
+            {"name": "Thukpa Noodle Soup", "pricePaise": 14000, "group": "main", "rating": 4.7, "isVeg": True, "allergens": ["gluten"], "isAvailable": True},
+            {"name": "Fresh Ginger Lemon Tea", "pricePaise": 9000, "group": "beverage", "rating": 4.8, "isVeg": True, "allergens": [], "isAvailable": True},
+            {"name": "Himalayan Spiced Cooler", "pricePaise": 8000, "group": "beverage", "rating": 4.5, "isVeg": True, "allergens": [], "isAvailable": True}
         ],
         "combos": [
             {
@@ -484,10 +505,47 @@ def load_data():
     data.setdefault("users", [])
     data.setdefault("sessions", {})
     data.setdefault("otps", {})
+    data.setdefault("auditLogs", [])
+    data.setdefault("idempotency", {})
+    data.setdefault("groups", [])
+    data.setdefault("waitlist", [])
     return data
 
 def save_data(data):
     db.save_data(data)
+
+# ---------------------------------------------------------------------------
+# SECURITY: SLIDING-WINDOW RATE LIMITER & AUDIT LOGGING
+# ---------------------------------------------------------------------------
+import threading
+_RATE_LOCK = threading.Lock()
+_RATE_BUCKETS = {}
+
+def check_rate_limit(client_ip, bucket="default", limit=60, window_sec=60):
+    now = time.time()
+    key = f"{bucket}:{client_ip}"
+    with _RATE_LOCK:
+        hits = [t for t in _RATE_BUCKETS.get(key, []) if t > now - window_sec]
+        if len(hits) >= limit:
+            _RATE_BUCKETS[key] = hits
+            return False
+        hits.append(now)
+        _RATE_BUCKETS[key] = hits
+        return True
+
+def log_audit_event(data, action, actor_role="guest", actor_id=None, target_id=None, details=None):
+    logs = data.setdefault("auditLogs", [])
+    logs.insert(0, {
+        "id": f"aud-{uuid.uuid4().hex[:8]}",
+        "action": action,
+        "actorRole": actor_role,
+        "actorId": actor_id,
+        "targetId": target_id,
+        "details": details or {},
+        "ts": time.time()
+    })
+    if len(logs) > 500:
+        del logs[500:]
 
 # ---------------------------------------------------------------------------
 # ALGORITHMIC CORE
@@ -946,6 +1004,7 @@ class DineDynamicHandler(http.server.SimpleHTTPRequestHandler):
             "/api/owner/earnings": self.handle_get_owner_earnings,
             "/api/dev/venues": lambda: self.handle_get_dev_venues(parsed),
             "/api/dev/ml-status": lambda: self.handle_dev_ml_status(parsed),
+            "/api/dev/audit-logs": lambda: self.handle_dev_audit_logs(parsed),
             "/api/reservation/status": lambda: self.handle_get_reservation_status(parsed),
             "/api/split/status": lambda: self.handle_get_split_status(parsed),
             "/api/auth/me": self.handle_auth_me,
@@ -993,6 +1052,11 @@ class DineDynamicHandler(http.server.SimpleHTTPRequestHandler):
         }
         handler = routes.get(parsed.path)
         if handler:
+            if parsed.path.startswith(("/api/auth/", "/api/reserve", "/api/payment/", "/api/split/")):
+                client_ip = (self.headers.get("X-Forwarded-For") or self.client_address[0]).split(",")[0].strip()
+                if not check_rate_limit(client_ip, bucket=parsed.path, limit=60, window_sec=60):
+                    self.send_json_response({"success": False, "error": "RATE_LIMITED: Too many requests. Please wait a minute."}, status=429)
+                    return
             handler()
         else:
             self.send_json_response({"success": False, "error": "Endpoint not found"}, status=404)
@@ -1037,6 +1101,17 @@ class DineDynamicHandler(http.server.SimpleHTTPRequestHandler):
                 pass
 
         vibe_filter = params.get("vibe", [None])[0]
+        def _csv_set(key):
+            raw = params.get(key, [""])[0]
+            return {x.strip().lower() for x in raw.split(",") if x.strip()}
+
+        req_views = _csv_set("views")
+        req_ambience = _csv_set("ambience")
+        req_seating = _csv_set("seating")
+        req_occasions = _csv_set("occasions")
+        req_types = _csv_set("venueTypes")
+        veg_only = params.get("vegOnly", ["false"])[0].lower() == "true"
+        excl_allergens = _csv_set("excludeAllergens")
 
         data = load_data()
         results = []
@@ -1050,15 +1125,47 @@ class DineDynamicHandler(http.server.SimpleHTTPRequestHandler):
             if vibe_filter and vibe_filter not in venue.get("vibeTags", []):
                 continue
 
+            # Multi-Select Experience Filters
+            v_views = {x.lower() for x in venue.get("views", [])} | {x.lower() for x in venue.get("vibeTags", [])}
+            v_amb = {x.lower() for x in venue.get("ambience", [])} | {x.lower() for x in venue.get("vibeTags", [])}
+            v_seat = {x.lower() for x in venue.get("seatingTypes", [])} | {x.lower() for x in venue.get("vibeTags", [])}
+            v_occ = {x.lower() for x in venue.get("occasions", [])}
+            v_type = str(venue.get("venueType", "Cafe")).lower()
+
+            if req_views and not req_views.issubset(v_views):
+                continue
+            if req_ambience and not req_ambience.issubset(v_amb):
+                continue
+            if req_seating and not req_seating.issubset(v_seat):
+                continue
+            if req_occasions and not req_occasions.issubset(v_occ):
+                continue
+            if req_types and v_type not in req_types:
+                continue
+
+            # Dietary, Allergy & Item Availability Filtering BEFORE Knapsack
+            eligible_menu = []
+            for m in venue.get("menu", []):
+                if not m.get("isAvailable", True):
+                    continue
+                if veg_only and not m.get("isVeg", True):
+                    continue
+                m_allergens = {str(a).lower() for a in m.get("allergens", [])}
+                if excl_allergens and (excl_allergens & m_allergens):
+                    continue
+                eligible_menu.append(m)
+
             # Calculate exact distance
             dist_km = haversine_distance_km(user_lat, user_lng, venue["latitude"], venue["longitude"])
 
-            # Run Knapsack Optimizer
-            combo = solve_knapsack_combo(venue.get("menu", []), budget_paise)
+            # Run Knapsack Optimizer on eligible menu items only
+            combo = solve_knapsack_combo(eligible_menu, budget_paise)
             if not combo:
                 continue # Invariant: Do not show venue if no full meal fits budget
 
             item = dict(venue)
+            item["remainingBudgetPaise"] = max(0, budget_paise - combo["totalCostPaise"])
+            item["filteredMenu"] = eligible_menu
             if item.get("kycStatus") == "rejected":
                 continue
             # Strip sensitive owner/KYC/bank fields from public student endpoint
@@ -1141,6 +1248,18 @@ class DineDynamicHandler(http.server.SimpleHTTPRequestHandler):
 
         result = parse_menu_document(file_name, file_type, file_data)
         self.send_json_response(result)
+
+    def handle_dev_audit_logs(self, parsed):
+        params = urllib.parse.parse_qs(parsed.query)
+        dev_key = params.get("devKey", [""])[0] or self.headers.get("X-Dev-Key", "")
+        session = self.get_authenticated_session()
+        is_dev = (session and session.get("role") == "dev") or (dev_key == DEV_ADMIN_KEY)
+        if not is_dev:
+            self.send_json_response({"success": False, "error": "UNAUTHORIZED"}, status=401)
+            return
+        data = load_data()
+        limit = min(100, int(params.get("limit", [50])[0]))
+        self.send_json_response({"success": True, "logs": data.get("auditLogs", [])[:limit]})
 
     def handle_dev_ml_status(self, parsed):
         params = urllib.parse.parse_qs(parsed.query)
@@ -1367,6 +1486,7 @@ class DineDynamicHandler(http.server.SimpleHTTPRequestHandler):
 
     def handle_reserve_table(self):
         body = self.read_json()
+        idem_key = (self.headers.get("Idempotency-Key") or body.get("idempotencyKey") or "").strip()
 
         venue_id = body.get("venueId")
         guest_name = body.get("guestName", "DineDynamic Guest")
@@ -1381,6 +1501,9 @@ class DineDynamicHandler(http.server.SimpleHTTPRequestHandler):
         scheduled_time = str(body.get("scheduledTime") or "").strip()
 
         data = load_data()
+        if idem_key and idem_key in data.get("idempotency", {}):
+            self.send_json_response(data["idempotency"][idem_key])
+            return
         now = time.time()
         hold_ttl_seconds = 900 # 15 minutes live hold
 
@@ -1474,9 +1597,7 @@ class DineDynamicHandler(http.server.SimpleHTTPRequestHandler):
         if "reservations" not in data:
             data["reservations"] = []
         data["reservations"].append(reservation)
-        save_data(data)
-
-        self.send_json_response({
+        resp_payload = {
             "success": True,
             "reservation": reservation,
             "holdId": hold_id,
@@ -1484,7 +1605,13 @@ class DineDynamicHandler(http.server.SimpleHTTPRequestHandler):
             "tableName": table_name,
             "expiresAt": reservation["expiresAt"],
             "message": f"{table_name} locked for 15 minutes! Present OTP {check_in_otp} at {venue_name}."
-        })
+        }
+        if idem_key:
+            data.setdefault("idempotency", {})[idem_key] = resp_payload
+        log_audit_event(data, "TABLE_HOLD_CREATED", "guest", phone or guest_name, reservation["id"], {"venueId": venue_id, "slotMode": slot_mode})
+        save_data(data)
+
+        self.send_json_response(resp_payload)
 
     def handle_owner_register(self):
         body = self.read_json()
@@ -2089,6 +2216,7 @@ class DineDynamicHandler(http.server.SimpleHTTPRequestHandler):
 
     def handle_payment_verify(self):
         body = self.read_json()
+        idem_key = (self.headers.get("Idempotency-Key") or body.get("idempotencyKey") or body.get("orderId") or "").strip()
 
         venue_id = body.get("venueId")
         order_id = body.get("orderId")
@@ -2110,6 +2238,9 @@ class DineDynamicHandler(http.server.SimpleHTTPRequestHandler):
         prep_status = "pending_arrival" if is_kitchen_prep else None
 
         data = load_data()
+        if idem_key and f"pay:{idem_key}" in data.get("idempotency", {}):
+            self.send_json_response(data["idempotency"][f"pay:{idem_key}"])
+            return
         now = time.time()
         txn_id = f"TXN-DD-{int(now * 1000) % 1000000:06d}"
         check_in_otp = str(math.floor(1000 + (now % 1) * 9000))
@@ -2193,9 +2324,7 @@ class DineDynamicHandler(http.server.SimpleHTTPRequestHandler):
             "txnId": txn_id
         }
         data["reservations"].append(reservation)
-        save_data(data)
-
-        self.send_json_response({
+        resp_payload = {
             "success": True,
             "txnId": txn_id,
             "checkInOtp": check_in_otp,
@@ -2204,7 +2333,13 @@ class DineDynamicHandler(http.server.SimpleHTTPRequestHandler):
             "message": "Payment Confirmed! Show OTP at cafe counter to redeem your discount.",
             "paymentRecord": payment_record,
             "reservation": reservation
-        })
+        }
+        if idem_key:
+            data.setdefault("idempotency", {})[f"pay:{idem_key}"] = resp_payload
+        log_audit_event(data, "PAYMENT_VERIFIED", "guest", guest_name, txn_id, {"venueId": venue_id, "orderId": order_id, "depositPaise": deposit_paise})
+        save_data(data)
+
+        self.send_json_response(resp_payload)
 
     # ---------------------------------------------------------------------------
     # POST-PAYMENT FRIEND BILL SPLIT & NOTIFICATIONS
