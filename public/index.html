@@ -991,8 +991,8 @@
       if (currentVibe) url += `&vibe=${encodeURIComponent(currentVibe)}`;
       if (currentLat && currentLng) {
         url += `&lat=${currentLat}&lng=${currentLng}`;
-      if (currentLocality) {
-        if (!currentLat || !currentLng) url += `&locality=${encodeURIComponent(currentLocality)}`;
+      } else if (currentLocality) {
+        url += `&locality=${encodeURIComponent(currentLocality)}`;
       }
       const expGroups = { views: [], ambience: [], seating: [], occasions: [] };
       document.querySelectorAll('.exp-filter:checked').forEach(cb => {
@@ -1544,7 +1544,7 @@
                 <div>🕒 Hours: <strong>${v.openTime || '09:00'} – ${v.closeTime || '23:00'}</strong></div>
                 <div>✨ Seating: <strong>${(v.seatingTypes || v.vibeTags || []).slice(0,3).join(', ')}</strong></div>
               </div>
-              <button onclick="document.getElementById('compareModal').classList.add('hidden'); openBookingModal('${v.id}', '${v.name.replace(/'/g, "\\'")}')" class="w-full py-2 rounded-xl font-bold bg-amber-500 text-black cursor-pointer">Book This Cafe →</button>
+              <button onclick="document.getElementById('compareModal').classList.add('hidden'); openBookingModal('${v.id}')" class="w-full py-2 rounded-xl font-bold bg-amber-500 text-black cursor-pointer">Book This Cafe →</button>
             </div>
           `).join('')}
         </div>`;
