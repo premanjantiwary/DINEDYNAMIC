@@ -28,13 +28,14 @@ def run_tests():
     orig = server.load_data()
     try:
         data = server.load_data()
+        v_id = data["venues"][0]["id"]
         tok_v1 = server.generate_session_token("p56-o1", "owner")
-        data["sessions"][tok_v1] = {"userId": "p56-o1", "role": "owner", "linkedVenueId": "v1"}
+        data["sessions"][tok_v1] = {"userId": "p56-o1", "role": "owner", "linkedVenueId": v_id}
         server.save_data(data)
 
         # 1. Item-Wise Split Bill
         c, sp = req(f"{base}/api/split/create", "POST", {
-            "venueId": "v1", "venueName": "First Gear", "payerName": "Host",
+            "venueId": v_id, "venueName": "First Gear", "payerName": "Host",
             "totalPaise": 20000, "splitMode": "item_wise", "includePayer": True,
             "friends": [
                 {"name": "Riya", "phone": "9876543210", "items": [{"name": "Maggi", "qty": 1, "pricePaise": 8000}]}
@@ -64,12 +65,12 @@ def run_tests():
 
         # 3. Calculate Bill with 20% optional advance
         c_b, b20 = req(f"{base}/api/order/calculate-bill", "POST", {
-            "venueId": "v1", "items": [{"name": "Maggi", "qty": 1, "pricePaise": 8000}], "depositPercent": 20
+            "venueId": v_id, "items": [{"name": "Maggi", "qty": 1, "pricePaise": 8000}], "depositPercent": 20
         })
         assert c_b == 200 and b20["depositPercent"] == 20 and b20["depositPaise"] + b20["balancePaise"] == b20["finalTotalPaise"]
 
         # 4. Pre-arrival GPS-only auto-start blocked; confirmed prep + delay + owner confirm-items succeed
-        c_r, res = req(f"{base}/api/reserve", "POST", {"venueId": "v1", "guestName": "PreGuest"})
+        c_r, res = req(f"{base}/api/reserve", "POST", {"venueId": v_id, "guestName": "PreGuest"})
         res_id = res["reservation"]["id"]
 
         c_gps, _ = req(f"{base}/api/order/trigger-prep", "POST", {
