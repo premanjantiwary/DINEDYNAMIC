@@ -272,7 +272,12 @@
       <div class="space-y-2.5">
         <div class="flex flex-wrap items-center gap-1.5">
           <span class="text-[11px] font-semibold mr-1" style="color: var(--text-muted);">Quick Budget:</span>
-          ${[100, 150, 200, 300, 500, 1000].map(b => `<button type="button" onclick="setBudgetPreset(${b})" class="px-2.5 py-1 rounded-full text-[11px] font-bold border hover:border-amber-500 transition cursor-pointer" style="background: var(--card-inner); border-color: var(--border-subtle); color: var(--text-primary);">₹${b}</button>`).join('')}
+          <button type="button" onclick="setBudgetPreset(100)" class="px-2.5 py-1 rounded-full text-[11px] font-bold border hover:border-amber-500 transition cursor-pointer" style="background: var(--card-inner); border-color: var(--border-subtle); color: var(--text-primary);">₹100</button>
+          <button type="button" onclick="setBudgetPreset(150)" class="px-2.5 py-1 rounded-full text-[11px] font-bold border hover:border-amber-500 transition cursor-pointer" style="background: var(--card-inner); border-color: var(--border-subtle); color: var(--text-primary);">₹150</button>
+          <button type="button" onclick="setBudgetPreset(200)" class="px-2.5 py-1 rounded-full text-[11px] font-bold border hover:border-amber-500 transition cursor-pointer" style="background: var(--card-inner); border-color: var(--border-subtle); color: var(--text-primary);">₹200</button>
+          <button type="button" onclick="setBudgetPreset(300)" class="px-2.5 py-1 rounded-full text-[11px] font-bold border hover:border-amber-500 transition cursor-pointer" style="background: var(--card-inner); border-color: var(--border-subtle); color: var(--text-primary);">₹300</button>
+          <button type="button" onclick="setBudgetPreset(500)" class="px-2.5 py-1 rounded-full text-[11px] font-bold border hover:border-amber-500 transition cursor-pointer" style="background: var(--card-inner); border-color: var(--border-subtle); color: var(--text-primary);">₹500</button>
+          <button type="button" onclick="setBudgetPreset(1000)" class="px-2.5 py-1 rounded-full text-[11px] font-bold border hover:border-amber-500 transition cursor-pointer" style="background: var(--card-inner); border-color: var(--border-subtle); color: var(--text-primary);">₹1,000</button>
         </div>
         <div class="flex items-center justify-between text-xs" style="color: var(--text-secondary);">
           <span>Drag to filter by exact per-person bill</span>
