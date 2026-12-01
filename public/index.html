@@ -1139,6 +1139,9 @@
                 <span class="text-xs" style="color: var(--text-muted);"> min spend</span>
               </div>
               <div class="flex items-center gap-1.5">
+                <button onclick="event.stopPropagation(); openGroupDiningModal('${v.id}')" class="text-[11px] font-bold px-2.5 py-1.5 rounded-full border transition cursor-pointer" style="background: var(--card-inner); border-color: var(--border-subtle); color: var(--text-primary);" title="Start a Group Dining Session with Friends">
+                  👥 Group
+                </button>
                 <button onclick="event.stopPropagation(); toggleCompareVenue('${v.id}')" class="text-[11px] font-bold px-2.5 py-1.5 rounded-full border transition cursor-pointer ${compareVenueIds.includes(v.id) ? 'bg-amber-500 text-black border-amber-500' : ''}" style="${compareVenueIds.includes(v.id) ? '' : 'background: var(--card-inner); border-color: var(--border-subtle); color: var(--text-secondary);'}" title="Compare Side-by-Side">
                   ⚖️ ${compareVenueIds.includes(v.id) ? 'Added' : 'Compare'}
                 </button>
@@ -1646,6 +1649,21 @@
                 </select>
               </div>
             </div>
+
+            <div class="grid grid-cols-2 gap-2.5">
+              <div>
+                <label class="block text-[11px] font-semibold mb-1" style="color: var(--text-muted);">Dining Duration</label>
+                <select id="liveBookDuration" class="input-field text-xs cursor-pointer">
+                  <option value="60" selected>⏱️ 60 Minutes</option>
+                  <option value="90">⏱️ 90 Minutes</option>
+                  <option value="120">⏱️ 120 Minutes</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-[11px] font-semibold mb-1" style="color: var(--text-muted);">Special Requests</label>
+                <input type="text" id="liveBookRequests" placeholder="Birthday / Allergies / Quiet" class="input-field text-xs" />
+              </div>
+            </div>
           </div>
 
           <!-- Real-Time Concurrency Notice -->
@@ -1728,6 +1746,8 @@
             slotMode: isScheduled ? 'scheduled' : 'now',
             scheduledDate: scheduledDate,
             scheduledTime: scheduledTime,
+            durationMinutes: parseInt(document.getElementById('liveBookDuration')?.value || '60', 10),
+            specialRequests: (document.getElementById('liveBookRequests')?.value || '').trim(),
             seatingPref: seatingPref,
             partySize: currentPartySize,
             partyType: currentPartyLabel
@@ -4044,6 +4064,126 @@
       <div id="compareModalBody"></div>
     </div>
   </div>
+
+  <!-- GROUP DINING SESSION MODAL (PHASE 4) -->
+  <div id="groupDiningModal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="w-full max-w-2xl rounded-3xl p-6 border space-y-4 shadow-2xl max-h-[90vh] overflow-y-auto" style="background: var(--card-bg); border-color: var(--border-subtle);">
+      <div class="flex items-center justify-between">
+        <h3 class="text-lg font-extrabold" style="color: var(--text-primary);">👥 Group Dining Session</h3>
+        <button onclick="document.getElementById('groupDiningModal').classList.add('hidden')" class="text-sm font-bold px-3 py-1 rounded-xl border cursor-pointer" style="border-color: var(--border-subtle); color: var(--text-secondary);">✕ Close</button>
+      </div>
+      <div id="groupDiningBody" class="space-y-4 text-xs"></div>
+    </div>
+  </div>
+
+  <script>
+    let activeGroupSession = null;
+    let activeGroupParticipantId = null;
+
+    function openGroupDiningModal(venueId) {
+      const v = allVenues.find(x => x.id === venueId) || allVenues[0];
+      if (!v) return;
+      const modal = document.getElementById('groupDiningModal');
+      const body = document.getElementById('groupDiningBody');
+      const today = new Date().toISOString().split('T')[0];
+      body.innerHTML = `
+        <div class="p-4 rounded-2xl border space-y-3" style="background: var(--card-inner); border-color: var(--border-subtle);">
+          <div class="font-bold text-sm" style="color: var(--text-primary);">Start a Group Table at ${v.name}</div>
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+            <input type="text" id="grpHostName" placeholder="Your Name" value="${localStorage.getItem('dd_guest_name') || ''}" class="input-field text-xs" />
+            <input type="date" id="grpDate" value="${today}" class="input-field text-xs" />
+            <input type="time" id="grpTime" value="19:30" class="input-field text-xs" />
+            <input type="number" id="grpBudget" value="${currentBudget}" min="60" class="input-field text-xs" title="Budget per person (₹)" />
+          </div>
+          <div class="flex items-center gap-3">
+            <label style="color: var(--text-secondary);">Guests Limit: <input type="number" id="grpLimit" value="5" min="2" max="20" class="input-field w-16 inline text-xs ml-1" /></label>
+            <button onclick="createGroupSession('${v.id}')" class="ml-auto px-4 py-2 rounded-xl font-bold bg-amber-500 text-black cursor-pointer">Create Group & Get Invite Link →</button>
+          </div>
+        </div>
+      `;
+      modal.classList.remove('hidden');
+    }
+
+    async function createGroupSession(venueId) {
+      const res = await fetch('/api/group/create', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          venueId,
+          organiserName: document.getElementById('grpHostName').value.trim() || 'Group Host',
+          date: document.getElementById('grpDate').value,
+          time: document.getElementById('grpTime').value,
+          guestLimit: parseInt(document.getElementById('grpLimit').value || '5', 10),
+          budgetPerPersonPaise: parseInt(document.getElementById('grpBudget').value || '300', 10) * 100
+        })
+      });
+      const data = await res.json();
+      if (!data.success) { alert(data.error || 'Could not create group'); return; }
+      activeGroupSession = data.group;
+      activeGroupParticipantId = data.participantId;
+      renderActiveGroupSession();
+    }
+
+    function renderActiveGroupSession() {
+      const g = activeGroupSession;
+      if (!g) return;
+      const v = allVenues.find(x => x.id === g.venueId);
+      const inviteUrl = `${window.location.origin}/?group=${g.inviteToken}`;
+      const waText = encodeURIComponent(`Join my DineDynamic Group Table at ${g.venueName} on ${g.date} at ${g.time} (Budget ₹${Math.round(g.budgetPerPersonPaise/100)}/person): ${inviteUrl}`);
+      const menuHtml = v ? (v.menu || []).map(m => `
+        <button onclick="addItemToGroupCart('${m.name.replace(/'/g, "\\'")}')" class="px-2.5 py-1.5 rounded-xl border text-left hover:border-amber-500 cursor-pointer" style="background: var(--card-bg); border-color: var(--border-subtle);">
+          <div class="font-bold" style="color: var(--text-primary);">${m.name}</div>
+          <div class="text-amber-400 font-mono">₹${Math.round(m.pricePaise/100)}</div>
+        </button>
+      `).join('') : '';
+
+      document.getElementById('groupDiningBody').innerHTML = `
+        <div class="p-3.5 rounded-2xl border flex flex-wrap items-center justify-between gap-2" style="background: var(--card-inner); border-color: rgba(245,158,11,0.4);">
+          <div>
+            <div class="font-extrabold text-sm" style="color: var(--text-primary);">${g.venueName} • ${g.groupId}</div>
+            <div style="color: var(--text-secondary);">${g.date} at ${g.time} • Limit: ${g.participants.length}/${g.guestLimit} • ₹${Math.round(g.budgetPerPersonPaise/100)}/person</div>
+          </div>
+          <div class="flex gap-2">
+            <button onclick="navigator.clipboard.writeText('${inviteUrl}'); alert('Invite link copied!');" class="px-3 py-1.5 rounded-xl font-bold border cursor-pointer" style="border-color: var(--border-subtle); color: var(--text-primary);">🔗 Copy Link</button>
+            <a href="https://wa.me/?text=${waText}" target="_blank" class="px-3 py-1.5 rounded-xl font-bold bg-emerald-500 text-black">💬 WhatsApp</a>
+          </div>
+        </div>
+        <div class="space-y-2">
+          <div class="font-bold" style="color: var(--text-primary);">Pick Dishes for Your Individual Cart:</div>
+          <div class="grid grid-cols-2 sm:grid-cols-3 gap-2">${menuHtml}</div>
+        </div>
+        <div class="space-y-1.5">
+          <div class="font-bold" style="color: var(--text-primary);">Participants & Individual Bills:</div>
+          ${g.participants.map(p => `
+            <div class="p-2.5 rounded-xl border flex items-center justify-between" style="background: var(--card-inner); border-color: var(--border-subtle);">
+              <span><strong>${p.name}</strong> ${p.isOrganiser ? '(Host)' : ''} • ${(p.cart||[]).map(c => `${c.qty}x ${c.name}`).join(', ') || 'No items yet'}</span>
+              <span class="font-mono font-bold text-amber-400">₹${Math.round((p.totalPaise||0)/100)} (${p.paymentStatus})</span>
+            </div>
+          `).join('')}
+        </div>
+      `;
+    }
+
+    async function addItemToGroupCart(itemName) {
+      if (!activeGroupSession || !activeGroupParticipantId) return;
+      const me = activeGroupSession.participants.find(p => p.participantId === activeGroupParticipantId);
+      const nextItems = [...(me?.cart || []).map(c => ({ name: c.name, qty: c.qty }))];
+      const existing = nextItems.find(x => x.name.toLowerCase() === itemName.toLowerCase());
+      if (existing) existing.qty += 1;
+      else nextItems.push({ name: itemName, qty: 1 });
+      const res = await fetch('/api/group/cart', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ groupId: activeGroupSession.groupId, participantId: activeGroupParticipantId, items: nextItems })
+      });
+      const data = await res.json();
+      if (data.success) {
+        const idx = activeGroupSession.participants.findIndex(p => p.participantId === activeGroupParticipantId);
+        if (idx >= 0) activeGroupSession.participants[idx] = data.participant;
+        renderActiveGroupSession();
+      }
+    }
+  </script>
 
   <footer class="max-w-6xl mx-auto px-4 py-8 mt-8 border-t text-center text-xs flex flex-wrap items-center justify-between gap-3" style="border-color: var(--border-subtle); color: var(--text-muted);">
     <span>© 2026 DineDynamic • Dehradun Smart Cafe Discovery</span>

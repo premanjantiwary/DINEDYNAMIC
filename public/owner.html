@@ -1411,7 +1411,11 @@
                     <span>🍳 Mark Food Ready</span>
                   </button>
                 ` : ''}
-                ${r.status !== 'seated' ? `
+                ${(r.status === 'held' || r.status === 'paid_confirmed') ? `
+                  <button onclick="ownerBookingDecision('${r.id}', 'accept')" class="px-3 py-2 rounded-xl text-xs font-bold bg-amber-500 text-black hover:opacity-90 cursor-pointer">✓ Accept</button>
+                  <button onclick="ownerBookingDecision('${r.id}', 'reject')" class="px-3 py-2 rounded-xl text-xs font-bold border text-rose-400 hover:bg-rose-500/10 cursor-pointer" style="border-color: rgba(244,63,94,0.3);">✕ Reject</button>
+                ` : ''}
+                ${r.status !== 'seated' && r.status !== 'rejected_by_cafe' ? `
                   <button onclick="ownerSeatGuest('${r.id}')" class="flex-1 sm:flex-none px-4 py-2 rounded-xl text-xs font-bold transition shadow-md bg-emerald-600 hover:bg-emerald-500 text-white flex items-center justify-center gap-1 cursor-pointer">
                     <span>✓</span>
                     <span>Seat Guest</span>
@@ -1448,6 +1452,24 @@
           </div>
         `;
       }).join('');
+    }
+
+    async function ownerBookingDecision(resId, decision) {
+      let reason = '';
+      if (decision === 'reject') {
+        reason = prompt('Reason for rejecting this booking (optional):') || 'Floor at full capacity';
+      }
+      try {
+        const res = await fetch('/api/owner/booking-decision', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          credentials: 'include',
+          body: JSON.stringify({ reservationId: resId, decision, reason })
+        });
+        const data = await res.json();
+        if (data.success) fetchLiveFloorReservations();
+        else alert(data.error || 'Could not update booking.');
+      } catch (e) { alert('Connection error.'); }
     }
 
     async function ownerStartCooking(resId) {

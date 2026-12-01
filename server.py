@@ -1006,6 +1006,8 @@ class DineDynamicHandler(http.server.SimpleHTTPRequestHandler):
             "/api/dev/ml-status": lambda: self.handle_dev_ml_status(parsed),
             "/api/dev/audit-logs": lambda: self.handle_dev_audit_logs(parsed),
             "/api/reservation/status": lambda: self.handle_get_reservation_status(parsed),
+            "/api/reservation/waitlist": lambda: self.handle_get_waitlist(parsed),
+            "/api/group/status": lambda: self.handle_get_group_status(parsed),
             "/api/split/status": lambda: self.handle_get_split_status(parsed),
             "/api/auth/me": self.handle_auth_me,
             "/api/auth/smtp-status": self.handle_auth_smtp_status,
@@ -1040,7 +1042,14 @@ class DineDynamicHandler(http.server.SimpleHTTPRequestHandler):
             "/api/owner/update-discount": self.handle_owner_update_discount,
             "/api/venues/review": self.handle_submit_review,
             "/api/reservation/cancel": self.handle_cancel_reservation,
+            "/api/reservation/reschedule": self.handle_reschedule_reservation,
+            "/api/reservation/waitlist": self.handle_join_waitlist,
+            "/api/owner/booking-decision": self.handle_owner_booking_decision,
             "/api/owner/seat-reservation": self.handle_owner_seat_reservation,
+            "/api/group/create": self.handle_create_group,
+            "/api/group/join": self.handle_join_group,
+            "/api/group/leave": self.handle_leave_group,
+            "/api/group/cart": self.handle_update_group_cart,
             "/api/auth/send-otp": self.handle_auth_send_otp,
             "/api/auth/verify-otp": self.handle_auth_verify_otp,
             "/api/auth/oauth": self.handle_auth_oauth,
@@ -1499,6 +1508,9 @@ class DineDynamicHandler(http.server.SimpleHTTPRequestHandler):
         slot_mode = str(body.get("slotMode") or "now").strip().lower()
         scheduled_date = str(body.get("scheduledDate") or "").strip()
         scheduled_time = str(body.get("scheduledTime") or "").strip()
+        duration_minutes = max(30, min(240, int(body.get("durationMinutes", 60))))
+        special_requests = str(body.get("specialRequests") or "").strip()
+        group_id = body.get("groupId")
 
         data = load_data()
         if idem_key and idem_key in data.get("idempotency", {}):
@@ -1532,14 +1544,19 @@ class DineDynamicHandler(http.server.SimpleHTTPRequestHandler):
         target_venue = next((v for v in data.get("venues", []) if v.get("id") == venue_id), None)
         max_tables = int((target_venue or {}).get("tableConfig", {}).get("totalTables", 8))
 
-        # Check table collisions within +/- 45 minutes of requested slot
-        active_holds = [
-            r for r in data.get("reservations", [])
-            if r["venueId"] == venue_id
-            and r["status"] in ["held", "confirmed", "paid_confirmed", "seated"]
-            and r.get("expiresAt", 0) > now
-            and abs(r.get("scheduledAt", r.get("createdAt", now)) - scheduled_at) < 2700
-        ]
+        # Check overlapping time-window collisions using durationMinutes
+        req_start = scheduled_at
+        req_end = scheduled_at + (duration_minutes * 60)
+        active_holds = []
+        for r in data.get("reservations", []):
+            if r["venueId"] != venue_id or r["status"] not in ["held", "confirmed", "paid_confirmed", "seated"]:
+                continue
+            if r.get("expiresAt", 0) <= now:
+                continue
+            r_start = r.get("scheduledAt", r.get("createdAt", now))
+            r_end = r_start + (int(r.get("durationMinutes", 60)) * 60)
+            if r_start < req_end and req_start < r_end:
+                active_holds.append(r)
 
         if len(active_holds) >= max_tables:
             self.send_json_response({
@@ -1582,6 +1599,9 @@ class DineDynamicHandler(http.server.SimpleHTTPRequestHandler):
             "partyType": party_type,
             "slotMode": slot_mode,
             "scheduledAt": scheduled_at,
+            "durationMinutes": duration_minutes,
+            "specialRequests": special_requests,
+            "groupId": group_id,
             "timeSlot": time_slot,
             "seatingPref": seating_pref,
             "tableNum": table_num,
@@ -1872,16 +1892,324 @@ class DineDynamicHandler(http.server.SimpleHTTPRequestHandler):
                 break
 
         if matched:
+            # Auto-promote next waitlist guest if a slot just opened
+            promoted_guest = None
+            for w in data.get("waitlist", []):
+                if w.get("venueId") == target_res.get("venueId") and w.get("status") == "waiting":
+                    w["status"] = "notified"
+                    w["notifiedAt"] = now
+                    promoted_guest = w
+                    break
             save_data(data)
             self.send_json_response({
                 "success": True,
                 "message": f"Table hold cancelled. {target_res['policyReason']}",
                 "refundStatus": target_res["refundStatus"],
                 "refundPercent": target_res["refundPercent"],
+                "waitlistPromoted": promoted_guest,
                 "reservation": target_res
             })
         else:
             self.send_json_response({"success": False, "error": "Reservation not found."}, status=404)
+
+    def handle_reschedule_reservation(self):
+        body = self.read_json()
+        res_id = body.get("reservationId") or body.get("holdId")
+        scheduled_date = str(body.get("scheduledDate") or "").strip()
+        scheduled_time = str(body.get("scheduledTime") or "").strip()
+        duration_minutes = max(30, min(240, int(body.get("durationMinutes", 60))))
+
+        if not res_id or not scheduled_date or not scheduled_time:
+            self.send_json_response({"success": False, "error": "MISSING_FIELDS: reservationId, scheduledDate, scheduledTime required."}, status=400)
+            return
+
+        from datetime import datetime
+        try:
+            dt = datetime.strptime(f"{scheduled_date} {scheduled_time}", "%Y-%m-%d %H:%M")
+        except ValueError:
+            self.send_json_response({"success": False, "error": "INVALID_SLOT"}, status=400)
+            return
+
+        now = time.time()
+        new_start = dt.timestamp()
+        if new_start < now - 300:
+            self.send_json_response({"success": False, "error": "PAST_SLOT"}, status=400)
+            return
+        new_end = new_start + duration_minutes * 60
+
+        data = load_data()
+        target = next((r for r in data.get("reservations", []) if r.get("id") == res_id or r.get("holdId") == res_id), None)
+        if not target:
+            self.send_json_response({"success": False, "error": "RESERVATION_NOT_FOUND"}, status=404)
+            return
+        if target.get("status") in ("seated", "cancelled"):
+            self.send_json_response({"success": False, "error": "CANNOT_RESCHEDULE"}, status=400)
+            return
+
+        venue = next((v for v in data.get("venues", []) if v.get("id") == target.get("venueId")), None)
+        max_tables = int((venue or {}).get("tableConfig", {}).get("totalTables", 8))
+
+        conflicts = 0
+        for r in data.get("reservations", []):
+            if r.get("id") == target.get("id") or r.get("venueId") != target.get("venueId"):
+                continue
+            if r.get("status") not in ("held", "confirmed", "paid_confirmed", "seated") or r.get("expiresAt", 0) <= now:
+                continue
+            rs = r.get("scheduledAt", r.get("createdAt", now))
+            re_ = rs + int(r.get("durationMinutes", 60)) * 60
+            if rs < new_end and new_start < re_:
+                conflicts += 1
+
+        if conflicts >= max_tables:
+            self.send_json_response({"success": False, "error": "SLOT_FULL: No tables available at requested new time."}, status=409)
+            return
+
+        target["slotMode"] = "scheduled"
+        target["scheduledAt"] = new_start
+        target["durationMinutes"] = duration_minutes
+        target["expiresAt"] = new_start + 900
+        target["timeSlot"] = f"Scheduled: {dt.strftime('%d %b, %I:%M %p')}"
+        log_audit_event(data, "RESERVATION_RESCHEDULED", "guest", target.get("guestName"), target["id"], {"newSlot": target["timeSlot"]})
+        save_data(data)
+        self.send_json_response({"success": True, "reservation": target})
+
+    def handle_join_waitlist(self):
+        body = self.read_json()
+        venue_id = str(body.get("venueId") or "").strip()
+        guest_name = str(body.get("guestName") or "Guest").strip()
+        phone = str(body.get("phone") or "").strip()
+        party_size = int(body.get("partySize", 2))
+        if not venue_id:
+            self.send_json_response({"success": False, "error": "MISSING_VENUE_ID"}, status=400)
+            return
+        data = load_data()
+        entry = {
+            "id": f"wl-{uuid.uuid4().hex[:8]}",
+            "venueId": venue_id,
+            "guestName": guest_name,
+            "phone": phone,
+            "partySize": party_size,
+            "status": "waiting",
+            "createdAt": time.time()
+        }
+        data.setdefault("waitlist", []).append(entry)
+        save_data(data)
+        pos = len([w for w in data["waitlist"] if w.get("venueId") == venue_id and w.get("status") == "waiting"])
+        self.send_json_response({"success": True, "waitlistEntry": entry, "position": pos})
+
+    def handle_get_waitlist(self, parsed):
+        params = urllib.parse.parse_qs(parsed.query)
+        venue_id = params.get("venueId", [""])[0]
+        data = load_data()
+        entries = [w for w in data.get("waitlist", []) if not venue_id or w.get("venueId") == venue_id]
+        self.send_json_response({"success": True, "waitlist": entries})
+
+    def handle_owner_booking_decision(self):
+        body = self.read_json()
+        res_id = body.get("reservationId") or body.get("holdId")
+        decision = str(body.get("decision") or "").strip().lower()
+        reason = str(body.get("reason") or "").strip()
+
+        session = self.get_authenticated_session()
+        is_dev = session and session.get("role") == "dev"
+        linked_venue_id = session.get("impersonatedVenueId") if is_dev else (session.get("linkedVenueId") if session else None)
+        if not is_dev and not linked_venue_id:
+            self.send_json_response({"success": False, "error": "UNAUTHORIZED: Owner login required."}, status=403)
+            return
+        if decision not in ("accept", "reject"):
+            self.send_json_response({"success": False, "error": "INVALID_DECISION: Must be 'accept' or 'reject'."}, status=400)
+            return
+
+        data = load_data()
+        target = next((r for r in data.get("reservations", []) if r.get("id") == res_id or r.get("holdId") == res_id), None)
+        if not target:
+            self.send_json_response({"success": False, "error": "Reservation not found."}, status=404)
+            return
+        if not is_dev and target.get("venueId") != linked_venue_id:
+            self.send_json_response({"success": False, "error": "FORBIDDEN: Reservation belongs to another venue."}, status=403)
+            return
+
+        if decision == "accept":
+            target["status"] = "confirmed"
+            target["ownerConfirmedAt"] = time.time()
+        else:
+            target["status"] = "rejected_by_cafe"
+            target["rejectedAt"] = time.time()
+            target["rejectionReason"] = reason or "Cafe floor is currently at full capacity."
+            target["refundStatus"] = "full_refund_eligible"
+            target["refundPercent"] = 100
+
+        log_audit_event(data, f"OWNER_BOOKING_{decision.upper()}", "owner", linked_venue_id or "dev", target["id"], {"reason": reason})
+        save_data(data)
+        self.send_json_response({"success": True, "reservation": target})
+
+    # ---------------------------------------------------------------------------
+    # PHASE 4: GROUP DINING SESSIONS & INDIVIDUAL CARTS
+    # ---------------------------------------------------------------------------
+    def handle_create_group(self):
+        body = self.read_json()
+        venue_id = str(body.get("venueId") or "").strip()
+        organiser_name = str(body.get("organiserName") or "Group Host").strip()
+        date_str = str(body.get("date") or "").strip()
+        time_str = str(body.get("time") or "19:30").strip()
+        guest_limit = max(2, min(20, int(body.get("guestLimit", 5))))
+        budget_pp = max(6000, int(body.get("budgetPerPersonPaise", 30000)))
+        dietary_prefs = body.get("dietaryPrefs") or {"vegOnly": False, "allergens": []}
+
+        data = load_data()
+        venue = next((v for v in data.get("venues", []) if v.get("id") == venue_id), None)
+        if not venue:
+            self.send_json_response({"success": False, "error": "VENUE_NOT_FOUND"}, status=404)
+            return
+
+        group_id = f"GRP-{uuid.uuid4().hex[:6].upper()}"
+        invite_token = secrets.token_urlsafe(12)
+        host_id = f"p-{uuid.uuid4().hex[:6]}"
+        now = time.time()
+
+        group = {
+            "groupId": group_id,
+            "inviteToken": invite_token,
+            "venueId": venue_id,
+            "venueName": venue["name"],
+            "date": date_str,
+            "time": time_str,
+            "guestLimit": guest_limit,
+            "budgetPerPersonPaise": budget_pp,
+            "organiserId": host_id,
+            "organiserName": organiser_name,
+            "status": "open",
+            "createdAt": now,
+            "expiresAt": now + 86400,
+            "participants": [{
+                "participantId": host_id,
+                "name": organiser_name,
+                "isOrganiser": True,
+                "dietaryPrefs": dietary_prefs,
+                "cart": [],
+                "totalPaise": 0,
+                "paymentStatus": "pending"
+            }]
+        }
+        data.setdefault("groups", []).append(group)
+        save_data(data)
+        self.send_json_response({"success": True, "group": group, "participantId": host_id})
+
+    def handle_get_group_status(self, parsed):
+        params = urllib.parse.parse_qs(parsed.query)
+        group_id = params.get("groupId", [""])[0]
+        invite_token = params.get("inviteToken", [""])[0]
+        data = load_data()
+        group = next((
+            g for g in data.get("groups", [])
+            if (group_id and g.get("groupId") == group_id) or (invite_token and g.get("inviteToken") == invite_token)
+        ), None)
+        if not group:
+            self.send_json_response({"success": False, "error": "GROUP_NOT_FOUND"}, status=404)
+            return
+        group_total = sum(p.get("totalPaise", 0) for p in group.get("participants", []))
+        self.send_json_response({"success": True, "group": group, "groupTotalPaise": group_total})
+
+    def handle_join_group(self):
+        body = self.read_json()
+        group_id = str(body.get("groupId") or "").strip()
+        invite_token = str(body.get("inviteToken") or "").strip()
+        name = str(body.get("name") or "Friend").strip()
+        dietary_prefs = body.get("dietaryPrefs") or {"vegOnly": False, "allergens": []}
+
+        data = load_data()
+        group = next((
+            g for g in data.get("groups", [])
+            if (group_id and g.get("groupId") == group_id) or (invite_token and g.get("inviteToken") == invite_token)
+        ), None)
+        if not group:
+            self.send_json_response({"success": False, "error": "GROUP_NOT_FOUND"}, status=404)
+            return
+        if time.time() > group.get("expiresAt", 0):
+            self.send_json_response({"success": False, "error": "INVITE_EXPIRED"}, status=410)
+            return
+        if len(group.get("participants", [])) >= group.get("guestLimit", 5):
+            self.send_json_response({"success": False, "error": "GROUP_FULL"}, status=409)
+            return
+
+        pid = f"p-{uuid.uuid4().hex[:6]}"
+        participant = {
+            "participantId": pid,
+            "name": name,
+            "isOrganiser": False,
+            "dietaryPrefs": dietary_prefs,
+            "cart": [],
+            "totalPaise": 0,
+            "paymentStatus": "pending"
+        }
+        group["participants"].append(participant)
+        save_data(data)
+        self.send_json_response({"success": True, "group": group, "participantId": pid})
+
+    def handle_leave_group(self):
+        body = self.read_json()
+        group_id = str(body.get("groupId") or "").strip()
+        pid = str(body.get("participantId") or "").strip()
+        data = load_data()
+        group = next((g for g in data.get("groups", []) if g.get("groupId") == group_id), None)
+        if not group:
+            self.send_json_response({"success": False, "error": "GROUP_NOT_FOUND"}, status=404)
+            return
+        if pid == group.get("organiserId"):
+            self.send_json_response({"success": False, "error": "ORGANISER_CANNOT_LEAVE"}, status=400)
+            return
+        group["participants"] = [p for p in group.get("participants", []) if p.get("participantId") != pid]
+        save_data(data)
+        self.send_json_response({"success": True, "group": group})
+
+    def handle_update_group_cart(self):
+        body = self.read_json()
+        group_id = str(body.get("groupId") or "").strip()
+        pid = str(body.get("participantId") or "").strip()
+        items_in = body.get("items", [])
+
+        data = load_data()
+        group = next((g for g in data.get("groups", []) if g.get("groupId") == group_id), None)
+        if not group:
+            self.send_json_response({"success": False, "error": "GROUP_NOT_FOUND"}, status=404)
+            return
+        participant = next((p for p in group.get("participants", []) if p.get("participantId") == pid), None)
+        if not participant:
+            self.send_json_response({"success": False, "error": "PARTICIPANT_NOT_FOUND"}, status=404)
+            return
+        venue = next((v for v in data.get("venues", []) if v.get("id") == group.get("venueId")), None)
+        if not venue:
+            self.send_json_response({"success": False, "error": "VENUE_NOT_FOUND"}, status=404)
+            return
+
+        # Never invent menu prices: look up verified menu item prices
+        menu_lookup = {m["name"].strip().lower(): m for m in venue.get("menu", []) if m.get("isAvailable", True)}
+        verified_cart = []
+        total_paise = 0
+        for it in items_in:
+            m_name = str(it.get("name") or "").strip()
+            qty = max(1, int(it.get("qty", 1)))
+            menu_item = menu_lookup.get(m_name.lower())
+            if not menu_item:
+                self.send_json_response({"success": False, "error": f"UNAVAILABLE_OR_INVALID_ITEM: {m_name}"}, status=400)
+                return
+            unit_p = int(menu_item["pricePaise"])
+            line_p = unit_p * qty
+            total_paise += line_p
+            verified_cart.append({"name": menu_item["name"], "qty": qty, "pricePaise": unit_p, "lineTotalPaise": line_p})
+
+        budget_pp = int(group.get("budgetPerPersonPaise", 30000))
+        participant["cart"] = verified_cart
+        participant["totalPaise"] = total_paise
+        save_data(data)
+
+        self.send_json_response({
+            "success": True,
+            "participant": participant,
+            "withinBudget": total_paise <= budget_pp,
+            "remainingPaise": max(0, budget_pp - total_paise),
+            "groupTotalPaise": sum(p.get("totalPaise", 0) for p in group.get("participants", []))
+        })
 
     def handle_submit_review(self):
         body = self.read_json()
