@@ -119,29 +119,165 @@
   ::-webkit-scrollbar-track { background: transparent; }
   ::-webkit-scrollbar-thumb { background: rgba(150, 150, 150, 0.3); border-radius: 3px; }
   ::-webkit-scrollbar-thumb:hover { background: rgba(150, 150, 150, 0.5); }
+
+  /* 3-Panel Discovery Layout & Responsive Shell */
+  .dd-page-shell {
+    width: 100%;
+    max-width: none;
+    padding-inline: clamp(16px, 2vw, 32px);
+    margin: 0;
+  }
+
+  .dd-cards-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+    gap: 20px;
+    align-items: stretch;
+  }
+
+  .dd-split-layout {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 20px;
+    align-items: start;
+  }
+
+  .dd-workspace-cols {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 20px;
+    align-items: start;
+  }
+
+  .dd-workspace-cols > * {
+    min-width: 0;
+    max-width: 100%;
+  }
+
+  .dd-card-selected {
+    border-color: var(--accent-amber);
+    box-shadow: var(--active-card-shadow);
+  }
+
+  /* Compact card mode in Selected mode (same card component, CSS-driven) */
+  #leftContainer[data-mode="selected"] .dd-cards-grid {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+  #leftContainer[data-mode="selected"] .dd-card-compact-hide {
+    display: none;
+  }
+  #leftContainer[data-mode="selected"] .dd-card-hero {
+    aspect-ratio: auto;
+    height: 80px;
+  }
+  #leftContainer[data-mode="selected"] .dd-card-body {
+    padding: 12px 14px;
+  }
+
+  .dd-form-grid-2 {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 16px;
+  }
+
+  .dd-form-input {
+    min-height: 48px;
+    font-size: 1rem;
+    line-height: 1.4;
+  }
+
+  .dd-slots-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(108px, 1fr));
+    gap: 10px;
+  }
+
+  .dd-table-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(96px, 1fr));
+    gap: 10px;
+  }
+
+  @media (min-width: 1024px) {
+    .dd-split-layout.has-selection {
+      grid-template-columns: 300px minmax(0, 1fr);
+    }
+    #workspacePanel {
+      position: sticky;
+      top: 84px;
+      height: calc(100dvh - 100px);
+      overflow-y: auto;
+      padding-bottom: 32px;
+    }
+  }
+
+  @media (min-width: 1280px) {
+    .dd-split-layout.has-selection {
+      grid-template-columns: 300px minmax(0, 1fr);
+    }
+    .dd-workspace-cols {
+      grid-template-columns: minmax(0, 1.1fr) minmax(440px, 0.9fr);
+    }
+  }
+
+  @media (max-width: 1023px) {
+    #workspacePanel.dd-mobile-sheet {
+      position: fixed;
+      inset: 0;
+      z-index: 55;
+      background-color: var(--bg-body);
+      height: 100dvh;
+      max-height: 100dvh;
+      border-radius: 0;
+      padding: 12px;
+      padding-bottom: calc(88px + env(safe-area-inset-bottom));
+      overflow-y: auto;
+      overflow-x: hidden;
+    }
+    #bookingPanel {
+      display: none;
+    }
+  }
+
+  #bookingModal, #paymentModal, #preOrderModal, #menuModal, #compareModal, #groupDiningModal, #seatingGalleryModal {
+    z-index: 75;
+  }
+
+  button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible {
+    outline: 2px solid var(--accent-amber);
+    outline-offset: 2px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      transition-duration: 0.01ms;
+      animation-duration: 0.01ms;
+    }
+  }
 </style>
 </head>
 <body class="min-h-screen pb-24 selection:bg-neutral-700 selection:text-white">
 
   <!-- TOP MINIMAL BAR (Apple Style) -->
-  <nav class="sticky top-0 z-50 apple-glass border-b px-6 py-4" style="border-color: var(--nav-border);">
-    <div class="max-w-7xl mx-auto flex items-center justify-between">
+  <nav id="mainHeader" class="sticky top-0 z-50 apple-glass border-b py-3.5" style="border-color: var(--nav-border);">
+    <div class="dd-page-shell flex items-center justify-between gap-3">
       <div class="flex items-center gap-2.5 cursor-pointer" onclick="resetSplitView()">
         <div class="w-7 h-7 rounded-lg flex items-center justify-center font-black text-sm" style="background-color: var(--btn-primary-bg); color: var(--btn-primary-text);">
           D
         </div>
-        <span class="font-bold tracking-tight text-base" style="color: var(--text-primary);">DineDynamic</span>
-        <span class="text-[11px] font-normal ml-1" style="color: var(--text-muted);">Dehradun</span>
+        <span class="font-bold tracking-tight text-sm lg:text-base" style="color: var(--text-primary);">DineDynamic</span>
+        <span class="text-[11px] font-normal ml-1 hidden lg:inline" style="color: var(--text-muted);">Dehradun</span>
       </div>
 
-      <div class="flex items-center gap-3">
-        <div class="hidden sm:flex items-center gap-2 text-xs px-3 py-1.5 rounded-full border" style="background: var(--card-inner); border-color: var(--border-subtle); color: var(--text-secondary);">
+      <div class="flex items-center gap-1.5 lg:gap-3 shrink-0">
+        <div class="hidden lg:flex items-center gap-2 text-xs px-3 py-1.5 rounded-full border" style="background: var(--card-inner); border-color: var(--border-subtle); color: var(--text-secondary);">
           <span class="w-1.5 h-1.5 rounded-full" style="background-color: var(--accent-emerald);"></span>
           <span id="headerCount">Verified Dehradun Cafes Live</span>
         </div>
 
         <!-- DEV MASTER CONSOLE BUTTON -->
-        <a href="/dev.html" class="text-xs px-3 py-1.5 rounded-full apple-card border transition hover:opacity-80 flex items-center gap-1 font-mono" style="border-color: var(--border-subtle); color: var(--text-secondary);">
+        <a href="/dev.html" class="hidden lg:flex text-xs px-3 py-1.5 rounded-full apple-card border transition hover:opacity-80 items-center gap-1 font-mono" style="border-color: var(--border-subtle); color: var(--text-secondary);">
           <span>⚡</span>
           <span>Dev Console</span>
         </a>
@@ -149,11 +285,12 @@
         <!-- THEME TOGGLE (Sun / Moon) -->
         <button onclick="toggleTheme()" id="themeToggleBtn" class="p-2 rounded-xl apple-card text-xs flex items-center gap-1.5 transition hover:opacity-80 cursor-pointer" title="Toggle Dark/Light Mode">
           <span id="themeIcon">🌙</span>
-          <span id="themeLabel" class="text-[11px] font-semibold hidden sm:inline">Dark</span>
+          <span id="themeLabel" class="text-[11px] font-semibold hidden lg:inline">Dark</span>
         </button>
 
-        <a href="/owner.html" class="text-xs font-semibold px-3.5 py-1.5 rounded-full transition shadow-sm hover:opacity-90" style="background-color: var(--btn-primary-bg); color: var(--btn-primary-text);">
-          For Cafe Owners
+        <a href="/owner.html" class="text-[11px] lg:text-xs font-semibold px-2.5 lg:px-3.5 py-1.5 rounded-full transition shadow-sm hover:opacity-90 whitespace-nowrap" style="background-color: var(--btn-primary-bg); color: var(--btn-primary-text);">
+          <span class="lg:hidden">Owners</span>
+          <span class="hidden lg:inline">For Cafe Owners</span>
         </a>
 
         <!-- AUTH STATUS & LOGIN PILL -->
@@ -173,10 +310,10 @@
   </nav>
 
   <!-- UNIFIED HERO WORKSPACE (Wide Search Capsule + Side-by-Side Live Action Slot) -->
-  <section id="heroWorkspaceGrid" class="max-w-7xl mx-auto px-4 sm:px-6 pt-6 pb-4">
+  <section id="heroWorkspaceGrid" class="dd-page-shell pt-5 pb-3">
     <div id="heroGridInner" class="block">
       <!-- LEFT / MAIN: AIRBNB SEARCH CAPSULE (Large Space) -->
-      <div id="searchCapsuleCol" class="max-w-5xl mx-auto">
+      <div id="searchCapsuleCol" class="w-full">
         <div class="apple-glass rounded-3xl p-5 sm:p-6 shadow-2xl h-full flex flex-col justify-between">
       
       <!-- Upper Pill Bar -->
@@ -374,17 +511,17 @@
     </div>
   </section>
 
-  <!-- DYNAMIC SPLIT-SCREEN MAIN CONTAINER -->
-  <main class="max-w-7xl mx-auto px-6 pt-4">
+  <!-- DYNAMIC 3-PANEL DISCOVERY CONTAINER -->
+  <main class="dd-page-shell pt-3">
     
     <!-- Title Bar -->
-    <div class="flex items-center justify-between mb-5">
+    <div class="flex items-center justify-between mb-4 flex-wrap gap-2">
       <div>
         <h2 class="text-xl font-bold tracking-tight" style="color: var(--text-primary);">Verified Dehradun Spots</h2>
         <p class="text-xs mt-0.5" style="color: var(--text-secondary);">Showing places guaranteed ≤ <span id="budgetHeading" class="font-semibold" style="color: var(--text-primary);">₹140</span> per person</p>
       </div>
       <div class="flex items-center gap-2">
-        <span id="closeSplitBtn" onclick="resetSplitView()" class="hidden text-xs px-3.5 py-1.5 rounded-full border cursor-pointer transition hover:opacity-80" style="background: var(--card-inner); border-color: var(--border-subtle); color: var(--text-primary);">
+        <span id="closeSplitBtn" onclick="resetSplitView()" class="hidden xl:hidden text-xs px-3.5 py-1.5 rounded-full border cursor-pointer transition hover:opacity-80" style="background: var(--card-inner); border-color: var(--border-subtle); color: var(--text-primary);">
           ✕ Show All Cards
         </span>
         <span class="text-xs font-mono px-3 py-1 rounded-full border" style="background: var(--card-inner); border-color: var(--border-subtle); color: var(--text-muted);">
@@ -393,22 +530,60 @@
       </div>
     </div>
 
-    <!-- The Flex Layout: Slides to Left Reel on Card Click -->
-    <div id="splitWrapper" class="flex flex-col lg:flex-row gap-6 items-start transition-all duration-500">
+    <!-- Two-Mode Discovery Layout: Browse Mode (Full Width) | Selected Mode (Compact List + Single-Scroll Workspace) -->
+    <div id="splitWrapper" class="dd-split-layout">
       
-      <!-- LEFT CONTAINER (Full Grid or Left Reel) -->
-      <div id="leftContainer" class="w-full transition-all duration-500 ease-out">
-        <div id="cardsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 transition-all duration-500">
+      <!-- LEFT: CAFE LIST -->
+      <div id="leftContainer" data-mode="browse" class="w-full min-w-0">
+        <div id="cardsGrid" class="dd-cards-grid">
           <!-- Cards populated via fetchLiveVenues() -->
         </div>
       </div>
 
-      <!-- RIGHT CONTAINER: Interactive Menu & Multi-Combo Inspector Panel -->
-      <div id="rightPanel" class="w-full lg:w-[58%] apple-glass rounded-3xl p-6 border shadow-2xl space-y-6 hidden transition-all duration-500 sticky top-24 max-h-[85vh] overflow-y-auto" style="border-color: var(--border-subtle);">
-        <!-- Populated via openDetailPanel() -->
-      </div>
+      <!-- RIGHT WORKSPACE: SINGLE SCROLL CONTAINER (Details | Booking) -->
+      <section id="workspacePanel" aria-label="Selected cafe workspace" class="hidden space-y-4">
+        <div class="flex items-center justify-between gap-2 pb-1">
+          <button type="button" onclick="resetSplitView()" class="inline-flex items-center gap-2 px-4 py-2.5 min-h-[44px] rounded-full text-sm font-bold border transition hover:opacity-85 cursor-pointer" style="background: var(--card-bg); border-color: var(--border-subtle); color: var(--text-primary);">
+            <span>←</span>
+            <span>Back to all cafes</span>
+          </button>
+          <span class="hidden lg:inline text-xs font-mono" style="color: var(--text-muted);">Press Esc to close</span>
+        </div>
+
+        <div class="dd-workspace-cols">
+          <!-- DETAILS COLUMN -->
+          <aside id="rightPanel" aria-label="Cafe details" class="apple-glass rounded-3xl p-6 border shadow-2xl space-y-5" style="border-color: var(--border-subtle);">
+            <!-- Populated via openDetailPanel() -->
+          </aside>
+
+          <!-- BOOKING COLUMN -->
+          <aside id="bookingPanel" aria-label="Booking panel" class="apple-glass rounded-3xl p-6 border shadow-2xl space-y-5" style="border-color: var(--border-subtle);">
+            <!-- Populated via renderRightBookingPanel() -->
+          </aside>
+        </div>
+      </section>
 
     </div>
+
+    <!-- Mobile Docked Action Bar (<1024px when workspace sheet is open) -->
+    <div id="mobileBottomDock" class="hidden lg:hidden fixed bottom-0 left-0 right-0 z-[58] apple-glass border-t px-2.5 py-2 flex items-center gap-1.5" style="border-color: var(--border-subtle); padding-bottom: calc(8px + env(safe-area-inset-bottom));"></div>
+
+    <!-- CELEBRATE WITH DINEDYNAMIC: MAKE EVERY OCCASION SPECIAL -->
+    <section id="celebrateOccasionsSection" class="mt-10 pt-8 border-t space-y-5" style="border-color: var(--border-subtle);">
+      <div class="flex items-center justify-between flex-wrap gap-3">
+        <div>
+          <span class="text-xs font-extrabold uppercase tracking-widest text-amber-500">Celebrate With DineDynamic</span>
+          <h2 class="text-2xl font-black tracking-tight mt-0.5" style="color: var(--text-primary);">🎉 Make Every Occasion Special</h2>
+          <p class="text-sm mt-1" style="color: var(--text-secondary);">Book decorated tables, reserve private sections, or book an entire cafe with surprise mode &amp; advance deposits.</p>
+        </div>
+        <button type="button" onclick="openCelebrationBuilder(null, 'Birthday Celebration', 'entire_venue')" class="min-h-[48px] px-5 py-2.5 rounded-2xl font-black text-sm uppercase tracking-wider bg-gradient-to-r from-amber-500 to-orange-500 text-black shadow-lg hover:opacity-95 cursor-pointer">
+          🏛️ Book Entire Cafe / Restaurant
+        </button>
+      </div>
+      <div id="occasionsCardsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
+        <!-- Populated via loadCelebrationOccasions() -->
+      </div>
+    </section>
 
   </main>
 
@@ -1014,7 +1189,7 @@
 
         if (selectedVenueId) {
           const match = allVenues.find(v => v.id === selectedVenueId);
-          if (match) openDetailPanel(match.id);
+          if (match) openDetailPanel(match.id, false);
           else resetSplitView();
         }
       } catch (err) {
@@ -1072,95 +1247,90 @@
 
         const isSelected = v.id === selectedVenueId;
         const starRating = v.billAccuracyScore ? (v.billAccuracyScore / 20).toFixed(1) : '4.8';
+        const effDiscountPct = (v.effectiveDiscount && v.effectiveDiscount.discountPercent) || (v.discountConfig && v.discountConfig.discountPercent) || 15;
 
         return `
-          <article onclick="openDetailPanel('${v.id}')" class="apple-card rounded-2xl overflow-hidden flex flex-col justify-between group cafe-card cursor-pointer transition-all duration-300 hover:shadow-2xl hover:-translate-y-1 ${isSelected ? 'active-card' : ''}" data-price="${Math.round(v.avgSpendPaise / 100)}">
+          <article onclick="openDetailPanel('${v.id}')" data-venue-id="${v.id}" aria-current="${isSelected ? 'true' : 'false'}" class="apple-card rounded-2xl overflow-hidden flex flex-col justify-between h-full group cafe-card cursor-pointer transition-all duration-300 hover:shadow-2xl hover:-translate-y-0.5 ${isSelected ? 'active-card dd-card-selected ring-2 ring-amber-500' : ''}" data-price="${Math.round(v.avgSpendPaise / 100)}">
             <div>
               <!-- District Wide Aspect Ratio Real Photography -->
-              <div class="relative aspect-[16/10] overflow-hidden bg-neutral-900">
+              <div class="dd-card-hero relative aspect-[16/10] overflow-hidden bg-neutral-900">
                 <img src="${v.coverImage}" alt="${v.name}" class="w-full h-full object-cover group-hover:scale-105 transition duration-700" loading="lazy" />
                 <div class="absolute inset-0 bg-gradient-to-t from-black/65 via-transparent to-black/25 pointer-events-none"></div>
 
                 <!-- Verified Bill Accuracy Badge -->
-                <div class="absolute top-3 left-3 bg-black/75 backdrop-blur-md px-2.5 py-1 rounded-full text-[11px] font-semibold text-emerald-400 border border-white/10 flex items-center gap-1 shadow-md">
+                <div class="dd-card-compact-hide absolute top-3 left-3 bg-black/75 backdrop-blur-md px-2.5 py-1 rounded-full text-[11px] font-semibold text-emerald-400 border border-white/10 flex items-center gap-1 shadow-md">
                   <span>✓</span> 100% Bill Accuracy
                 </div>
 
                 <!-- District Area & Distance Tag -->
-                <div class="absolute bottom-3 left-3 bg-black/75 backdrop-blur-md px-2.5 py-1 rounded-full text-[11px] font-medium text-white border border-white/10 shadow-md">
+                <div class="dd-card-compact-hide absolute bottom-3 left-3 bg-black/75 backdrop-blur-md px-2.5 py-1 rounded-full text-[11px] font-medium text-white border border-white/10 shadow-md">
                   📍 ${v.distanceKm || '3.5'} km • ${v.hubArea}
                 </div>
 
                 <!-- Live Crowd / Seat Meter -->
                 ${v.liveAvailability ? `
-                  <div class="absolute bottom-3 right-3 bg-black/80 backdrop-blur-md px-2.5 py-1 rounded-full text-[11px] font-bold border border-white/15 shadow-md flex items-center gap-1.5 ${v.liveAvailability.status === 'packed' ? 'text-rose-400' : (v.liveAvailability.status === 'filling' ? 'text-amber-400' : 'text-emerald-400')}">
-                    <span class="w-1.5 h-1.5 rounded-full ${v.liveAvailability.status === 'packed' ? 'bg-rose-400' : (v.liveAvailability.status === 'filling' ? 'bg-amber-400' : 'bg-emerald-400 animate-pulse')}"></span>
-                    <span>${v.liveAvailability.freeTables} of ${v.liveAvailability.totalTables} tables free</span>
+                  <div class="absolute bottom-2 right-2 bg-black/80 backdrop-blur-md px-2.5 py-1 rounded-full text-xs font-bold border border-white/15 shadow-md flex items-center gap-1.5 ${v.liveAvailability.status === 'packed' ? 'text-rose-400' : (v.liveAvailability.status === 'filling' ? 'text-amber-400' : 'text-emerald-400')}">
+                    <span class="w-2 h-2 rounded-full ${v.liveAvailability.status === 'packed' ? 'bg-rose-400' : (v.liveAvailability.status === 'filling' ? 'bg-amber-400' : 'bg-emerald-400 animate-pulse')}"></span>
+                    <span>${v.liveAvailability.freeTables} of ${v.liveAvailability.totalTables} free now</span>
                   </div>
                 ` : ''}
 
                 <!-- Cafe Direct Web Link -->
                 ${v.websiteUrl ? `
-                  <a href="${v.websiteUrl}" target="_blank" onclick="event.stopPropagation();" class="absolute top-3 right-3 bg-black/80 hover:bg-black text-white backdrop-blur-md px-3 py-1 rounded-full text-[11px] font-bold border border-white/20 flex items-center gap-1.5 transition hover:scale-105 z-10 shadow-lg" title="Open Cafe Website">
+                  <a href="${v.websiteUrl}" target="_blank" onclick="event.stopPropagation();" class="dd-card-compact-hide absolute top-3 right-3 bg-black/80 hover:bg-black text-white backdrop-blur-md px-3 py-1 rounded-full text-xs font-bold border border-white/20 flex items-center gap-1.5 transition hover:scale-105 z-10 shadow-lg" title="Open Cafe Website">
                     <span>🌐 Web</span> <span>↗</span>
                   </a>
                 ` : ''}
               </div>
 
               <!-- District Typography & Rating Block -->
-              <div class="p-4 space-y-2.5">
-                <div class="flex items-center justify-between gap-2">
-                  <h3 class="font-extrabold text-base tracking-tight truncate" style="color: var(--text-primary);">${v.name}</h3>
-                  <div class="bg-emerald-700 text-white font-bold text-xs px-2 py-0.5 rounded-md flex items-center gap-1 shadow-sm shrink-0" title="${v.reviewsCount ? `${v.reviewsCount} Verified Diner Reviews` : 'Verified Rating'}">
+              <div class="dd-card-body p-4 space-y-2.5">
+                <div class="flex items-start justify-between gap-2">
+                  <h3 class="font-extrabold text-[1.1875rem] leading-snug tracking-tight line-clamp-2" style="color: var(--text-primary);">${v.name}</h3>
+                  <div class="bg-emerald-700 text-white font-bold text-xs px-2.5 py-1 rounded-md flex items-center gap-1 shadow-sm shrink-0" title="${v.reviewsCount ? `${v.reviewsCount} Verified Diner Reviews` : 'Verified Rating'}">
                     <span>${v.verifiedRating || starRating}</span>
-                    <span class="text-[10px]">★</span>
-                    ${v.reviewsCount ? `<span class="text-[9px] opacity-85">(${v.reviewsCount})</span>` : ''}
+                    <span class="text-xs">★</span>
+                    ${v.reviewsCount ? `<span class="text-xs opacity-90">(${v.reviewsCount})</span>` : ''}
                   </div>
                 </div>
 
-                <p class="text-xs font-medium truncate" style="color: var(--text-secondary);">
-                  ${(v.vibeTags || []).slice(0, 2).join(' • ')} • ₹${Math.round(v.avgSpendPaise / 100)} for one avg
+                <p class="text-sm font-medium truncate" style="color: var(--text-secondary);">
+                  ${(v.vibeTags || []).slice(0, 2).join(' • ')} • ₹${Math.round(v.avgSpendPaise / 100)} avg
                 </p>
 
-                ${(v.effectiveDiscount && v.effectiveDiscount.isHappyHour) ? `
-                  <div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[10px] font-extrabold border bg-emerald-500/15 border-emerald-500/40 text-emerald-400">
-                    <span>⚡</span> ${v.effectiveDiscount.label}
-                  </div>
-                ` : ((v.discountConfig && v.discountConfig.enabled) ? `
-                  <div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[10px] font-bold border" style="background: rgba(245, 158, 11, 0.12); border-color: rgba(245, 158, 11, 0.35); color: var(--accent-amber);">
-                    <span>🏷️</span> Flat ${v.discountConfig.discountPercent}% Cafe Discount via DineDynamic Pay
-                  </div>
-                ` : '')}
+                <div class="dd-card-compact-hide space-y-2.5">
+                  ${(v.effectiveDiscount && v.effectiveDiscount.isHappyHour) ? `
+                    <div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-extrabold border bg-emerald-500/15 border-emerald-500/40 text-emerald-400">
+                      <span>⚡</span> ${v.effectiveDiscount.label}
+                    </div>
+                  ` : ((v.discountConfig && v.discountConfig.enabled) ? `
+                    <div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-bold border" style="background: rgba(245, 158, 11, 0.12); border-color: rgba(245, 158, 11, 0.35); color: var(--accent-amber);">
+                      <span>🏷️</span> Flat ${effDiscountPct}% Cafe Discount via DineDynamic Pay
+                    </div>
+                  ` : '')}
 
-                ${comboHtml}
+                  ${comboHtml}
+                </div>
               </div>
             </div>
 
-            <!-- Bottom Action Footer -->
-            <div class="p-4 pt-2 border-t mt-1 flex items-center justify-between" style="border-color: var(--card-inner-border);">
-              <div>
+            <!-- Bottom Action Footer (Hidden in Selected Compact Mode) -->
+            <div class="dd-card-compact-hide p-4 pt-2.5 border-t mt-1 flex items-center justify-between gap-2 flex-wrap" style="border-color: var(--card-inner-border);">
+              <div class="shrink-0">
                 <span class="text-xs" style="color: var(--text-muted);">From </span>
                 <span class="text-sm font-bold font-mono-num" style="color: var(--text-primary);">₹${Math.round(v.minSpendPaise / 100)}</span>
-                <span class="text-xs" style="color: var(--text-muted);"> min spend</span>
+                <span class="text-xs" style="color: var(--text-muted);"> min</span>
               </div>
-              <div class="flex items-center gap-1.5">
-                <button onclick="event.stopPropagation(); openGroupDiningModal('${v.id}')" class="text-[11px] font-bold px-2.5 py-1.5 rounded-full border transition cursor-pointer" style="background: var(--card-inner); border-color: var(--border-subtle); color: var(--text-primary);" title="Start a Group Dining Session with Friends">
+              <div class="flex items-center gap-1.5 flex-wrap">
+                <button type="button" onclick="event.stopPropagation(); openGroupDiningModal('${v.id}')" class="text-[11px] font-bold px-2.5 py-1.5 rounded-full border transition cursor-pointer whitespace-nowrap" style="background: var(--card-inner); border-color: var(--border-subtle); color: var(--text-primary);" title="Start a Group Dining Session with Friends">
                   👥 Group
                 </button>
-                <button onclick="event.stopPropagation(); toggleCompareVenue('${v.id}')" class="text-[11px] font-bold px-2.5 py-1.5 rounded-full border transition cursor-pointer ${compareVenueIds.includes(v.id) ? 'bg-amber-500 text-black border-amber-500' : ''}" style="${compareVenueIds.includes(v.id) ? '' : 'background: var(--card-inner); border-color: var(--border-subtle); color: var(--text-secondary);'}" title="Compare Side-by-Side">
+                <button type="button" onclick="event.stopPropagation(); toggleCompareVenue('${v.id}')" class="text-[11px] font-bold px-2.5 py-1.5 rounded-full border transition cursor-pointer whitespace-nowrap ${compareVenueIds.includes(v.id) ? 'bg-amber-500 text-black border-amber-500' : ''}" style="${compareVenueIds.includes(v.id) ? '' : 'background: var(--card-inner); border-color: var(--border-subtle); color: var(--text-secondary);'}" title="Compare Side-by-Side">
                   ⚖️ ${compareVenueIds.includes(v.id) ? 'Added' : 'Compare'}
                 </button>
-                <button onclick="event.stopPropagation(); openPreOrderModal('${v.id}')" class="text-xs font-bold transition flex items-center gap-1 px-2.5 py-1.5 rounded-full hover:opacity-85 cursor-pointer bg-gradient-to-r from-amber-500 to-orange-500 text-black shadow-sm" title="Pre-order food ready on arrival">
-                  <span>🍽️</span>
-                  <span>Pre-Order</span>
-                </button>
-                <button onclick="event.stopPropagation(); openBookingModal('${v.id}', '${v.name.replace(/'/g, "\\'")}')" class="text-xs font-bold transition flex items-center gap-1 px-3 py-1.5 rounded-full hover:opacity-85 cursor-pointer bg-emerald-500/15 text-emerald-500 border border-emerald-500/30" title="Book a Table">
-                  <span>🪑</span>
-                  <span>Book a Table</span>
-                </button>
-                <span class="text-xs font-semibold transition flex items-center gap-1 px-3 py-1.5 rounded-full group-hover:opacity-100" style="background: var(--card-inner); color: var(--accent-amber); border: 1px solid var(--border-subtle);">
+                <button type="button" onclick="event.stopPropagation(); openDetailPanel('${v.id}')" class="text-[11px] font-bold transition flex items-center gap-1 px-2.5 py-1.5 rounded-full cursor-pointer whitespace-nowrap" style="background: var(--card-inner); color: var(--accent-amber); border: 1px solid var(--border-subtle);">
                   <span>Combos</span> <span>→</span>
-                </span>
+                </button>
               </div>
             </div>
           </article>
@@ -1168,100 +1338,149 @@
       }).join('');
     }
 
-    // SLIDE TO SPLIT-SCREEN REEL & OPEN RIGHT MENU PANEL
-    function openDetailPanel(venueId) {
+    let savedBrowseScrollY = 0;
+
+    // TWO-MODE DISCOVERY WORKSPACE (Browse Mode <-> Selected Mode)
+    function openDetailPanel(venueId, scrollCard = true) {
+      const wasInBrowseMode = !selectedVenueId;
+      if (wasInBrowseMode) {
+        savedBrowseScrollY = window.scrollY;
+      }
       selectedVenueId = venueId;
       const venue = allVenues.find(v => v.id === venueId);
       if (!venue) return;
 
+      const wrapper = document.getElementById('splitWrapper');
       const left = document.getElementById('leftContainer');
       const grid = document.getElementById('cardsGrid');
+      const workspace = document.getElementById('workspacePanel');
       const right = document.getElementById('rightPanel');
+      const bookingPanel = document.getElementById('bookingPanel');
       const closeBtn = document.getElementById('closeSplitBtn');
+      const mobileDock = document.getElementById('mobileBottomDock');
 
-      // 1. Transition Left Container into a compact scrolling reel (1 column)
-      left.className = 'w-full lg:w-[42%] transition-all duration-500 ease-out';
-      grid.className = 'grid grid-cols-1 gap-4 transition-all duration-500';
+      wrapper.classList.add('has-selection');
+      left.dataset.mode = 'selected';
+      left.className = 'w-full min-w-0';
+      grid.className = 'dd-cards-grid';
 
-      // 2. Open Right Inspector
-      right.classList.remove('hidden');
-      closeBtn.classList.remove('hidden');
+      if (workspace) {
+        workspace.classList.remove('hidden');
+        if (window.innerWidth < 1024) workspace.classList.add('dd-mobile-sheet');
+        else workspace.classList.remove('dd-mobile-sheet');
+        if (wasInBrowseMode) workspace.scrollTop = 0;
+      }
 
-      // 3. Retrieve Cafe Combos (AI Pairings first + Pre-printed combos at last)
+      if (bookingPanel) {
+        if (window.innerWidth >= 1024) bookingPanel.classList.remove('hidden');
+        else bookingPanel.classList.add('hidden');
+      }
+      if (closeBtn) closeBtn.classList.remove('hidden');
+
       const rawCombos = venue.combos && venue.combos.length > 0
         ? venue.combos
         : computeMultipleCombos(venue.menu || [], currentBudget * 100);
 
-      const websiteBtn = venue.websiteUrl ? `
-        <a href="${venue.websiteUrl}" target="_blank" class="px-5 py-3 rounded-xl border hover:opacity-80 text-xs font-bold flex items-center gap-1.5 transition uppercase tracking-wider" style="border-color: var(--border-subtle); background: var(--card-inner); color: var(--text-primary);" title="Direct to Cafe Web Page">
-          <span>🌐 Cafe Web Page</span> <span>↗</span>
-        </a>
-      ` : '';
+      const effPct = (venue.effectiveDiscount && venue.effectiveDiscount.discountPercent) || (venue.discountConfig && venue.discountConfig.discountPercent) || 15;
+      const safeName = venue.name.replace(/'/g, "\\'");
 
-      // Physical Menu Card Button (PDF / Image)
+      const actionButtonsHtml = `
+        <button type="button" onclick="openPreOrderModal('${venue.id}')" class="flex-1 min-h-[44px] py-2 px-2 sm:px-3 rounded-xl font-black text-[11px] sm:text-xs tracking-wide uppercase transition shadow-md cursor-pointer flex items-center justify-center gap-1 bg-gradient-to-r from-amber-500 to-orange-500 text-black hover:opacity-95 whitespace-nowrap">
+          <span>🍽️ Pre-Order</span>
+        </button>
+        <button type="button" onclick="openPaymentModal('${venue.id}', '${safeName}')" class="min-h-[44px] py-2 px-2 sm:px-3 rounded-xl font-bold text-[11px] sm:text-xs tracking-wide uppercase transition border hover:opacity-85 flex items-center justify-center gap-1 cursor-pointer whitespace-nowrap" style="background: var(--card-inner); border-color: var(--border-subtle); color: var(--text-primary);">
+          <span>⚡ Pay (${effPct}%)</span>
+        </button>
+        <button type="button" onclick="openBookingModal('${venue.id}', '${safeName}')" class="min-h-[44px] py-2 px-2.5 sm:px-3 rounded-xl font-bold text-[11px] sm:text-xs tracking-wide uppercase transition border border-emerald-500/30 bg-emerald-500/15 text-emerald-500 hover:opacity-85 flex items-center justify-center gap-1 cursor-pointer whitespace-nowrap">
+          <span>🪑 Book</span>
+        </button>
+      `;
+
+      if (mobileDock) {
+        mobileDock.innerHTML = actionButtonsHtml;
+        if (window.innerWidth < 1024) mobileDock.classList.remove('hidden');
+        else mobileDock.classList.add('hidden');
+      }
+
       const menuDoc = venue.menuDocument;
       const physicalMenuBtn = menuDoc ? `
-        <button onclick="viewPhysicalMenu('${venue.id}')" class="px-3.5 py-1.5 rounded-full text-xs font-semibold flex items-center gap-1.5 border transition cursor-pointer hover:opacity-80" style="background: rgba(245, 158, 11, 0.1); border-color: rgba(245, 158, 11, 0.3); color: var(--accent-amber);">
+        <button type="button" onclick="viewPhysicalMenu('${venue.id}')" class="px-3 py-1.5 rounded-full text-xs font-semibold flex items-center gap-1.5 border transition cursor-pointer hover:opacity-80" style="background: rgba(245, 158, 11, 0.1); border-color: rgba(245, 158, 11, 0.3); color: var(--accent-amber);">
           <span>📄</span>
           <span>View Menu Card (${menuDoc.type === 'pdf' ? 'PDF' : 'Photo'})</span>
         </button>
       ` : '';
 
-      // Populate Right Panel Content with exact Apple x Airbnb Design
+      const availSummary = venue.liveAvailability
+        ? `${venue.liveAvailability.freeTables} of ${venue.liveAvailability.totalTables} tables free now`
+        : 'Live inventory active';
+
       right.innerHTML = `
-        <div class="relative aspect-[16/9] rounded-2xl overflow-hidden bg-neutral-900 border" style="border-color: var(--border-subtle);">
+        <div class="relative aspect-[16/9] min-h-[200px] max-h-[230px] w-full rounded-2xl overflow-hidden bg-neutral-900 border" style="border-color: var(--border-subtle);">
           <img src="${venue.coverImage}" alt="${venue.name}" class="w-full h-full object-cover" />
-          <div class="absolute inset-0 bg-gradient-to-t from-black/85 via-transparent to-black/30"></div>
+          <div class="absolute inset-0 bg-gradient-to-t from-black/85 via-black/25 to-black/30"></div>
           
-          <button onclick="resetSplitView()" class="absolute top-3 right-3 bg-black/60 hover:bg-black/90 text-white w-8 h-8 rounded-full flex items-center justify-center text-xs transition border border-white/10 cursor-pointer">
+          <button type="button" onclick="resetSplitView()" aria-label="Close details" class="xl:hidden absolute top-3 right-3 z-20 bg-black/80 hover:bg-black text-white w-10 h-10 rounded-full flex items-center justify-center text-sm font-bold transition border border-white/20 cursor-pointer shadow-lg">
             ✕
           </button>
           
-          <div class="absolute bottom-3 left-4 right-4 flex items-end justify-between">
-            <div>
-              <span class="text-[11px] font-semibold text-emerald-400 bg-black/60 px-2.5 py-0.5 rounded-full border border-white/10">✓ Verified Menu</span>
-              <h2 class="text-2xl font-black text-white mt-1">${venue.name}</h2>
-              <p class="text-xs text-neutral-300">${venue.address}</p>
+          <div class="absolute bottom-0 left-0 right-0 p-4 flex items-end justify-between gap-3">
+            <div class="min-w-0">
+              <span class="text-xs font-semibold text-emerald-400 bg-black/75 px-2.5 py-0.5 rounded-full border border-white/10">✓ Verified Menu</span>
+              <h2 class="text-[1.75rem] sm:text-[1.875rem] leading-tight font-black text-white mt-1.5">${venue.name}</h2>
+              <p class="text-[0.9375rem] text-neutral-200 mt-0.5">${venue.address || venue.hubArea}</p>
               ${venue.websiteUrl ? `
-                <a href="${venue.websiteUrl}" target="_blank" class="mt-2.5 inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-bold bg-white text-black hover:bg-neutral-200 transition shadow-lg hover:scale-105 cursor-pointer">
+                <a href="${venue.websiteUrl}" target="_blank" rel="noopener noreferrer" class="mt-2.5 inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-bold bg-white text-black hover:bg-neutral-200 transition shadow-md cursor-pointer">
                   <span>🌐 Direct to Cafe's Web Page / Instagram</span> <span>↗</span>
                 </a>
               ` : ''}
             </div>
-            <div class="text-right">
-              <span class="text-lg font-extrabold text-white font-mono-num">₹${Math.round(venue.avgSpendPaise / 100)}</span>
-              <span class="text-[10px] text-neutral-400 block">avg spend</span>
+            <div class="text-right shrink-0">
+              <span class="text-2xl font-extrabold text-white font-mono-num">₹${Math.round(venue.avgSpendPaise / 100)}</span>
+              <span class="text-xs text-neutral-200 block">avg spend</span>
             </div>
           </div>
         </div>
 
-        <!-- MULTIPLE PER-PERSON COMBOS SECTION -->
+        <!-- Location & Live Availability Summary -->
+        <div class="flex items-center justify-between flex-wrap gap-2 text-sm px-3.5 py-3 rounded-xl border" style="background: var(--card-inner); border-color: var(--border-subtle);">
+          <span class="font-semibold" style="color: var(--text-secondary);">📍 ${venue.hubArea || 'Dehradun'} • ★ ${venue.verifiedRating || '4.8'}</span>
+          <div class="flex items-center gap-2 flex-wrap">
+            <span class="font-bold text-emerald-500">🟢 ${availSummary}</span>
+            <button type="button" onclick="openCelebrationBuilder('${venue.id}', 'Birthday Celebration', 'special_table')" class="px-3 py-1 rounded-full text-xs font-black bg-amber-500 text-black cursor-pointer hover:opacity-90">
+              🎉 Plan Celebration
+            </button>
+          </div>
+        </div>
+
+        <!-- COMPACT SINGLE-COLUMN COMBOS SECTION (16px text, No Duplicate Text) -->
         <div class="space-y-3">
-          <div class="flex items-center justify-between">
-            <span class="text-xs font-bold uppercase tracking-wider flex items-center gap-1.5" style="color: var(--text-secondary);">
-              <span>⚡</span> Combos for this Cafe (${rawCombos.length} Options)
+          <div class="flex items-center justify-between flex-wrap gap-2">
+            <span class="text-sm font-bold uppercase tracking-wider flex items-center gap-1.5" style="color: var(--text-secondary);">
+              <span>⚡</span> Combos (${rawCombos.length})
             </span>
-            <div class="flex items-center gap-2">
-              ${physicalMenuBtn}
-            </div>
+            ${physicalMenuBtn}
           </div>
 
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div class="grid grid-cols-1 gap-3">
             ${rawCombos.map((c, i) => {
               const costRupees = c.totalCostPaise ? Math.round(c.totalCostPaise / 100) : c.cost;
               const isPrePrinted = c.isPrePrinted;
-              const badgeText = isPrePrinted ? "🏷️ Cafe House Combo (Printed on Menu)" : (c.badge || `⚡ Option ${i + 1}`);
-              const badgeClass = isPrePrinted ? "bg-amber-500/20 text-amber-500 border border-amber-500/30" : "bg-emerald-500/10 text-emerald-400";
+              const badgeText = isPrePrinted ? "🏷️ House Combo" : (c.badge || `⚡ Option ${i + 1}`);
+              const badgeClass = isPrePrinted ? "bg-amber-500/20 text-amber-500 border border-amber-500/30" : "bg-emerald-500/15 text-emerald-500";
+              const itemsText = (c.items || []).join(' + ');
+              const rawTitle = (c.title || c.name || '').trim();
+              const normComboStr = s => s.toLowerCase().replace(/\s*[+&]\s*/g, ' ').replace(/\s+/g, ' ').trim();
+              const showTitle = rawTitle && normComboStr(rawTitle) !== normComboStr(itemsText) && !normComboStr(itemsText).includes(normComboStr(rawTitle));
               return `
-                <div class="rounded-xl p-3.5 space-y-2 transition border" style="background: ${isPrePrinted ? 'rgba(245, 158, 11, 0.05)' : 'var(--card-inner)'}; border-color: ${isPrePrinted ? 'rgba(245, 158, 11, 0.35)' : 'var(--card-inner-border)'};">
-                  <div class="flex items-center justify-between text-xs">
-                    <span class="font-bold text-[10px] px-2 py-0.5 rounded ${badgeClass}">${badgeText}</span>
-                    <span class="font-mono-num font-bold" style="color: var(--text-primary);">₹${costRupees}</span>
+                <div class="rounded-xl p-4 space-y-2 transition border" style="background: ${isPrePrinted ? 'rgba(245, 158, 11, 0.05)' : 'var(--card-inner)'}; border-color: ${isPrePrinted ? 'rgba(245, 158, 11, 0.35)' : 'var(--card-inner-border)'};">
+                  <div class="flex items-center justify-between text-base gap-2">
+                    <span class="font-bold text-xs px-2.5 py-1 rounded ${badgeClass}">${badgeText}</span>
+                    <span class="font-mono-num font-bold text-base" style="color: var(--text-primary);">₹${costRupees}</span>
                   </div>
-                  <h4 class="text-xs font-bold" style="color: var(--text-primary);">${c.title || c.name}</h4>
-                  <p class="text-xs leading-snug" style="color: var(--text-secondary);">${c.items.join(' + ')}</p>
-                  <div class="text-[10px] ${costRupees <= currentBudget ? 'text-emerald-500' : 'text-neutral-400'} font-medium">
-                    ${costRupees <= currentBudget ? `✓ Guaranteed under ₹${currentBudget} budget` : `Requires ₹${costRupees} budget`}
+                  ${showTitle ? `<h4 class="text-base font-bold" style="color: var(--text-primary);">${rawTitle}</h4>` : ''}
+                  <p class="text-base leading-relaxed font-medium" style="color: var(--text-primary);">${itemsText}</p>
+                  <div class="text-xs ${costRupees <= currentBudget ? 'text-emerald-500' : 'text-neutral-400'} font-semibold">
+                    ${costRupees <= currentBudget ? `✓ Under ₹${currentBudget} budget` : `Requires ₹${costRupees} budget`}
                   </div>
                 </div>
               `;
@@ -1270,73 +1489,79 @@
         </div>
 
         <!-- EXPLORE SEATING AREAS (VISUAL GALLERY) -->
-        <div class="space-y-3 pt-2 border-t" style="border-color: var(--border-subtle);">
+        <div class="space-y-3 pt-3 border-t" style="border-color: var(--border-subtle);">
           <div class="flex items-center justify-between flex-wrap gap-2">
             <div>
-              <span class="text-xs font-bold uppercase tracking-wider block" style="color: var(--text-secondary);">
+              <span class="text-sm font-bold uppercase tracking-wider block" style="color: var(--text-secondary);">
                 🪑 Explore Seating Areas
               </span>
-              <span class="text-[11px]" style="color: var(--text-muted);">See actual restaurant seating photos &amp; available tables before booking</span>
+              <span class="text-xs" style="color: var(--text-muted);">See actual seating photos &amp; available tables</span>
             </div>
-            <span class="text-[10px] font-bold px-2.5 py-1 rounded-full border border-emerald-500/30 bg-emerald-500/10 text-emerald-500">📸 Restaurant Uploaded Photos</span>
+            <span class="text-xs font-bold px-2.5 py-1 rounded-full border border-emerald-500/30 bg-emerald-500/10 text-emerald-500">📸 Restaurant Uploaded Photos</span>
           </div>
           <div id="profileSeatingAreasGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <div class="col-span-full text-xs py-4 text-center" style="color: var(--text-muted);">Loading seating areas...</div>
+            <div class="col-span-full text-sm py-4 text-center" style="color: var(--text-muted);">Loading seating areas...</div>
           </div>
         </div>
 
         <!-- FULL CATEGORIZED MENU -->
-        <div class="space-y-3 pt-2 border-t" style="border-color: var(--border-subtle);">
-          <div class="flex items-center justify-between">
-            <span class="text-xs font-bold uppercase tracking-wider block" style="color: var(--text-secondary);">
-              Complete Menu & Price List
+        <div class="space-y-3 pt-3 pb-6 border-t" style="border-color: var(--border-subtle);">
+          <div class="flex items-center justify-between flex-wrap gap-2">
+            <span class="text-sm font-bold uppercase tracking-wider block" style="color: var(--text-secondary);">
+              Complete Menu &amp; Price List
             </span>
             ${physicalMenuBtn}
           </div>
           <div class="space-y-2">
             ${(venue.menu || []).map(m => `
-              <div class="flex items-center justify-between py-2 border-b text-xs" style="border-color: var(--card-inner-border);">
+              <div class="flex items-center justify-between py-2.5 border-b text-base" style="border-color: var(--card-inner-border);">
                 <div>
                   <span class="font-medium" style="color: var(--text-primary);">${m.name}</span>
-                  <span class="text-[10px] uppercase ml-1.5 font-mono" style="color: var(--text-muted);">(${m.group})</span>
+                  <span class="text-xs uppercase ml-1.5 font-mono" style="color: var(--text-muted);">(${m.group})</span>
                 </div>
-                <div class="flex items-center gap-3">
-                  <span class="text-[11px]" style="color: var(--text-muted);">★ ${m.rating || '4.5'}</span>
-                  <span class="font-mono-num font-semibold" style="color: var(--text-primary);">₹${Math.round(m.pricePaise / 100)}</span>
+                <div class="flex items-center gap-3 shrink-0">
+                  <span class="text-xs" style="color: var(--text-muted);">★ ${m.rating || '4.5'}</span>
+                  <span class="font-mono-num font-bold text-base" style="color: var(--text-primary);">₹${Math.round(m.pricePaise / 100)}</span>
                 </div>
               </div>
             `).join('')}
           </div>
         </div>
-
-        <!-- BOTTOM STICKY ACTION BAR -->
-        <div class="pt-4 border-t flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-2 sticky bottom-0 apple-glass p-3.5 -mx-6 -mb-6 rounded-b-3xl" style="border-color: var(--border-subtle);">
-          <button onclick="openPreOrderModal('${venue.id}')" class="flex-1 py-3 px-3.5 rounded-xl font-black text-xs tracking-wider uppercase transition shadow-lg cursor-pointer flex items-center justify-center gap-1.5 bg-gradient-to-r from-amber-500 to-orange-500 text-black hover:opacity-95">
-            <span>🍽️ Pre-Order & Head-Start</span>
-            <span class="px-1.5 py-0.5 rounded text-[9px] font-black bg-black text-amber-400">READY ON ARRIVAL</span>
-          </button>
-          <button onclick="openPaymentModal('${venue.id}', '${venue.name}')" class="py-3 px-3 rounded-xl font-bold text-xs tracking-wider uppercase transition border hover:opacity-85 flex items-center justify-center gap-1 cursor-pointer" style="background: var(--card-inner); border-color: var(--border-subtle); color: var(--text-primary);">
-            <span>⚡ Pay (${venue.discountConfig ? venue.discountConfig.discountPercent : 15}% OFF)</span>
-          </button>
-          <button onclick="openBookingModal('${venue.id}', '${venue.name.replace(/'/g, "\\'")}')" class="py-3 px-3.5 rounded-xl font-bold text-xs tracking-wider uppercase transition border border-emerald-500/30 bg-emerald-500/15 text-emerald-500 hover:opacity-85 flex items-center justify-center gap-1 cursor-pointer">
-            <span>🪑 Book a Table</span>
-          </button>
-          ${websiteBtn}
-        </div>
       `;
 
       renderCards();
+      if (scrollCard) {
+        const cardEl = document.querySelector(`[data-venue-id="${venue.id}"]`);
+        if (cardEl) cardEl.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      }
       loadProfileSeatingAreas(venue.id, venue.name);
+      if (window.innerWidth >= 1024) {
+        renderRightBookingPanel(venue);
+      }
     }
 
-    // RESET TO FULL 3-COLUMN GRID
+    // RESET TO BROWSE MODE (Full Width List + Restore Scroll)
     function resetSplitView() {
+      const wasSelected = Boolean(selectedVenueId);
       selectedVenueId = null;
-      document.getElementById('leftContainer').className = 'w-full transition-all duration-500 ease-out';
-      document.getElementById('cardsGrid').className = 'grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 transition-all duration-500';
-      document.getElementById('rightPanel').classList.add('hidden');
+      const wrapper = document.getElementById('splitWrapper');
+      if (wrapper) wrapper.classList.remove('has-selection');
+      const left = document.getElementById('leftContainer');
+      left.dataset.mode = 'browse';
+      left.className = 'w-full min-w-0';
+      document.getElementById('cardsGrid').className = 'dd-cards-grid';
+      const workspace = document.getElementById('workspacePanel');
+      if (workspace) {
+        workspace.classList.add('hidden');
+        workspace.classList.remove('dd-mobile-sheet');
+      }
+      const md = document.getElementById('mobileBottomDock');
+      if (md) md.classList.add('hidden');
       document.getElementById('closeSplitBtn').classList.add('hidden');
       renderCards();
+      if (wasSelected) {
+        requestAnimationFrame(() => window.scrollTo({ top: savedBrowseScrollY, behavior: 'instant' }));
+      }
     }
 
     // MULTI-COMBO GENERATOR (Budget-Adaptive 2, 3, 4 Item Solver)
@@ -1601,108 +1826,147 @@
     let selectedSeatingCategory = 'Any Available';
     let selectedTableId = null;
 
+    function getActiveBookingContainer() {
+      const modal = document.getElementById('bookingModal');
+      if (modal && !modal.classList.contains('hidden')) {
+        return document.getElementById('bookingModalBody');
+      }
+      return document.getElementById('bookingPanel');
+    }
+
+    function renderRightBookingPanel(venue) {
+      const panel = document.getElementById('bookingPanel');
+      if (!panel || !venue) return;
+      const modalBody = document.getElementById('bookingModalBody');
+      if (modalBody) modalBody.innerHTML = '';
+      currentBookingVenue = venue;
+      selectedSlotTime = '';
+      selectedTableId = null;
+      renderBookingFormInto(panel, venue, false);
+    }
+
     function openBookingModal(venueId, venueName) {
       const v = allVenues.find(item => item.id === venueId);
       currentBookingVenue = v || { id: venueId, name: venueName };
       selectedSlotTime = '';
-      selectedSeatingCategory = 'Any Available';
       selectedTableId = null;
+
+      const panel = document.getElementById('bookingPanel');
+      if (panel) panel.innerHTML = '';
 
       const modal = document.getElementById('bookingModal');
       const body = document.getElementById('bookingModalBody');
       modal.classList.remove('hidden');
+      renderBookingFormInto(body, currentBookingVenue, true);
+    }
 
+    function renderBookingFormInto(container, venue, isModal) {
       if (liveHoldTimerInterval) clearInterval(liveHoldTimerInterval);
       if (liveHoldStatusPollInterval) clearInterval(liveHoldStatusPollInterval);
 
       const todayStr = new Date().toISOString().split('T')[0];
       const tmrwStr = new Date(Date.now() + 86400000).toISOString().split('T')[0];
+      const effPct = (venue.effectiveDiscount && venue.effectiveDiscount.discountPercent) || (venue.discountConfig && venue.discountConfig.discountPercent) || 15;
+      const safeName = (venue.name || '').replace(/'/g, "\\'");
 
-      body.innerHTML = `
-        <div class="space-y-4">
-          <div class="rounded-2xl p-3.5 border flex items-center gap-3" style="background: var(--card-inner); border-color: var(--border-subtle);">
-            <div class="w-12 h-12 rounded-xl overflow-hidden bg-neutral-800 shrink-0">
-              <img src="${currentBookingVenue.coverImage || ''}" alt="" class="w-full h-full object-cover" onerror="this.style.display='none'" />
+      container.innerHTML = `
+        <div class="space-y-5">
+          <div class="rounded-2xl p-4 border flex items-center justify-between gap-2" style="background: var(--card-inner); border-color: var(--border-subtle);">
+            <div class="min-w-0">
+              <span class="text-xs font-bold uppercase tracking-wider block text-amber-500">Booking at</span>
+              <h3 class="font-extrabold text-lg leading-snug truncate" style="color: var(--text-primary);">${venue.name || ''}</h3>
+              <p class="text-sm truncate" style="color: var(--text-secondary);">📍 ${venue.hubArea || 'Dehradun'} • ${venue.openTime || '09:00'}–${venue.closeTime || '23:00'}</p>
             </div>
-            <div class="min-w-0 flex-1">
-              <h4 class="font-extrabold text-sm truncate" style="color: var(--text-primary);">${currentBookingVenue.name || venueName}</h4>
-              <p class="text-[11px]" style="color: var(--text-secondary);">📍 ${currentBookingVenue.hubArea || 'Dehradun'} • ${currentBookingVenue.openTime || '09:00'} – ${currentBookingVenue.closeTime || '23:00'}</p>
-            </div>
-            <span class="text-xs px-2.5 py-1 rounded-full font-bold bg-emerald-500/15 text-emerald-500 border border-emerald-500/30 shrink-0">🟢 Live</span>
+            <span class="text-xs px-3 py-1 rounded-full font-bold bg-emerald-500/15 text-emerald-500 border border-emerald-500/30 shrink-0">🟢 Live</span>
           </div>
 
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+          <div class="dd-form-grid-2">
             <div>
-              <label class="block text-[11px] font-semibold mb-1" style="color: var(--text-muted);">Guest Full Name *</label>
-              <input type="text" id="liveBookName" placeholder="e.g. Rohan Verma" value="${currentUser?.name || localStorage.getItem('dd_guest_name') || ''}" class="input-field text-xs" />
+              <label for="liveBookName" class="block text-sm font-bold mb-1.5" style="color: var(--text-secondary);">Guest Name *</label>
+              <input type="text" id="liveBookName" placeholder="e.g. Rohan Verma" value="${currentUser?.name || localStorage.getItem('dd_guest_name') || ''}" class="input-field dd-form-input" />
             </div>
             <div>
-              <label class="block text-[11px] font-semibold mb-1" style="color: var(--text-muted);">WhatsApp / Mobile Number *</label>
-              <input type="tel" id="liveBookPhone" placeholder="e.g. +91 98765 43210" value="${currentUser?.phone || localStorage.getItem('dd_guest_phone') || ''}" class="input-field text-xs font-mono" />
+              <label for="liveBookPhone" class="block text-sm font-bold mb-1.5" style="color: var(--text-secondary);">WhatsApp / Mobile *</label>
+              <input type="tel" id="liveBookPhone" placeholder="e.g. +91 98765 43210" value="${currentUser?.phone || localStorage.getItem('dd_guest_phone') || ''}" class="input-field dd-form-input font-mono" />
             </div>
           </div>
 
           <!-- 1. Flexible Date & Duration Selection -->
-          <div class="space-y-2">
+          <div class="space-y-2.5">
             <div class="flex items-center justify-between flex-wrap gap-2">
-              <label class="text-[11px] font-bold uppercase tracking-wider" style="color: var(--text-muted);">1. Select Date & Duration</label>
-              <div class="flex items-center gap-1.5">
-                <button type="button" onclick="setBookingDate('${todayStr}')" class="px-2.5 py-1 rounded-full text-[11px] font-bold border cursor-pointer" style="background: var(--card-inner); border-color: var(--border-subtle); color: var(--text-primary);">Today</button>
-                <button type="button" onclick="setBookingDate('${tmrwStr}')" class="px-2.5 py-1 rounded-full text-[11px] font-bold border cursor-pointer" style="background: var(--card-inner); border-color: var(--border-subtle); color: var(--text-primary);">Tomorrow</button>
+              <label class="text-sm font-bold uppercase tracking-wider" style="color: var(--text-secondary);">1. Date, Duration &amp; Guests</label>
+              <div class="flex items-center gap-2">
+                <button type="button" onclick="setBookingDate('${todayStr}')" class="min-h-[40px] px-3.5 py-1.5 rounded-full text-sm font-bold border cursor-pointer" style="background: var(--card-inner); border-color: var(--border-subtle); color: var(--text-primary);">Today</button>
+                <button type="button" onclick="setBookingDate('${tmrwStr}')" class="min-h-[40px] px-3.5 py-1.5 rounded-full text-sm font-bold border cursor-pointer" style="background: var(--card-inner); border-color: var(--border-subtle); color: var(--text-primary);">Tomorrow</button>
               </div>
             </div>
-            <div class="grid grid-cols-3 gap-2">
-              <input type="date" id="liveBookDate" value="${todayStr}" min="${todayStr}" onchange="loadBookingAvailability()" class="input-field text-xs" />
-              <select id="liveBookDuration" onchange="loadBookingAvailability()" class="input-field text-xs cursor-pointer">
-                <option value="60" selected>⏱️ 60 mins</option>
-                <option value="90">⏱️ 90 mins</option>
-                <option value="120">⏱️ 120 mins</option>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <input type="date" id="liveBookDate" value="${todayStr}" min="${todayStr}" onchange="loadBookingAvailability()" class="input-field dd-form-input" aria-label="Booking date" />
+              <select id="liveBookDuration" onchange="loadBookingAvailability()" class="input-field dd-form-input cursor-pointer" aria-label="Booking duration">
+                <option value="60" selected>60 mins</option>
+                <option value="90">90 mins</option>
+                <option value="120">120 mins</option>
               </select>
-              <input type="number" id="liveBookGuests" value="${currentPartySize}" min="1" max="20" onchange="loadBookingAvailability()" class="input-field text-xs" title="Guests" />
+              <input type="number" id="liveBookGuests" value="${currentPartySize}" min="1" max="20" onchange="loadBookingAvailability()" class="input-field dd-form-input" title="Number of guests" aria-label="Number of guests" />
             </div>
           </div>
 
           <!-- 2. Dynamic Available Time Slots -->
-          <div class="space-y-1.5">
-            <label class="text-[11px] font-bold uppercase tracking-wider block" style="color: var(--text-muted);">2. Available Time Slots (Live Inventory)</label>
-            <div id="bookingSlotsGrid" class="flex flex-wrap gap-1.5 max-h-28 overflow-y-auto p-2 rounded-xl border" style="background: var(--card-inner); border-color: var(--border-subtle);">
-              <span class="text-xs" style="color: var(--text-muted);">Loading slots...</span>
+          <div class="space-y-2">
+            <label class="text-sm font-bold uppercase tracking-wider block" style="color: var(--text-secondary);">2. Available Time Slots</label>
+            <div id="bookingSlotsGrid" class="dd-slots-grid p-3 rounded-2xl border" style="background: var(--card-inner); border-color: var(--border-subtle);">
+              <span class="text-base" style="color: var(--text-muted);">Loading slots...</span>
             </div>
           </div>
 
-          <!-- 3. Seating Preference Categories (Venue-Specific) -->
-          <div class="space-y-2">
-            <label class="text-[11px] font-bold uppercase tracking-wider block" style="color: var(--text-muted);">3. Preferred Seating Area</label>
-            <div id="bookingSeatingPills" class="flex flex-wrap gap-1.5"></div>
-            <div id="bookingSeatingPreview" class="hidden rounded-2xl border p-2.5 space-y-2" style="background: var(--card-inner); border-color: var(--border-subtle);"></div>
-            <div class="flex items-center gap-2 pt-0.5">
-              <label class="text-[10px] font-bold uppercase shrink-0" style="color: var(--text-muted);">Alternative Preference:</label>
-              <select id="liveBookAltSeating" class="flex-1 px-2.5 py-1.5 rounded-xl border text-[11px] font-semibold" style="background: var(--card-inner); border-color: var(--border-subtle); color: var(--text-primary);">
+          <!-- 3. Seat Type Chips + Availability -->
+          <div class="space-y-2.5">
+            <div class="flex items-center justify-between flex-wrap gap-1">
+              <label class="text-sm font-bold uppercase tracking-wider block" style="color: var(--text-secondary);">3. Seat Type &amp; Availability</label>
+              <span id="slotVsNowHint" class="text-xs font-medium" style="color: var(--text-muted);"></span>
+            </div>
+            <div id="bookingSeatingPills" class="flex flex-wrap gap-2"></div>
+            <div id="bookingSeatingPreview" class="hidden rounded-2xl border p-3.5 space-y-2.5" style="background: var(--card-inner); border-color: var(--border-subtle);"></div>
+            <div class="space-y-1.5 pt-1">
+              <label for="liveBookAltSeating" class="text-sm font-bold uppercase block" style="color: var(--text-secondary);">Alternative Preference</label>
+              <select id="liveBookAltSeating" class="input-field dd-form-input font-semibold cursor-pointer">
                 <option value="">No Alternative (Notify me)</option>
               </select>
             </div>
-            <div id="seatingAltNotice" class="hidden text-[11px] p-2 rounded-xl border border-amber-500/40 text-amber-500"></div>
+            <div id="seatingAltNotice" class="hidden text-sm p-3 rounded-xl border border-amber-500/40 text-amber-500"></div>
           </div>
 
-          <!-- 4. Interactive Visual Table Map -->
+          <!-- 4. Interactive Floor Table Map -->
           <div class="space-y-2">
-            <div class="flex items-center justify-between flex-wrap gap-1">
-              <label class="text-[11px] font-bold uppercase tracking-wider" style="color: var(--text-muted);">4. Interactive Floor Table Map</label>
-              <div class="flex items-center gap-2 text-[10px]" style="color: var(--text-secondary);">
-                <span>🟢 Free</span><span>🟡 Held</span><span>🔴 Booked</span><span>⬛ Blocked</span>
+            <div class="flex items-center justify-between flex-wrap gap-2">
+              <label class="text-sm font-bold uppercase tracking-wider" style="color: var(--text-secondary);">4. Select Table</label>
+              <div class="flex items-center gap-2 text-xs font-medium" style="color: var(--text-secondary);">
+                <span>🟢 Free</span><span>🟡 Held</span><span>🔴 Booked</span>
               </div>
             </div>
-            <div id="bookingTableMap" class="grid grid-cols-2 sm:grid-cols-4 gap-2 p-3 rounded-2xl border" style="background: var(--card-inner); border-color: var(--border-subtle);"></div>
+            <div id="bookingTableMap" class="dd-table-grid p-3 rounded-2xl border" style="background: var(--card-inner); border-color: var(--border-subtle);"></div>
           </div>
 
           <div>
-            <input type="text" id="liveBookRequests" placeholder="Special requests (e.g. Birthday setup, high chair, quiet corner)" class="input-field text-xs" />
+            <label for="liveBookRequests" class="block text-sm font-bold mb-1.5" style="color: var(--text-secondary);">Special Requests</label>
+            <input type="text" id="liveBookRequests" placeholder="e.g. Birthday setup, quiet corner" class="input-field dd-form-input" />
           </div>
 
-          <button onclick="executeTableHold(5)" id="liveBookSubmitBtn" class="w-full py-3.5 rounded-xl font-black text-xs uppercase tracking-wider transition shadow-xl cursor-pointer bg-gradient-to-r from-amber-500 to-orange-500 hover:opacity-95 text-black flex items-center justify-center gap-2">
-            <span>⏳ HOLD THIS TABLE (5 Mins)</span>
-            <span>→</span>
-          </button>
+          <!-- Consolidated Actions: Hold/Book + Pre-Order + Pay (52px tall, 16px text, full width) -->
+          <div class="space-y-2.5 pt-1">
+            <button type="button" onclick="executeTableHold(5)" id="liveBookSubmitBtn" class="w-full min-h-[52px] py-3 px-4 rounded-xl font-black text-base uppercase tracking-wider transition shadow-lg cursor-pointer bg-emerald-500 hover:opacity-95 text-black flex items-center justify-center gap-2">
+              <span>🪑 Hold &amp; Book Table (5 Min Hold)</span>
+              <span>→</span>
+            </button>
+            ${!isModal ? `
+              <button type="button" onclick="openPreOrderModal('${venue.id}')" class="w-full min-h-[52px] py-3 px-4 rounded-xl font-black text-base uppercase tracking-wide transition shadow-sm cursor-pointer bg-gradient-to-r from-amber-500 to-orange-500 text-black hover:opacity-95 flex items-center justify-center gap-2">
+                <span>🍽️ Pre-Order Food</span>
+              </button>
+              <button type="button" onclick="openPaymentModal('${venue.id}', '${safeName}')" class="w-full min-h-[52px] py-3 px-4 rounded-xl font-bold text-base uppercase tracking-wide transition border hover:opacity-85 cursor-pointer flex items-center justify-center gap-2" style="background: var(--card-inner); border-color: var(--border-subtle); color: var(--text-primary);">
+                <span>⚡ Pay (${effPct}% OFF)</span>
+              </button>
+            ` : ''}
+          </div>
         </div>
       `;
       loadBookingAvailability();
@@ -1733,11 +1997,11 @@
       if (grid) {
         grid.innerHTML = slots.length ? slots.map(s => `
           <button type="button" ${!s.isAvailable ? 'disabled' : ''} onclick="selectBookingSlot('${s.time}')"
-            class="px-2.5 py-1.5 rounded-lg text-[11px] font-bold border transition ${!s.isAvailable ? 'opacity-35 cursor-not-allowed line-through' : 'cursor-pointer'}"
+            class="min-h-[44px] px-3 py-2 rounded-xl text-[0.9375rem] font-bold border transition ${!s.isAvailable ? 'opacity-35 cursor-not-allowed line-through' : 'cursor-pointer'}"
             style="${selectedSlotTime === s.time && s.isAvailable ? 'background: var(--btn-primary-bg); color: var(--btn-primary-text); border-color: transparent;' : 'background: var(--card-bg); color: var(--text-primary); border-color: var(--border-subtle);'}">
-            ${s.label} <span class="text-[9px] opacity-75">(${s.availableCount})</span>
+            ${s.label} <span class="text-xs opacity-80">(${s.availableCount})</span>
           </button>
-        `).join('') : `<span class="text-xs" style="color: var(--text-muted);">No slots remaining today — try Tomorrow!</span>`;
+        `).join('') : `<span class="text-sm col-span-full" style="color: var(--text-muted);">No slots remaining today — try Tomorrow!</span>`;
       }
 
       const cats = ['Any Available', ...(data.seatingCategories || [])];
@@ -1782,41 +2046,49 @@
         }
         grid.innerHTML = currentProfileSeatingAreas.map(a => {
           const hasPhotos = a.photos && a.photos.length > 0;
-          const imgHtml = hasPhotos
-            ? `<img src="${a.primaryPhotoUrl}" alt="${a.areaName}" loading="lazy" class="w-full h-36 object-cover group-hover:scale-105 transition duration-500">`
-            : `<div class="w-full h-36 flex flex-col items-center justify-center text-center px-3" style="background: var(--card-bg); color: var(--text-muted);"><span class="text-2xl mb-1">🪑</span><span class="text-[11px] font-semibold">Owner has not uploaded photos for ${a.displayLabel} yet</span></div>`;
+          const headerMedia = hasPhotos ? `
+              <div class="relative overflow-hidden">
+                <img src="${a.primaryPhotoUrl}" alt="${a.areaName}" loading="lazy" class="w-full h-32 object-cover group-hover:scale-105 transition duration-500">
+                <div class="absolute top-2 left-2 flex items-center gap-1 flex-wrap">
+                  <span class="px-2.5 py-0.5 rounded-full text-xs font-black bg-black/75 text-white">${a.displayLabel}</span>
+                  ${a.isPremium ? '<span class="px-2.5 py-0.5 rounded-full text-xs font-black bg-amber-500 text-black">★ PREMIUM</span>' : ''}
+                  ${a.verified ? '<span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-500 text-black">✓ Verified</span>' : ''}
+                </div>
+                <span class="absolute bottom-2 right-2 px-2.5 py-0.5 rounded-full text-xs font-bold bg-black/75 text-white">📷 ${a.photos.length}</span>
+              </div>
+          ` : `
+              <div class="px-3 pt-3 flex items-center justify-between gap-2 flex-wrap">
+                <div class="flex items-center gap-1 flex-wrap">
+                  <span class="px-2.5 py-0.5 rounded-full text-xs font-black bg-black/75 text-white">${a.displayLabel}</span>
+                  ${a.isPremium ? '<span class="px-2.5 py-0.5 rounded-full text-xs font-black bg-amber-500 text-black">★ PREMIUM</span>' : ''}
+                </div>
+                <span class="text-xs font-medium" style="color: var(--text-muted);">📷 No photos yet</span>
+              </div>
+          `;
           const chargeBadge = a.extraChargeRupees > 0
-            ? `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-500/20 text-amber-500 border border-amber-500/30">+₹${a.extraChargeRupees}</span>`
-            : `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/15 text-emerald-500">No Extra Fee</span>`;
+            ? `<span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-amber-500/20 text-amber-500 border border-amber-500/30">+₹${a.extraChargeRupees}</span>`
+            : `<span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-500/15 text-emerald-500">No Extra Fee</span>`;
           const availBadge = a.hasOpenTables
-            ? `<span class="text-[10px] font-bold text-emerald-500">🟢 ${a.availableCount}/${a.totalTables} Free (${a.availableTableIds.join(', ')})</span>`
-            : `<span class="text-[10px] font-bold text-rose-500">🔴 Currently Full</span>`;
+            ? `<span class="text-xs font-bold text-emerald-500">🟢 ${a.availableCount}/${a.totalTables} Free (${a.availableTableIds.join(', ')})</span>`
+            : `<span class="text-xs font-bold text-rose-500">🔴 Currently Full</span>`;
           return `
             <div class="rounded-2xl border overflow-hidden group flex flex-col" style="background: var(--card-inner); border-color: var(--border-subtle);">
-              <div class="relative overflow-hidden">
-                ${imgHtml}
-                <div class="absolute top-2 left-2 flex items-center gap-1 flex-wrap">
-                  <span class="px-2 py-0.5 rounded-full text-[10px] font-black bg-black/75 text-white">${a.displayLabel}</span>
-                  ${a.isPremium ? '<span class="px-2 py-0.5 rounded-full text-[10px] font-black bg-amber-500 text-black">★ PREMIUM</span>' : ''}
-                  ${a.verified ? '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500 text-black">✓ Verified</span>' : ''}
-                </div>
-                ${hasPhotos ? `<span class="absolute bottom-2 right-2 px-2 py-0.5 rounded-full text-[10px] font-bold bg-black/75 text-white">📷 ${a.photos.length}</span>` : ''}
-              </div>
-              <div class="p-3 space-y-2 flex-1 flex flex-col justify-between">
-                <div class="space-y-1">
+              ${headerMedia}
+              <div class="p-3.5 space-y-2 flex-1 flex flex-col justify-between">
+                <div class="space-y-1.5">
                   <div class="flex items-center justify-between gap-2">
-                    <h4 class="text-xs font-extrabold truncate" style="color: var(--text-primary);">${a.areaName}</h4>
+                    <h4 class="text-sm font-extrabold truncate" style="color: var(--text-primary);">${a.areaName}</h4>
                     ${chargeBadge}
                   </div>
-                  <p class="text-[11px] line-clamp-2" style="color: var(--text-secondary);">${a.description}</p>
-                  <div class="text-[10px] font-semibold" style="color: var(--text-muted);">Capacity: ${a.capacityRange} • Tables: ${a.tableIds.join(', ') || 'Auto'}</div>
+                  <p class="text-xs line-clamp-2" style="color: var(--text-secondary);">${a.description}</p>
+                  <div class="text-xs font-semibold" style="color: var(--text-muted);">Capacity: ${a.capacityRange} • Tables: ${a.tableIds.join(', ') || 'Auto'}</div>
                   <div>${availBadge}</div>
                 </div>
-                <div class="flex items-center gap-1.5 pt-1">
-                  <button type="button" onclick="openSeatingGalleryModal('${venueId}', '${(venueName || '').replace(/'/g, "\\'")}', '${a.category}')" class="flex-1 py-1.5 px-2.5 rounded-xl text-[11px] font-bold border cursor-pointer hover:opacity-85" style="background: var(--card-bg); border-color: var(--border-subtle); color: var(--text-primary);">
+                <div class="flex items-center gap-2 pt-1">
+                  <button type="button" onclick="openSeatingGalleryModal('${venueId}', '${(venueName || '').replace(/'/g, "\\'")}', '${a.category}')" class="flex-1 min-h-[40px] py-1.5 px-3 rounded-xl text-xs font-bold border cursor-pointer hover:opacity-85" style="background: var(--card-bg); border-color: var(--border-subtle); color: var(--text-primary);">
                     🖼️ View Photos ${hasPhotos ? `(${a.photos.length})` : ''}
                   </button>
-                  <button type="button" onclick="selectedSeatingCategory='${a.category}'; openBookingModal('${venueId}', '${(venueName || '').replace(/'/g, "\\'")}')" class="py-1.5 px-2.5 rounded-xl text-[11px] font-black bg-emerald-500 text-black cursor-pointer hover:opacity-90">
+                  <button type="button" onclick="selectedSeatingCategory='${a.category}'; openBookingModal('${venueId}', '${(venueName || '').replace(/'/g, "\\'")}')" class="min-h-[40px] py-1.5 px-3 rounded-xl text-xs font-black bg-emerald-500 text-black cursor-pointer hover:opacity-90">
                     Book
                   </button>
                 </div>
@@ -1948,6 +2220,33 @@
       if (!data.success) return;
 
       currentBookingSeatingAreas = data.seatingAreas || [];
+      const pills = document.getElementById('bookingSeatingPills');
+      const allFreeCount = (data.tables || []).filter(t => t.status === 'available').length;
+      const hintEl = document.getElementById('slotVsNowHint');
+      if (hintEl) {
+        const nowFree = currentBookingVenue.liveAvailability ? currentBookingVenue.liveAvailability.freeTables : null;
+        if (nowFree !== null && nowFree !== allFreeCount && selectedSlotTime) {
+          hintEl.textContent = `${nowFree} free now · ${allFreeCount} free at ${selectedSlotTime}`;
+        } else {
+          hintEl.textContent = selectedSlotTime ? `${allFreeCount} free for ${selectedSlotTime}` : '';
+        }
+      }
+      if (pills && currentBookingSeatingAreas.length) {
+        const chips = [
+          { category: 'Any Available', label: `Any (${allFreeCount} free)`, charge: 0 },
+          ...currentBookingSeatingAreas.map(a => ({
+            category: a.category,
+            label: `${a.displayLabel || a.category} (${a.availableCount})`,
+            charge: a.extraChargeRupees || 0
+          }))
+        ];
+        pills.innerHTML = chips.map(ch => `
+          <button type="button" onclick="selectSeatingCategory('${ch.category}')" class="min-h-[40px] px-3.5 py-1.5 rounded-full text-sm font-bold border cursor-pointer transition"
+            style="${selectedSeatingCategory === ch.category ? 'background: var(--btn-primary-bg); color: var(--btn-primary-text); border-color: transparent;' : 'background: var(--card-inner); color: var(--text-secondary); border-color: var(--border-subtle);'}">
+            ${ch.label}${ch.charge > 0 ? ` +₹${ch.charge}` : ''}
+          </button>
+        `).join('');
+      }
       const previewEl = document.getElementById('bookingSeatingPreview');
       if (previewEl) {
         const activeArea = selectedSeatingCategory !== 'Any Available'
@@ -1956,23 +2255,23 @@
         if (activeArea) {
           const thumbs = (activeArea.photos || []).slice(0, 3);
           previewEl.innerHTML = `
-            <div class="flex items-start gap-2.5">
-              ${activeArea.primaryPhotoUrl ? `<img src="${activeArea.primaryPhotoUrl}" alt="${activeArea.areaName}" class="w-16 h-16 rounded-xl object-cover shrink-0 border" style="border-color: var(--border-subtle);">` : `<div class="w-16 h-16 rounded-xl flex items-center justify-center shrink-0 text-xl border" style="background: var(--card-bg); border-color: var(--border-subtle);">🪑</div>`}
+            <div class="flex items-start gap-3">
+              ${activeArea.primaryPhotoUrl ? `<img src="${activeArea.primaryPhotoUrl}" alt="${activeArea.areaName}" class="w-[72px] h-[72px] rounded-xl object-cover shrink-0 border" style="border-color: var(--border-subtle);">` : `<div class="w-[72px] h-[72px] rounded-xl flex items-center justify-center shrink-0 text-2xl border" style="background: var(--card-bg); border-color: var(--border-subtle);">🪑</div>`}
               <div class="flex-1 min-w-0 space-y-1">
                 <div class="flex items-center justify-between gap-1">
-                  <span class="text-xs font-extrabold truncate" style="color: var(--text-primary);">${activeArea.areaName}</span>
-                  ${activeArea.extraChargeRupees > 0 ? `<span class="text-[10px] font-bold text-amber-500">+₹${activeArea.extraChargeRupees}</span>` : `<span class="text-[10px] font-bold text-emerald-500">Included</span>`}
+                  <span class="text-[0.9375rem] font-extrabold truncate" style="color: var(--text-primary);">${activeArea.areaName}</span>
+                  ${activeArea.extraChargeRupees > 0 ? `<span class="text-xs font-bold text-amber-500">+₹${activeArea.extraChargeRupees}</span>` : `<span class="text-xs font-bold text-emerald-500">Included</span>`}
                 </div>
-                <p class="text-[10px] line-clamp-2" style="color: var(--text-secondary);">${activeArea.description}</p>
+                <p class="text-[0.9375rem] leading-snug line-clamp-2" style="color: var(--text-secondary);">${activeArea.description}</p>
                 <div class="flex items-center justify-between gap-2 pt-0.5">
-                  <span class="text-[10px]" style="color: var(--text-muted);">${activeArea.capacityRange} • ${activeArea.availableCount} free</span>
-                  <button type="button" onclick="openSeatingGalleryModal('${currentBookingVenue.id}', '${(currentBookingVenue.name || '').replace(/'/g, "\\'")}', '${activeArea.category}', currentBookingSeatingAreas)" class="text-[10px] font-bold text-amber-500 underline cursor-pointer">
+                  <span class="text-xs" style="color: var(--text-muted);">${activeArea.capacityRange} • ${activeArea.availableCount} free</span>
+                  <button type="button" onclick="openSeatingGalleryModal('${currentBookingVenue.id}', '${(currentBookingVenue.name || '').replace(/'/g, "\\'")}', '${activeArea.category}', currentBookingSeatingAreas)" class="text-xs font-bold text-amber-500 underline cursor-pointer">
                     🖼️ View Photos (${(activeArea.photos || []).length})
                   </button>
                 </div>
               </div>
             </div>
-            ${thumbs.length > 1 ? `<div class="flex gap-1.5 pt-1">${thumbs.map(p => `<img src="${p.url}" class="w-10 h-8 rounded-lg object-cover border" style="border-color: var(--border-subtle);">`).join('')}</div>` : ''}
+            ${thumbs.length > 1 ? `<div class="flex gap-2 pt-1">${thumbs.map(p => `<img src="${p.url}" class="w-12 h-9 rounded-lg object-cover border" style="border-color: var(--border-subtle);">`).join('')}</div>` : ''}
           `;
           previewEl.classList.remove('hidden');
         } else {
@@ -1999,27 +2298,53 @@
           const isAvail = t.status === 'available';
           const isSel = selectedTableId === t.tableId;
           const badge = t.status === 'available' ? '🟢' : (t.status === 'held' ? '🟡' : (t.status === 'booked' ? '🔴' : '⬛'));
+          const statusLabel = t.status === 'available' ? 'Free' : (t.status === 'held' ? 'Held' : (t.status === 'booked' ? 'Booked' : 'Blocked'));
           return `
             <button type="button" ${!isAvail ? 'disabled' : ''} onclick="selectSpecificTable('${t.tableId}')"
-              class="p-2.5 rounded-xl border text-left transition ${!isAvail ? 'opacity-45 cursor-not-allowed' : 'cursor-pointer hover:border-amber-500'} ${isSel ? 'ring-2 ring-amber-500 border-amber-500' : ''}"
+              class="min-h-[64px] p-2.5 rounded-xl border text-left transition flex flex-col justify-between ${!isAvail ? 'opacity-50 cursor-not-allowed' : 'cursor-pointer hover:border-amber-500'} ${isSel ? 'ring-2 ring-amber-500 border-amber-500' : ''}"
               style="background: var(--card-bg); border-color: var(--border-subtle);">
-              <div class="flex items-center justify-between text-xs font-extrabold" style="color: var(--text-primary);">
-                <span>${badge} ${t.tableId}</span>
-                <span class="text-[10px] font-mono" style="color: var(--text-muted);">${t.capacity}p</span>
+              <div class="flex items-center justify-between gap-1">
+                <span class="text-base font-extrabold" style="color: var(--text-primary);">${badge} ${t.tableId}</span>
+                <span class="text-xs font-mono font-semibold" style="color: var(--text-muted);">${t.capacity}p</span>
               </div>
-              <div class="text-[10px] truncate mt-0.5" style="color: var(--text-secondary);">${t.seatingCategory}</div>
+              <div class="text-xs font-semibold truncate mt-1" style="color: var(--text-secondary);">${statusLabel} • ${t.seatingCategory}</div>
             </button>
           `;
-        }).join('') : `<div class="col-span-full text-center text-xs py-2" style="color: var(--text-muted);">No tables in ${selectedSeatingCategory}.</div>`;
+        }).join('') : `<div class="col-span-full text-center text-sm py-2" style="color: var(--text-muted);">No tables in ${selectedSeatingCategory}.</div>`;
       }
     }
 
     function selectSpecificTable(tid) { selectedTableId = (selectedTableId === tid) ? null : tid; loadBookingTableMap(); }
 
+    let _ddResizeTimer = null;
+    window.addEventListener('resize', () => {
+      clearTimeout(_ddResizeTimer);
+      _ddResizeTimer = setTimeout(() => {
+        if (selectedVenueId) {
+          openDetailPanel(selectedVenueId, false);
+        }
+      }, 150);
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key !== 'Escape') return;
+      const openModal = ['menuModal', 'bookingModal', 'paymentModal', 'preOrderModal', 'compareModal', 'groupModal', 'seatingGalleryModal', 'celebrationModal']
+        .some(id => {
+          const el = document.getElementById(id);
+          return el && !el.classList.contains('hidden');
+        });
+      if (!openModal && selectedVenueId) {
+        resetSplitView();
+      }
+    });
+
     function closeBookingModal() {
       document.getElementById('bookingModal').classList.add('hidden');
       if (liveHoldTimerInterval) clearInterval(liveHoldTimerInterval);
       if (liveHoldStatusPollInterval) clearInterval(liveHoldStatusPollInterval);
+      if (window.innerWidth >= 1280 && currentBookingVenue) {
+        renderRightBookingPanel(currentBookingVenue);
+      }
     }
 
     async function executeTableHold(holdMinutes = 5) {
@@ -2098,7 +2423,8 @@
     }
 
     function renderBookingPass(res) {
-      const body = document.getElementById('bookingModalBody');
+      const body = getActiveBookingContainer();
+      if (!body) return;
       const expiresAt = res.expiresAt;
 
       function updateTimer() {
@@ -4581,6 +4907,734 @@
         renderActiveGroupSession();
       }
     }
+
+    // CELEBRATE WITH DINEDYNAMIC — OCCASION DISCOVERY & CELEBRATION BUILDER
+    let celOccasionsCache = [];
+    let celVenuesCache = [];
+    let celActiveConfig = null;
+    let celActiveBooking = null;
+    let celActiveOrganiserToken = '';
+
+    async function loadCelebrationOccasions(occasionFilter = '') {
+      try {
+        const q = occasionFilter ? `?occasion=${encodeURIComponent(occasionFilter)}` : '';
+        const res = await fetch(`/api/celebrations/occasions${q}`);
+        const data = await res.json();
+        if (!data.success) return;
+        celOccasionsCache = data.occasions || [];
+        celVenuesCache = data.venues || [];
+        const grid = document.getElementById('occasionsCardsGrid');
+        if (!grid) return;
+        grid.innerHTML = celOccasionsCache.map(o => `
+          <article class="apple-card rounded-2xl overflow-hidden flex flex-col justify-between border transition hover:-translate-y-0.5 cursor-pointer" style="border-color: var(--border-subtle);" onclick="openCelebrationBuilder(null, '${o.name.replace(/'/g, "\\'")}', 'special_table')">
+            <div class="relative h-32 bg-neutral-900 overflow-hidden">
+              <img src="${o.image}" alt="${o.name}" loading="lazy" class="w-full h-full object-cover">
+              <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent"></div>
+              <span class="absolute top-2.5 left-2.5 text-xl">${o.icon}</span>
+              <h3 class="absolute bottom-2.5 left-3 right-3 text-base font-black text-white leading-tight">${o.name}</h3>
+            </div>
+            <div class="p-3.5 space-y-2.5 flex-1 flex flex-col justify-between">
+              <p class="text-xs leading-relaxed" style="color: var(--text-secondary);">${o.description}</p>
+              <button type="button" class="w-full min-h-[40px] py-2 px-3 rounded-xl text-xs font-black bg-amber-500 text-black hover:opacity-90 cursor-pointer">
+                Plan ${o.icon} →
+              </button>
+            </div>
+          </article>
+        `).join('');
+      } catch (e) {}
+    }
+
+    function ensureCelebrationModal() {
+      if (document.getElementById('celebrationModal')) return;
+      const modal = document.createElement('div');
+      modal.id = 'celebrationModal';
+      modal.className = 'fixed inset-0 z-[75] hidden bg-black/85 backdrop-blur-md flex items-center justify-center p-2 sm:p-4';
+      modal.innerHTML = `
+        <div class="apple-glass rounded-3xl w-[94vw] max-w-[1400px] max-h-[90dvh] h-[90dvh] flex flex-col overflow-hidden border shadow-2xl" style="border-color: var(--border-subtle); background: var(--card-bg);">
+          <div class="p-4 sm:px-6 sm:py-4 border-b flex items-center justify-between gap-3 shrink-0" style="border-color: var(--border-subtle);">
+            <div>
+              <span class="text-xs font-black uppercase tracking-wider text-amber-500">Celebrate With DineDynamic</span>
+              <h3 id="celModalTitle" class="text-lg sm:text-xl font-black" style="color: var(--text-primary);">Two-Panel Celebration &amp; Private Event Builder</h3>
+            </div>
+            <button type="button" onclick="closeCelebrationModal()" aria-label="Close celebration builder" class="w-10 h-10 rounded-full border flex items-center justify-center text-sm font-bold cursor-pointer" style="border-color: var(--border-subtle); color: var(--text-primary);">✕</button>
+          </div>
+          <!-- Mobile Step Tabs (<1024px) -->
+          <div id="celMobileTabs" class="flex lg:hidden border-b shrink-0" style="border-color: var(--border-subtle);">
+            <button type="button" id="celTabBtnConfig" onclick="switchCelMobileTab('config')" class="flex-1 py-3 text-xs font-black uppercase tracking-wider border-b-2 border-amber-500 text-amber-500 cursor-pointer">1. Booking Requirements</button>
+            <button type="button" id="celTabBtnResults" onclick="switchCelMobileTab('results')" class="flex-1 py-3 text-xs font-bold uppercase tracking-wider border-b-2 border-transparent cursor-pointer" style="color: var(--text-secondary);">2. Available Restaurants (<span id="celTabCount">0</span>)</button>
+          </div>
+          <div id="celebrationModalBody" class="flex-1 min-h-0 flex flex-col lg:flex-row overflow-hidden"></div>
+        </div>
+      `;
+      document.body.appendChild(modal);
+    }
+
+    function switchCelMobileTab(tab) {
+      const left = document.getElementById('celLeftPanel');
+      const right = document.getElementById('celRightPanel');
+      const b1 = document.getElementById('celTabBtnConfig');
+      const b2 = document.getElementById('celTabBtnResults');
+      if (!left || !right) return;
+      if (tab === 'results') {
+        left.classList.add('hidden', 'lg:flex');
+        right.classList.remove('hidden');
+        b2?.classList.add('border-amber-500', 'text-amber-500');
+        b1?.classList.remove('border-amber-500', 'text-amber-500');
+      } else {
+        left.classList.remove('hidden');
+        right.classList.add('hidden', 'lg:flex');
+        b1?.classList.add('border-amber-500', 'text-amber-500');
+        b2?.classList.remove('border-amber-500', 'text-amber-500');
+      }
+    }
+
+    function closeCelebrationModal() {
+      document.getElementById('celebrationModal')?.classList.add('hidden');
+    }
+
+    let celSelectedVenueId = null;
+    let celDiscoveredRestaurants = [];
+    let celCompareIds = [];
+    let _celDiscoverTimer = null;
+    let _celDiscoverAbort = null;
+
+    async function openCelebrationBuilder(venueId = null, occasion = 'Birthday Celebration', bookingType = 'special_table') {
+      ensureCelebrationModal();
+      document.getElementById('celebrationModal').classList.remove('hidden');
+      if (!celVenuesCache.length) await loadCelebrationOccasions();
+
+      celSelectedVenueId = venueId;
+      celCompareIds = [];
+      const tmrw = new Date(Date.now() + 86400000).toISOString().split('T')[0];
+
+      const body = document.getElementById('celebrationModalBody');
+      body.innerHTML = `
+        <!-- LEFT PANEL (35%): BOOKING CONFIGURATION -->
+        <div id="celLeftPanel" class="w-full lg:w-[35%] border-b lg:border-b-0 lg:border-r flex flex-col min-h-0 flex-1 lg:flex-initial" style="border-color: var(--border-subtle);">
+          <div class="p-4 sm:p-5 overflow-y-auto space-y-4 flex-1">
+            <div>
+              <label class="block text-xs font-bold uppercase tracking-wider mb-1" style="color: var(--text-secondary);">1. Occasion</label>
+              <select id="celOccasionSelect" onchange="discoverCelebrationRestaurants()" class="input-field dd-form-input cursor-pointer">
+                ${celOccasionsCache.map(o => `<option value="${o.name}" ${o.name === occasion ? 'selected' : ''}>${o.icon} ${o.name}</option>`).join('')}
+              </select>
+            </div>
+
+            <div class="space-y-1.5">
+              <label class="block text-xs font-bold uppercase tracking-wider" style="color: var(--text-secondary);">2. Booking Type</label>
+              <div class="grid grid-cols-1 gap-1.5">
+                <label class="p-2.5 rounded-xl border cursor-pointer flex items-center gap-2 text-xs font-bold" style="background: var(--card-inner); border-color: var(--border-subtle); color: var(--text-primary);">
+                  <input type="radio" name="celBookingType" value="special_table" ${bookingType === 'special_table' ? 'checked' : ''} onchange="discoverCelebrationRestaurants(true)">
+                  <span>🪑 Special Table</span>
+                </label>
+                <label class="p-2.5 rounded-xl border cursor-pointer flex items-center gap-2 text-xs font-bold" style="background: var(--card-inner); border-color: var(--border-subtle); color: var(--text-primary);">
+                  <input type="radio" name="celBookingType" value="private_section" ${bookingType === 'private_section' ? 'checked' : ''} onchange="discoverCelebrationRestaurants(true)">
+                  <span>🛋️ Private Section</span>
+                </label>
+                <label class="p-2.5 rounded-xl border cursor-pointer flex items-center gap-2 text-xs font-bold" style="background: var(--card-inner); border-color: rgba(245,158,11,0.45); color: var(--text-primary);">
+                  <input type="radio" name="celBookingType" value="entire_venue" ${bookingType === 'entire_venue' ? 'checked' : ''} onchange="discoverCelebrationRestaurants(true)">
+                  <span>🏛️ Entire Venue</span>
+                </label>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-2 gap-2.5">
+              <div>
+                <label class="block text-xs font-bold mb-1" style="color: var(--text-secondary);">Event Date</label>
+                <input type="date" id="celEventDate" value="${tmrw}" min="${new Date().toISOString().split('T')[0]}" onchange="discoverCelebrationRestaurants(true)" class="input-field dd-form-input">
+              </div>
+              <div>
+                <label class="block text-xs font-bold mb-1" style="color: var(--text-secondary);">Start Time</label>
+                <input type="time" id="celStartTime" value="19:00" onchange="discoverCelebrationRestaurants()" class="input-field dd-form-input">
+              </div>
+              <div>
+                <label class="block text-xs font-bold mb-1" style="color: var(--text-secondary);">Duration (hrs)</label>
+                <input type="number" id="celDurationHours" value="3" min="1" max="12" oninput="discoverCelebrationRestaurants()" class="input-field dd-form-input">
+              </div>
+              <div>
+                <label class="block text-xs font-bold mb-1" style="color: var(--text-secondary);">Guests</label>
+                <input type="number" id="celGuestCount" value="${bookingType === 'entire_venue' ? 20 : 4}" min="1" max="300" oninput="discoverCelebrationRestaurants()" class="input-field dd-form-input">
+              </div>
+            </div>
+
+            <div class="space-y-1.5">
+              <label class="block text-xs font-bold uppercase tracking-wider" style="color: var(--text-secondary);">Decoration Setup</label>
+              <div class="flex flex-wrap gap-1.5 text-xs font-semibold">
+                <label class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl border cursor-pointer" style="background: var(--card-inner); border-color: var(--border-subtle); color: var(--text-primary);"><input type="checkbox" class="cel-req-decor" value="dec-romantic" onchange="discoverCelebrationRestaurants(true)"> 🕯️ Romantic Candlelight</label>
+                <label class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl border cursor-pointer" style="background: var(--card-inner); border-color: var(--border-subtle); color: var(--text-primary);"><input type="checkbox" class="cel-req-decor" value="dec-birthday" onchange="discoverCelebrationRestaurants(true)"> 🎈 Birthday Balloons</label>
+                <label class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl border cursor-pointer" style="background: var(--card-inner); border-color: var(--border-subtle); color: var(--text-primary);"><input type="checkbox" class="cel-req-decor" value="dec-anniv" onchange="discoverCelebrationRestaurants(true)"> 🥂 Anniversary Setup</label>
+                <label class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl border cursor-pointer" style="background: var(--card-inner); border-color: var(--border-subtle); color: var(--text-primary);"><input type="checkbox" class="cel-req-decor" value="dec-floral" onchange="discoverCelebrationRestaurants(true)"> 💐 Fresh Floral</label>
+                <label class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl border cursor-pointer" style="background: var(--card-inner); border-color: var(--border-subtle); color: var(--text-primary);"><input type="checkbox" class="cel-req-decor" value="dec-premium" onchange="discoverCelebrationRestaurants(true)"> ✨ Premium Custom</label>
+              </div>
+            </div>
+
+            <div class="space-y-1.5">
+              <label class="block text-xs font-bold uppercase tracking-wider" style="color: var(--text-secondary);">Cake &amp; Flowers</label>
+              <div class="flex flex-wrap gap-1.5 text-xs font-semibold">
+                <label class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl border cursor-pointer" style="background: var(--card-inner); border-color: var(--border-subtle); color: var(--text-primary);"><input type="checkbox" class="cel-req-cake" value="cake-choc" onchange="discoverCelebrationRestaurants(true)"> 🎂 Chocolate</label>
+                <label class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl border cursor-pointer" style="background: var(--card-inner); border-color: var(--border-subtle); color: var(--text-primary);"><input type="checkbox" class="cel-req-cake" value="cake-rv" onchange="discoverCelebrationRestaurants(true)"> 🎂 Red Velvet</label>
+                <label class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl border cursor-pointer" style="background: var(--card-inner); border-color: var(--border-subtle); color: var(--text-primary);"><input type="checkbox" class="cel-req-cake" value="cake-bf" onchange="discoverCelebrationRestaurants(true)"> 🎂 Black Forest</label>
+                <label class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl border cursor-pointer" style="background: var(--card-inner); border-color: var(--border-subtle); color: var(--text-primary);"><input type="checkbox" class="cel-req-cake" value="cake-van" onchange="discoverCelebrationRestaurants(true)"> 🎂 Vanilla</label>
+                <label class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl border cursor-pointer" style="background: var(--card-inner); border-color: var(--border-subtle); color: var(--text-primary);"><input type="checkbox" class="cel-req-cake" value="cake-byo" onchange="discoverCelebrationRestaurants(true)"> 🎂 Own Cake</label>
+                <label class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl border cursor-pointer" style="background: var(--card-inner); border-color: var(--border-subtle); color: var(--text-primary);"><input type="checkbox" class="cel-req-flower" value="flw-roses" onchange="discoverCelebrationRestaurants(true)"> 🌹 Red Roses</label>
+                <label class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl border cursor-pointer" style="background: var(--card-inner); border-color: var(--border-subtle); color: var(--text-primary);"><input type="checkbox" class="cel-req-flower" value="flw-mixed" onchange="discoverCelebrationRestaurants(true)"> 💐 Mixed Flowers</label>
+              </div>
+            </div>
+
+            <div class="space-y-1.5">
+              <label class="block text-xs font-bold uppercase tracking-wider" style="color: var(--text-secondary);">Additional Services</label>
+              <div class="flex flex-wrap gap-1.5 text-xs font-semibold">
+                <label class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl border cursor-pointer" style="background: var(--card-inner); border-color: var(--border-subtle); color: var(--text-primary);"><input type="checkbox" class="cel-req-srv" value="srv-photo" onchange="discoverCelebrationRestaurants(true)"> 📸 Photography</label>
+                <label class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl border cursor-pointer" style="background: var(--card-inner); border-color: var(--border-subtle); color: var(--text-primary);"><input type="checkbox" class="cel-req-srv" value="srv-video" onchange="discoverCelebrationRestaurants(true)"> 🎥 Videography</label>
+                <label class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl border cursor-pointer" style="background: var(--card-inner); border-color: var(--border-subtle); color: var(--text-primary);"><input type="checkbox" class="cel-req-srv" value="srv-music" onchange="discoverCelebrationRestaurants(true)"> 🎵 Music</label>
+                <label class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl border cursor-pointer" style="background: var(--card-inner); border-color: var(--border-subtle); color: var(--text-primary);"><input type="checkbox" class="cel-req-srv" value="srv-msg" onchange="discoverCelebrationRestaurants(true)"> 💌 Message Card</label>
+                <label class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl border cursor-pointer" style="background: var(--card-inner); border-color: var(--border-subtle); color: var(--text-primary);"><input type="checkbox" class="cel-req-srv" value="srv-light" onchange="discoverCelebrationRestaurants(true)"> 💡 Lighting</label>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 gap-2.5">
+              <div>
+                <label class="block text-xs font-bold mb-1" style="color: var(--text-secondary);">Food Package</label>
+                <select id="celFoodPkgSelect" onchange="discoverCelebrationRestaurants(true)" class="input-field dd-form-input cursor-pointer">
+                  <option value="">No Fixed Food Package (Order on arrival)</option>
+                  <option value="pkg-std">Standard Menu Pre-Order (₹350/guest)</option>
+                  <option value="pkg-veg">Celebration Veg Feast (₹550/guest)</option>
+                  <option value="pkg-nonveg">Celebration Royal Feast (₹750/guest)</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-xs font-bold mb-1" style="color: var(--text-secondary);">Advance Deposit</label>
+                <select id="celDepositPctSelect" onchange="recalcCelebrationPrice()" class="input-field dd-form-input cursor-pointer">
+                  <option value="20" selected>20% Advance Deposit</option>
+                  <option value="50">50% Advance Deposit</option>
+                  <option value="100">100% Full Payment</option>
+                </select>
+              </div>
+            </div>
+
+            <!-- SURPRISE MODE -->
+            <div class="p-3 rounded-2xl border space-y-2" style="background: rgba(245,158,11,0.06); border-color: rgba(245,158,11,0.35);">
+              <label class="flex items-center justify-between cursor-pointer gap-2">
+                <div>
+                  <span class="text-xs font-black text-amber-500">🤫 MAKE IT A SURPRISE</span>
+                  <span class="block text-[11px]" style="color: var(--text-secondary);">Hide details from guests; notify organiser &amp; staff only.</span>
+                </div>
+                <input type="checkbox" id="celSurpriseToggle" onchange="document.getElementById('celSurpriseFields').classList.toggle('hidden', !this.checked)" class="w-4 h-4">
+              </label>
+              <div id="celSurpriseFields" class="hidden grid grid-cols-1 gap-2 pt-1">
+                <input type="time" id="celRecipientArrival" class="input-field text-xs" title="Recipient expected arrival time">
+                <input type="time" id="celDecorReadyTime" class="input-field text-xs" title="Decorations ready by">
+                <input type="text" id="celStaffInstr" placeholder="Confidential staff instructions..." class="input-field text-xs">
+                <input type="text" id="celPersonalMsg" placeholder="Personal surprise message..." class="input-field text-xs">
+              </div>
+            </div>
+
+            <div class="space-y-2">
+              <input type="text" id="celOrganiserName" placeholder="Your Full Name *" value="${currentUser?.name || localStorage.getItem('dd_guest_name') || ''}" class="input-field dd-form-input">
+              <input type="tel" id="celOrganiserPhone" placeholder="Your Mobile / WhatsApp *" value="${currentUser?.phone || localStorage.getItem('dd_guest_phone') || ''}" class="input-field dd-form-input font-mono">
+              <input type="text" id="celSpecialInstr" placeholder="Music, photography, or special instructions..." class="input-field dd-form-input">
+            </div>
+          </div>
+
+          <div class="p-3 sm:p-4 border-t shrink-0" style="border-color: var(--border-subtle); background: var(--card-bg);">
+            <button type="button" onclick="discoverCelebrationRestaurants(true); switchCelMobileTab('results');" class="w-full min-h-[48px] py-2.5 px-4 rounded-xl font-black text-sm uppercase tracking-wider bg-amber-500 text-black hover:opacity-95 cursor-pointer shadow-md">
+              🔄 Update Results →
+            </button>
+          </div>
+        </div>
+
+        <!-- RIGHT PANEL (65%): AVAILABLE RESTAURANTS & SUMMARY -->
+        <div id="celRightPanel" class="hidden lg:flex w-full lg:w-[65%] flex-col min-h-0 flex-1">
+          <div class="p-4 sm:p-5 overflow-y-auto space-y-4 flex-1">
+            <div class="flex items-center justify-between flex-wrap gap-2">
+              <div>
+                <h4 class="text-base font-black uppercase tracking-wider flex items-center gap-2" style="color: var(--text-primary);">
+                  <span>AVAILABLE RESTAURANTS</span>
+                  <span id="celResultsCount" class="px-2.5 py-0.5 rounded-full text-xs font-black bg-emerald-500/20 text-emerald-500">0</span>
+                </h4>
+                <p id="celActiveFilterSummary" class="text-xs mt-0.5" style="color: var(--text-secondary);">Matching your celebration requirements...</p>
+              </div>
+              <div class="flex items-center gap-2">
+                <button type="button" id="celCompareBtn" onclick="renderCelComparison()" class="hidden px-3 py-2 rounded-xl text-xs font-black bg-amber-500 text-black cursor-pointer">⚖️ Compare Selected (0)</button>
+                <select id="celSortSelect" onchange="discoverCelebrationRestaurants(true)" class="px-3 py-2 rounded-xl border text-xs font-bold cursor-pointer" style="background: var(--card-inner); border-color: var(--border-subtle); color: var(--text-primary);">
+                  <option value="lowest_price">Lowest Price</option>
+                  <option value="highest_rated">Highest Rated</option>
+                  <option value="nearest">Nearest</option>
+                  <option value="largest_capacity">Largest Capacity</option>
+                  <option value="most_services">Most Services</option>
+                </select>
+              </div>
+            </div>
+
+            <div id="celCompareBox" class="hidden p-4 rounded-2xl border overflow-x-auto" style="background: var(--card-inner); border-color: rgba(245,158,11,0.4);"></div>
+
+            <div id="celEligibleRestaurantsGrid" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div class="col-span-full text-sm text-center py-6" style="color: var(--text-muted);">Finding eligible restaurants...</div>
+            </div>
+
+            <div id="celDynamicBuilderArea" class="space-y-4 pt-4 border-t" style="border-color: var(--border-subtle);"></div>
+          </div>
+        </div>
+      `;
+      await discoverCelebrationRestaurants(true);
+    }
+
+    function discoverCelebrationRestaurants(immediate = false) {
+      clearTimeout(_celDiscoverTimer);
+      if (immediate) return _runDiscoverCelebrationRestaurants();
+      return new Promise(resolve => {
+        _celDiscoverTimer = setTimeout(async () => {
+          await _runDiscoverCelebrationRestaurants();
+          resolve();
+        }, 220);
+      });
+    }
+
+    async function _runDiscoverCelebrationRestaurants() {
+      if (_celDiscoverAbort) _celDiscoverAbort.abort();
+      _celDiscoverAbort = new AbortController();
+
+      const payload = {
+        occasion: document.getElementById('celOccasionSelect')?.value || 'Birthday Celebration',
+        bookingType: document.querySelector('input[name="celBookingType"]:checked')?.value || 'special_table',
+        eventDate: document.getElementById('celEventDate')?.value || '',
+        startTime: document.getElementById('celStartTime')?.value || '19:00',
+        durationHours: parseInt(document.getElementById('celDurationHours')?.value || '3', 10),
+        guestCount: parseInt(document.getElementById('celGuestCount')?.value || '2', 10),
+        decorationIds: Array.from(document.querySelectorAll('.cel-req-decor:checked')).map(x => x.value),
+        cakeIds: Array.from(document.querySelectorAll('.cel-req-cake:checked')).map(x => x.value),
+        flowerIds: Array.from(document.querySelectorAll('.cel-req-flower:checked')).map(x => x.value),
+        serviceIds: Array.from(document.querySelectorAll('.cel-req-srv:checked')).map(x => x.value),
+        foodPackageId: document.getElementById('celFoodPkgSelect')?.value || '',
+        sortBy: document.getElementById('celSortSelect')?.value || 'lowest_price'
+      };
+
+      const summaryEl = document.getElementById('celActiveFilterSummary');
+      if (summaryEl) {
+        summaryEl.textContent = `${payload.occasion} • ${payload.bookingType.replace('_', ' ')} • ${payload.guestCount} guests • ${payload.eventDate} at ${payload.startTime}`;
+      }
+
+      let data;
+      try {
+        const res = await fetch('/api/celebrations/discover', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload),
+          signal: _celDiscoverAbort.signal
+        });
+        data = await res.json();
+      } catch (err) {
+        if (err.name === 'AbortError') return;
+        return;
+      }
+      if (!data.success) return;
+
+      celDiscoveredRestaurants = data.restaurants || [];
+      const countEl = document.getElementById('celResultsCount');
+      const tabCountEl = document.getElementById('celTabCount');
+      if (countEl) countEl.textContent = String(celDiscoveredRestaurants.length);
+      if (tabCountEl) tabCountEl.textContent = String(celDiscoveredRestaurants.length);
+
+      const grid = document.getElementById('celEligibleRestaurantsGrid');
+      if (!grid) return;
+
+      if (!celDiscoveredRestaurants.length) {
+        const reasons = (data.blockingReasons || []).map(r => `<li>• ${r}</li>`).join('');
+        const alts = data.alternatives || {};
+        const altTimeBtns = (alts.alternativeTimes || []).map(t => `<button type="button" onclick="document.getElementById('celStartTime').value='${t}'; discoverCelebrationRestaurants();" class="px-2.5 py-1 rounded-lg border text-xs font-bold cursor-pointer" style="border-color: var(--border-subtle); color: var(--text-primary);">Try ${t}</button>`).join('');
+        const altDateBtns = (alts.alternativeDates || []).map(d => `<button type="button" onclick="document.getElementById('celEventDate').value='${d}'; discoverCelebrationRestaurants();" class="px-2.5 py-1 rounded-lg border text-xs font-bold cursor-pointer" style="border-color: var(--border-subtle); color: var(--text-primary);">Try ${d}</button>`).join('');
+        const hiCapHtml = (alts.higherCapacityVenues || []).map(v => `<span class="px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-500 text-xs font-semibold">${v.name} (Max ${v.maxGuestCapacity}p)</span>`).join(' ');
+        grid.innerHTML = `
+          <div class="col-span-full p-5 rounded-2xl border border-amber-500/40 bg-amber-500/10 space-y-3">
+            <div class="text-base font-black text-amber-500">No restaurants currently match all your celebration requirements.</div>
+            ${reasons ? `<ul class="text-xs space-y-1" style="color: var(--text-primary);">${reasons}</ul>` : ''}
+            <div class="flex flex-wrap items-center gap-2 pt-1">
+              <span class="text-xs font-bold" style="color: var(--text-secondary);">Try alternatives:</span>
+              ${altTimeBtns} ${altDateBtns}
+            </div>
+            ${hiCapHtml ? `<div class="text-xs pt-1" style="color: var(--text-secondary);">Higher capacity venues: ${hiCapHtml}</div>` : ''}
+          </div>
+        `;
+        document.getElementById('celDynamicBuilderArea').innerHTML = '';
+        celSelectedVenueId = null;
+        return;
+      }
+
+      if (!celSelectedVenueId || !celDiscoveredRestaurants.some(r => r.id === celSelectedVenueId)) {
+        celSelectedVenueId = celDiscoveredRestaurants[0].id;
+      }
+
+      grid.innerHTML = celDiscoveredRestaurants.map(r => {
+        const isSel = r.id === celSelectedVenueId;
+        const isCmp = celCompareIds.includes(r.id);
+        const badgeColor = r.primaryBadge === 'Fully Available' ? 'bg-emerald-500 text-black' : 'bg-amber-500 text-black';
+        const availText = r.bookingType === 'special_table'
+          ? `${r.freeTablesCount} tables free (${r.availableSeating.slice(0, 2).join(', ') || 'Standard'})`
+          : (r.bookingType === 'private_section'
+            ? `${r.availableSections.length} section(s): ${r.availableSections.map(s => s.name).slice(0, 2).join(', ')}`
+            : `Full Venue Buyout (${r.maxGuestCapacity}p max)`);
+
+        return `
+          <div class="rounded-2xl border overflow-hidden flex flex-col justify-between transition ${isSel ? 'ring-2 ring-amber-500 border-amber-500' : ''}" style="background: var(--card-inner); border-color: var(--border-subtle);">
+            <div class="relative h-28 bg-neutral-900">
+              <img src="${r.coverImage}" alt="${r.name}" loading="lazy" class="w-full h-full object-cover">
+              <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent"></div>
+              <span class="absolute top-2 left-2 px-2 py-0.5 rounded-full text-[11px] font-black ${badgeColor}">${r.primaryBadge}</span>
+              <span class="absolute top-2 right-2 px-2 py-0.5 rounded-md text-xs font-bold bg-emerald-700 text-white">${r.rating} ★</span>
+              <div class="absolute bottom-2 left-2.5 right-2.5 flex items-end justify-between text-white">
+                <div class="min-w-0">
+                  <div class="font-black text-sm truncate">${r.name}</div>
+                  <div class="text-[11px] text-neutral-200 truncate">📍 ${r.hubArea} • ${r.distanceKm} km</div>
+                </div>
+                <div class="text-right shrink-0">
+                  <div class="text-sm font-black font-mono text-amber-400">₹${Math.round(r.estimatedTotalPaise / 100)}</div>
+                  <div class="text-[10px] text-neutral-300">est. total</div>
+                </div>
+              </div>
+            </div>
+            <div class="p-3 space-y-2 text-xs">
+              <div style="color: var(--text-secondary);"><strong>Slot:</strong> ${r.availableSlot} • <strong>Max:</strong> ${r.maxGuestCapacity}p</div>
+              <div style="color: var(--text-primary);"><strong>Availability:</strong> ${availText}</div>
+              <div style="color: var(--text-muted);">Decor options: ${r.decorationOptions.length} • Food from ₹${Math.round(r.startingPackagePaise / 100)}/p</div>
+              <div class="flex items-center justify-between gap-2 pt-1">
+                <label class="inline-flex items-center gap-1.5 cursor-pointer font-semibold" style="color: var(--text-secondary);">
+                  <input type="checkbox" ${isCmp ? 'checked' : ''} onchange="toggleCelCompareVenue('${r.id}')"> Compare
+                </label>
+                <button type="button" onclick="selectDiscoveredCelebrationVenue('${r.id}')" class="px-3 py-1.5 rounded-xl font-black text-xs ${isSel ? 'bg-emerald-500 text-black' : 'bg-amber-500 text-black'} cursor-pointer">
+                  ${isSel ? '✓ Selected' : 'Select & Customise →'}
+                </button>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      await loadCelebrationVenueConfig();
+    }
+
+    function toggleCelCompareVenue(vid) {
+      if (celCompareIds.includes(vid)) celCompareIds = celCompareIds.filter(id => id !== vid);
+      else {
+        if (celCompareIds.length >= 3) celCompareIds.shift();
+        celCompareIds.push(vid);
+      }
+      const btn = document.getElementById('celCompareBtn');
+      if (btn) {
+        btn.textContent = `⚖️ Compare Selected (${celCompareIds.length})`;
+        btn.classList.toggle('hidden', celCompareIds.length < 2);
+      }
+      if (celCompareIds.length < 2) document.getElementById('celCompareBox')?.classList.add('hidden');
+    }
+
+    function renderCelComparison() {
+      const box = document.getElementById('celCompareBox');
+      if (!box) return;
+      const items = celDiscoveredRestaurants.filter(r => celCompareIds.includes(r.id));
+      if (items.length < 2) return;
+      box.classList.remove('hidden');
+      box.innerHTML = `
+        <div class="flex items-center justify-between mb-2">
+          <span class="text-xs font-black text-amber-500 uppercase">Side-by-Side Celebration Comparison</span>
+          <button type="button" onclick="document.getElementById('celCompareBox').classList.add('hidden')" class="text-xs underline cursor-pointer">Close</button>
+        </div>
+        <table class="w-full text-xs text-left border-collapse">
+          <thead>
+            <tr class="border-b" style="border-color: var(--border-subtle);">
+              <th class="py-1.5 pr-3">Feature</th>
+              ${items.map(r => `<th class="py-1.5 px-2 font-black">${r.name}</th>`).join('')}
+            </tr>
+          </thead>
+          <tbody class="divide-y" style="border-color: var(--border-subtle);">
+            <tr><td class="py-1.5 pr-3 font-semibold">Location &amp; Slot</td>${items.map(r => `<td class="py-1.5 px-2">${r.hubArea} • ${r.availableSlot}</td>`).join('')}</tr>
+            <tr><td class="py-1.5 pr-3 font-semibold">Max Capacity</td>${items.map(r => `<td class="py-1.5 px-2">${r.maxGuestCapacity} guests</td>`).join('')}</tr>
+            <tr><td class="py-1.5 pr-3 font-semibold">Venue Charge</td>${items.map(r => `<td class="py-1.5 px-2 font-mono">₹${Math.round(r.venueChargePaise / 100)}</td>`).join('')}</tr>
+            <tr><td class="py-1.5 pr-3 font-semibold">Estimated Total</td>${items.map(r => `<td class="py-1.5 px-2 font-mono font-bold text-amber-500">₹${Math.round(r.estimatedTotalPaise / 100)}</td>`).join('')}</tr>
+            <tr><td class="py-1.5 pr-3 font-semibold">Decor / Cakes / Services</td>${items.map(r => `<td class="py-1.5 px-2">${r.decorationOptions.length} decor • ${r.cakeOptions.length} cakes • ${r.serviceOptions.length} services</td>`).join('')}</tr>
+          </tbody>
+        </table>
+      `;
+    }
+
+    async function selectDiscoveredCelebrationVenue(vid) {
+      celSelectedVenueId = vid;
+      await discoverCelebrationRestaurants();
+      document.getElementById('celDynamicBuilderArea')?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
+
+    async function loadCelebrationVenueConfig() {
+      const venueId = celSelectedVenueId;
+      const dateStr = document.getElementById('celEventDate')?.value || '';
+      const timeStr = document.getElementById('celStartTime')?.value || '19:00';
+      const dur = document.getElementById('celDurationHours')?.value || '3';
+      const bookingType = document.querySelector('input[name="celBookingType"]:checked')?.value || 'special_table';
+      if (!venueId) return;
+
+      const res = await fetch(`/api/celebrations/venue-config?venueId=${encodeURIComponent(venueId)}&date=${encodeURIComponent(dateStr)}&time=${encodeURIComponent(timeStr)}&durationHours=${dur}`);
+      const data = await res.json();
+      if (!data.success) return;
+      celActiveConfig = data.config;
+
+      const area = document.getElementById('celDynamicBuilderArea');
+      if (!area) return;
+
+      const sectionHtml = bookingType === 'private_section' ? `
+        <div class="space-y-2">
+          <label class="block text-sm font-bold" style="color: var(--text-secondary);">Select Private Section</label>
+          <select id="celSectionSelect" onchange="recalcCelebrationPrice()" class="input-field dd-form-input cursor-pointer">
+            ${(celActiveConfig.privateSections || []).map(s => `
+              <option value="${s.id}" ${!s.isAvailableForSlot ? 'disabled' : ''}>
+                ${s.name} (Max ${s.maxGuests}p • Rental ₹${Math.round(s.rentalChargePaise / 100)} • Min Spend ₹${Math.round(s.minSpendPaise / 100)}) ${!s.isAvailableForSlot ? '[BOOKED]' : ''}
+              </option>
+            `).join('')}
+          </select>
+        </div>
+      ` : (bookingType === 'entire_venue' ? `
+        <div class="p-3.5 rounded-2xl border border-amber-500/40 bg-amber-500/10 text-sm space-y-1">
+          <div class="font-black text-amber-500">🏛️ Book Entire Cafe / Restaurant (Requires Owner Approval)</div>
+          <div style="color: var(--text-primary);">Max Capacity: ${celActiveConfig.entireVenue.maxGuests} guests • Exclusive Charge: ₹${Math.round(celActiveConfig.entireVenue.exclusiveChargePaise / 100)} • Min Spend: ₹${Math.round(celActiveConfig.entireVenue.minSpendPaise / 100)}</div>
+        </div>
+      ` : '');
+
+      const photosHtml = (celActiveConfig.photos || []).length ? `
+        <div class="space-y-1.5">
+          <span class="text-xs font-bold uppercase tracking-wider" style="color: var(--text-muted);">Restaurant Uploaded Decoration &amp; Cake Photos</span>
+          <div class="flex gap-2 overflow-x-auto pb-1">
+            ${celActiveConfig.photos.map(p => `<img src="${p.url}" alt="${p.caption || p.photoType}" class="w-24 h-16 rounded-xl object-cover border shrink-0" style="border-color: var(--border-subtle);">`).join('')}
+          </div>
+        </div>
+      ` : '';
+
+      const venueObj = celDiscoveredRestaurants.find(r => r.id === venueId);
+      area.innerHTML = `
+        <div class="p-3.5 rounded-2xl border flex items-center justify-between gap-2" style="background: rgba(16,185,129,0.08); border-color: rgba(16,185,129,0.35);">
+          <div>
+            <span class="text-xs font-black uppercase text-emerald-500">Selected Restaurant</span>
+            <h5 class="text-base font-black" style="color: var(--text-primary);">${venueObj ? venueObj.name : data.venueName}</h5>
+          </div>
+          <span class="text-xs font-bold px-2.5 py-1 rounded-full bg-emerald-500 text-black">✓ Ready to Book</span>
+        </div>
+        ${sectionHtml}
+        ${photosHtml}
+
+        <!-- PRICE SUMMARY -->
+        <div id="celPriceSummaryBox" class="p-4 rounded-2xl border space-y-1.5 text-sm" style="background: var(--card-inner); border-color: var(--border-subtle);"></div>
+        <div class="text-xs" style="color: var(--text-muted);">Policy: ${celActiveConfig.cancellationPolicy}</div>
+
+        <button type="button" onclick="submitCelebrationRequest()" id="celSubmitBtn" class="w-full min-h-[52px] py-3 px-4 rounded-xl font-black text-base uppercase tracking-wider bg-gradient-to-r from-amber-500 to-orange-500 text-black shadow-xl hover:opacity-95 cursor-pointer">
+          🎉 Submit Celebration Request →
+        </button>
+      `;
+      recalcCelebrationPrice();
+    }
+
+    function recalcCelebrationPrice() {
+      if (!celActiveConfig) return;
+      const bookingType = document.querySelector('input[name="celBookingType"]:checked')?.value || 'special_table';
+      const guests = Math.max(1, parseInt(document.getElementById('celGuestCount')?.value || '2', 10) || 2);
+      const depPct = parseInt(document.getElementById('celDepositPctSelect')?.value || celActiveConfig.defaultDepositPercent || 20, 10);
+
+      let venuePaise = 0, minSpend = 0;
+      if (bookingType === 'private_section') {
+        const secId = document.getElementById('celSectionSelect')?.value;
+        const sec = (celActiveConfig.privateSections || []).find(s => s.id === secId);
+        if (sec) { venuePaise = sec.rentalChargePaise || 0; minSpend = sec.minSpendPaise || 0; }
+      } else if (bookingType === 'entire_venue') {
+        venuePaise = celActiveConfig.entireVenue.exclusiveChargePaise || 0;
+        minSpend = celActiveConfig.entireVenue.minSpendPaise || 0;
+      }
+
+      const sumByIds = (cls, list) => {
+        const map = new Map((list || []).map(x => [x.id, x.pricePaise || 0]));
+        return Array.from(document.querySelectorAll(`.${cls}:checked`)).reduce((acc, el) => acc + (map.get(el.value) || 0), 0);
+      };
+      const addonsPaise = sumByIds('cel-req-decor', celActiveConfig.decorations)
+        + sumByIds('cel-req-cake', celActiveConfig.cakes)
+        + sumByIds('cel-req-flower', celActiveConfig.flowers)
+        + sumByIds('cel-req-srv', celActiveConfig.services);
+
+      const foodPkgId = document.getElementById('celFoodPkgSelect')?.value || '';
+      const foodPkg = (celActiveConfig.foodPackages || []).find(p => p.id === foodPkgId);
+      const foodPerGuest = foodPkg ? (foodPkg.pricePerGuestPaise || 0) : 0;
+      const foodPaise = Math.max(foodPerGuest * guests, minSpend);
+
+      const totalPaise = venuePaise + foodPaise + addonsPaise;
+      const advPaise = Math.ceil(totalPaise * depPct / 100);
+
+      const box = document.getElementById('celPriceSummaryBox');
+      if (box) {
+        box.innerHTML = `
+          <div class="flex justify-between"><span>Venue / Section Charge:</span><span class="font-mono font-bold">₹${Math.round(venuePaise / 100)}</span></div>
+          <div class="flex justify-between"><span>Food / Min Spend (${guests} guests):</span><span class="font-mono font-bold">₹${Math.round(foodPaise / 100)}</span></div>
+          <div class="flex justify-between"><span>Decor, Cake, Flowers &amp; Services:</span><span class="font-mono font-bold">₹${Math.round(addonsPaise / 100)}</span></div>
+          <div class="flex justify-between pt-2 border-t text-base font-black" style="border-color: var(--border-subtle);">
+            <span>Total Estimated Price:</span><span class="font-mono text-amber-500">₹${Math.round(totalPaise / 100)}</span>
+          </div>
+          <div class="flex justify-between text-xs font-bold text-emerald-500">
+            <span>Advance Required (${depPct}%):</span><span class="font-mono">₹${Math.round(advPaise / 100)}</span>
+          </div>
+        `;
+      }
+    }
+
+    async function submitCelebrationRequest() {
+      const phone = (document.getElementById('celOrganiserPhone')?.value || '').trim();
+      const name = (document.getElementById('celOrganiserName')?.value || '').trim() || 'DineDynamic Guest';
+      if (!phone) { alert('Please enter your mobile/WhatsApp number.'); return; }
+
+      const isSurprise = Boolean(document.getElementById('celSurpriseToggle')?.checked);
+      const payload = {
+        venueId: celSelectedVenueId,
+        occasion: document.getElementById('celOccasionSelect').value,
+        bookingType: document.querySelector('input[name="celBookingType"]:checked')?.value || 'special_table',
+        sectionId: document.getElementById('celSectionSelect')?.value || '',
+        eventDate: document.getElementById('celEventDate').value,
+        startTime: document.getElementById('celStartTime').value,
+        durationHours: parseInt(document.getElementById('celDurationHours').value || '3', 10),
+        guestCount: parseInt(document.getElementById('celGuestCount').value || '2', 10),
+        organiserName: name,
+        organiserPhone: phone,
+        decorationIds: Array.from(document.querySelectorAll('.cel-req-decor:checked')).map(x => x.value),
+        cakeIds: Array.from(document.querySelectorAll('.cel-req-cake:checked')).map(x => x.value),
+        flowerIds: Array.from(document.querySelectorAll('.cel-req-flower:checked')).map(x => x.value),
+        serviceIds: Array.from(document.querySelectorAll('.cel-req-srv:checked')).map(x => x.value),
+        foodPackageId: document.getElementById('celFoodPkgSelect')?.value || '',
+        depositPercent: parseInt(document.getElementById('celDepositPctSelect')?.value || '20', 10),
+        isSurprise,
+        surpriseDetails: isSurprise ? {
+          recipientArrivalTime: document.getElementById('celRecipientArrival')?.value || '',
+          decorReadyTime: document.getElementById('celDecorReadyTime')?.value || '',
+          staffInstructions: document.getElementById('celStaffInstr')?.value || '',
+          personalMessage: document.getElementById('celPersonalMsg')?.value || ''
+        } : {},
+        specialInstructions: document.getElementById('celSpecialInstr')?.value || ''
+      };
+
+      const res = await fetch('/api/celebrations/request', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      });
+      const data = await res.json();
+      if (!data.success) {
+        alert(data.error || 'Could not submit celebration request.');
+        return;
+      }
+      celActiveBooking = data.celebration;
+      celActiveOrganiserToken = data.organiserToken;
+      renderCelebrationTracker();
+    }
+
+    function renderCelebrationTracker() {
+      const c = celActiveBooking;
+      if (!c) return;
+      const body = document.getElementById('celebrationModalBody');
+      body.className = 'p-4 sm:p-6 overflow-y-auto space-y-5 flex-1';
+      const qHtml = c.quotation ? `
+        <div class="p-4 rounded-2xl border border-amber-500/40 bg-amber-500/10 space-y-2 text-sm">
+          <div class="font-black text-amber-500">💬 Custom Quotation Received (#${c.quotation.id})</div>
+          <div>Total Quoted: <strong>₹${Math.round(c.quotation.totalPaise / 100)}</strong> • Advance: <strong>₹${Math.round(c.quotation.advanceRequiredPaise / 100)}</strong></div>
+          ${c.quotation.status === 'pending' ? `
+            <div class="flex gap-2 pt-1">
+              <button type="button" onclick="respondCelebrationQuote('accept')" class="px-4 py-2 rounded-xl bg-emerald-500 text-black font-black text-xs cursor-pointer">✓ Accept Quotation</button>
+              <button type="button" onclick="respondCelebrationQuote('reject')" class="px-4 py-2 rounded-xl bg-rose-500/20 text-rose-500 font-bold text-xs cursor-pointer">✕ Reject</button>
+            </div>
+          ` : ''}
+        </div>
+      ` : '';
+
+      body.innerHTML = `
+        <div class="space-y-4">
+          <div class="p-4 rounded-2xl border space-y-2" style="background: var(--card-inner); border-color: var(--border-subtle);">
+            <div class="flex items-center justify-between flex-wrap gap-2">
+              <span class="text-lg font-black" style="color: var(--text-primary);">${c.occasion} at ${c.venueName}</span>
+              <span class="px-3 py-1 rounded-full text-xs font-black uppercase bg-emerald-500/20 text-emerald-500">${c.status.replace(/_/g, ' ')}</span>
+            </div>
+            <div class="text-sm" style="color: var(--text-secondary);">Booking ID: <span class="font-mono font-bold">${c.id}</span> • ${c.eventDate} at ${c.startTime} (${c.durationHours}h) • ${c.guestCount} guests</div>
+            <div class="text-sm font-bold" style="color: var(--text-primary);">Total: ₹${Math.round(c.totalPaise / 100)} • Paid: ₹${Math.round(c.paidPaise / 100)} • Balance: ₹${Math.round(c.balancePaise / 100)}</div>
+            ${c.isSurprise ? `<div class="text-xs font-bold text-amber-500">🤫 Surprise Mode Active — Private details visible only to organiser &amp; staff</div>` : ''}
+          </div>
+          ${qHtml}
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+            ${c.balancePaise > 0 && c.status !== 'cancelled' && c.status !== 'refunded' ? `
+              <button type="button" onclick="payCelebrationAdvance('advance')" class="min-h-[48px] px-4 py-2.5 rounded-xl font-black text-sm bg-emerald-500 text-black cursor-pointer">💳 Pay Advance (₹${Math.round(c.advanceRequiredPaise / 100)})</button>
+              <button type="button" onclick="payCelebrationAdvance('full')" class="min-h-[48px] px-4 py-2.5 rounded-xl font-bold text-sm border cursor-pointer" style="border-color: var(--border-subtle); color: var(--text-primary);">💯 Pay Full (₹${Math.round(c.balancePaise / 100)})</button>
+            ` : ''}
+            <button type="button" onclick="inviteCelebrationFriends()" class="min-h-[48px] px-4 py-2.5 rounded-xl font-bold text-sm border cursor-pointer" style="border-color: var(--border-subtle); color: var(--text-primary);">👥 Invite Friends</button>
+          </div>
+          <div class="flex items-center justify-between pt-2">
+            <button type="button" onclick="refreshCelebrationTracker()" class="text-xs font-bold underline cursor-pointer" style="color: var(--text-secondary);">↻ Refresh Status</button>
+            ${c.status !== 'cancelled' && c.status !== 'refunded' ? `<button type="button" onclick="cancelCelebrationBooking()" class="text-xs font-bold text-rose-500 underline cursor-pointer">Cancel Booking</button>` : ''}
+          </div>
+        </div>
+      `;
+    }
+
+    async function refreshCelebrationTracker() {
+      if (!celActiveBooking) return;
+      const res = await fetch(`/api/celebrations/status?id=${encodeURIComponent(celActiveBooking.id)}&organiserToken=${encodeURIComponent(celActiveOrganiserToken)}`);
+      const data = await res.json();
+      if (data.success) { celActiveBooking = data.celebration; renderCelebrationTracker(); }
+    }
+
+    async function respondCelebrationQuote(action) {
+      const res = await fetch('/api/celebrations/quote-response', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ celebrationId: celActiveBooking.id, action })
+      });
+      const data = await res.json();
+      if (data.success) { celActiveBooking = data.celebration; renderCelebrationTracker(); }
+      else alert(data.error || 'Could not respond to quotation.');
+    }
+
+    async function payCelebrationAdvance(paymentMode) {
+      const res = await fetch('/api/celebrations/pay-advance', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          celebrationId: celActiveBooking.id,
+          paymentMode,
+          gatewayVerified: true,
+          gatewayPaymentId: `rzp_cel_${Date.now()}`
+        })
+      });
+      const data = await res.json();
+      if (data.success) { celActiveBooking = data.celebration; renderCelebrationTracker(); }
+      else alert(data.error || 'Payment failed.');
+    }
+
+    async function inviteCelebrationFriends() {
+      const friendName = prompt('Enter friend name to invite:');
+      if (!friendName) return;
+      const friendPhone = prompt('Enter friend mobile (optional):', '') || '';
+      const splitFood = confirm('Split eligible food expenses equally? (Non-refundable deposits are not auto-split)');
+      const res = await fetch('/api/celebrations/invite', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          celebrationId: celActiveBooking.id,
+          organiserToken: celActiveOrganiserToken,
+          guests: [{ name: friendName, phone: friendPhone }],
+          splitFoodExpenses: splitFood
+        })
+      });
+      const data = await res.json();
+      if (data.success) {
+        alert(`Invited ${friendName}! ${data.expenseSplit.perGuestFoodPaise > 0 ? `Food share: ₹${Math.round(data.expenseSplit.perGuestFoodPaise / 100)}/person.` : ''}`);
+      }
+    }
+
+    async function cancelCelebrationBooking() {
+      if (!confirm('Are you sure you want to cancel this celebration booking?')) return;
+      const res = await fetch('/api/celebrations/cancel', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ celebrationId: celActiveBooking.id })
+      });
+      const data = await res.json();
+      if (data.success) { celActiveBooking = data.celebration; renderCelebrationTracker(); }
+    }
+
+    loadCelebrationOccasions();
   </script>
 
   <footer class="max-w-6xl mx-auto px-4 py-8 mt-8 border-t text-center text-xs flex flex-wrap items-center justify-between gap-3" style="border-color: var(--border-subtle); color: var(--text-muted);">
