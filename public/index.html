@@ -1576,14 +1576,20 @@
       fetchLiveVenues();
     }
 
-    // LIVE TABLE BOOKING & DIGITAL PASS ENGINE
+    // LIVE TABLE BOOKING, VISUAL TABLE MAP & HOLD -> CONFIRM ENGINE
     let currentBookingVenue = null;
     let liveHoldTimerInterval = null;
     let liveHoldStatusPollInterval = null;
+    let selectedSlotTime = '';
+    let selectedSeatingCategory = 'Any Available';
+    let selectedTableId = null;
 
     function openBookingModal(venueId, venueName) {
       const v = allVenues.find(item => item.id === venueId);
       currentBookingVenue = v || { id: venueId, name: venueName };
+      selectedSlotTime = '';
+      selectedSeatingCategory = 'Any Available';
+      selectedTableId = null;
 
       const modal = document.getElementById('bookingModal');
       const body = document.getElementById('bookingModalBody');
@@ -1592,118 +1598,184 @@
       if (liveHoldTimerInterval) clearInterval(liveHoldTimerInterval);
       if (liveHoldStatusPollInterval) clearInterval(liveHoldStatusPollInterval);
 
+      const todayStr = new Date().toISOString().split('T')[0];
+      const tmrwStr = new Date(Date.now() + 86400000).toISOString().split('T')[0];
+
       body.innerHTML = `
         <div class="space-y-4">
-          <!-- Cafe Banner Card -->
           <div class="rounded-2xl p-3.5 border flex items-center gap-3" style="background: var(--card-inner); border-color: var(--border-subtle);">
             <div class="w-12 h-12 rounded-xl overflow-hidden bg-neutral-800 shrink-0">
               <img src="${currentBookingVenue.coverImage || ''}" alt="" class="w-full h-full object-cover" onerror="this.style.display='none'" />
             </div>
             <div class="min-w-0 flex-1">
               <h4 class="font-extrabold text-sm truncate" style="color: var(--text-primary);">${currentBookingVenue.name || venueName}</h4>
-              <p class="text-[11px]" style="color: var(--text-secondary);">📍 ${currentBookingVenue.hubArea || 'Dehradun'} • 100% Bill Accuracy Verified</p>
+              <p class="text-[11px]" style="color: var(--text-secondary);">📍 ${currentBookingVenue.hubArea || 'Dehradun'} • ${currentBookingVenue.openTime || '09:00'} – ${currentBookingVenue.closeTime || '23:00'}</p>
             </div>
-            <span class="text-xs px-2.5 py-1 rounded-full font-bold bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 shrink-0">
-              🟢 Live
-            </span>
+            <span class="text-xs px-2.5 py-1 rounded-full font-bold bg-emerald-500/15 text-emerald-500 border border-emerald-500/30 shrink-0">🟢 Live</span>
           </div>
 
-          <!-- Party Summary Badge -->
-          <div class="flex items-center justify-between text-xs px-3.5 py-2 rounded-xl" style="background: var(--card-inner); border: 1px solid var(--border-subtle);">
-            <span style="color: var(--text-secondary);">Reserved Party:</span>
-            <span class="font-bold flex items-center gap-1.5" style="color: var(--text-primary);">
-              <span>${currentPartyIcon}</span>
-              <span>${currentPartyLabel}</span>
-            </span>
-          </div>
-
-          <!-- Input Fields -->
-          <div class="space-y-3">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
             <div>
               <label class="block text-[11px] font-semibold mb-1" style="color: var(--text-muted);">Guest Full Name *</label>
               <input type="text" id="liveBookName" placeholder="e.g. Rohan Verma" value="${currentUser?.name || localStorage.getItem('dd_guest_name') || ''}" class="input-field text-xs" />
             </div>
-
             <div>
               <label class="block text-[11px] font-semibold mb-1" style="color: var(--text-muted);">WhatsApp / Mobile Number *</label>
-              <input type="tel" id="liveBookPhone" placeholder="e.g. +91 98765 43210" value="${currentUser?.phone || localStorage.getItem('dd_guest_phone') || ''}" class="input-field text-xs font-mono font-medium" />
-              <span class="text-[10px] mt-1 block" style="color: var(--text-muted);">Used for counter check-in & sending digital pass to your WhatsApp.</span>
-            </div>
-
-            <div class="grid grid-cols-2 gap-2.5">
-              <div>
-                <label class="block text-[11px] font-semibold mb-1" style="color: var(--text-muted);">Arrival Time Slot</label>
-                <select id="liveBookSlot" onchange="toggleScheduledPicker()" class="input-field text-xs cursor-pointer">
-                  <option value="Immediate (Next 15 Mins)">⚡ Now (15-Min Hold)</option>
-                  <option value="scheduled">📅 Schedule Specific Date & Time</option>
-                </select>
-                <div id="scheduledPickerRow" class="hidden grid grid-cols-2 gap-1.5 mt-1.5">
-                  <input type="date" id="liveBookDate" class="input-field text-[11px] py-1.5" />
-                  <input type="time" id="liveBookTime" value="20:00" class="input-field text-[11px] py-1.5" />
-                </div>
-              </div>
-
-              <div>
-                <label class="block text-[11px] font-semibold mb-1" style="color: var(--text-muted);">Seating Preference</label>
-                <select id="liveBookSeating" class="input-field text-xs cursor-pointer">
-                  <option value="Mountain View Window">🪟 Mountain View Window</option>
-                  <option value="Outdoor Terrace">🌿 Outdoor Terrace</option>
-                  <option value="Cozy Corner Booth">🛋️ Cozy Corner Booth</option>
-                  <option value="Quiet Corner">🤫 Quiet Corner</option>
-                  <option value="Any Available">🍽️ Any Available</option>
-                </select>
-              </div>
-            </div>
-
-            <div class="grid grid-cols-2 gap-2.5">
-              <div>
-                <label class="block text-[11px] font-semibold mb-1" style="color: var(--text-muted);">Dining Duration</label>
-                <select id="liveBookDuration" class="input-field text-xs cursor-pointer">
-                  <option value="60" selected>⏱️ 60 Minutes</option>
-                  <option value="90">⏱️ 90 Minutes</option>
-                  <option value="120">⏱️ 120 Minutes</option>
-                </select>
-              </div>
-              <div>
-                <label class="block text-[11px] font-semibold mb-1" style="color: var(--text-muted);">Special Requests</label>
-                <input type="text" id="liveBookRequests" placeholder="Birthday / Allergies / Quiet" class="input-field text-xs" />
-              </div>
+              <input type="tel" id="liveBookPhone" placeholder="e.g. +91 98765 43210" value="${currentUser?.phone || localStorage.getItem('dd_guest_phone') || ''}" class="input-field text-xs font-mono" />
             </div>
           </div>
 
-          <!-- Real-Time Concurrency Notice -->
-          <div class="p-3 rounded-xl border text-[11px] space-y-1" style="background: rgba(16, 185, 129, 0.08); border-color: rgba(16, 185, 129, 0.25); color: var(--accent-emerald);">
-            <div class="font-bold flex items-center gap-1.5">
-              <span>🔒 Zero-Double-Booking Guarantee</span>
+          <!-- 1. Flexible Date & Duration Selection -->
+          <div class="space-y-2">
+            <div class="flex items-center justify-between flex-wrap gap-2">
+              <label class="text-[11px] font-bold uppercase tracking-wider" style="color: var(--text-muted);">1. Select Date & Duration</label>
+              <div class="flex items-center gap-1.5">
+                <button type="button" onclick="setBookingDate('${todayStr}')" class="px-2.5 py-1 rounded-full text-[11px] font-bold border cursor-pointer" style="background: var(--card-inner); border-color: var(--border-subtle); color: var(--text-primary);">Today</button>
+                <button type="button" onclick="setBookingDate('${tmrwStr}')" class="px-2.5 py-1 rounded-full text-[11px] font-bold border cursor-pointer" style="background: var(--card-inner); border-color: var(--border-subtle); color: var(--text-primary);">Tomorrow</button>
+              </div>
             </div>
-            <p class="text-[10px] opacity-90 leading-relaxed">
-              When confirmed, a table is held exclusively for you for 15 minutes. Cafe floor staff will be notified in real-time.
-            </p>
+            <div class="grid grid-cols-3 gap-2">
+              <input type="date" id="liveBookDate" value="${todayStr}" min="${todayStr}" onchange="loadBookingAvailability()" class="input-field text-xs" />
+              <select id="liveBookDuration" onchange="loadBookingAvailability()" class="input-field text-xs cursor-pointer">
+                <option value="60" selected>⏱️ 60 mins</option>
+                <option value="90">⏱️ 90 mins</option>
+                <option value="120">⏱️ 120 mins</option>
+              </select>
+              <input type="number" id="liveBookGuests" value="${currentPartySize}" min="1" max="20" onchange="loadBookingAvailability()" class="input-field text-xs" title="Guests" />
+            </div>
           </div>
 
-          <!-- Submit Button -->
-          <button onclick="executeTableHold()" id="liveBookSubmitBtn" class="w-full py-3.5 rounded-xl font-black text-xs uppercase tracking-wider transition shadow-xl cursor-pointer bg-gradient-to-r from-emerald-500 to-emerald-600 hover:from-emerald-400 hover:to-emerald-500 text-black flex items-center justify-center gap-2">
-            <span>🔒 Confirm & Lock Table Now</span>
+          <!-- 2. Dynamic Available Time Slots -->
+          <div class="space-y-1.5">
+            <label class="text-[11px] font-bold uppercase tracking-wider block" style="color: var(--text-muted);">2. Available Time Slots (Live Inventory)</label>
+            <div id="bookingSlotsGrid" class="flex flex-wrap gap-1.5 max-h-28 overflow-y-auto p-2 rounded-xl border" style="background: var(--card-inner); border-color: var(--border-subtle);">
+              <span class="text-xs" style="color: var(--text-muted);">Loading slots...</span>
+            </div>
+          </div>
+
+          <!-- 3. Seating Preference Categories (Venue-Specific) -->
+          <div class="space-y-1.5">
+            <label class="text-[11px] font-bold uppercase tracking-wider block" style="color: var(--text-muted);">3. Preferred Seating Area</label>
+            <div id="bookingSeatingPills" class="flex flex-wrap gap-1.5"></div>
+            <div id="seatingAltNotice" class="hidden text-[11px] p-2 rounded-xl border border-amber-500/40 text-amber-500"></div>
+          </div>
+
+          <!-- 4. Interactive Visual Table Map -->
+          <div class="space-y-2">
+            <div class="flex items-center justify-between flex-wrap gap-1">
+              <label class="text-[11px] font-bold uppercase tracking-wider" style="color: var(--text-muted);">4. Interactive Floor Table Map</label>
+              <div class="flex items-center gap-2 text-[10px]" style="color: var(--text-secondary);">
+                <span>🟢 Free</span><span>🟡 Held</span><span>🔴 Booked</span><span>⬛ Blocked</span>
+              </div>
+            </div>
+            <div id="bookingTableMap" class="grid grid-cols-2 sm:grid-cols-4 gap-2 p-3 rounded-2xl border" style="background: var(--card-inner); border-color: var(--border-subtle);"></div>
+          </div>
+
+          <div>
+            <input type="text" id="liveBookRequests" placeholder="Special requests (e.g. Birthday setup, high chair, quiet corner)" class="input-field text-xs" />
+          </div>
+
+          <button onclick="executeTableHold(5)" id="liveBookSubmitBtn" class="w-full py-3.5 rounded-xl font-black text-xs uppercase tracking-wider transition shadow-xl cursor-pointer bg-gradient-to-r from-amber-500 to-orange-500 hover:opacity-95 text-black flex items-center justify-center gap-2">
+            <span>⏳ HOLD THIS TABLE (5 Mins)</span>
             <span>→</span>
           </button>
         </div>
       `;
+      loadBookingAvailability();
     }
 
-    function toggleScheduledPicker() {
-      const sel = document.getElementById('liveBookSlot');
-      const row = document.getElementById('scheduledPickerRow');
-      if (!sel || !row) return;
-      if (sel.value === 'scheduled') {
-        row.classList.remove('hidden');
-        const dateEl = document.getElementById('liveBookDate');
-        if (dateEl && !dateEl.value) {
-          dateEl.value = new Date().toISOString().split('T')[0];
+    function setBookingDate(dateStr) {
+      const el = document.getElementById('liveBookDate');
+      if (el) { el.value = dateStr; loadBookingAvailability(); }
+    }
+
+    async function loadBookingAvailability() {
+      if (!currentBookingVenue) return;
+      const dateStr = document.getElementById('liveBookDate')?.value || new Date().toISOString().split('T')[0];
+      const guests = parseInt(document.getElementById('liveBookGuests')?.value || currentPartySize, 10) || 2;
+      const dur = parseInt(document.getElementById('liveBookDuration')?.value || '60', 10) || 60;
+
+      const res = await fetch(`/api/booking/availability?venueId=${encodeURIComponent(currentBookingVenue.id)}&date=${encodeURIComponent(dateStr)}&partySize=${guests}&durationMinutes=${dur}`);
+      const data = await res.json();
+      if (!data.success) return;
+
+      const slots = data.slots || [];
+      if (!selectedSlotTime || !slots.some(s => s.time === selectedSlotTime && s.isAvailable)) {
+        const firstAvail = slots.find(s => s.isAvailable);
+        selectedSlotTime = firstAvail ? firstAvail.time : (slots[0]?.time || '');
+      }
+
+      const grid = document.getElementById('bookingSlotsGrid');
+      if (grid) {
+        grid.innerHTML = slots.length ? slots.map(s => `
+          <button type="button" ${!s.isAvailable ? 'disabled' : ''} onclick="selectBookingSlot('${s.time}')"
+            class="px-2.5 py-1.5 rounded-lg text-[11px] font-bold border transition ${!s.isAvailable ? 'opacity-35 cursor-not-allowed line-through' : 'cursor-pointer'}"
+            style="${selectedSlotTime === s.time && s.isAvailable ? 'background: var(--btn-primary-bg); color: var(--btn-primary-text); border-color: transparent;' : 'background: var(--card-bg); color: var(--text-primary); border-color: var(--border-subtle);'}">
+            ${s.label} <span class="text-[9px] opacity-75">(${s.availableCount})</span>
+          </button>
+        `).join('') : `<span class="text-xs" style="color: var(--text-muted);">No slots remaining today — try Tomorrow!</span>`;
+      }
+
+      const cats = ['Any Available', ...(data.seatingCategories || [])];
+      if (!cats.includes(selectedSeatingCategory)) selectedSeatingCategory = 'Any Available';
+      const pills = document.getElementById('bookingSeatingPills');
+      if (pills) {
+        pills.innerHTML = cats.map(c => `
+          <button type="button" onclick="selectSeatingCategory('${c}')" class="px-2.5 py-1 rounded-full text-[11px] font-bold border cursor-pointer transition"
+            style="${selectedSeatingCategory === c ? 'background: var(--btn-primary-bg); color: var(--btn-primary-text); border-color: transparent;' : 'background: var(--card-inner); color: var(--text-secondary); border-color: var(--border-subtle);'}">
+            ${c}
+          </button>
+        `).join('');
+      }
+      loadBookingTableMap();
+    }
+
+    function selectBookingSlot(t) { selectedSlotTime = t; selectedTableId = null; loadBookingAvailability(); }
+    function selectSeatingCategory(c) { selectedSeatingCategory = c; selectedTableId = null; loadBookingAvailability(); }
+
+    async function loadBookingTableMap() {
+      if (!currentBookingVenue) return;
+      const dateStr = document.getElementById('liveBookDate')?.value || '';
+      const guests = parseInt(document.getElementById('liveBookGuests')?.value || currentPartySize, 10) || 2;
+      const dur = parseInt(document.getElementById('liveBookDuration')?.value || '60', 10) || 60;
+      const url = `/api/booking/table-map?venueId=${encodeURIComponent(currentBookingVenue.id)}&date=${encodeURIComponent(dateStr)}&time=${encodeURIComponent(selectedSlotTime)}&partySize=${guests}&durationMinutes=${dur}&seatingCategory=${encodeURIComponent(selectedSeatingCategory)}`;
+      const res = await fetch(url);
+      const data = await res.json();
+      if (!data.success) return;
+
+      const notice = document.getElementById('seatingAltNotice');
+      if (notice) {
+        if (!data.preferredAvailable && data.alternatives && data.alternatives.length) {
+          notice.innerHTML = `⚠️ No <strong>${selectedSeatingCategory}</strong> tables free for this slot. Available alternatives: ${data.alternatives.map(a => `<button type="button" onclick="selectSeatingCategory('${a}')" class="underline font-bold ml-1 cursor-pointer">${a}</button>`).join(', ')}`;
+          notice.classList.remove('hidden');
+        } else {
+          notice.classList.add('hidden');
         }
-      } else {
-        row.classList.add('hidden');
+      }
+
+      const mapEl = document.getElementById('bookingTableMap');
+      if (mapEl) {
+        mapEl.innerHTML = (data.tables || []).map(t => {
+          const isAvail = t.status === 'available';
+          const matchesCat = selectedSeatingCategory === 'Any Available' || t.seatingCategory === selectedSeatingCategory;
+          const isSel = selectedTableId === t.tableId;
+          const badge = t.status === 'available' ? '🟢' : (t.status === 'held' ? '🟡' : (t.status === 'booked' ? '🔴' : '⬛'));
+          return `
+            <button type="button" ${!isAvail ? 'disabled' : ''} onclick="selectSpecificTable('${t.tableId}')"
+              class="p-2.5 rounded-xl border text-left transition ${!isAvail ? 'opacity-45 cursor-not-allowed' : 'cursor-pointer hover:border-amber-500'} ${isSel ? 'ring-2 ring-amber-500 border-amber-500' : ''} ${!matchesCat && isAvail ? 'opacity-65' : ''}"
+              style="background: var(--card-bg); border-color: var(--border-subtle);">
+              <div class="flex items-center justify-between text-xs font-extrabold" style="color: var(--text-primary);">
+                <span>${badge} ${t.tableId}</span>
+                <span class="text-[10px] font-mono" style="color: var(--text-muted);">${t.capacity}p</span>
+              </div>
+              <div class="text-[10px] truncate mt-0.5" style="color: var(--text-secondary);">${t.seatingCategory}</div>
+            </button>
+          `;
+        }).join('');
       }
     }
+
+    function selectSpecificTable(tid) { selectedTableId = (selectedTableId === tid) ? null : tid; loadBookingTableMap(); }
 
     function closeBookingModal() {
       document.getElementById('bookingModal').classList.add('hidden');
@@ -1711,21 +1783,20 @@
       if (liveHoldStatusPollInterval) clearInterval(liveHoldStatusPollInterval);
     }
 
-    async function executeTableHold() {
+    async function executeTableHold(holdMinutes = 5) {
       const nameInput = document.getElementById('liveBookName');
       const phoneInput = document.getElementById('liveBookPhone');
-      const slotInput = document.getElementById('liveBookSlot');
-      const seatingInput = document.getElementById('liveBookSeating');
       const btn = document.getElementById('liveBookSubmitBtn');
 
-      const guestName = (nameInput.value || '').trim() || `${currentPartyLabel} Guest`;
-      const phone = (phoneInput.value || '').trim();
-      const timeSlot = slotInput.value;
-      const seatingPref = seatingInput.value;
+      const guestName = (nameInput?.value || '').trim() || `${currentPartyLabel} Guest`;
+      const phone = (phoneInput?.value || '').trim();
+      const scheduledDate = document.getElementById('liveBookDate')?.value || new Date().toISOString().split('T')[0];
+      const scheduledTime = selectedSlotTime || '19:00';
+      const guests = parseInt(document.getElementById('liveBookGuests')?.value || currentPartySize, 10) || 2;
 
       if (!phone) {
         alert('Please enter your mobile/WhatsApp number so the cafe can hold the table under your name.');
-        phoneInput.focus();
+        phoneInput?.focus();
         return;
       }
 
@@ -1733,11 +1804,7 @@
       localStorage.setItem('dd_guest_phone', phone);
 
       btn.disabled = true;
-      btn.innerHTML = `<span class="animate-spin">⏳</span> <span>Locking Table with Cafe Floor...</span>`;
-
-      const isScheduled = timeSlot === 'scheduled';
-      const scheduledDate = document.getElementById('liveBookDate')?.value || '';
-      const scheduledTime = document.getElementById('liveBookTime')?.value || '';
+      btn.innerHTML = `<span class="animate-spin">⏳</span> <span>Holding Table...</span>`;
 
       try {
         const res = await fetch('/api/reserve', {
@@ -1747,14 +1814,15 @@
             venueId: currentBookingVenue.id,
             guestName: guestName,
             phone: phone,
-            timeSlot: timeSlot,
-            slotMode: isScheduled ? 'scheduled' : 'now',
+            slotMode: 'scheduled',
             scheduledDate: scheduledDate,
             scheduledTime: scheduledTime,
             durationMinutes: parseInt(document.getElementById('liveBookDuration')?.value || '60', 10),
             specialRequests: (document.getElementById('liveBookRequests')?.value || '').trim(),
-            seatingPref: seatingPref,
-            partySize: currentPartySize,
+            seatingPref: selectedSeatingCategory,
+            tableId: selectedTableId,
+            holdMinutes: holdMinutes,
+            partySize: guests,
             partyType: currentPartyLabel
           })
         });
@@ -1765,12 +1833,27 @@
         } else {
           alert('Reservation Notice: ' + (data.error || 'Could not hold table.'));
           btn.disabled = false;
-          btn.innerHTML = `<span>🔒 Confirm & Lock Table Now</span> <span>→</span>`;
+          btn.innerHTML = `<span>⏳ HOLD THIS TABLE (5 Mins)</span> <span>→</span>`;
+          loadBookingAvailability();
         }
       } catch (err) {
         alert('Network error. Please verify server is running.');
         btn.disabled = false;
-        btn.innerHTML = `<span>🔒 Confirm & Lock Table Now</span> <span>→</span>`;
+        btn.innerHTML = `<span>⏳ HOLD THIS TABLE (5 Mins)</span> <span>→</span>`;
+      }
+    }
+
+    async function confirmHeldBooking(resId) {
+      const res = await fetch('/api/reservation/confirm', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ reservationId: resId })
+      });
+      const data = await res.json();
+      if (data.success) {
+        renderBookingPass(data.reservation);
+      } else {
+        alert(data.error || 'Could not confirm booking.');
       }
     }
 
@@ -1836,10 +1919,16 @@
             <div class="w-12 h-12 rounded-full mx-auto flex items-center justify-center text-xl bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">
               ✓
             </div>
-            <h4 class="text-base font-black tracking-tight" style="color: var(--text-primary);">Table Reserved Live!</h4>
-            <div id="passStatusBadge" class="inline-block px-3 py-0.5 rounded-full text-[11px] font-bold bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">
-              🟢 HELD AT CAFE COUNTER
+            <h4 class="text-base font-black tracking-tight" style="color: var(--text-primary);">${res.status === 'confirmed' ? 'Booking Confirmed!' : 'Table Held Live!'}</h4>
+            <div id="passStatusBadge" class="inline-block px-3 py-0.5 rounded-full text-[11px] font-bold ${res.status === 'confirmed' ? 'bg-emerald-500 text-black' : 'bg-amber-500/20 text-amber-500 border border-amber-500/40'}">
+              ${res.status === 'confirmed' ? '✓ CONFIRMED BOOKING' : '⏳ HELD — CONFIRM TO LOCK PERMANENTLY'}
             </div>
+            <div class="text-[10px] font-mono" style="color: var(--text-muted);">Booking ID: ${res.holdId || res.id} • Status: ${String(res.status).toUpperCase()} • Payment: ${String(res.paymentStatus || 'pending').toUpperCase()}</div>
+            ${res.status === 'held' ? `
+              <button onclick="confirmHeldBooking('${res.id}')" class="mt-2 px-5 py-2 rounded-xl font-black text-xs bg-emerald-500 hover:bg-emerald-400 text-black shadow-md cursor-pointer">
+                ✓ CONFIRM BOOKING NOW
+              </button>
+            ` : ''}
           </div>
 
           <!-- Digital Pass Ticket (Apple Wallet Style) -->

@@ -672,6 +672,32 @@
       </div>
     </section>
 
+    <!-- TABLE LAYOUT & DAILY/WEEKLY CALENDAR -->
+    <section class="apple-glass rounded-3xl p-6 space-y-4" style="border: 1px solid rgba(168, 85, 247, 0.35);">
+      <div class="flex items-center justify-between flex-wrap gap-2">
+        <div class="flex items-center gap-2.5">
+          <div class="w-8 h-8 rounded-xl bg-purple-500 flex items-center justify-center text-white font-black text-sm shadow-md">🗺️</div>
+          <div>
+            <h3 class="text-base font-extrabold" style="color: var(--text-primary);">Table Layout, Seating Categories & Calendar</h3>
+            <span class="text-[11px]" style="color: var(--text-secondary);">Configure individual tables, capacities, 8 seating areas, or temporarily block tables</span>
+          </div>
+        </div>
+        <div class="flex items-center gap-2">
+          <button type="button" onclick="ownerAddTableRow()" class="px-3 py-1.5 rounded-xl text-xs font-bold border cursor-pointer" style="border-color: var(--border-subtle); color: var(--text-primary);">+ Add Table</button>
+          <button type="button" onclick="ownerSaveTables()" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-amber-500 text-black cursor-pointer">💾 Save Layout</button>
+        </div>
+      </div>
+
+      <div id="ownerTablesGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs">
+        <div class="p-3 rounded-xl border text-center" style="border-color: var(--border-subtle); color: var(--text-muted);">Loading table layout...</div>
+      </div>
+
+      <div class="pt-3 border-t space-y-2" style="border-color: var(--border-subtle);">
+        <div class="text-xs font-bold" style="color: var(--text-primary);">📅 Daily / Weekly Reservation Calendar</div>
+        <div id="ownerCalendarList" class="space-y-1.5 text-xs" style="color: var(--text-secondary);">No upcoming scheduled bookings.</div>
+      </div>
+    </section>
+
     <!-- LIVE MENU AVAILABILITY & CUSTOMER FEEDBACK (PHASE 7) -->
     <section class="apple-glass rounded-3xl p-6 space-y-4" style="border: 1px solid rgba(59, 130, 246, 0.35);">
       <div class="flex items-center justify-between flex-wrap gap-2">
@@ -1676,6 +1702,73 @@
       await ownerPost('/api/owner/prep-time', { defaultPrepMinutes: parseInt(mins, 10) });
     }
 
+    let ownerTablesData = [];
+    let ownerSeatingCats = ["Window Side", "Corner", "Centre", "Outdoor", "Rooftop", "Garden", "Lounge", "Private Seating"];
+
+    async function fetchOwnerTablesAndCalendar() {
+      try {
+        const res = await fetch('/api/owner/tables', { credentials: 'include' });
+        if (!res.ok) return;
+        const data = await res.json();
+        if (!data.success) return;
+        ownerTablesData = data.tables || [];
+        if (data.seatingCategories) ownerSeatingCats = data.seatingCategories;
+        renderOwnerTables();
+
+        const cal = document.getElementById('ownerCalendarList');
+        if (cal) {
+          const list = data.calendarReservations || [];
+          cal.innerHTML = list.length ? list.slice(0, 12).map(r => `
+            <div class="p-2.5 rounded-xl border flex items-center justify-between" style="background: var(--card-inner); border-color: var(--border-subtle);">
+              <span><strong>${r.timeSlot || 'Immediate'}</strong> • ${r.tableName || r.tableId} • ${r.guestName} (${r.partySize}p)</span>
+              <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${r.status === 'confirmed' ? 'bg-emerald-500/20 text-emerald-400' : 'bg-amber-500/20 text-amber-400'}">${String(r.status).toUpperCase()}</span>
+            </div>
+          `).join('') : '<div style="color: var(--text-muted);">No upcoming reservations on calendar.</div>';
+        }
+      } catch (e) {}
+    }
+
+    function renderOwnerTables() {
+      const grid = document.getElementById('ownerTablesGrid');
+      if (!grid) return;
+      grid.innerHTML = ownerTablesData.map((t, idx) => `
+        <div class="p-3 rounded-xl border space-y-2" style="background: var(--card-inner); border-color: var(--border-subtle);">
+          <div class="flex items-center justify-between gap-2">
+            <span class="font-extrabold" style="color: var(--text-primary);">${t.tableId}</span>
+            <div class="flex items-center gap-1.5">
+              <button type="button" onclick="ownerToggleBlockTable('${t.tableId}', ${!t.isBlocked})" class="px-2 py-0.5 rounded-lg text-[10px] font-bold cursor-pointer ${t.isBlocked ? 'bg-rose-500/20 text-rose-400' : 'bg-emerald-500/20 text-emerald-400'}">
+                ${t.isBlocked ? 'Blocked' : 'Active'}
+              </button>
+              <button type="button" onclick="ownerTablesData.splice(${idx}, 1); renderOwnerTables();" class="text-rose-400 font-bold text-xs cursor-pointer">✕</button>
+            </div>
+          </div>
+          <div class="grid grid-cols-2 gap-2">
+            <input type="number" min="1" max="20" value="${t.capacity}" onchange="ownerTablesData[${idx}].capacity = parseInt(this.value)||2" class="input-field text-xs py-1" title="Capacity" />
+            <select onchange="ownerTablesData[${idx}].seatingCategory = this.value" class="input-field text-xs py-1">
+              ${ownerSeatingCats.map(c => `<option value="${c}" ${t.seatingCategory === c ? 'selected' : ''}>${c}</option>`).join('')}
+            </select>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function ownerAddTableRow() {
+      const nextNum = ownerTablesData.length ? Math.max(...ownerTablesData.map(t => t.tableNum || 0)) + 1 : 1;
+      ownerTablesData.push({ tableId: `T-${String(nextNum).padStart(2, '0')}`, tableNum: nextNum, capacity: 4, seatingCategory: 'Centre', isBlocked: false });
+      renderOwnerTables();
+    }
+
+    async function ownerSaveTables() {
+      const data = await ownerPost('/api/owner/tables/save', { tables: ownerTablesData });
+      if (data.success) { alert('Table layout saved!'); fetchOwnerTablesAndCalendar(); }
+      else alert(data.error || 'Could not save layout');
+    }
+
+    async function ownerToggleBlockTable(tableId, isBlocked) {
+      await ownerPost('/api/owner/tables/toggle-block', { tableId, isBlocked });
+      fetchOwnerTablesAndCalendar();
+    }
+
     initTheme();
     renderDishes();
     checkOwnerAuth();
@@ -1684,6 +1777,7 @@
         fetchLiveFloorReservations();
         fetchOwnerEarnings();
         fetchOwnerMenuAndFeedback();
+        fetchOwnerTablesAndCalendar();
         setInterval(fetchLiveFloorReservations, 3000);
         setInterval(fetchOwnerEarnings, 10000);
       }

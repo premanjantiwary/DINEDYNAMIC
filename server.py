@@ -521,6 +521,68 @@ def save_data(data):
 _RATE_LOCK = threading.Lock()
 _RATE_BUCKETS = {}
 
+SEATING_CATEGORIES = [
+    "Window Side", "Corner", "Centre", "Outdoor",
+    "Rooftop", "Garden", "Lounge", "Private Seating"
+]
+
+_SEATING_MAP = {
+    "window": "Window Side", "window seating": "Window Side", "window side": "Window Side",
+    "corner": "Corner", "centre": "Centre", "center": "Centre",
+    "outdoor": "Outdoor", "rooftop": "Rooftop", "garden": "Garden",
+    "lounge": "Lounge", "private": "Private Seating", "private seating": "Private Seating",
+    "indoor": "Centre", "balcony": "Outdoor"
+}
+
+def get_venue_tables(venue):
+    """Return per-table inventory for a venue, synthesizing from tableConfig if not yet customized."""
+    if venue.get("tables"):
+        return venue["tables"]
+    cfg = venue.get("tableConfig") or {}
+    two = int(cfg.get("twoSeaters", 3))
+    four = int(cfg.get("fourSeaters", 3))
+    six = int(cfg.get("sixSeaters", 2))
+    raw_cats = venue.get("seatingTypes") or ["Window Side", "Corner", "Centre"]
+    cats = []
+    for c in raw_cats:
+        mapped = _SEATING_MAP.get(str(c).strip().lower(), c)
+        if mapped in SEATING_CATEGORIES and mapped not in cats:
+            cats.append(mapped)
+    if not cats:
+        cats = ["Window Side", "Corner", "Centre"]
+
+    capacities = [2] * two + [4] * four + [6] * six
+    if not capacities:
+        capacities = [2, 2, 2, 4, 4, 4, 6, 6]
+    tables = []
+    for idx, cap in enumerate(capacities, start=1):
+        cat = cats[(idx - 1) % len(cats)]
+        tables.append({
+            "tableId": f"T-{idx:02d}",
+            "tableNum": idx,
+            "capacity": cap,
+            "seatingCategory": cat,
+            "isBlocked": False
+        })
+    return tables
+
+def get_overlapping_reservations(reservations, venue_id, req_start, duration_minutes, now):
+    """Return active reservations for venue_id overlapping [req_start, req_start + duration]."""
+    req_end = req_start + (duration_minutes * 60)
+    overlaps = []
+    for r in reservations:
+        if r.get("venueId") != venue_id:
+            continue
+        if r.get("status") not in ("held", "confirmed", "paid_confirmed", "seated"):
+            continue
+        if r.get("expiresAt", 0) <= now:
+            continue
+        r_start = r.get("scheduledAt", r.get("createdAt", now))
+        r_end = r_start + (int(r.get("durationMinutes", 60)) * 60)
+        if r_start < req_end and req_start < r_end:
+            overlaps.append(r)
+    return overlaps
+
 def assign_table(active_holds, party_size):
     """Assign the lowest free table number and a descriptive label for the party size."""
     occupied = {r.get("tableNum") for r in active_holds if r.get("tableNum")}
@@ -1055,6 +1117,9 @@ class DineDynamicHandler(http.server.SimpleHTTPRequestHandler):
             "/api/owner/reservations": self.handle_get_owner_reservations,
             "/api/owner/earnings": self.handle_get_owner_earnings,
             "/api/owner/menu": self.handle_get_owner_menu,
+            "/api/owner/tables": self.handle_get_owner_tables,
+            "/api/booking/availability": lambda: self.handle_booking_availability(parsed),
+            "/api/booking/table-map": lambda: self.handle_booking_table_map(parsed),
             "/api/passport": self.handle_get_passport,
             "/api/dev/venues": lambda: self.handle_get_dev_venues(parsed),
             "/api/dev/ml-status": lambda: self.handle_dev_ml_status(parsed),
@@ -1101,9 +1166,12 @@ class DineDynamicHandler(http.server.SimpleHTTPRequestHandler):
             "/api/owner/update-discount": self.handle_owner_update_discount,
             "/api/venues/review": self.handle_submit_review,
             "/api/reservation/cancel": self.handle_cancel_reservation,
+            "/api/reservation/confirm": self.handle_confirm_reservation,
             "/api/reservation/reschedule": self.handle_reschedule_reservation,
             "/api/reservation/waitlist": self.handle_join_waitlist,
             "/api/owner/booking-decision": self.handle_owner_booking_decision,
+            "/api/owner/tables/save": self.handle_owner_tables_save,
+            "/api/owner/tables/toggle-block": self.handle_owner_table_toggle_block,
             "/api/owner/seat-reservation": self.handle_owner_seat_reservation,
             "/api/group/create": self.handle_create_group,
             "/api/group/join": self.handle_join_group,
@@ -1459,6 +1527,226 @@ class DineDynamicHandler(http.server.SimpleHTTPRequestHandler):
         save_data(data)
         self.send_json_response({"success": True, "defaultPrepMinutes": mins})
 
+    def handle_get_owner_tables(self):
+        auth = self.require_owner()
+        if not auth:
+            return
+        is_dev, venue_id = auth
+        data = load_data()
+        venue = next((v for v in data.get("venues", []) if v.get("id") == venue_id), None)
+        if not venue and is_dev:
+            venue = data.get("venues", [None])[0]
+        if not venue:
+            self.send_json_response({"success": False, "error": "VENUE_NOT_FOUND"}, status=404)
+            return
+        tables = get_venue_tables(venue)
+        res_list = [r for r in data.get("reservations", []) if r.get("venueId") == venue["id"] and r.get("status") in ("held", "confirmed", "paid_confirmed", "seated")]
+        self.send_json_response({
+            "success": True,
+            "venueId": venue["id"],
+            "venueName": venue["name"],
+            "tables": tables,
+            "seatingCategories": SEATING_CATEGORIES,
+            "calendarReservations": sorted(res_list, key=lambda x: x.get("scheduledAt", x.get("createdAt", 0)))
+        })
+
+    def handle_owner_tables_save(self):
+        body = self.read_json()
+        auth = self.require_owner()
+        if not auth:
+            return
+        is_dev, venue_id = auth
+        data = load_data()
+        target_id = body.get("venueId") if is_dev and body.get("venueId") else venue_id
+        venue = next((v for v in data.get("venues", []) if v.get("id") == target_id), None)
+        if not venue:
+            self.send_json_response({"success": False, "error": "VENUE_NOT_FOUND"}, status=404)
+            return
+        raw_tables = body.get("tables") or []
+        cleaned = []
+        cats = []
+        for idx, t in enumerate(raw_tables, start=1):
+            cap = max(1, min(20, int(t.get("capacity", 4))))
+            cat = str(t.get("seatingCategory") or "Centre").strip()
+            if cat not in SEATING_CATEGORIES:
+                cat = _SEATING_MAP.get(cat.lower(), "Centre")
+            if cat not in cats:
+                cats.append(cat)
+            t_num = int(t.get("tableNum") or idx)
+            t_id = str(t.get("tableId") or f"T-{t_num:02d}").strip()
+            cleaned.append({
+                "tableId": t_id,
+                "tableNum": t_num,
+                "capacity": cap,
+                "seatingCategory": cat,
+                "isBlocked": bool(t.get("isBlocked", False))
+            })
+        if not cleaned:
+            self.send_json_response({"success": False, "error": "EMPTY_TABLES: Add at least 1 table."}, status=400)
+            return
+        venue["tables"] = cleaned
+        venue["seatingTypes"] = cats
+        venue["tableConfig"] = {
+            "twoSeaters": sum(1 for t in cleaned if t["capacity"] <= 2),
+            "fourSeaters": sum(1 for t in cleaned if 3 <= t["capacity"] <= 4),
+            "sixSeaters": sum(1 for t in cleaned if t["capacity"] >= 5),
+            "totalTables": len(cleaned),
+            "totalSeats": sum(t["capacity"] for t in cleaned)
+        }
+        save_data(data)
+        self.send_json_response({"success": True, "tables": cleaned, "tableConfig": venue["tableConfig"]})
+
+    def handle_owner_table_toggle_block(self):
+        body = self.read_json()
+        table_id = str(body.get("tableId") or "").strip()
+        is_blocked = bool(body.get("isBlocked", True))
+        auth = self.require_owner()
+        if not auth:
+            return
+        is_dev, venue_id = auth
+        data = load_data()
+        target_id = body.get("venueId") if is_dev and body.get("venueId") else venue_id
+        venue = next((v for v in data.get("venues", []) if v.get("id") == target_id), None)
+        if not venue:
+            self.send_json_response({"success": False, "error": "VENUE_NOT_FOUND"}, status=404)
+            return
+        tables = get_venue_tables(venue)
+        tbl = next((t for t in tables if t["tableId"] == table_id), None)
+        if not tbl:
+            self.send_json_response({"success": False, "error": "TABLE_NOT_FOUND"}, status=404)
+            return
+        tbl["isBlocked"] = is_blocked
+        venue["tables"] = tables
+        save_data(data)
+        self.send_json_response({"success": True, "table": tbl})
+
+    def handle_booking_availability(self, parsed):
+        from datetime import datetime
+        params = urllib.parse.parse_qs(parsed.query)
+        venue_id = params.get("venueId", [""])[0].strip()
+        date_str = params.get("date", [datetime.now().strftime("%Y-%m-%d")])[0].strip()
+        party_size = max(1, int(params.get("partySize", [2])[0]))
+        duration_minutes = max(30, min(240, int(params.get("durationMinutes", [60])[0])))
+
+        data = load_data()
+        now = time.time()
+        expire_stale_holds(data.get("reservations", []), now)
+        venue = next((v for v in data.get("venues", []) if v.get("id") == venue_id), None)
+        if not venue:
+            self.send_json_response({"success": False, "error": "VENUE_NOT_FOUND"}, status=404)
+            return
+
+        tables = get_venue_tables(venue)
+        eligible_tables = [t for t in tables if not t.get("isBlocked") and t.get("capacity", 2) >= party_size]
+        open_str = venue.get("openTime", "09:00")
+        close_str = venue.get("closeTime", "23:00")
+        try:
+            oh, om = [int(x) for x in open_str.split(":")]
+            ch, cm = [int(x) for x in close_str.split(":")]
+        except Exception:
+            oh, om, ch, cm = 9, 0, 23, 0
+
+        open_mins = oh * 60 + om
+        close_mins = ch * 60 + cm
+        if close_mins <= open_mins:
+            close_mins = 23 * 60
+
+        slots = []
+        for cur in range(open_mins, close_mins - 30 + 1, 30):
+            hh, mm = divmod(cur, 60)
+            t_str = f"{hh:02d}:{mm:02d}"
+            try:
+                slot_dt = datetime.strptime(f"{date_str} {t_str}", "%Y-%m-%d %H:%M")
+                slot_ts = slot_dt.timestamp()
+            except ValueError:
+                continue
+            if slot_ts < now - 300:
+                continue
+            overlaps = get_overlapping_reservations(data.get("reservations", []), venue_id, slot_ts, duration_minutes, now)
+            occ_ids = {r.get("tableId") or f"T-{int(r.get('tableNum', 0)):02d}" for r in overlaps}
+            free = [t for t in eligible_tables if t["tableId"] not in occ_ids]
+            slots.append({
+                "time": t_str,
+                "label": slot_dt.strftime("%I:%M %p").lstrip("0"),
+                "availableCount": len(free),
+                "isAvailable": len(free) > 0
+            })
+
+        cats = sorted(list({t["seatingCategory"] for t in tables if not t.get("isBlocked")}))
+        self.send_json_response({
+            "success": True,
+            "venueId": venue_id,
+            "date": date_str,
+            "openTime": open_str,
+            "closeTime": close_str,
+            "seatingCategories": cats,
+            "slots": slots
+        })
+
+    def handle_booking_table_map(self, parsed):
+        from datetime import datetime
+        params = urllib.parse.parse_qs(parsed.query)
+        venue_id = params.get("venueId", [""])[0].strip()
+        date_str = params.get("date", [datetime.now().strftime("%Y-%m-%d")])[0].strip()
+        time_str = params.get("time", [""])[0].strip()
+        party_size = max(1, int(params.get("partySize", [2])[0]))
+        duration_minutes = max(30, min(240, int(params.get("durationMinutes", [60])[0])))
+        pref_cat = params.get("seatingCategory", [""])[0].strip()
+
+        data = load_data()
+        now = time.time()
+        expire_stale_holds(data.get("reservations", []), now)
+        venue = next((v for v in data.get("venues", []) if v.get("id") == venue_id), None)
+        if not venue:
+            self.send_json_response({"success": False, "error": "VENUE_NOT_FOUND"}, status=404)
+            return
+
+        slot_ts = now
+        if date_str and time_str:
+            try:
+                slot_ts = datetime.strptime(f"{date_str} {time_str}", "%Y-%m-%d %H:%M").timestamp()
+            except ValueError:
+                pass
+
+        overlaps = get_overlapping_reservations(data.get("reservations", []), venue_id, slot_ts, duration_minutes, now)
+        occ_by_id = {(r.get("tableId") or f"T-{int(r.get('tableNum', 0)):02d}"): r for r in overlaps}
+
+        tables = get_venue_tables(venue)
+        mapped = []
+        avail_cats = set()
+        for t in tables:
+            tid = t["tableId"]
+            occ = occ_by_id.get(tid)
+            if t.get("isBlocked"):
+                st = "blocked"
+            elif occ:
+                st = "held" if occ.get("status") == "held" else "booked"
+            elif t.get("capacity", 2) < party_size:
+                st = "too_small"
+            else:
+                st = "available"
+                avail_cats.add(t["seatingCategory"])
+            mapped.append({
+                **t,
+                "status": st,
+                "holdExpiresAt": occ.get("expiresAt") if occ and occ.get("status") == "held" else None
+            })
+
+        pref_available = True
+        alternatives = []
+        if pref_cat and pref_cat != "Any Available":
+            pref_available = any(t["status"] == "available" and t["seatingCategory"] == pref_cat for t in mapped)
+            if not pref_available:
+                alternatives = sorted(list(avail_cats))
+
+        self.send_json_response({
+            "success": True,
+            "venueId": venue_id,
+            "tables": mapped,
+            "preferredAvailable": pref_available,
+            "alternatives": alternatives
+        })
+
     def handle_get_passport(self):
         session = self.get_authenticated_session()
         if not session:
@@ -1704,35 +1992,62 @@ class DineDynamicHandler(http.server.SimpleHTTPRequestHandler):
         # Check overlapping time-window collisions using durationMinutes
         req_start = scheduled_at
         req_end = scheduled_at + (duration_minutes * 60)
-        active_holds = []
-        for r in data.get("reservations", []):
-            if r["venueId"] != venue_id or r["status"] not in ["held", "confirmed", "paid_confirmed", "seated"]:
-                continue
-            if r.get("expiresAt", 0) <= now:
-                continue
-            r_start = r.get("scheduledAt", r.get("createdAt", now))
-            r_end = r_start + (int(r.get("durationMinutes", 60)) * 60)
-            if r_start < req_end and req_start < r_end:
-                active_holds.append(r)
+        hold_minutes = body.get("holdMinutes")
+        req_table_id = str(body.get("tableId") or "").strip()
+        active_holds = get_overlapping_reservations(data.get("reservations", []), venue_id, scheduled_at, duration_minutes, now)
+        occ_ids = {r.get("tableId") or f"T-{int(r.get('tableNum', 0)):02d}" for r in active_holds}
 
-        if len(active_holds) >= max_tables:
+        venue_tables = get_venue_tables(target_venue) if target_venue else []
+        chosen_table = None
+        if venue_tables:
+            eligible = [
+                t for t in venue_tables
+                if not t.get("isBlocked") and t.get("capacity", 2) >= party_size and t["tableId"] not in occ_ids
+            ]
+            if req_table_id:
+                chosen_table = next((t for t in eligible if t["tableId"] == req_table_id), None)
+                if not chosen_table:
+                    self.send_json_response({
+                        "success": False,
+                        "error": f"TABLE_UNAVAILABLE: Table {req_table_id} is occupied, blocked, or too small for {party_size} guests."
+                    }, status=409)
+                    return
+            elif seating_pref and seating_pref != "Any Available":
+                norm_pref = _SEATING_MAP.get(seating_pref.lower(), seating_pref)
+                chosen_table = next((t for t in eligible if t["seatingCategory"].lower() == norm_pref.lower()), None)
+                if not chosen_table and norm_pref in SEATING_CATEGORIES:
+                    alts = sorted(list({t["seatingCategory"] for t in eligible}))
+                    self.send_json_response({
+                        "success": False,
+                        "error": f"SEATING_UNAVAILABLE: No {norm_pref} tables free for {party_size} guests.",
+                        "alternatives": alts
+                    }, status=409)
+                    return
+            if not chosen_table and eligible:
+                chosen_table = eligible[0]
+
+        if len(active_holds) >= max_tables or (venue_tables and not chosen_table):
             self.send_json_response({
                 "success": False,
                 "error": f"ALL_TABLES_HELD: All {max_tables} tables currently occupied or on hold. Please retry in 10 minutes."
             }, status=409)
             return
 
-        # Determine table assignment dynamically
-        table_num, table_name = assign_table(active_holds, party_size)
+        if chosen_table:
+            table_id = chosen_table["tableId"]
+            table_num = int(chosen_table["tableNum"])
+            seating_cat = chosen_table["seatingCategory"]
+            table_name = f"Table {table_id} ({seating_cat})"
+        else:
+            table_num, table_name = assign_table(active_holds, party_size)
+            table_id = f"T-{table_num:02d}"
+            seating_cat = seating_pref
 
         hold_id = str(uuid.uuid4())[:8]
         check_in_otp = str(math.floor(1000 + (now % 1) * 9000))
+        effective_expires = (now + int(hold_minutes) * 60) if hold_minutes else (scheduled_at + hold_ttl_seconds)
 
-        venue_name = "Dehradun Cafe"
-        for v in data["venues"]:
-            if v["id"] == venue_id:
-                venue_name = v["name"]
-                break
+        venue_name = target_venue["name"] if target_venue else "Dehradun Cafe"
 
         reservation = {
             "id": str(uuid.uuid4()),
@@ -1748,35 +2063,70 @@ class DineDynamicHandler(http.server.SimpleHTTPRequestHandler):
             "specialRequests": special_requests,
             "groupId": group_id,
             "timeSlot": time_slot,
-            "seatingPref": seating_pref,
+            "seatingPref": seating_cat,
+            "tableId": table_id,
             "tableNum": table_num,
             "tableName": table_name,
             "holdId": hold_id,
             "checkInOtp": check_in_otp,
             "status": "held",
+            "paymentStatus": "pending",
             "createdAt": now,
-            "expiresAt": scheduled_at + hold_ttl_seconds,
+            "expiresAt": effective_expires,
             "platformFeePaise": 2000
         }
 
         if "reservations" not in data:
             data["reservations"] = []
         data["reservations"].append(reservation)
+        mins_label = int(hold_minutes) if hold_minutes else 15
         resp_payload = {
             "success": True,
             "reservation": reservation,
             "holdId": hold_id,
             "checkInOtp": check_in_otp,
+            "tableId": table_id,
             "tableName": table_name,
             "expiresAt": reservation["expiresAt"],
-            "message": f"{table_name} locked for 15 minutes! Present OTP {check_in_otp} at {venue_name}."
+            "message": f"Your table {table_id} ({seating_cat}) is being held for {mins_label} minutes! OTP: {check_in_otp}."
         }
         if idem_key:
             data.setdefault("idempotency", {})[idem_key] = resp_payload
-        log_audit_event(data, "TABLE_HOLD_CREATED", "guest", phone or guest_name, reservation["id"], {"venueId": venue_id, "slotMode": slot_mode})
+        log_audit_event(data, "TABLE_HOLD_CREATED", "guest", phone or guest_name, reservation["id"], {"venueId": venue_id, "tableId": table_id})
         save_data(data)
 
         self.send_json_response(resp_payload)
+
+    def handle_confirm_reservation(self):
+        body = self.read_json()
+        res_id = str(body.get("reservationId") or body.get("holdId") or "").strip()
+        if not res_id:
+            self.send_json_response({"success": False, "error": "MISSING_RESERVATION_ID"}, status=400)
+            return
+
+        data = load_data()
+        now = time.time()
+        expire_stale_holds(data.get("reservations", []), now)
+        target = next((r for r in data.get("reservations", []) if r.get("id") == res_id or r.get("holdId") == res_id), None)
+        if not target:
+            self.send_json_response({"success": False, "error": "RESERVATION_NOT_FOUND"}, status=404)
+            return
+        if target.get("status") == "expired":
+            save_data(data)
+            self.send_json_response({"success": False, "error": "HOLD_EXPIRED: Your table hold expired. Please select a table again."}, status=410)
+            return
+        if target.get("status") == "confirmed":
+            self.send_json_response({"success": True, "reservation": target, "alreadyConfirmed": True})
+            return
+
+        target["status"] = "confirmed"
+        target["confirmedAt"] = now
+        sched_at = target.get("scheduledAt", now)
+        dur = int(target.get("durationMinutes", 60)) * 60
+        target["expiresAt"] = max(sched_at + dur, now + dur)
+        log_audit_event(data, "BOOKING_CONFIRMED", "guest", target.get("guestName"), target["id"], {"tableId": target.get("tableId")})
+        save_data(data)
+        self.send_json_response({"success": True, "reservation": target, "message": "Booking confirmed!"})
 
     def handle_owner_register(self):
         body = self.read_json()
