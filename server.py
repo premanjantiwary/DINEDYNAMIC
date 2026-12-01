@@ -1520,6 +1520,7 @@ class DineDynamicHandler(http.server.SimpleHTTPRequestHandler):
             "/api/seating-areas/report-photo": self.handle_report_seating_photo,
             "/api/admin/seating-areas/verify-photo": self.handle_admin_verify_seating_photo,
             "/api/celebrations/request": self.handle_celebration_request,
+            "/api/celebrations/discover": self.handle_celebration_discover,
             "/api/celebrations/quote-response": self.handle_celebration_quote_response,
             "/api/celebrations/pay-advance": self.handle_celebration_pay_advance,
             "/api/celebrations/cancel": self.handle_celebration_cancel,
@@ -4756,6 +4757,245 @@ class DineDynamicHandler(http.server.SimpleHTTPRequestHandler):
             "openTime": venue.get("openTime", "09:00"),
             "closeTime": venue.get("closeTime", "23:00"),
             "config": cfg
+        })
+
+    def handle_celebration_discover(self):
+        from datetime import datetime, timedelta
+        body = self.read_json()
+        occasion = str(body.get("occasion") or "Birthday Celebration").strip()
+        booking_type = str(body.get("bookingType") or "special_table").strip()
+        event_date = str(body.get("eventDate") or (datetime.now() + timedelta(days=1)).strftime("%Y-%m-%d")).strip()
+        start_time = str(body.get("startTime") or "19:00").strip()
+        duration_hours = max(1, min(12, int(body.get("durationHours") or 3)))
+        guest_count = max(1, int(body.get("guestCount") or 2))
+        req_decor = [str(x).strip() for x in (body.get("decorationIds") or []) if str(x).strip()]
+        req_cakes = [str(x).strip() for x in (body.get("cakeIds") or []) if str(x).strip()]
+        req_flowers = [str(x).strip() for x in (body.get("flowerIds") or []) if str(x).strip()]
+        req_services = [str(x).strip() for x in (body.get("serviceIds") or []) if str(x).strip()]
+        food_pkg_id = str(body.get("foodPackageId") or "").strip()
+        sort_by = str(body.get("sortBy") or "lowest_price").strip()
+
+        try:
+            start_dt = datetime.strptime(f"{event_date} {start_time}", "%Y-%m-%d %H:%M")
+            start_ts = start_dt.timestamp()
+            end_ts = start_ts + duration_hours * 3600
+        except ValueError:
+            self.send_json_response({"success": False, "error": "INVALID_DATETIME"}, status=400)
+            return
+
+        req_start_mins = start_dt.hour * 60 + start_dt.minute
+        req_end_mins = req_start_mins + duration_hours * 60
+
+        data = load_data()
+        now = time.time()
+        expire_stale_holds(data.get("reservations", []), now)
+
+        eligible = []
+        rejection_reasons = {}
+        alt_higher_cap = []
+        alt_custom_quote = []
+        alt_nearby = []
+
+        for v in data.get("venues", []):
+            vid = v["id"]
+            cfg = get_venue_celebration_config(v)
+            reasons = []
+
+            if not cfg.get("enabled", True):
+                reasons.append("Celebrations disabled")
+            if occasion != "Custom Occasion" and occasion not in (cfg.get("supportedOccasions") or []):
+                reasons.append(f"Does not offer {occasion}")
+            if booking_type not in (cfg.get("supportedBookingTypes") or []):
+                reasons.append(f"Does not support {booking_type.replace('_', ' ')}")
+            if booking_type == "entire_venue" and not cfg.get("entireVenue", {}).get("enabled", True):
+                reasons.append("Entire venue buyout disabled")
+
+            # Operating hours check
+            try:
+                oh, om = [int(x) for x in v.get("openTime", "09:00").split(":")]
+                ch, cm = [int(x) for x in v.get("closeTime", "23:00").split(":")]
+                open_m, close_m = oh * 60 + om, ch * 60 + cm
+                if close_m <= open_m:
+                    close_m = 23 * 60
+                if req_start_mins < open_m or req_end_mins > close_m:
+                    reasons.append(f"Outside operating hours ({v.get('openTime', '09:00')}-{v.get('closeTime', '23:00')})")
+            except Exception:
+                pass
+
+            if duration_hours < cfg.get("minEventHours", 1) or duration_hours > cfg.get("maxEventHours", 12):
+                reasons.append(f"Duration must be {cfg.get('minEventHours', 1)}-{cfg.get('maxEventHours', 12)}h")
+
+            # Overlapping celebrations check
+            booked_section_ids = set()
+            entire_conflict = False
+            any_cel_overlap = False
+            for c in data.get("celebrations", []):
+                if c.get("venueId") != vid or c.get("status") in ("cancelled", "refunded", "draft"):
+                    continue
+                if c.get("eventStartTs", 0) < end_ts and start_ts < c.get("eventEndTs", 0):
+                    any_cel_overlap = True
+                    if c.get("bookingType") == "entire_venue":
+                        entire_conflict = True
+                    elif c.get("bookingType") == "private_section" and c.get("sectionId"):
+                        booked_section_ids.add(c["sectionId"])
+
+            if entire_conflict:
+                reasons.append("Entire venue already booked for this time")
+            if booking_type == "entire_venue" and any_cel_overlap:
+                reasons.append("Overlaps an existing celebration event")
+
+            # Capacity & specific inventory check
+            avail_sections = []
+            avail_seating = []
+            free_tables_count = 0
+            max_cap = int(cfg.get("maxGuestCapacity") or 28)
+            affected_res = 0
+
+            if booking_type == "special_table":
+                overlaps = get_overlapping_reservations(data.get("reservations", []), vid, start_ts, duration_hours * 60, now)
+                occ_ids = {r.get("tableId") or f"T-{int(r.get('tableNum', 0)):02d}" for r in overlaps}
+                tables = get_venue_tables(v)
+                free_tables = [t for t in tables if not t.get("isBlocked") and t.get("capacity", 2) >= guest_count and t["tableId"] not in occ_ids]
+                free_tables_count = len(free_tables)
+                avail_seating = sorted(list({t["seatingCategory"] for t in free_tables}))
+                max_table_cap = max([int(t.get("capacity", 2)) for t in tables if not t.get("isBlocked")] or [0])
+                if guest_count > max_table_cap:
+                    reasons.append(f"Max table capacity is {max_table_cap} guests")
+                elif free_tables_count == 0:
+                    reasons.append(f"No tables free for {guest_count} guests at {start_time}")
+                max_cap = max_table_cap
+            elif booking_type == "private_section":
+                for s in (cfg.get("privateSections") or []):
+                    if s.get("available", True) and s["id"] not in booked_section_ids and int(s.get("maxGuests") or 0) >= guest_count:
+                        avail_sections.append(s)
+                sec_max = max([int(s.get("maxGuests") or 0) for s in (cfg.get("privateSections") or [])] or [0])
+                max_cap = sec_max
+                if not avail_sections:
+                    if guest_count > sec_max:
+                        reasons.append(f"Max private section capacity is {sec_max} guests")
+                    else:
+                        reasons.append("All matching private sections are booked for this slot")
+            elif booking_type == "entire_venue":
+                ev_max = int(cfg.get("entireVenue", {}).get("maxGuests") or max_cap)
+                max_cap = ev_max
+                if guest_count > ev_max:
+                    reasons.append(f"Max entire venue capacity is {ev_max} guests")
+                overlaps = get_overlapping_reservations(data.get("reservations", []), vid, start_ts, duration_hours * 60, now)
+                affected_res = len(overlaps)
+
+            # Required add-ons check
+            avail_decor_ids = {d["id"] for d in (cfg.get("decorations") or [])}
+            avail_cake_ids = {c["id"] for c in (cfg.get("cakes") or [])}
+            avail_flower_ids = {f["id"] for f in (cfg.get("flowers") or [])}
+            avail_srv_ids = {s["id"] for s in (cfg.get("services") or [])}
+
+            missing_decor = [x for x in req_decor if x not in avail_decor_ids]
+            missing_cakes = [x for x in req_cakes if x not in avail_cake_ids]
+            missing_flowers = [x for x in req_flowers if x not in avail_flower_ids]
+            missing_srvs = [x for x in req_services if x not in avail_srv_ids]
+            if missing_decor:
+                reasons.append("Selected decoration not offered")
+            if missing_cakes:
+                reasons.append("Selected cake option not offered")
+            if missing_flowers:
+                reasons.append("Selected flower option not offered")
+            if missing_srvs:
+                reasons.append("Selected additional service not offered")
+
+            if reasons:
+                rejection_reasons[v["name"]] = reasons
+                if max_cap >= guest_count:
+                    alt_nearby.append({"id": vid, "name": v["name"], "hubArea": v.get("hubArea"), "maxGuestCapacity": max_cap, "reason": reasons[0]})
+                if cfg.get("enabled", True) and max_cap > guest_count:
+                    alt_higher_cap.append({"id": vid, "name": v["name"], "maxGuestCapacity": max_cap})
+                if "Custom Occasion" in (cfg.get("supportedOccasions") or []):
+                    alt_custom_quote.append({"id": vid, "name": v["name"], "hubArea": v.get("hubArea")})
+                continue
+
+            best_sec_id = avail_sections[0]["id"] if avail_sections else ""
+            pricing = calculate_celebration_pricing(
+                cfg, booking_type, best_sec_id, guest_count,
+                req_decor, req_cakes, req_flowers, req_services, food_pkg_id
+            )
+            food_pkgs = cfg.get("foodPackages") or []
+            min_pkg_paise = min([int(p.get("pricePerGuestPaise") or 0) for p in food_pkgs] or [0])
+
+            badges = []
+            if booking_type in ("entire_venue", "private_section"):
+                badges.append("Restaurant Confirmation Required")
+            if occasion == "Custom Occasion":
+                badges.append("Custom Quotation Required")
+            if (booking_type == "special_table" and free_tables_count <= 2) or (booking_type == "private_section" and len(avail_sections) == 1) or affected_res > 0:
+                badges.append("Limited Availability")
+            if not badges:
+                badges.append("Fully Available")
+
+            services_count = len(cfg.get("decorations") or []) + len(cfg.get("cakes") or []) + len(cfg.get("flowers") or []) + len(cfg.get("services") or [])
+            eligible.append({
+                "id": vid,
+                "name": v["name"],
+                "hubArea": v.get("hubArea", "Dehradun"),
+                "address": v.get("address", ""),
+                "coverImage": v.get("coverImage", ""),
+                "distanceKm": float(v.get("distanceKm") or 3.5),
+                "rating": float(v.get("verifiedRating") or 4.8),
+                "maxGuestCapacity": max_cap,
+                "bookingType": booking_type,
+                "availableSeating": avail_seating,
+                "availableSections": avail_sections,
+                "freeTablesCount": free_tables_count,
+                "availableSlot": f"{event_date} {start_time} ({duration_hours}h)",
+                "decorationOptions": cfg.get("decorations") or [],
+                "cakeOptions": cfg.get("cakes") or [],
+                "flowerOptions": cfg.get("flowers") or [],
+                "serviceOptions": cfg.get("services") or [],
+                "foodPackages": food_pkgs,
+                "servicesCount": services_count,
+                "startingPackagePaise": min_pkg_paise,
+                "venueChargePaise": pricing["venueOrSectionPaise"],
+                "estimatedTotalPaise": pricing["totalEstimatedPaise"],
+                "badges": badges,
+                "primaryBadge": badges[0]
+            })
+
+        # Sorting
+        if sort_by == "highest_rated":
+            eligible.sort(key=lambda x: (-x["rating"], x["estimatedTotalPaise"]))
+        elif sort_by == "nearest":
+            eligible.sort(key=lambda x: (x["distanceKm"], x["estimatedTotalPaise"]))
+        elif sort_by == "largest_capacity":
+            eligible.sort(key=lambda x: (-x["maxGuestCapacity"], x["estimatedTotalPaise"]))
+        elif sort_by == "most_services":
+            eligible.sort(key=lambda x: (-x["servicesCount"], x["estimatedTotalPaise"]))
+        else:
+            eligible.sort(key=lambda x: (x["estimatedTotalPaise"], -x["rating"]))
+
+        blocking_summary = []
+        alternatives = {}
+        if not eligible:
+            flat_reasons = []
+            for rlist in rejection_reasons.values():
+                for r in rlist:
+                    if r not in flat_reasons:
+                        flat_reasons.append(r)
+            blocking_summary = flat_reasons[:4]
+            alt_time_dt = start_dt + timedelta(hours=1)
+            alt_date_dt = start_dt + timedelta(days=1)
+            alternatives = {
+                "alternativeTimes": [alt_time_dt.strftime("%H:%M"), (start_dt - timedelta(hours=1)).strftime("%H:%M")],
+                "alternativeDates": [alt_date_dt.strftime("%Y-%m-%d")],
+                "higherCapacityVenues": alt_higher_cap[:3],
+                "customQuoteVenues": alt_custom_quote[:3],
+                "nearbyVenues": alt_nearby[:3],
+            }
+
+        self.send_json_response({
+            "success": True,
+            "count": len(eligible),
+            "restaurants": eligible,
+            "blockingReasons": blocking_summary,
+            "rejectionDetails": rejection_reasons,
+            "alternatives": alternatives
         })
 
     def handle_celebration_request(self):

@@ -209,6 +209,38 @@ def main():
         st, ref_b1 = req("/api/celebrations/refund", "POST", {"celebrationId": cel1["id"]}, owner_hdrs)
         assert st == 200 and ref_b1["celebration"]["status"] == "refunded"
 
+        print("10. Smart Celebration Discovery, Filtering, Sorting & No-Results...")
+        # Configure v1 to disable celebrations and verify v1 is excluded from discovery
+        st, _ = req("/api/owner/celebrations/config", "POST", {"venueId": "v1", "enabled": False}, owner_hdrs)
+        assert st == 200
+        st, disc = req("/api/celebrations/discover", "POST", {
+            "occasion": "Birthday Celebration",
+            "bookingType": "special_table",
+            "eventDate": tomorrow,
+            "startTime": "19:00",
+            "durationHours": 3,
+            "guestCount": 4,
+            "decorationIds": ["dec-birthday"],
+            "cakeIds": ["cake-choc"],
+            "sortBy": "highest_rated"
+        })
+        assert st == 200 and all(r["id"] != "v1" for r in disc["restaurants"]), "Disabled venue must be excluded"
+        assert disc["count"] >= 1
+
+        # Re-enable v1, test no-results for impossible guest count (500)
+        req("/api/owner/celebrations/config", "POST", {"venueId": "v1", "enabled": True}, owner_hdrs)
+        st, none_res = req("/api/celebrations/discover", "POST", {
+            "occasion": "Anniversary",
+            "bookingType": "entire_venue",
+            "eventDate": tomorrow,
+            "startTime": "19:00",
+            "durationHours": 3,
+            "guestCount": 500
+        })
+        assert st == 200 and none_res["count"] == 0
+        assert len(none_res["blockingReasons"]) >= 1
+        assert len(none_res["alternatives"]["alternativeTimes"]) >= 1
+
         print("ALL CELEBRATION, OCCASIONS, SURPRISE MODE & PRIVATE VENUE TESTS PASSED!")
     finally:
         server.save_data(orig)

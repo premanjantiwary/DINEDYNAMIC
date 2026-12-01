@@ -4968,15 +4968,17 @@
       document.getElementById('celebrationModal')?.classList.add('hidden');
     }
 
+    let celSelectedVenueId = null;
+    let celDiscoveredRestaurants = [];
+    let celCompareIds = [];
+
     async function openCelebrationBuilder(venueId = null, occasion = 'Birthday Celebration', bookingType = 'special_table') {
       ensureCelebrationModal();
       document.getElementById('celebrationModal').classList.remove('hidden');
       if (!celVenuesCache.length) await loadCelebrationOccasions();
 
-      const matchingVenues = celVenuesCache.filter(v =>
-        !occasion || occasion === 'Custom Occasion' || (v.supportedOccasions || []).includes(occasion)
-      );
-      const chosenVenueId = venueId || (matchingVenues[0]?.id || celVenuesCache[0]?.id || 'v1');
+      celSelectedVenueId = venueId;
+      celCompareIds = [];
       const tmrw = new Date(Date.now() + 86400000).toISOString().split('T')[0];
 
       const body = document.getElementById('celebrationModalBody');
@@ -4984,14 +4986,18 @@
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div>
             <label class="block text-sm font-bold mb-1.5" style="color: var(--text-secondary);">1. Occasion</label>
-            <select id="celOccasionSelect" onchange="loadCelebrationVenueConfig()" class="input-field dd-form-input cursor-pointer">
+            <select id="celOccasionSelect" onchange="discoverCelebrationRestaurants()" class="input-field dd-form-input cursor-pointer">
               ${celOccasionsCache.map(o => `<option value="${o.name}" ${o.name === occasion ? 'selected' : ''}>${o.icon} ${o.name}</option>`).join('')}
             </select>
           </div>
           <div>
-            <label class="block text-sm font-bold mb-1.5" style="color: var(--text-secondary);">2. Select Restaurant</label>
-            <select id="celVenueSelect" onchange="loadCelebrationVenueConfig()" class="input-field dd-form-input cursor-pointer">
-              ${(matchingVenues.length ? matchingVenues : celVenuesCache).map(v => `<option value="${v.id}" ${v.id === chosenVenueId ? 'selected' : ''}>${v.name} (Max ${v.maxGuestCapacity}p)</option>`).join('')}
+            <label class="block text-sm font-bold mb-1.5" style="color: var(--text-secondary);">2. Sort Eligible Restaurants</label>
+            <select id="celSortSelect" onchange="discoverCelebrationRestaurants()" class="input-field dd-form-input cursor-pointer">
+              <option value="lowest_price">Lowest Estimated Price</option>
+              <option value="highest_rated">Highest Rated</option>
+              <option value="nearest">Nearest Location</option>
+              <option value="largest_capacity">Largest Capacity</option>
+              <option value="most_services">Most Services Available</option>
             </select>
           </div>
         </div>
@@ -5000,15 +5006,15 @@
           <label class="block text-sm font-bold" style="color: var(--text-secondary);">3. Booking Type</label>
           <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
             <label class="p-3 rounded-2xl border cursor-pointer flex items-center gap-2 text-sm font-bold" style="background: var(--card-inner); border-color: var(--border-subtle); color: var(--text-primary);">
-              <input type="radio" name="celBookingType" value="special_table" ${bookingType === 'special_table' ? 'checked' : ''} onchange="loadCelebrationVenueConfig()">
+              <input type="radio" name="celBookingType" value="special_table" ${bookingType === 'special_table' ? 'checked' : ''} onchange="discoverCelebrationRestaurants()">
               <span>🪑 Special Table</span>
             </label>
             <label class="p-3 rounded-2xl border cursor-pointer flex items-center gap-2 text-sm font-bold" style="background: var(--card-inner); border-color: var(--border-subtle); color: var(--text-primary);">
-              <input type="radio" name="celBookingType" value="private_section" ${bookingType === 'private_section' ? 'checked' : ''} onchange="loadCelebrationVenueConfig()">
+              <input type="radio" name="celBookingType" value="private_section" ${bookingType === 'private_section' ? 'checked' : ''} onchange="discoverCelebrationRestaurants()">
               <span>🛋️ Private Section</span>
             </label>
             <label class="p-3 rounded-2xl border cursor-pointer flex items-center gap-2 text-sm font-bold" style="background: var(--card-inner); border-color: rgba(245,158,11,0.45); color: var(--text-primary);">
-              <input type="radio" name="celBookingType" value="entire_venue" ${bookingType === 'entire_venue' ? 'checked' : ''} onchange="loadCelebrationVenueConfig()">
+              <input type="radio" name="celBookingType" value="entire_venue" ${bookingType === 'entire_venue' ? 'checked' : ''} onchange="discoverCelebrationRestaurants()">
               <span>🏛️ Entire Venue</span>
             </label>
           </div>
@@ -5017,31 +5023,206 @@
         <div class="grid grid-cols-1 sm:grid-cols-4 gap-3">
           <div>
             <label class="block text-xs font-bold mb-1" style="color: var(--text-secondary);">Event Date</label>
-            <input type="date" id="celEventDate" value="${tmrw}" min="${new Date().toISOString().split('T')[0]}" onchange="loadCelebrationVenueConfig()" class="input-field dd-form-input">
+            <input type="date" id="celEventDate" value="${tmrw}" min="${new Date().toISOString().split('T')[0]}" onchange="discoverCelebrationRestaurants()" class="input-field dd-form-input">
           </div>
           <div>
             <label class="block text-xs font-bold mb-1" style="color: var(--text-secondary);">Start Time</label>
-            <input type="time" id="celStartTime" value="19:00" onchange="loadCelebrationVenueConfig()" class="input-field dd-form-input">
+            <input type="time" id="celStartTime" value="19:00" onchange="discoverCelebrationRestaurants()" class="input-field dd-form-input">
           </div>
           <div>
             <label class="block text-xs font-bold mb-1" style="color: var(--text-secondary);">Duration (hrs)</label>
-            <input type="number" id="celDurationHours" value="3" min="1" max="12" onchange="recalcCelebrationPrice()" class="input-field dd-form-input">
+            <input type="number" id="celDurationHours" value="3" min="1" max="12" onchange="discoverCelebrationRestaurants()" class="input-field dd-form-input">
           </div>
           <div>
             <label class="block text-xs font-bold mb-1" style="color: var(--text-secondary);">Guests</label>
-            <input type="number" id="celGuestCount" value="${bookingType === 'entire_venue' ? 20 : 4}" min="1" max="300" onchange="recalcCelebrationPrice()" class="input-field dd-form-input">
+            <input type="number" id="celGuestCount" value="${bookingType === 'entire_venue' ? 20 : 4}" min="1" max="300" onchange="discoverCelebrationRestaurants()" class="input-field dd-form-input">
           </div>
         </div>
 
-        <div id="celDynamicBuilderArea" class="space-y-4">
-          <div class="text-sm text-center py-4" style="color: var(--text-muted);">Loading restaurant packages &amp; pricing...</div>
+        <!-- Required Services Quick Filter Chips -->
+        <div class="p-3.5 rounded-2xl border space-y-2" style="background: var(--card-inner); border-color: var(--border-subtle);">
+          <span class="text-xs font-bold uppercase tracking-wider block" style="color: var(--text-secondary);">Required Celebration Services (Filters Eligible Restaurants Live)</span>
+          <div class="flex flex-wrap gap-2 text-xs font-semibold">
+            <label class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-full border cursor-pointer" style="border-color: var(--border-subtle); color: var(--text-primary);"><input type="checkbox" class="cel-req-decor" value="dec-romantic" onchange="discoverCelebrationRestaurants()"> 🕯️ Romantic Candlelight</label>
+            <label class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-full border cursor-pointer" style="border-color: var(--border-subtle); color: var(--text-primary);"><input type="checkbox" class="cel-req-decor" value="dec-birthday" onchange="discoverCelebrationRestaurants()"> 🎈 Birthday Balloons</label>
+            <label class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-full border cursor-pointer" style="border-color: var(--border-subtle); color: var(--text-primary);"><input type="checkbox" class="cel-req-cake" value="cake-choc" onchange="discoverCelebrationRestaurants()"> 🎂 Chocolate Cake</label>
+            <label class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-full border cursor-pointer" style="border-color: var(--border-subtle); color: var(--text-primary);"><input type="checkbox" class="cel-req-cake" value="cake-rv" onchange="discoverCelebrationRestaurants()"> 🎂 Red Velvet</label>
+            <label class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-full border cursor-pointer" style="border-color: var(--border-subtle); color: var(--text-primary);"><input type="checkbox" class="cel-req-flower" value="flw-roses" onchange="discoverCelebrationRestaurants()"> 🌹 Red Roses</label>
+            <label class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-full border cursor-pointer" style="border-color: var(--border-subtle); color: var(--text-primary);"><input type="checkbox" class="cel-req-srv" value="srv-photo" onchange="discoverCelebrationRestaurants()"> 📸 Photography</label>
+            <label class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-full border cursor-pointer" style="border-color: var(--border-subtle); color: var(--text-primary);"><input type="checkbox" class="cel-req-srv" value="srv-music" onchange="discoverCelebrationRestaurants()"> 🎵 Music</label>
+          </div>
         </div>
+
+        <!-- AVAILABLE RESTAURANTS FOR YOUR CELEBRATION -->
+        <div class="space-y-3">
+          <div class="flex items-center justify-between flex-wrap gap-2">
+            <h4 class="text-sm font-black uppercase tracking-wider" style="color: var(--text-primary);">✨ Available Restaurants For Your Celebration</h4>
+            <button type="button" id="celCompareBtn" onclick="renderCelComparison()" class="hidden px-3 py-1.5 rounded-full text-xs font-black bg-amber-500 text-black cursor-pointer">⚖️ Compare Selected (0)</button>
+          </div>
+          <div id="celCompareBox" class="hidden p-4 rounded-2xl border overflow-x-auto" style="background: var(--card-inner); border-color: rgba(245,158,11,0.4);"></div>
+          <div id="celEligibleRestaurantsGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div class="col-span-full text-sm text-center py-4" style="color: var(--text-muted);">Finding eligible restaurants...</div>
+          </div>
+        </div>
+
+        <div id="celDynamicBuilderArea" class="space-y-4 pt-3 border-t" style="border-color: var(--border-subtle);"></div>
       `;
+      await discoverCelebrationRestaurants();
+    }
+
+    async function discoverCelebrationRestaurants() {
+      const payload = {
+        occasion: document.getElementById('celOccasionSelect')?.value || 'Birthday Celebration',
+        bookingType: document.querySelector('input[name="celBookingType"]:checked')?.value || 'special_table',
+        eventDate: document.getElementById('celEventDate')?.value || '',
+        startTime: document.getElementById('celStartTime')?.value || '19:00',
+        durationHours: parseInt(document.getElementById('celDurationHours')?.value || '3', 10),
+        guestCount: parseInt(document.getElementById('celGuestCount')?.value || '2', 10),
+        decorationIds: Array.from(document.querySelectorAll('.cel-req-decor:checked')).map(x => x.value),
+        cakeIds: Array.from(document.querySelectorAll('.cel-req-cake:checked')).map(x => x.value),
+        flowerIds: Array.from(document.querySelectorAll('.cel-req-flower:checked')).map(x => x.value),
+        serviceIds: Array.from(document.querySelectorAll('.cel-req-srv:checked')).map(x => x.value),
+        sortBy: document.getElementById('celSortSelect')?.value || 'lowest_price'
+      };
+
+      const res = await fetch('/api/celebrations/discover', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      });
+      const data = await res.json();
+      if (!data.success) return;
+
+      celDiscoveredRestaurants = data.restaurants || [];
+      const grid = document.getElementById('celEligibleRestaurantsGrid');
+      if (!grid) return;
+
+      if (!celDiscoveredRestaurants.length) {
+        const reasons = (data.blockingReasons || []).map(r => `<li>• ${r}</li>`).join('');
+        const alts = data.alternatives || {};
+        const altTimeBtns = (alts.alternativeTimes || []).map(t => `<button type="button" onclick="document.getElementById('celStartTime').value='${t}'; discoverCelebrationRestaurants();" class="px-2.5 py-1 rounded-lg border text-xs font-bold cursor-pointer" style="border-color: var(--border-subtle); color: var(--text-primary);">Try ${t}</button>`).join('');
+        const altDateBtns = (alts.alternativeDates || []).map(d => `<button type="button" onclick="document.getElementById('celEventDate').value='${d}'; discoverCelebrationRestaurants();" class="px-2.5 py-1 rounded-lg border text-xs font-bold cursor-pointer" style="border-color: var(--border-subtle); color: var(--text-primary);">Try ${d}</button>`).join('');
+        const hiCapHtml = (alts.higherCapacityVenues || []).map(v => `<span class="px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-500 text-xs font-semibold">${v.name} (Max ${v.maxGuestCapacity}p)</span>`).join(' ');
+        grid.innerHTML = `
+          <div class="col-span-full p-5 rounded-2xl border border-amber-500/40 bg-amber-500/10 space-y-3">
+            <div class="text-base font-black text-amber-500">No restaurants currently match all your celebration requirements.</div>
+            ${reasons ? `<ul class="text-xs space-y-1" style="color: var(--text-primary);">${reasons}</ul>` : ''}
+            <div class="flex flex-wrap items-center gap-2 pt-1">
+              <span class="text-xs font-bold" style="color: var(--text-secondary);">Try alternatives:</span>
+              ${altTimeBtns} ${altDateBtns}
+              <button type="button" onclick="document.getElementById('celOccasionSelect').value='Custom Occasion'; discoverCelebrationRestaurants();" class="px-2.5 py-1 rounded-lg bg-amber-500 text-black text-xs font-bold cursor-pointer">Custom Quotation</button>
+            </div>
+            ${hiCapHtml ? `<div class="text-xs pt-1" style="color: var(--text-secondary);">Higher capacity venues: ${hiCapHtml}</div>` : ''}
+          </div>
+        `;
+        document.getElementById('celDynamicBuilderArea').innerHTML = '';
+        celSelectedVenueId = null;
+        return;
+      }
+
+      if (!celSelectedVenueId || !celDiscoveredRestaurants.some(r => r.id === celSelectedVenueId)) {
+        celSelectedVenueId = celDiscoveredRestaurants[0].id;
+      }
+
+      grid.innerHTML = celDiscoveredRestaurants.map(r => {
+        const isSel = r.id === celSelectedVenueId;
+        const isCmp = celCompareIds.includes(r.id);
+        const badgeColor = r.primaryBadge === 'Fully Available' ? 'bg-emerald-500 text-black' : 'bg-amber-500 text-black';
+        const availText = r.bookingType === 'special_table'
+          ? `${r.freeTablesCount} tables free (${r.availableSeating.slice(0, 2).join(', ') || 'Standard'})`
+          : (r.bookingType === 'private_section'
+            ? `${r.availableSections.length} section(s): ${r.availableSections.map(s => s.name).slice(0, 2).join(', ')}`
+            : `Full Venue Buyout (${r.maxGuestCapacity}p max)`);
+
+        return `
+          <div class="rounded-2xl border overflow-hidden flex flex-col justify-between transition ${isSel ? 'ring-2 ring-amber-500 border-amber-500' : ''}" style="background: var(--card-inner); border-color: var(--border-subtle);">
+            <div class="relative h-28 bg-neutral-900">
+              <img src="${r.coverImage}" alt="${r.name}" loading="lazy" class="w-full h-full object-cover">
+              <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent"></div>
+              <span class="absolute top-2 left-2 px-2 py-0.5 rounded-full text-[11px] font-black ${badgeColor}">${r.primaryBadge}</span>
+              <span class="absolute top-2 right-2 px-2 py-0.5 rounded-md text-xs font-bold bg-emerald-700 text-white">${r.rating} ★</span>
+              <div class="absolute bottom-2 left-2.5 right-2.5 flex items-end justify-between text-white">
+                <div class="min-w-0">
+                  <div class="font-black text-sm truncate">${r.name}</div>
+                  <div class="text-[11px] text-neutral-200 truncate">📍 ${r.hubArea} • ${r.distanceKm} km</div>
+                </div>
+                <div class="text-right shrink-0">
+                  <div class="text-sm font-black font-mono text-amber-400">₹${Math.round(r.estimatedTotalPaise / 100)}</div>
+                  <div class="text-[10px] text-neutral-300">est. total</div>
+                </div>
+              </div>
+            </div>
+            <div class="p-3 space-y-2 text-xs">
+              <div style="color: var(--text-secondary);"><strong>Slot:</strong> ${r.availableSlot} • <strong>Max:</strong> ${r.maxGuestCapacity}p</div>
+              <div style="color: var(--text-primary);"><strong>Availability:</strong> ${availText}</div>
+              <div style="color: var(--text-muted);">Decor options: ${r.decorationOptions.length} • Food from ₹${Math.round(r.startingPackagePaise / 100)}/p</div>
+              <div class="flex items-center justify-between gap-2 pt-1">
+                <label class="inline-flex items-center gap-1.5 cursor-pointer font-semibold" style="color: var(--text-secondary);">
+                  <input type="checkbox" ${isCmp ? 'checked' : ''} onchange="toggleCelCompareVenue('${r.id}')"> Compare
+                </label>
+                <button type="button" onclick="selectDiscoveredCelebrationVenue('${r.id}')" class="px-3 py-1.5 rounded-xl font-black text-xs ${isSel ? 'bg-emerald-500 text-black' : 'bg-amber-500 text-black'} cursor-pointer">
+                  ${isSel ? '✓ Selected' : 'Select & Customise →'}
+                </button>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+
       await loadCelebrationVenueConfig();
     }
 
+    function toggleCelCompareVenue(vid) {
+      if (celCompareIds.includes(vid)) celCompareIds = celCompareIds.filter(id => id !== vid);
+      else {
+        if (celCompareIds.length >= 3) celCompareIds.shift();
+        celCompareIds.push(vid);
+      }
+      const btn = document.getElementById('celCompareBtn');
+      if (btn) {
+        btn.textContent = `⚖️ Compare Selected (${celCompareIds.length})`;
+        btn.classList.toggle('hidden', celCompareIds.length < 2);
+      }
+      if (celCompareIds.length < 2) document.getElementById('celCompareBox')?.classList.add('hidden');
+    }
+
+    function renderCelComparison() {
+      const box = document.getElementById('celCompareBox');
+      if (!box) return;
+      const items = celDiscoveredRestaurants.filter(r => celCompareIds.includes(r.id));
+      if (items.length < 2) return;
+      box.classList.remove('hidden');
+      box.innerHTML = `
+        <div class="flex items-center justify-between mb-2">
+          <span class="text-xs font-black text-amber-500 uppercase">Side-by-Side Celebration Comparison</span>
+          <button type="button" onclick="document.getElementById('celCompareBox').classList.add('hidden')" class="text-xs underline cursor-pointer">Close</button>
+        </div>
+        <table class="w-full text-xs text-left border-collapse">
+          <thead>
+            <tr class="border-b" style="border-color: var(--border-subtle);">
+              <th class="py-1.5 pr-3">Feature</th>
+              ${items.map(r => `<th class="py-1.5 px-2 font-black">${r.name}</th>`).join('')}
+            </tr>
+          </thead>
+          <tbody class="divide-y" style="border-color: var(--border-subtle);">
+            <tr><td class="py-1.5 pr-3 font-semibold">Location &amp; Slot</td>${items.map(r => `<td class="py-1.5 px-2">${r.hubArea} • ${r.availableSlot}</td>`).join('')}</tr>
+            <tr><td class="py-1.5 pr-3 font-semibold">Max Capacity</td>${items.map(r => `<td class="py-1.5 px-2">${r.maxGuestCapacity} guests</td>`).join('')}</tr>
+            <tr><td class="py-1.5 pr-3 font-semibold">Venue Charge</td>${items.map(r => `<td class="py-1.5 px-2 font-mono">₹${Math.round(r.venueChargePaise / 100)}</td>`).join('')}</tr>
+            <tr><td class="py-1.5 pr-3 font-semibold">Estimated Total</td>${items.map(r => `<td class="py-1.5 px-2 font-mono font-bold text-amber-500">₹${Math.round(r.estimatedTotalPaise / 100)}</td>`).join('')}</tr>
+            <tr><td class="py-1.5 pr-3 font-semibold">Decor / Cakes / Services</td>${items.map(r => `<td class="py-1.5 px-2">${r.decorationOptions.length} decor • ${r.cakeOptions.length} cakes • ${r.serviceOptions.length} services</td>`).join('')}</tr>
+          </tbody>
+        </table>
+      `;
+    }
+
+    async function selectDiscoveredCelebrationVenue(vid) {
+      celSelectedVenueId = vid;
+      await discoverCelebrationRestaurants();
+      document.getElementById('celDynamicBuilderArea')?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
+
     async function loadCelebrationVenueConfig() {
-      const venueId = document.getElementById('celVenueSelect')?.value;
+      const venueId = celSelectedVenueId;
       const dateStr = document.getElementById('celEventDate')?.value || '';
       const timeStr = document.getElementById('celStartTime')?.value || '19:00';
       const dur = document.getElementById('celDurationHours')?.value || '3';
@@ -5232,7 +5413,7 @@
 
       const isSurprise = Boolean(document.getElementById('celSurpriseToggle')?.checked);
       const payload = {
-        venueId: document.getElementById('celVenueSelect').value,
+        venueId: celSelectedVenueId,
         occasion: document.getElementById('celOccasionSelect').value,
         bookingType: document.querySelector('input[name="celBookingType"]:checked')?.value || 'special_table',
         sectionId: document.getElementById('celSectionSelect')?.value || '',
