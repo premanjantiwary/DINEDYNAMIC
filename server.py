@@ -29,6 +29,7 @@ import hashlib
 import hmac
 import secrets
 import smtplib
+import threading
 from email.mime.text import MIMEText
 from email.mime.multipart import MIMEMultipart
 import db
@@ -517,9 +518,36 @@ def save_data(data):
 # ---------------------------------------------------------------------------
 # SECURITY: SLIDING-WINDOW RATE LIMITER & AUDIT LOGGING
 # ---------------------------------------------------------------------------
-import threading
 _RATE_LOCK = threading.Lock()
 _RATE_BUCKETS = {}
+
+def assign_table(active_holds, party_size):
+    """Assign the lowest free table number and a descriptive label for the party size."""
+    occupied = {r.get("tableNum") for r in active_holds if r.get("tableNum")}
+    table_num = 1
+    while table_num in occupied:
+        table_num += 1
+    if party_size <= 2:
+        label = "Cozy Window"
+    elif party_size <= 4:
+        label = "Central Booth"
+    elif party_size <= 6:
+        label = "Terrace Deck"
+    else:
+        label = "Royal Banquet Table"
+    return table_num, f"Table T-{table_num:02d} ({label})"
+
+def expire_stale_holds(reservations, now):
+    """Mark expired 'held' reservations as no-show forfeited to the cafe."""
+    for r in reservations:
+        if r.get("status") == "held" and r.get("expiresAt", 0) < now:
+            r["status"] = "expired"
+            r["refundStatus"] = "forfeited_to_cafe"
+            r["refundPercent"] = 0
+            r["policyReason"] = "No-show after 15-minute hold expiry — deposit forfeited to cafe."
+
+def build_session_cookie(token, max_age=2592000):
+    return f"session_token={token}; Path=/; Max-Age={max_age}; SameSite=Lax; HttpOnly"
 
 def check_rate_limit(client_ip, bucket="default", limit=60, window_sec=60):
     now = time.time()
@@ -969,9 +997,33 @@ class DineDynamicHandler(http.server.SimpleHTTPRequestHandler):
             self.send_header("Set-Cookie", set_cookie)
         self.send_header("Access-Control-Allow-Origin", "*")
         self.send_header("Access-Control-Allow-Headers", "Content-Type, X-Dev-Key, Authorization")
+        self.send_header("Connection", "close")
         self.end_headers()
         self.wfile.write(body)
         self.wfile.flush()
+
+    def require_owner(self):
+        """Enforce authenticated owner (or dev) session; returns (is_dev, venue_id) or None."""
+        session = self.get_authenticated_session()
+        is_dev = bool(session and session.get("role") == "dev")
+        venue_id = session.get("linkedVenueId") if session else None
+        if not is_dev and not venue_id:
+            self.send_json_response({"success": False, "error": "UNAUTHORIZED: Owner login required."}, status=403)
+            return None
+        return is_dev, venue_id
+
+    def require_dev(self, body_or_params=None):
+        """Enforce developer session or master dev key; returns True or sends 401."""
+        dev_key = ""
+        if isinstance(body_or_params, dict):
+            raw = body_or_params.get("devKey", "")
+            dev_key = raw[0] if isinstance(raw, list) and raw else (raw or "")
+        dev_key = dev_key or self.headers.get("X-Dev-Key", "")
+        session = self.get_authenticated_session()
+        if (session and session.get("role") == "dev") or (dev_key == DEV_ADMIN_KEY):
+            return True
+        self.send_json_response({"success": False, "error": "UNAUTHORIZED: Invalid developer master key."}, status=401)
+        return False
 
     def get_authenticated_session(self):
         """Extract and verify active session token from Bearer header or Cookie."""
@@ -1267,11 +1319,7 @@ class DineDynamicHandler(http.server.SimpleHTTPRequestHandler):
 
     def handle_dev_audit_logs(self, parsed):
         params = urllib.parse.parse_qs(parsed.query)
-        dev_key = params.get("devKey", [""])[0] or self.headers.get("X-Dev-Key", "")
-        session = self.get_authenticated_session()
-        is_dev = (session and session.get("role") == "dev") or (dev_key == DEV_ADMIN_KEY)
-        if not is_dev:
-            self.send_json_response({"success": False, "error": "UNAUTHORIZED"}, status=401)
+        if not self.require_dev(params):
             return
         data = load_data()
         limit = min(100, int(params.get("limit", [50])[0]))
@@ -1279,34 +1327,23 @@ class DineDynamicHandler(http.server.SimpleHTTPRequestHandler):
 
     def handle_dev_ml_status(self, parsed):
         params = urllib.parse.parse_qs(parsed.query)
-        dev_key = params.get("devKey", [""])[0] or self.headers.get("X-Dev-Key", "")
-        session = self.get_authenticated_session()
-        is_dev = (session and session.get("role") == "dev") or (dev_key == DEV_ADMIN_KEY)
-        if not is_dev:
-            self.send_json_response({"success": False, "error": "UNAUTHORIZED"}, status=401)
+        if not self.require_dev(params):
             return
         _, meta = ml_engine.get_dish_model()
         self.send_json_response({"success": True, "engine": "DineDynamic Personal ML (RapidOCR + TF-IDF)", "meta": meta})
 
     def handle_dev_ml_retrain(self):
         body = self.read_json()
-        dev_key = body.get("devKey", "") or self.headers.get("X-Dev-Key", "")
-        session = self.get_authenticated_session()
-        is_dev = (session and session.get("role") == "dev") or (dev_key == DEV_ADMIN_KEY)
-        if not is_dev:
-            self.send_json_response({"success": False, "error": "UNAUTHORIZED"}, status=401)
+        if not self.require_dev(body):
             return
         meta = ml_engine.train_and_save_model()
         self.send_json_response({"success": True, "message": "Personal ML model retrained!", "meta": meta})
 
     def handle_get_owner_earnings(self):
-        session = self.get_authenticated_session()
-        is_dev = session and session.get("role") == "dev"
-        linked_venue_id = session.get("linkedVenueId") if session else None
-
-        if not is_dev and not linked_venue_id:
-            self.send_json_response({"success": False, "error": "UNAUTHORIZED: Owner login required."}, status=403)
+        auth = self.require_owner()
+        if not auth:
             return
+        is_dev, linked_venue_id = auth
 
         data = load_data()
         venues = data.get("venues", [])
@@ -1361,12 +1398,10 @@ class DineDynamicHandler(http.server.SimpleHTTPRequestHandler):
         })
 
     def handle_get_owner_menu(self):
-        session = self.get_authenticated_session()
-        is_dev = session and session.get("role") == "dev"
-        venue_id = session.get("linkedVenueId") if session else None
-        if not is_dev and not venue_id:
-            self.send_json_response({"success": False, "error": "UNAUTHORIZED: Owner login required."}, status=403)
+        auth = self.require_owner()
+        if not auth:
             return
+        is_dev, venue_id = auth
         data = load_data()
         venue = next((v for v in data.get("venues", []) if v.get("id") == venue_id), None)
         if not venue and is_dev:
@@ -1388,12 +1423,10 @@ class DineDynamicHandler(http.server.SimpleHTTPRequestHandler):
         dish_name = str(body.get("dishName") or "").strip()
         is_available = bool(body.get("isAvailable", True))
         new_price_paise = body.get("pricePaise")
-        session = self.get_authenticated_session()
-        is_dev = session and session.get("role") == "dev"
-        venue_id = session.get("linkedVenueId") if session else None
-        if not is_dev and not venue_id:
-            self.send_json_response({"success": False, "error": "UNAUTHORIZED: Owner login required."}, status=403)
+        auth = self.require_owner()
+        if not auth:
             return
+        is_dev, venue_id = auth
 
         data = load_data()
         venue = next((v for v in data.get("venues", []) if v.get("id") == venue_id), None)
@@ -1413,12 +1446,10 @@ class DineDynamicHandler(http.server.SimpleHTTPRequestHandler):
     def handle_owner_prep_time(self):
         body = self.read_json()
         mins = max(5, min(90, int(body.get("defaultPrepMinutes", 15))))
-        session = self.get_authenticated_session()
-        is_dev = session and session.get("role") == "dev"
-        venue_id = session.get("linkedVenueId") if session else None
-        if not is_dev and not venue_id:
-            self.send_json_response({"success": False, "error": "UNAUTHORIZED"}, status=403)
+        auth = self.require_owner()
+        if not auth:
             return
+        is_dev, venue_id = auth
         data = load_data()
         venue = next((v for v in data.get("venues", []) if v.get("id") == venue_id), None)
         if not venue:
@@ -1665,12 +1696,7 @@ class DineDynamicHandler(http.server.SimpleHTTPRequestHandler):
                 return
 
         # Mark expired holds
-        for r in data.get("reservations", []):
-            if r.get("status") == "held" and r.get("expiresAt", 0) < now:
-                r["status"] = "expired"
-                r["refundStatus"] = "forfeited_to_cafe"
-                r["refundPercent"] = 0
-                r["policyReason"] = "No-show after 15-minute hold expiry — deposit forfeited to cafe."
+        expire_stale_holds(data.get("reservations", []), now)
 
         target_venue = next((v for v in data.get("venues", []) if v.get("id") == venue_id), None)
         max_tables = int((target_venue or {}).get("tableConfig", {}).get("totalTables", 8))
@@ -1697,19 +1723,7 @@ class DineDynamicHandler(http.server.SimpleHTTPRequestHandler):
             return
 
         # Determine table assignment dynamically
-        occupied_table_nums = [r.get("tableNum") for r in active_holds if r.get("tableNum")]
-        table_num = 1
-        while table_num in occupied_table_nums:
-            table_num += 1
-
-        if party_size <= 2:
-            table_name = f"Table T-{table_num:02d} (Cozy Window)"
-        elif party_size <= 4:
-            table_name = f"Table T-{table_num:02d} (Central Booth)"
-        elif party_size <= 6:
-            table_name = f"Table T-{table_num:02d} (Terrace Deck)"
-        else:
-            table_name = f"Table T-{table_num:02d} (Royal Banquet Table)"
+        table_num, table_name = assign_table(active_holds, party_size)
 
         hold_id = str(uuid.uuid4())[:8]
         check_in_otp = str(math.floor(1000 + (now % 1) * 9000))
@@ -1949,24 +1963,14 @@ class DineDynamicHandler(http.server.SimpleHTTPRequestHandler):
         })
 
     def handle_get_owner_reservations(self):
-        session = self.get_authenticated_session()
+        auth = self.require_owner()
+        if not auth:
+            return
+        is_dev, linked_venue_id = auth
         data = load_data()
         now = time.time()
 
-        # --- Scope: only dev sees all, owner sees only their venue ---
-        is_dev = session and session.get("role") == "dev"
-        linked_venue_id = session.get("linkedVenueId") if session else None
-
-        if not is_dev and not linked_venue_id:
-            self.send_json_response({"success": False, "error": "UNAUTHORIZED: Owner login required."}, status=403)
-            return
-
-        for r in data.get("reservations", []):
-            if r.get("status") == "held" and r.get("expiresAt", 0) < now:
-                r["status"] = "expired"
-                r["refundStatus"] = "forfeited_to_cafe"
-                r["refundPercent"] = 0
-                r["policyReason"] = "No-show after 15-minute hold expiry — deposit forfeited to cafe."
+        expire_stale_holds(data.get("reservations", []), now)
 
         all_res = data.get("reservations", [])
         if not is_dev:
@@ -2409,13 +2413,10 @@ class DineDynamicHandler(http.server.SimpleHTTPRequestHandler):
     def handle_owner_seat_reservation(self):
         body = self.read_json()
         res_id = body.get("reservationId")
-        session = self.get_authenticated_session()
-        linked_venue_id = session.get("linkedVenueId") if session else None
-        is_dev = session and session.get("role") == "dev"
-
-        if not is_dev and not linked_venue_id:
-            self.send_json_response({"success": False, "error": "UNAUTHORIZED: Owner login required."}, status=403)
+        auth = self.require_owner()
+        if not auth:
             return
+        is_dev, linked_venue_id = auth
 
         data = load_data()
         matched = False
@@ -2442,13 +2443,10 @@ class DineDynamicHandler(http.server.SimpleHTTPRequestHandler):
     def handle_verify_checkin(self):
         body = self.read_json()
         otp = body.get("otp")
-        session = self.get_authenticated_session()
-        linked_venue_id = session.get("linkedVenueId") if session else None
-        is_dev = session and session.get("role") == "dev"
-
-        if not is_dev and not linked_venue_id:
-            self.send_json_response({"success": False, "error": "UNAUTHORIZED: Owner login required."}, status=403)
+        auth = self.require_owner()
+        if not auth:
             return
+        is_dev, linked_venue_id = auth
 
         data = load_data()
         matched = False
@@ -2618,13 +2616,10 @@ class DineDynamicHandler(http.server.SimpleHTTPRequestHandler):
     def handle_owner_start_cooking(self):
         body = self.read_json()
         res_id = body.get("reservationId") or body.get("holdId")
-        session = self.get_authenticated_session()
-        linked_venue_id = session.get("linkedVenueId") if session else None
-        is_dev = session and session.get("role") == "dev"
-
-        if not is_dev and not linked_venue_id:
-            self.send_json_response({"success": False, "error": "UNAUTHORIZED: Owner login required."}, status=403)
+        auth = self.require_owner()
+        if not auth:
             return
+        is_dev, linked_venue_id = auth
 
         data = load_data()
         target = None
@@ -2651,13 +2646,10 @@ class DineDynamicHandler(http.server.SimpleHTTPRequestHandler):
     def handle_owner_kitchen_ready(self):
         body = self.read_json()
         res_id = body.get("reservationId")
-        session = self.get_authenticated_session()
-        linked_venue_id = session.get("linkedVenueId") if session else None
-        is_dev = session and session.get("role") == "dev"
-
-        if not is_dev and not linked_venue_id:
-            self.send_json_response({"success": False, "error": "UNAUTHORIZED: Owner login required."}, status=403)
+        auth = self.require_owner()
+        if not auth:
             return
+        is_dev, linked_venue_id = auth
 
         data = load_data()
         target = None
@@ -2761,19 +2753,7 @@ class DineDynamicHandler(http.server.SimpleHTTPRequestHandler):
 
         # Dynamic table assignment
         active_holds = [r for r in data.get("reservations", []) if r.get("venueId") == venue_id and r.get("status") in ["held", "confirmed", "paid_confirmed"]]
-        occupied_table_nums = [r.get("tableNum") for r in active_holds if r.get("tableNum")]
-        table_num = 1
-        while table_num in occupied_table_nums:
-            table_num += 1
-
-        if party_size <= 2:
-            table_name = f"Table T-{table_num:02d} (Cozy Window)"
-        elif party_size <= 4:
-            table_name = f"Table T-{table_num:02d} (Central Booth)"
-        elif party_size <= 6:
-            table_name = f"Table T-{table_num:02d} (Terrace Deck)"
-        else:
-            table_name = f"Table T-{table_num:02d} (Royal Banquet Table)"
+        table_num, table_name = assign_table(active_holds, party_size)
 
         venue_name = "Dehradun Cafe"
         for v in data["venues"]:
@@ -3690,7 +3670,6 @@ def open_in_chrome(url=f"http://localhost:{PORT}"):
     if os.environ.get("RENDER") or os.environ.get("RAILWAY_ENVIRONMENT") or os.environ.get("NO_BROWSER") or os.name != "nt":
         return
     import subprocess
-    import threading
 
     def _open():
         time.sleep(0.6)

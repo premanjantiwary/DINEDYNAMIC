@@ -9,6 +9,7 @@ LEGACY_JSON_PATH = os.path.join(BASE_DIR, "data_store.json")
 
 _DB_LOCK = threading.RLock()
 _INITIALIZED = False
+_MEM_CACHE = None
 
 
 def _get_conn():
@@ -66,8 +67,11 @@ def init_db(initial_venues=None):
 
 
 def load_data(initial_venues=None):
+    global _MEM_CACHE
     init_db(initial_venues=initial_venues)
     with _DB_LOCK:
+        if _MEM_CACHE is not None:
+            return json.loads(_MEM_CACHE)
         conn = _get_conn()
         try:
             rows = conn.execute("SELECT collection, payload FROM kv_store").fetchall()
@@ -87,12 +91,14 @@ def load_data(initial_venues=None):
                     pass
             if not data.get("venues") and initial_venues:
                 data["venues"] = initial_venues
-            return data
+            _MEM_CACHE = json.dumps(data)
+            return json.loads(_MEM_CACHE)
         finally:
             conn.close()
 
 
 def save_data(data):
+    global _MEM_CACHE
     init_db()
     with _DB_LOCK:
         conn = _get_conn()
@@ -104,6 +110,7 @@ def save_data(data):
                     (key, json.dumps(val))
                 )
             conn.commit()
+            _MEM_CACHE = json.dumps(data)
         except Exception:
             conn.rollback()
             raise

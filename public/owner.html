@@ -1490,15 +1490,19 @@
       }).join('');
     }
 
+    async function ownerPost(url, payload) {
+      const res = await fetch(url, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        credentials: 'include',
+        body: JSON.stringify(payload)
+      });
+      return res.json();
+    }
+
     async function ownerConfirmItems(resId) {
       try {
-        const res = await fetch('/api/owner/confirm-items', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          credentials: 'include',
-          body: JSON.stringify({ reservationId: resId })
-        });
-        const data = await res.json();
+        const data = await ownerPost('/api/owner/confirm-items', { reservationId: resId });
         if (data.success) fetchLiveFloorReservations();
       } catch (e) {}
     }
@@ -1509,13 +1513,7 @@
         reason = prompt('Reason for rejecting this booking (optional):') || 'Floor at full capacity';
       }
       try {
-        const res = await fetch('/api/owner/booking-decision', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          credentials: 'include',
-          body: JSON.stringify({ reservationId: resId, decision, reason })
-        });
-        const data = await res.json();
+        const data = await ownerPost('/api/owner/booking-decision', { reservationId: resId, decision, reason });
         if (data.success) fetchLiveFloorReservations();
         else alert(data.error || 'Could not update booking.');
       } catch (e) { alert('Connection error.'); }
@@ -1523,59 +1521,26 @@
 
     async function ownerStartCooking(resId) {
       try {
-        const res = await fetch('/api/owner/start-cooking', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          credentials: 'include',
-          body: JSON.stringify({ reservationId: resId })
-        });
-        const data = await res.json();
-        if (data.success) {
-          fetchLiveFloorReservations();
-        } else {
-          alert(data.error || 'Could not start cooking timer.');
-        }
-      } catch (err) {
-        alert('Connection error.');
-      }
+        const data = await ownerPost('/api/owner/start-cooking', { reservationId: resId });
+        if (data.success) fetchLiveFloorReservations();
+        else alert(data.error || 'Could not start cooking timer.');
+      } catch (err) { alert('Connection error.'); }
     }
 
     async function ownerMarkReady(resId) {
       try {
-        const res = await fetch('/api/owner/kitchen-ready', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          credentials: 'include',
-          body: JSON.stringify({ reservationId: resId })
-        });
-        const data = await res.json();
-        if (data.success) {
-          fetchLiveFloorReservations();
-        } else {
-          alert(data.error || 'Could not mark order as ready.');
-        }
-      } catch (err) {
-        alert('Connection error.');
-      }
+        const data = await ownerPost('/api/owner/kitchen-ready', { reservationId: resId });
+        if (data.success) fetchLiveFloorReservations();
+        else alert(data.error || 'Could not mark order as ready.');
+      } catch (err) { alert('Connection error.'); }
     }
 
     async function ownerSeatGuest(resId) {
       try {
-        const res = await fetch('/api/owner/seat-reservation', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          credentials: 'include',
-          body: JSON.stringify({ reservationId: resId })
-        });
-        const data = await res.json();
-        if (data.success) {
-          fetchLiveFloorReservations();
-        } else {
-          alert(data.error || 'Could not seat guest.');
-        }
-      } catch (err) {
-        alert('Connection error.');
-      }
+        const data = await ownerPost('/api/owner/seat-reservation', { reservationId: resId });
+        if (data.success) fetchLiveFloorReservations();
+        else alert(data.error || 'Could not seat guest.');
+      } catch (err) { alert('Connection error.'); }
     }
 
     async function ownerReleaseTable(resId) {
@@ -1703,22 +1668,12 @@
     }
 
     async function toggleOwnerDish(dishName, isAvailable) {
-      await fetch('/api/owner/menu-toggle', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        credentials: 'include',
-        body: JSON.stringify({ dishName, isAvailable })
-      });
+      await ownerPost('/api/owner/menu-toggle', { dishName, isAvailable });
       fetchOwnerMenuAndFeedback();
     }
 
     async function updateOwnerPrepTime(mins) {
-      await fetch('/api/owner/prep-time', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        credentials: 'include',
-        body: JSON.stringify({ defaultPrepMinutes: parseInt(mins, 10) })
-      });
+      await ownerPost('/api/owner/prep-time', { defaultPrepMinutes: parseInt(mins, 10) });
     }
 
     initTheme();
