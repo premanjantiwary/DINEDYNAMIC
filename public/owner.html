@@ -698,6 +698,93 @@
       </div>
     </section>
 
+    <!-- MANAGE SEATING AREAS & PHOTO GALLERY -->
+    <section class="apple-glass rounded-3xl p-6 space-y-4" style="border: 1px solid rgba(16, 185, 129, 0.35);">
+      <div class="flex items-center justify-between flex-wrap gap-2">
+        <div class="flex items-center gap-2.5">
+          <div class="w-8 h-8 rounded-xl bg-emerald-500 flex items-center justify-center text-white font-black text-sm shadow-md">📸</div>
+          <div>
+            <h3 class="text-base font-extrabold" style="color: var(--text-primary);">Manage Seating Areas</h3>
+            <span class="text-[11px]" style="color: var(--text-secondary);">Upload real photos (JPG, PNG, WebP), map table numbers, set cover photo &amp; optional premium charges</span>
+          </div>
+        </div>
+        <button type="button" onclick="fetchOwnerSeatingAreas()" class="px-3 py-1.5 rounded-xl text-xs font-bold border cursor-pointer" style="border-color: var(--border-subtle); color: var(--text-primary);">↻ Refresh</button>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div class="p-4 rounded-2xl border space-y-3" style="background: var(--card-inner); border-color: var(--border-subtle);">
+          <div class="grid grid-cols-2 gap-2.5">
+            <div>
+              <label class="text-[10px] font-bold uppercase block mb-1" style="color: var(--text-muted);">Seating Category</label>
+              <select id="saCategorySelect" onchange="loadOwnerSeatingAreaForm()" class="w-full px-3 py-2 rounded-xl border text-xs font-semibold" style="background: var(--card-bg); border-color: var(--border-subtle); color: var(--text-primary);">
+                <option value="Window Side">Window Side</option>
+                <option value="Corner">Corner Seating</option>
+                <option value="Centre">Centre Seating</option>
+                <option value="Rooftop">Rooftop</option>
+                <option value="Outdoor">Outdoor Seating</option>
+                <option value="Garden">Garden Seating</option>
+                <option value="Private Seating">Private Dining</option>
+                <option value="Lounge">Lounge</option>
+              </select>
+            </div>
+            <div>
+              <label class="text-[10px] font-bold uppercase block mb-1" style="color: var(--text-muted);">Seating Area Name</label>
+              <input type="text" id="saAreaNameInput" placeholder="e.g. Himalayan Window Row" class="w-full px-3 py-2 rounded-xl border text-xs" style="background: var(--card-bg); border-color: var(--border-subtle); color: var(--text-primary);">
+            </div>
+          </div>
+
+          <div>
+            <label class="text-[10px] font-bold uppercase block mb-1" style="color: var(--text-muted);">Description</label>
+            <textarea id="saDescriptionInput" rows="2" placeholder="Describe the view, lighting, and ambience..." class="w-full px-3 py-2 rounded-xl border text-xs" style="background: var(--card-bg); border-color: var(--border-subtle); color: var(--text-primary);"></textarea>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2.5">
+            <div>
+              <label class="text-[10px] font-bold uppercase block mb-1" style="color: var(--text-muted);">Capacity Range</label>
+              <input type="text" id="saCapacityInput" placeholder="e.g. 2-4 guests" class="w-full px-3 py-2 rounded-xl border text-xs" style="background: var(--card-bg); border-color: var(--border-subtle); color: var(--text-primary);">
+            </div>
+            <div>
+              <label class="text-[10px] font-bold uppercase block mb-1" style="color: var(--text-muted);">Extra Charge (₹)</label>
+              <input type="number" id="saChargeInput" min="0" value="0" class="w-full px-3 py-2 rounded-xl border text-xs" style="background: var(--card-bg); border-color: var(--border-subtle); color: var(--text-primary);">
+            </div>
+          </div>
+
+          <div class="flex items-center gap-4 text-xs pt-1">
+            <label class="flex items-center gap-1.5 cursor-pointer font-semibold" style="color: var(--text-primary);">
+              <input type="checkbox" id="saAvailableCheck" checked class="rounded"> Available for Booking
+            </label>
+            <label class="flex items-center gap-1.5 cursor-pointer font-semibold" style="color: var(--text-primary);">
+              <input type="checkbox" id="saPremiumCheck" class="rounded"> Premium Seating
+            </label>
+          </div>
+
+          <div>
+            <label class="text-[10px] font-bold uppercase block mb-1.5" style="color: var(--text-muted);">Assign Table Numbers</label>
+            <div id="saTableCheckboxes" class="flex flex-wrap gap-1.5"></div>
+          </div>
+
+          <button type="button" onclick="saveOwnerSeatingArea()" class="w-full py-2.5 rounded-xl text-xs font-black bg-emerald-500 text-black hover:opacity-90 cursor-pointer">💾 Save Seating Area Details</button>
+        </div>
+
+        <div class="p-4 rounded-2xl border space-y-3" style="background: var(--card-inner); border-color: var(--border-subtle);">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold" style="color: var(--text-primary);">Uploaded Seating Photos</span>
+            <span class="text-[10px]" style="color: var(--text-muted);">JPG, PNG, WebP • Max 5MB</span>
+          </div>
+          <div class="flex items-center gap-2">
+            <input type="file" id="saPhotoFileInput" multiple accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp" class="text-xs w-full file:mr-2 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-bold file:bg-amber-500 file:text-black cursor-pointer">
+            <button type="button" onclick="uploadOwnerSeatingPhotos()" id="saUploadBtn" class="px-3 py-2 rounded-xl text-xs font-bold bg-amber-500 text-black shrink-0 cursor-pointer">Upload</button>
+          </div>
+          <input type="text" id="saPhotoCaptionInput" placeholder="Optional photo caption (e.g. Sunset view from T-01)" class="w-full px-3 py-1.5 rounded-xl border text-xs" style="background: var(--card-bg); border-color: var(--border-subtle); color: var(--text-primary);">
+          <div id="saPhotosGrid" class="grid grid-cols-2 gap-2.5 max-h-72 overflow-y-auto pr-1">
+            <div class="col-span-2 text-center py-6 text-xs" style="color: var(--text-muted);">No photos uploaded for this seating category yet.</div>
+          </div>
+        </div>
+      </div>
+
+      <div id="ownerSeatingSummaryList" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5 pt-2"></div>
+    </section>
+
     <!-- LIVE MENU AVAILABILITY & CUSTOMER FEEDBACK (PHASE 7) -->
     <section class="apple-glass rounded-3xl p-6 space-y-4" style="border: 1px solid rgba(59, 130, 246, 0.35);">
       <div class="flex items-center justify-between flex-wrap gap-2">
@@ -1769,6 +1856,163 @@
       fetchOwnerTablesAndCalendar();
     }
 
+    let ownerSeatingAreasCache = [];
+    let ownerSeatingTablesCache = [];
+
+    async function fetchOwnerSeatingAreas() {
+      try {
+        const res = await fetch('/api/owner/seating-areas', { headers: ownerHeaders() });
+        const data = await res.json();
+        if (!data.success) return;
+        ownerSeatingAreasCache = data.seatingAreas || [];
+        ownerSeatingTablesCache = data.tables || [];
+        loadOwnerSeatingAreaForm();
+        renderOwnerSeatingSummary();
+      } catch (e) {}
+    }
+
+    function loadOwnerSeatingAreaForm() {
+      const cat = document.getElementById('saCategorySelect').value;
+      const area = ownerSeatingAreasCache.find(a => a.category === cat);
+      document.getElementById('saAreaNameInput').value = area ? area.areaName : cat;
+      document.getElementById('saDescriptionInput').value = area ? area.description : '';
+      document.getElementById('saCapacityInput').value = area ? area.capacityRange : '2-4 guests';
+      document.getElementById('saChargeInput').value = area ? (area.extraChargeRupees || 0) : 0;
+      document.getElementById('saAvailableCheck').checked = area ? area.isAvailable !== false : true;
+      document.getElementById('saPremiumCheck').checked = area ? Boolean(area.isPremium) : false;
+
+      const assignedIds = area ? (area.tableIds || []) : [];
+      const boxWrap = document.getElementById('saTableCheckboxes');
+      boxWrap.innerHTML = ownerSeatingTablesCache.map(t => {
+        const checked = assignedIds.includes(t.tableId) ? 'checked' : '';
+        return `
+          <label class="inline-flex items-center gap-1 px-2 py-1 rounded-lg border text-[11px] font-semibold cursor-pointer" style="background: var(--card-bg); border-color: var(--border-subtle); color: var(--text-primary);">
+            <input type="checkbox" class="sa-table-cb" value="${t.tableId}" ${checked}>
+            <span>${t.tableId} (${t.capacity}p)</span>
+          </label>
+        `;
+      }).join('') || '<span class="text-xs text-neutral-400">No tables configured yet.</span>';
+
+      renderOwnerSeatingPhotos(area ? (area.photos || []) : [], cat);
+    }
+
+    function renderOwnerSeatingPhotos(photos, cat) {
+      const grid = document.getElementById('saPhotosGrid');
+      if (!photos.length) {
+        grid.innerHTML = '<div class="col-span-2 text-center py-6 text-xs" style="color: var(--text-muted);">No photos uploaded for this seating category yet.</div>';
+        return;
+      }
+      grid.innerHTML = photos.map(p => `
+        <div class="rounded-xl border overflow-hidden flex flex-col" style="background: var(--card-bg); border-color: ${p.isPrimary ? 'rgba(16,185,129,0.7)' : 'var(--border-subtle)'};">
+          <div class="relative h-24 bg-black/20">
+            <img src="${p.url}" alt="${p.caption || cat}" loading="lazy" class="w-full h-full object-cover">
+            ${p.isPrimary ? '<span class="absolute top-1 left-1 px-1.5 py-0.5 rounded bg-emerald-500 text-black text-[9px] font-black">COVER</span>' : ''}
+          </div>
+          <div class="p-2 space-y-1.5 text-[10px]">
+            <div class="truncate font-medium" style="color: var(--text-primary);">${p.caption || p.fileName || 'Seating photo'}</div>
+            <div class="flex items-center gap-1 flex-wrap">
+              ${!p.isPrimary ? `<button type="button" onclick="ownerPhotoAction('${cat}', '${p.id}', 'set_primary')" class="px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-500 font-bold cursor-pointer">Set Cover</button>` : ''}
+              <button type="button" onclick="ownerEditPhotoCaption('${cat}', '${p.id}', '${(p.caption || '').replace(/'/g, "\\'")}')" class="px-1.5 py-0.5 rounded border font-semibold cursor-pointer" style="border-color: var(--border-subtle); color: var(--text-secondary);">Edit</button>
+              <button type="button" onclick="ownerPhotoAction('${cat}', '${p.id}', 'delete')" class="px-1.5 py-0.5 rounded bg-rose-500/20 text-rose-500 font-bold cursor-pointer">Delete</button>
+            </div>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function renderOwnerSeatingSummary() {
+      const wrap = document.getElementById('ownerSeatingSummaryList');
+      wrap.innerHTML = ownerSeatingAreasCache.map(a => `
+        <button type="button" onclick="document.getElementById('saCategorySelect').value='${a.category}'; loadOwnerSeatingAreaForm();" class="p-2.5 rounded-xl border text-left transition hover:border-emerald-500/50 cursor-pointer" style="background: var(--card-inner); border-color: var(--border-subtle);">
+          <div class="flex items-center justify-between text-xs font-bold" style="color: var(--text-primary);">
+            <span>${a.displayLabel}</span>
+            <span class="text-[10px] ${a.photos.length ? 'text-emerald-500' : 'text-amber-500'}">${a.photos.length} photos</span>
+          </div>
+          <div class="text-[10px] mt-0.5" style="color: var(--text-muted);">Tables: ${a.tableIds.join(', ') || 'None'} ${a.extraChargeRupees > 0 ? `• +₹${a.extraChargeRupees}` : ''}</div>
+          ${a.reportCount > 0 ? `<div class="text-[10px] text-rose-500 font-bold mt-0.5">⚠ ${a.reportCount} outdated photo report(s)</div>` : ''}
+        </button>
+      `).join('');
+    }
+
+    async function saveOwnerSeatingArea() {
+      const category = document.getElementById('saCategorySelect').value;
+      const areaName = document.getElementById('saAreaNameInput').value.trim();
+      const description = document.getElementById('saDescriptionInput').value.trim();
+      const capacityRange = document.getElementById('saCapacityInput').value.trim();
+      const extraChargeRupees = parseInt(document.getElementById('saChargeInput').value || '0', 10) || 0;
+      const isAvailable = document.getElementById('saAvailableCheck').checked;
+      const isPremium = document.getElementById('saPremiumCheck').checked;
+      const tableIds = Array.from(document.querySelectorAll('.sa-table-cb:checked')).map(cb => cb.value);
+
+      const data = await ownerPost('/api/owner/seating-areas/save', {
+        category, areaName, description, capacityRange, extraChargeRupees, isAvailable, isPremium, tableIds
+      });
+      if (data.success) {
+        alert('Seating area saved & linked to tables!');
+        fetchOwnerSeatingAreas();
+        fetchOwnerTablesAndCalendar();
+      } else {
+        alert(data.error || 'Could not save seating area.');
+      }
+    }
+
+    async function uploadOwnerSeatingPhotos() {
+      const input = document.getElementById('saPhotoFileInput');
+      const files = Array.from(input.files || []);
+      if (!files.length) {
+        alert('Please choose one or more JPG, PNG, or WebP photos.');
+        return;
+      }
+      const category = document.getElementById('saCategorySelect').value;
+      const caption = document.getElementById('saPhotoCaptionInput').value.trim();
+      const btn = document.getElementById('saUploadBtn');
+      btn.disabled = true;
+      btn.textContent = 'Uploading...';
+
+      try {
+        for (const file of files) {
+          if (file.size > 5 * 1024 * 1024) {
+            alert(`${file.name} exceeds 5 MB limit.`);
+            continue;
+          }
+          const dataUrl = await new Promise((resolve, reject) => {
+            const reader = new FileReader();
+            reader.onload = () => resolve(reader.result);
+            reader.onerror = reject;
+            reader.readAsDataURL(file);
+          });
+          const res = await ownerPost('/api/owner/seating-areas/upload-photo', {
+            category, fileName: file.name, dataUrl, caption
+          });
+          if (!res.success) {
+            alert(`Failed to upload ${file.name}: ${res.error}`);
+          }
+        }
+        input.value = '';
+        document.getElementById('saPhotoCaptionInput').value = '';
+        await fetchOwnerSeatingAreas();
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Upload';
+      }
+    }
+
+    async function ownerPhotoAction(category, photoId, action, caption = '') {
+      const data = await ownerPost('/api/owner/seating-areas/photo-action', { category, photoId, action, caption });
+      if (data.success) {
+        fetchOwnerSeatingAreas();
+      } else {
+        alert(data.error || 'Photo action failed.');
+      }
+    }
+
+    function ownerEditPhotoCaption(category, photoId, currentCaption) {
+      const next = prompt('Enter photo caption:', currentCaption);
+      if (next !== null) {
+        ownerPhotoAction(category, photoId, 'edit_caption', next);
+      }
+    }
+
     initTheme();
     renderDishes();
     checkOwnerAuth();
@@ -1778,6 +2022,7 @@
         fetchOwnerEarnings();
         fetchOwnerMenuAndFeedback();
         fetchOwnerTablesAndCalendar();
+        fetchOwnerSeatingAreas();
         setInterval(fetchLiveFloorReservations, 3000);
         setInterval(fetchOwnerEarnings, 10000);
       }

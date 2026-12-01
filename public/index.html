@@ -1269,6 +1269,22 @@
           </div>
         </div>
 
+        <!-- EXPLORE SEATING AREAS (VISUAL GALLERY) -->
+        <div class="space-y-3 pt-2 border-t" style="border-color: var(--border-subtle);">
+          <div class="flex items-center justify-between flex-wrap gap-2">
+            <div>
+              <span class="text-xs font-bold uppercase tracking-wider block" style="color: var(--text-secondary);">
+                🪑 Explore Seating Areas
+              </span>
+              <span class="text-[11px]" style="color: var(--text-muted);">See actual restaurant seating photos &amp; available tables before booking</span>
+            </div>
+            <span class="text-[10px] font-bold px-2.5 py-1 rounded-full border border-emerald-500/30 bg-emerald-500/10 text-emerald-500">📸 Restaurant Uploaded Photos</span>
+          </div>
+          <div id="profileSeatingAreasGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div class="col-span-full text-xs py-4 text-center" style="color: var(--text-muted);">Loading seating areas...</div>
+          </div>
+        </div>
+
         <!-- FULL CATEGORIZED MENU -->
         <div class="space-y-3 pt-2 border-t" style="border-color: var(--border-subtle);">
           <div class="flex items-center justify-between">
@@ -1310,6 +1326,7 @@
       `;
 
       renderCards();
+      loadProfileSeatingAreas(venue.id, venue.name);
     }
 
     // RESET TO FULL 3-COLUMN GRID
@@ -1654,9 +1671,16 @@
           </div>
 
           <!-- 3. Seating Preference Categories (Venue-Specific) -->
-          <div class="space-y-1.5">
+          <div class="space-y-2">
             <label class="text-[11px] font-bold uppercase tracking-wider block" style="color: var(--text-muted);">3. Preferred Seating Area</label>
             <div id="bookingSeatingPills" class="flex flex-wrap gap-1.5"></div>
+            <div id="bookingSeatingPreview" class="hidden rounded-2xl border p-2.5 space-y-2" style="background: var(--card-inner); border-color: var(--border-subtle);"></div>
+            <div class="flex items-center gap-2 pt-0.5">
+              <label class="text-[10px] font-bold uppercase shrink-0" style="color: var(--text-muted);">Alternative Preference:</label>
+              <select id="liveBookAltSeating" class="flex-1 px-2.5 py-1.5 rounded-xl border text-[11px] font-semibold" style="background: var(--card-inner); border-color: var(--border-subtle); color: var(--text-primary);">
+                <option value="">No Alternative (Notify me)</option>
+              </select>
+            </div>
             <div id="seatingAltNotice" class="hidden text-[11px] p-2 rounded-xl border border-amber-500/40 text-amber-500"></div>
           </div>
 
@@ -1727,7 +1751,187 @@
           </button>
         `).join('');
       }
+      const altSel = document.getElementById('liveBookAltSeating');
+      if (altSel) {
+        const prevAlt = altSel.value;
+        altSel.innerHTML = '<option value="">No Alternative (Notify me)</option>' +
+          (data.seatingCategories || []).filter(c => c !== selectedSeatingCategory).map(c => `<option value="${c}">${c}</option>`).join('');
+        if (prevAlt && prevAlt !== selectedSeatingCategory) altSel.value = prevAlt;
+      }
       loadBookingTableMap();
+    }
+
+    let currentBookingSeatingAreas = [];
+    let currentProfileSeatingAreas = [];
+    let galleryModalState = { venueId: '', venueName: '', area: null, index: 0, zoomed: false };
+
+    async function loadProfileSeatingAreas(venueId, venueName) {
+      const grid = document.getElementById('profileSeatingAreasGrid');
+      if (!grid) return;
+      try {
+        const res = await fetch(`/api/seating-areas?venueId=${encodeURIComponent(venueId)}`);
+        const data = await res.json();
+        if (!data.success) {
+          grid.innerHTML = '<div class="col-span-full text-xs text-neutral-400">No seating areas configured.</div>';
+          return;
+        }
+        currentProfileSeatingAreas = data.seatingAreas || [];
+        if (!currentProfileSeatingAreas.length) {
+          grid.innerHTML = '<div class="col-span-full text-xs text-neutral-400">No seating areas configured.</div>';
+          return;
+        }
+        grid.innerHTML = currentProfileSeatingAreas.map(a => {
+          const hasPhotos = a.photos && a.photos.length > 0;
+          const imgHtml = hasPhotos
+            ? `<img src="${a.primaryPhotoUrl}" alt="${a.areaName}" loading="lazy" class="w-full h-36 object-cover group-hover:scale-105 transition duration-500">`
+            : `<div class="w-full h-36 flex flex-col items-center justify-center text-center px-3" style="background: var(--card-bg); color: var(--text-muted);"><span class="text-2xl mb-1">🪑</span><span class="text-[11px] font-semibold">Owner has not uploaded photos for ${a.displayLabel} yet</span></div>`;
+          const chargeBadge = a.extraChargeRupees > 0
+            ? `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-500/20 text-amber-500 border border-amber-500/30">+₹${a.extraChargeRupees}</span>`
+            : `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/15 text-emerald-500">No Extra Fee</span>`;
+          const availBadge = a.hasOpenTables
+            ? `<span class="text-[10px] font-bold text-emerald-500">🟢 ${a.availableCount}/${a.totalTables} Free (${a.availableTableIds.join(', ')})</span>`
+            : `<span class="text-[10px] font-bold text-rose-500">🔴 Currently Full</span>`;
+          return `
+            <div class="rounded-2xl border overflow-hidden group flex flex-col" style="background: var(--card-inner); border-color: var(--border-subtle);">
+              <div class="relative overflow-hidden">
+                ${imgHtml}
+                <div class="absolute top-2 left-2 flex items-center gap-1 flex-wrap">
+                  <span class="px-2 py-0.5 rounded-full text-[10px] font-black bg-black/75 text-white">${a.displayLabel}</span>
+                  ${a.isPremium ? '<span class="px-2 py-0.5 rounded-full text-[10px] font-black bg-amber-500 text-black">★ PREMIUM</span>' : ''}
+                  ${a.verified ? '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500 text-black">✓ Verified</span>' : ''}
+                </div>
+                ${hasPhotos ? `<span class="absolute bottom-2 right-2 px-2 py-0.5 rounded-full text-[10px] font-bold bg-black/75 text-white">📷 ${a.photos.length}</span>` : ''}
+              </div>
+              <div class="p-3 space-y-2 flex-1 flex flex-col justify-between">
+                <div class="space-y-1">
+                  <div class="flex items-center justify-between gap-2">
+                    <h4 class="text-xs font-extrabold truncate" style="color: var(--text-primary);">${a.areaName}</h4>
+                    ${chargeBadge}
+                  </div>
+                  <p class="text-[11px] line-clamp-2" style="color: var(--text-secondary);">${a.description}</p>
+                  <div class="text-[10px] font-semibold" style="color: var(--text-muted);">Capacity: ${a.capacityRange} • Tables: ${a.tableIds.join(', ') || 'Auto'}</div>
+                  <div>${availBadge}</div>
+                </div>
+                <div class="flex items-center gap-1.5 pt-1">
+                  <button type="button" onclick="openSeatingGalleryModal('${venueId}', '${(venueName || '').replace(/'/g, "\\'")}', '${a.category}')" class="flex-1 py-1.5 px-2.5 rounded-xl text-[11px] font-bold border cursor-pointer hover:opacity-85" style="background: var(--card-bg); border-color: var(--border-subtle); color: var(--text-primary);">
+                    🖼️ View Photos ${hasPhotos ? `(${a.photos.length})` : ''}
+                  </button>
+                  <button type="button" onclick="selectedSeatingCategory='${a.category}'; openBookingModal('${venueId}', '${(venueName || '').replace(/'/g, "\\'")}')" class="py-1.5 px-2.5 rounded-xl text-[11px] font-black bg-emerald-500 text-black cursor-pointer hover:opacity-90">
+                    Book
+                  </button>
+                </div>
+              </div>
+            </div>
+          `;
+        }).join('');
+      } catch (e) {}
+    }
+
+    function ensureSeatingGalleryModal() {
+      if (document.getElementById('seatingGalleryModal')) return;
+      const modal = document.createElement('div');
+      modal.id = 'seatingGalleryModal';
+      modal.className = 'fixed inset-0 z-50 hidden bg-black/90 backdrop-blur-md flex items-center justify-center p-3 sm:p-6';
+      modal.innerHTML = `<div id="seatingGalleryInner" class="max-w-3xl w-full rounded-3xl overflow-hidden border shadow-2xl flex flex-col max-h-[92vh]" style="background: var(--card-bg); border-color: var(--border-subtle);"></div>`;
+      document.body.appendChild(modal);
+    }
+
+    function openSeatingGalleryModal(venueId, venueName, category, sourceAreas = null) {
+      ensureSeatingGalleryModal();
+      const areas = sourceAreas || currentProfileSeatingAreas;
+      const area = areas.find(a => a.category === category);
+      if (!area) return;
+      galleryModalState = { venueId, venueName, area, index: 0, zoomed: false };
+      renderSeatingGalleryModal();
+      document.getElementById('seatingGalleryModal').classList.remove('hidden');
+    }
+
+    function closeSeatingGalleryModal() {
+      const m = document.getElementById('seatingGalleryModal');
+      if (m) m.classList.add('hidden');
+    }
+
+    function navigateSeatingGallery(delta) {
+      const photos = galleryModalState.area?.photos || [];
+      if (!photos.length) return;
+      galleryModalState.index = (galleryModalState.index + delta + photos.length) % photos.length;
+      galleryModalState.zoomed = false;
+      renderSeatingGalleryModal();
+    }
+
+    function toggleGalleryZoom() {
+      galleryModalState.zoomed = !galleryModalState.zoomed;
+      renderSeatingGalleryModal();
+    }
+
+    async function reportOutdatedSeatingPhoto() {
+      const { venueId, area, index } = galleryModalState;
+      if (!area) return;
+      const photo = (area.photos || [])[index];
+      const reason = prompt('Why are you reporting this seating photo? (e.g. Outdated decor, wrong table view)', 'Outdated seating photograph');
+      if (reason === null) return;
+      const res = await fetch('/api/seating-areas/report-photo', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ venueId, category: area.category, photoId: photo ? photo.id : '', reason })
+      });
+      const data = await res.json();
+      if (data.success) {
+        alert('Thank you! Your report has been flagged for review.');
+      }
+    }
+
+    function renderSeatingGalleryModal() {
+      const { venueId, venueName, area, index, zoomed } = galleryModalState;
+      const photos = area.photos || [];
+      const cur = photos[index];
+      const inner = document.getElementById('seatingGalleryInner');
+      inner.innerHTML = `
+        <div class="p-4 border-b flex items-center justify-between gap-2" style="border-color: var(--border-subtle);">
+          <div>
+            <div class="flex items-center gap-2 flex-wrap">
+              <h3 class="text-sm font-black" style="color: var(--text-primary);">${area.areaName} — ${venueName}</h3>
+              <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/15 text-emerald-500">📸 Restaurant Uploaded Photos</span>
+              ${area.verified ? '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500 text-black">✓ Admin Verified</span>' : ''}
+            </div>
+            <p class="text-[11px] mt-0.5" style="color: var(--text-secondary);">${area.description}</p>
+          </div>
+          <button type="button" onclick="closeSeatingGalleryModal()" class="w-8 h-8 rounded-full border flex items-center justify-center text-sm font-bold cursor-pointer" style="border-color: var(--border-subtle); color: var(--text-primary);">✕</button>
+        </div>
+        <div class="relative bg-black flex items-center justify-center overflow-auto" style="min-height: 280px; max-height: 55vh;">
+          ${cur ? `
+            <img src="${cur.url}" alt="${cur.caption || area.areaName}" onclick="toggleGalleryZoom()" class="transition-transform duration-300 cursor-zoom-in ${zoomed ? 'scale-150 cursor-zoom-out' : 'max-h-[52vh] w-auto object-contain'}">
+            ${photos.length > 1 ? `
+              <button type="button" onclick="navigateSeatingGallery(-1)" class="absolute left-3 top-1/2 -translate-y-1/2 w-9 h-9 rounded-full bg-black/70 text-white font-black cursor-pointer">‹</button>
+              <button type="button" onclick="navigateSeatingGallery(1)" class="absolute right-3 top-1/2 -translate-y-1/2 w-9 h-9 rounded-full bg-black/70 text-white font-black cursor-pointer">›</button>
+            ` : ''}
+            <div class="absolute bottom-2 left-3 right-3 flex items-center justify-between text-[11px] text-white bg-black/65 px-3 py-1.5 rounded-xl">
+              <span>${cur.caption || area.displayLabel} (${index + 1}/${photos.length})</span>
+              <button type="button" onclick="toggleGalleryZoom()" class="underline font-bold cursor-pointer">${zoomed ? '🔍 Reset Zoom' : '🔍 Zoom'}</button>
+            </div>
+          ` : `<div class="text-xs text-neutral-400 py-16">No photos uploaded for ${area.displayLabel} yet.</div>`}
+        </div>
+        <div class="p-4 space-y-3 overflow-y-auto">
+          ${photos.length > 1 ? `
+            <div class="flex items-center gap-2 overflow-x-auto pb-1">
+              ${photos.map((p, i) => `
+                <button type="button" onclick="galleryModalState.index=${i}; galleryModalState.zoomed=false; renderSeatingGalleryModal();" class="w-16 h-12 rounded-lg overflow-hidden border-2 shrink-0 cursor-pointer ${i === index ? 'border-amber-500' : 'border-transparent opacity-60'}">
+                  <img src="${p.url}" class="w-full h-full object-cover">
+                </button>
+              `).join('')}
+            </div>
+          ` : ''}
+          <div class="flex items-center justify-between flex-wrap gap-2 text-xs">
+            <div style="color: var(--text-secondary);">
+              <strong>Capacity:</strong> ${area.capacityRange} • <strong>Available Tables:</strong> ${area.availableTableIds.join(', ') || 'None right now'} ${area.extraChargeRupees > 0 ? `• <strong class="text-amber-500">+₹${area.extraChargeRupees}</strong>` : ''}
+            </div>
+            <div class="flex items-center gap-2">
+              <button type="button" onclick="reportOutdatedSeatingPhoto()" class="px-2.5 py-1.5 rounded-xl border text-[11px] font-semibold text-rose-500 border-rose-500/30 cursor-pointer">⚠ Report Outdated Photo</button>
+              <button type="button" onclick="closeSeatingGalleryModal(); selectedSeatingCategory='${area.category}'; openBookingModal('${venueId}', '${venueName.replace(/'/g, "\\'")}');" class="px-3.5 py-1.5 rounded-xl text-xs font-black bg-emerald-500 text-black cursor-pointer">Book This Seating →</button>
+            </div>
+          </div>
+        </div>
+      `;
     }
 
     function selectBookingSlot(t) { selectedSlotTime = t; selectedTableId = null; loadBookingAvailability(); }
@@ -1743,6 +1947,39 @@
       const data = await res.json();
       if (!data.success) return;
 
+      currentBookingSeatingAreas = data.seatingAreas || [];
+      const previewEl = document.getElementById('bookingSeatingPreview');
+      if (previewEl) {
+        const activeArea = selectedSeatingCategory !== 'Any Available'
+          ? currentBookingSeatingAreas.find(a => a.category === selectedSeatingCategory)
+          : null;
+        if (activeArea) {
+          const thumbs = (activeArea.photos || []).slice(0, 3);
+          previewEl.innerHTML = `
+            <div class="flex items-start gap-2.5">
+              ${activeArea.primaryPhotoUrl ? `<img src="${activeArea.primaryPhotoUrl}" alt="${activeArea.areaName}" class="w-16 h-16 rounded-xl object-cover shrink-0 border" style="border-color: var(--border-subtle);">` : `<div class="w-16 h-16 rounded-xl flex items-center justify-center shrink-0 text-xl border" style="background: var(--card-bg); border-color: var(--border-subtle);">🪑</div>`}
+              <div class="flex-1 min-w-0 space-y-1">
+                <div class="flex items-center justify-between gap-1">
+                  <span class="text-xs font-extrabold truncate" style="color: var(--text-primary);">${activeArea.areaName}</span>
+                  ${activeArea.extraChargeRupees > 0 ? `<span class="text-[10px] font-bold text-amber-500">+₹${activeArea.extraChargeRupees}</span>` : `<span class="text-[10px] font-bold text-emerald-500">Included</span>`}
+                </div>
+                <p class="text-[10px] line-clamp-2" style="color: var(--text-secondary);">${activeArea.description}</p>
+                <div class="flex items-center justify-between gap-2 pt-0.5">
+                  <span class="text-[10px]" style="color: var(--text-muted);">${activeArea.capacityRange} • ${activeArea.availableCount} free</span>
+                  <button type="button" onclick="openSeatingGalleryModal('${currentBookingVenue.id}', '${(currentBookingVenue.name || '').replace(/'/g, "\\'")}', '${activeArea.category}', currentBookingSeatingAreas)" class="text-[10px] font-bold text-amber-500 underline cursor-pointer">
+                    🖼️ View Photos (${(activeArea.photos || []).length})
+                  </button>
+                </div>
+              </div>
+            </div>
+            ${thumbs.length > 1 ? `<div class="flex gap-1.5 pt-1">${thumbs.map(p => `<img src="${p.url}" class="w-10 h-8 rounded-lg object-cover border" style="border-color: var(--border-subtle);">`).join('')}</div>` : ''}
+          `;
+          previewEl.classList.remove('hidden');
+        } else {
+          previewEl.classList.add('hidden');
+        }
+      }
+
       const notice = document.getElementById('seatingAltNotice');
       if (notice) {
         if (!data.preferredAvailable && data.alternatives && data.alternatives.length) {
@@ -1755,14 +1992,16 @@
 
       const mapEl = document.getElementById('bookingTableMap');
       if (mapEl) {
-        mapEl.innerHTML = (data.tables || []).map(t => {
+        const visibleTables = selectedSeatingCategory === 'Any Available'
+          ? (data.tables || [])
+          : (data.tables || []).filter(t => t.seatingCategory === selectedSeatingCategory);
+        mapEl.innerHTML = visibleTables.length ? visibleTables.map(t => {
           const isAvail = t.status === 'available';
-          const matchesCat = selectedSeatingCategory === 'Any Available' || t.seatingCategory === selectedSeatingCategory;
           const isSel = selectedTableId === t.tableId;
           const badge = t.status === 'available' ? '🟢' : (t.status === 'held' ? '🟡' : (t.status === 'booked' ? '🔴' : '⬛'));
           return `
             <button type="button" ${!isAvail ? 'disabled' : ''} onclick="selectSpecificTable('${t.tableId}')"
-              class="p-2.5 rounded-xl border text-left transition ${!isAvail ? 'opacity-45 cursor-not-allowed' : 'cursor-pointer hover:border-amber-500'} ${isSel ? 'ring-2 ring-amber-500 border-amber-500' : ''} ${!matchesCat && isAvail ? 'opacity-65' : ''}"
+              class="p-2.5 rounded-xl border text-left transition ${!isAvail ? 'opacity-45 cursor-not-allowed' : 'cursor-pointer hover:border-amber-500'} ${isSel ? 'ring-2 ring-amber-500 border-amber-500' : ''}"
               style="background: var(--card-bg); border-color: var(--border-subtle);">
               <div class="flex items-center justify-between text-xs font-extrabold" style="color: var(--text-primary);">
                 <span>${badge} ${t.tableId}</span>
@@ -1771,7 +2010,7 @@
               <div class="text-[10px] truncate mt-0.5" style="color: var(--text-secondary);">${t.seatingCategory}</div>
             </button>
           `;
-        }).join('');
+        }).join('') : `<div class="col-span-full text-center text-xs py-2" style="color: var(--text-muted);">No tables in ${selectedSeatingCategory}.</div>`;
       }
     }
 
@@ -1820,6 +2059,7 @@
             durationMinutes: parseInt(document.getElementById('liveBookDuration')?.value || '60', 10),
             specialRequests: (document.getElementById('liveBookRequests')?.value || '').trim(),
             seatingPref: selectedSeatingCategory,
+            alternativeSeating: (document.getElementById('liveBookAltSeating')?.value || '').trim(),
             tableId: selectedTableId,
             holdMinutes: holdMinutes,
             partySize: guests,
@@ -1970,7 +2210,13 @@
               </div>
               <div>
                 <span style="color: var(--text-muted);">Seating Area:</span>
-                <div class="font-bold truncate" style="color: var(--text-primary);">${res.seatingPref}</div>
+                <div class="font-bold truncate" style="color: var(--text-primary);">
+                  ${res.seatingPref}
+                  <span class="text-[9px] ml-1 px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-500">
+                    ${res.seatingStatus === 'confirmed_table' ? 'Confirmed Table' : (res.seatingStatus === 'alternative' ? 'Alternative Seating' : 'Requested Seating')}
+                  </span>
+                </div>
+                ${res.seatingChargeRupees > 0 ? `<div class="text-[10px] text-amber-500 font-semibold">+₹${res.seatingChargeRupees} seating fee</div>` : ''}
               </div>
             </div>
           </div>

@@ -528,11 +528,168 @@ SEATING_CATEGORIES = [
 
 _SEATING_MAP = {
     "window": "Window Side", "window seating": "Window Side", "window side": "Window Side",
-    "corner": "Corner", "centre": "Centre", "center": "Centre",
-    "outdoor": "Outdoor", "rooftop": "Rooftop", "garden": "Garden",
-    "lounge": "Lounge", "private": "Private Seating", "private seating": "Private Seating",
+    "corner": "Corner", "corner seating": "Corner",
+    "centre": "Centre", "center": "Centre", "centre seating": "Centre", "center seating": "Centre",
+    "outdoor": "Outdoor", "outdoor seating": "Outdoor",
+    "rooftop": "Rooftop", "rooftop seating": "Rooftop",
+    "garden": "Garden", "garden seating": "Garden",
+    "lounge": "Lounge", "lounge seating": "Lounge",
+    "private": "Private Seating", "private seating": "Private Seating", "private dining": "Private Seating",
     "indoor": "Centre", "balcony": "Outdoor"
 }
+
+SEATING_AREA_DISPLAY_LABELS = {
+    "Window Side": "Window Side",
+    "Corner": "Corner Seating",
+    "Centre": "Centre Seating",
+    "Outdoor": "Outdoor Seating",
+    "Rooftop": "Rooftop",
+    "Garden": "Garden Seating",
+    "Lounge": "Lounge",
+    "Private Seating": "Private Dining"
+}
+
+SEATING_UPLOAD_DIR = os.path.join(PUBLIC_DIR, "uploads", "seating")
+MAX_SEATING_PHOTO_BYTES = 5 * 1024 * 1024
+ALLOWED_PHOTO_EXTS = {".jpg", ".jpeg", ".png", ".webp"}
+
+
+def _detect_image_ext(raw_bytes):
+    if raw_bytes.startswith(b"\xff\xd8\xff"):
+        return ".jpg"
+    if raw_bytes.startswith(b"\x89PNG\r\n\x1a\n"):
+        return ".png"
+    if len(raw_bytes) >= 12 and raw_bytes[:4] == b"RIFF" and raw_bytes[8:12] == b"WEBP":
+        return ".webp"
+    return None
+
+
+def validate_and_save_seating_photo(venue_id, file_name, data_url_or_b64):
+    """Validate image extension, magic bytes, and size (<=5MB), then save under public/uploads/seating/<venueId>/."""
+    if not data_url_or_b64 or not isinstance(data_url_or_b64, str):
+        raise ValueError("INVALID_IMAGE: No image payload provided.")
+    ext = os.path.splitext(str(file_name or "").strip().lower())[1]
+    if ext not in ALLOWED_PHOTO_EXTS:
+        raise ValueError("INVALID_FILE_TYPE: Only JPG, JPEG, PNG, and WebP images are supported.")
+
+    payload = data_url_or_b64.strip()
+    if payload.startswith("data:"):
+        if "," not in payload:
+            raise ValueError("INVALID_IMAGE: Malformed data URL.")
+        header, b64_part = payload.split(",", 1)
+        if not header.startswith("data:image/"):
+            raise ValueError("INVALID_FILE_TYPE: Data URL must be an image.")
+    else:
+        b64_part = payload
+
+    try:
+        raw_bytes = base64.b64decode(b64_part, validate=True)
+    except Exception:
+        raise ValueError("INVALID_IMAGE: Corrupt base64 image data.")
+
+    if len(raw_bytes) < 32:
+        raise ValueError("INVALID_IMAGE: Image file is empty or too small.")
+    if len(raw_bytes) > MAX_SEATING_PHOTO_BYTES:
+        raise ValueError("FILE_TOO_LARGE: Image exceeds maximum allowed size of 5 MB.")
+
+    detected_ext = _detect_image_ext(raw_bytes)
+    if not detected_ext:
+        raise ValueError("INVALID_IMAGE_BYTES: File contents do not match a valid JPG, PNG, or WebP image.")
+
+    safe_venue = re.sub(r"[^a-zA-Z0-9_-]", "", str(venue_id or "venue")) or "venue"
+    venue_dir = os.path.join(SEATING_UPLOAD_DIR, safe_venue)
+    os.makedirs(venue_dir, exist_ok=True)
+    out_name = f"seating_{uuid.uuid4().hex[:12]}{detected_ext}"
+    out_path = os.path.join(venue_dir, out_name)
+    with open(out_path, "wb") as f:
+        f.write(raw_bytes)
+    return f"/uploads/seating/{safe_venue}/{out_name}", len(raw_bytes)
+
+
+def delete_seating_photo_file(photo_url):
+    """Safely remove a locally uploaded seating photo file if it resides inside SEATING_UPLOAD_DIR."""
+    if not photo_url or not str(photo_url).startswith("/uploads/seating/"):
+        return
+    rel = str(photo_url).lstrip("/").replace("/", os.sep)
+    abs_path = os.path.abspath(os.path.join(PUBLIC_DIR, rel))
+    base_abs = os.path.abspath(SEATING_UPLOAD_DIR)
+    if abs_path.startswith(base_abs + os.sep) and os.path.isfile(abs_path):
+        try:
+            os.remove(abs_path)
+        except OSError:
+            pass
+
+
+def get_venue_seating_areas(venue, reservations=None, now=None, slot_ts=None, duration_minutes=60, party_size=1):
+    """Return seating areas connected to real venue tables, with photos, availability, and charges."""
+    tables = get_venue_tables(venue)
+    stored_areas = venue.get("seatingAreas") or {}
+    now = now or time.time()
+
+    occ_ids = set()
+    if reservations is not None:
+        check_ts = slot_ts if slot_ts else now
+        overlaps = get_overlapping_reservations(reservations, venue.get("id"), check_ts, duration_minutes, now)
+        occ_ids = {r.get("tableId") or f"T-{int(r.get('tableNum', 0)):02d}" for r in overlaps}
+
+    ordered_cats = []
+    for t in tables:
+        c = t.get("seatingCategory")
+        if c and c not in ordered_cats:
+            ordered_cats.append(c)
+    for c in stored_areas.keys():
+        norm_c = _SEATING_MAP.get(str(c).strip().lower(), c)
+        if norm_c in SEATING_CATEGORIES and norm_c not in ordered_cats:
+            ordered_cats.append(norm_c)
+
+    areas = []
+    for cat in ordered_cats:
+        meta = stored_areas.get(cat) or {}
+        cat_tables = [t for t in tables if t.get("seatingCategory") == cat]
+        explicit_ids = meta.get("tableIds")
+        if isinstance(explicit_ids, list) and explicit_ids:
+            linked_tables = [t for t in tables if t["tableId"] in explicit_ids]
+            if not linked_tables:
+                linked_tables = cat_tables
+        else:
+            linked_tables = cat_tables
+
+        avail_tables = [
+            t for t in linked_tables
+            if not t.get("isBlocked") and t.get("capacity", 2) >= party_size and t["tableId"] not in occ_ids
+        ]
+        caps = [int(t.get("capacity", 2)) for t in linked_tables]
+        cap_range = meta.get("capacityRange") or (
+            f"{min(caps)}-{max(caps)} guests" if caps and min(caps) != max(caps)
+            else (f"{caps[0]} guests" if caps else "2-4 guests")
+        )
+        photos = list(meta.get("photos") or [])
+        photos.sort(key=lambda p: (0 if p.get("isPrimary") else 1, p.get("createdAt", 0)))
+        primary_url = photos[0]["url"] if photos else None
+        area_available = bool(meta.get("isAvailable", True)) and len(avail_tables) > 0
+
+        areas.append({
+            "id": meta.get("id") or f"sa-{re.sub(r'[^a-z0-9]+', '-', cat.lower()).strip('-')}",
+            "category": cat,
+            "displayLabel": SEATING_AREA_DISPLAY_LABELS.get(cat, cat),
+            "areaName": meta.get("areaName") or SEATING_AREA_DISPLAY_LABELS.get(cat, cat),
+            "description": meta.get("description") or f"Dedicated {SEATING_AREA_DISPLAY_LABELS.get(cat, cat).lower()} seating zone.",
+            "tableIds": [t["tableId"] for t in linked_tables],
+            "availableTableIds": [t["tableId"] for t in avail_tables],
+            "totalTables": len(linked_tables),
+            "availableCount": len(avail_tables),
+            "capacityRange": cap_range,
+            "isAvailable": bool(meta.get("isAvailable", True)),
+            "hasOpenTables": area_available,
+            "isPremium": bool(meta.get("isPremium", False)),
+            "extraChargeRupees": int(meta.get("extraChargeRupees") or 0),
+            "verified": bool(meta.get("verified", False)),
+            "photoSourceBadge": "Restaurant Uploaded Photos",
+            "photos": photos,
+            "primaryPhotoUrl": primary_url,
+            "reportCount": len(meta.get("reports") or [])
+        })
+    return areas
 
 def get_venue_tables(venue):
     """Return per-table inventory for a venue, synthesizing from tableConfig if not yet customized."""
@@ -1118,6 +1275,8 @@ class DineDynamicHandler(http.server.SimpleHTTPRequestHandler):
             "/api/owner/earnings": self.handle_get_owner_earnings,
             "/api/owner/menu": self.handle_get_owner_menu,
             "/api/owner/tables": self.handle_get_owner_tables,
+            "/api/owner/seating-areas": self.handle_get_owner_seating_areas,
+            "/api/seating-areas": lambda: self.handle_get_seating_areas(parsed),
             "/api/booking/availability": lambda: self.handle_booking_availability(parsed),
             "/api/booking/table-map": lambda: self.handle_booking_table_map(parsed),
             "/api/passport": self.handle_get_passport,
@@ -1172,6 +1331,11 @@ class DineDynamicHandler(http.server.SimpleHTTPRequestHandler):
             "/api/owner/booking-decision": self.handle_owner_booking_decision,
             "/api/owner/tables/save": self.handle_owner_tables_save,
             "/api/owner/tables/toggle-block": self.handle_owner_table_toggle_block,
+            "/api/owner/seating-areas/save": self.handle_owner_seating_area_save,
+            "/api/owner/seating-areas/upload-photo": self.handle_owner_seating_upload_photo,
+            "/api/owner/seating-areas/photo-action": self.handle_owner_seating_photo_action,
+            "/api/seating-areas/report-photo": self.handle_report_seating_photo,
+            "/api/admin/seating-areas/verify-photo": self.handle_admin_verify_seating_photo,
             "/api/owner/seat-reservation": self.handle_owner_seat_reservation,
             "/api/group/create": self.handle_create_group,
             "/api/group/join": self.handle_join_group,
@@ -1739,13 +1903,317 @@ class DineDynamicHandler(http.server.SimpleHTTPRequestHandler):
             if not pref_available:
                 alternatives = sorted(list(avail_cats))
 
+        seating_areas = get_venue_seating_areas(
+            venue,
+            reservations=data.get("reservations", []),
+            now=now,
+            slot_ts=slot_ts,
+            duration_minutes=duration_minutes,
+            party_size=party_size
+        )
+
         self.send_json_response({
             "success": True,
             "venueId": venue_id,
             "tables": mapped,
+            "seatingAreas": seating_areas,
             "preferredAvailable": pref_available,
             "alternatives": alternatives
         })
+
+    def handle_get_seating_areas(self, parsed):
+        from datetime import datetime
+        params = urllib.parse.parse_qs(parsed.query)
+        venue_id = params.get("venueId", [""])[0].strip()
+        date_str = params.get("date", [""])[0].strip()
+        time_str = params.get("time", [""])[0].strip()
+        party_size = max(1, int(params.get("partySize", [1])[0]))
+        duration_minutes = max(30, min(240, int(params.get("durationMinutes", [60])[0])))
+
+        data = load_data()
+        now = time.time()
+        expire_stale_holds(data.get("reservations", []), now)
+        venue = next((v for v in data.get("venues", []) if v.get("id") == venue_id), None)
+        if not venue:
+            self.send_json_response({"success": False, "error": "VENUE_NOT_FOUND"}, status=404)
+            return
+
+        slot_ts = now
+        if date_str and time_str:
+            try:
+                slot_ts = datetime.strptime(f"{date_str} {time_str}", "%Y-%m-%d %H:%M").timestamp()
+            except ValueError:
+                pass
+
+        areas = get_venue_seating_areas(
+            venue,
+            reservations=data.get("reservations", []),
+            now=now,
+            slot_ts=slot_ts,
+            duration_minutes=duration_minutes,
+            party_size=party_size
+        )
+        self.send_json_response({
+            "success": True,
+            "venueId": venue_id,
+            "venueName": venue.get("name"),
+            "seatingAreas": areas
+        })
+
+    def handle_get_owner_seating_areas(self):
+        auth = self.require_owner()
+        if not auth:
+            return
+        is_dev, venue_id = auth
+        parsed = urllib.parse.urlparse(self.path)
+        params = urllib.parse.parse_qs(parsed.query)
+        target_id = params.get("venueId", [""])[0].strip() if is_dev else venue_id
+        if not target_id:
+            target_id = venue_id
+        data = load_data()
+        venue = next((v for v in data.get("venues", []) if v.get("id") == target_id), None)
+        if not venue:
+            self.send_json_response({"success": False, "error": "VENUE_NOT_FOUND"}, status=404)
+            return
+        areas = get_venue_seating_areas(venue, reservations=data.get("reservations", []), now=time.time())
+        tables = get_venue_tables(venue)
+        self.send_json_response({
+            "success": True,
+            "venueId": target_id,
+            "categories": SEATING_CATEGORIES,
+            "displayLabels": SEATING_AREA_DISPLAY_LABELS,
+            "seatingAreas": areas,
+            "tables": tables
+        })
+
+    def handle_owner_seating_area_save(self):
+        body = self.read_json()
+        auth = self.require_owner()
+        if not auth:
+            return
+        is_dev, venue_id = auth
+        target_id = body.get("venueId") if is_dev and body.get("venueId") else venue_id
+        data = load_data()
+        venue = next((v for v in data.get("venues", []) if v.get("id") == target_id), None)
+        if not venue:
+            self.send_json_response({"success": False, "error": "VENUE_NOT_FOUND"}, status=404)
+            return
+
+        raw_cat = str(body.get("category") or "").strip()
+        cat = _SEATING_MAP.get(raw_cat.lower(), raw_cat)
+        if cat not in SEATING_CATEGORIES:
+            self.send_json_response({"success": False, "error": f"INVALID_CATEGORY: {raw_cat}"}, status=400)
+            return
+
+        area_name = str(body.get("areaName") or SEATING_AREA_DISPLAY_LABELS.get(cat, cat)).strip()[:80]
+        description = str(body.get("description") or "").strip()[:400]
+        capacity_range = str(body.get("capacityRange") or "").strip()[:40]
+        is_available = bool(body.get("isAvailable", True))
+        is_premium = bool(body.get("isPremium", False))
+        extra_charge = max(0, int(body.get("extraChargeRupees") or 0))
+        req_table_ids = [str(x).strip() for x in (body.get("tableIds") or []) if str(x).strip()]
+
+        tables = get_venue_tables(venue)
+        valid_ids = {t["tableId"] for t in tables}
+        assigned_ids = [tid for tid in req_table_ids if tid in valid_ids]
+        if assigned_ids:
+            for t in tables:
+                if t["tableId"] in assigned_ids:
+                    t["seatingCategory"] = cat
+            venue["tables"] = tables
+            cats = []
+            for t in tables:
+                if t["seatingCategory"] not in cats:
+                    cats.append(t["seatingCategory"])
+            venue["seatingTypes"] = cats
+
+        stored = venue.setdefault("seatingAreas", {})
+        existing = stored.get(cat) or {}
+        stored[cat] = {
+            "id": existing.get("id") or f"sa-{re.sub(r'[^a-z0-9]+', '-', cat.lower()).strip('-')}",
+            "category": cat,
+            "areaName": area_name,
+            "description": description,
+            "tableIds": assigned_ids if assigned_ids else [t["tableId"] for t in tables if t["seatingCategory"] == cat],
+            "capacityRange": capacity_range,
+            "isAvailable": is_available,
+            "isPremium": is_premium,
+            "extraChargeRupees": extra_charge,
+            "verified": bool(existing.get("verified", False)),
+            "photos": existing.get("photos") or [],
+            "reports": existing.get("reports") or []
+        }
+        save_data(data)
+        areas = get_venue_seating_areas(venue, reservations=data.get("reservations", []), now=time.time())
+        self.send_json_response({"success": True, "seatingAreas": areas, "tables": tables})
+
+    def handle_owner_seating_upload_photo(self):
+        body = self.read_json()
+        auth = self.require_owner()
+        if not auth:
+            return
+        is_dev, venue_id = auth
+        target_id = body.get("venueId") if is_dev and body.get("venueId") else venue_id
+        data = load_data()
+        venue = next((v for v in data.get("venues", []) if v.get("id") == target_id), None)
+        if not venue:
+            self.send_json_response({"success": False, "error": "VENUE_NOT_FOUND"}, status=404)
+            return
+
+        raw_cat = str(body.get("category") or "").strip()
+        cat = _SEATING_MAP.get(raw_cat.lower(), raw_cat)
+        if cat not in SEATING_CATEGORIES:
+            self.send_json_response({"success": False, "error": f"INVALID_CATEGORY: {raw_cat}"}, status=400)
+            return
+
+        file_name = str(body.get("fileName") or "photo.jpg").strip()
+        data_url = body.get("dataUrl") or body.get("fileData") or ""
+        caption = str(body.get("caption") or "").strip()[:140]
+        make_primary = bool(body.get("isPrimary", False))
+
+        try:
+            url_path, byte_len = validate_and_save_seating_photo(target_id, file_name, data_url)
+        except ValueError as ve:
+            self.send_json_response({"success": False, "error": str(ve)}, status=400)
+            return
+
+        stored = venue.setdefault("seatingAreas", {})
+        area = stored.setdefault(cat, {
+            "id": f"sa-{re.sub(r'[^a-z0-9]+', '-', cat.lower()).strip('-')}",
+            "category": cat,
+            "areaName": SEATING_AREA_DISPLAY_LABELS.get(cat, cat),
+            "description": f"Dedicated {SEATING_AREA_DISPLAY_LABELS.get(cat, cat).lower()} seating zone.",
+            "tableIds": [t["tableId"] for t in get_venue_tables(venue) if t["seatingCategory"] == cat],
+            "capacityRange": "",
+            "isAvailable": True,
+            "isPremium": False,
+            "extraChargeRupees": 0,
+            "verified": False,
+            "photos": [],
+            "reports": []
+        })
+        photos = area.setdefault("photos", [])
+        if make_primary or not photos:
+            for p in photos:
+                p["isPrimary"] = False
+            make_primary = True
+
+        photo_obj = {
+            "id": f"ph-{uuid.uuid4().hex[:8]}",
+            "url": url_path,
+            "fileName": file_name[:80],
+            "sizeBytes": byte_len,
+            "caption": caption,
+            "isPrimary": make_primary,
+            "uploadedBy": "owner",
+            "verified": bool(area.get("verified", False)),
+            "createdAt": int(time.time())
+        }
+        photos.append(photo_obj)
+        save_data(data)
+        self.send_json_response({"success": True, "photo": photo_obj, "photos": photos})
+
+    def handle_owner_seating_photo_action(self):
+        body = self.read_json()
+        auth = self.require_owner()
+        if not auth:
+            return
+        is_dev, venue_id = auth
+        target_id = body.get("venueId") if is_dev and body.get("venueId") else venue_id
+        data = load_data()
+        venue = next((v for v in data.get("venues", []) if v.get("id") == target_id), None)
+        if not venue:
+            self.send_json_response({"success": False, "error": "VENUE_NOT_FOUND"}, status=404)
+            return
+
+        raw_cat = str(body.get("category") or "").strip()
+        cat = _SEATING_MAP.get(raw_cat.lower(), raw_cat)
+        photo_id = str(body.get("photoId") or "").strip()
+        action = str(body.get("action") or "").strip()
+
+        area = (venue.get("seatingAreas") or {}).get(cat)
+        if not area:
+            self.send_json_response({"success": False, "error": "SEATING_AREA_NOT_FOUND"}, status=404)
+            return
+        photos = area.get("photos") or []
+        target_photo = next((p for p in photos if p.get("id") == photo_id), None)
+        if not target_photo:
+            self.send_json_response({"success": False, "error": "PHOTO_NOT_FOUND"}, status=404)
+            return
+
+        if action == "set_primary":
+            for p in photos:
+                p["isPrimary"] = (p.get("id") == photo_id)
+        elif action == "edit_caption":
+            target_photo["caption"] = str(body.get("caption") or "").strip()[:140]
+        elif action == "delete":
+            delete_seating_photo_file(target_photo.get("url"))
+            area["photos"] = [p for p in photos if p.get("id") != photo_id]
+            if area["photos"] and not any(p.get("isPrimary") for p in area["photos"]):
+                area["photos"][0]["isPrimary"] = True
+        else:
+            self.send_json_response({"success": False, "error": "INVALID_ACTION"}, status=400)
+            return
+
+        save_data(data)
+        self.send_json_response({"success": True, "photos": area["photos"]})
+
+    def handle_report_seating_photo(self):
+        body = self.read_json()
+        venue_id = str(body.get("venueId") or "").strip()
+        raw_cat = str(body.get("category") or "").strip()
+        cat = _SEATING_MAP.get(raw_cat.lower(), raw_cat)
+        photo_id = str(body.get("photoId") or "").strip()
+        reason = str(body.get("reason") or "Outdated or misleading seating photograph").strip()[:240]
+
+        data = load_data()
+        venue = next((v for v in data.get("venues", []) if v.get("id") == venue_id), None)
+        if not venue:
+            self.send_json_response({"success": False, "error": "VENUE_NOT_FOUND"}, status=404)
+            return
+        area = (venue.get("seatingAreas") or {}).get(cat)
+        if not area:
+            self.send_json_response({"success": False, "error": "SEATING_AREA_NOT_FOUND"}, status=404)
+            return
+
+        reports = area.setdefault("reports", [])
+        reports.append({
+            "id": f"rep-{uuid.uuid4().hex[:8]}",
+            "photoId": photo_id,
+            "reason": reason,
+            "reportedAt": int(time.time())
+        })
+        save_data(data)
+        self.send_json_response({"success": True, "reportCount": len(reports)})
+
+    def handle_admin_verify_seating_photo(self):
+        auth = self.require_owner()
+        if not auth:
+            return
+        is_dev, _ = auth
+        if not is_dev:
+            self.send_json_response({"success": False, "error": "ADMIN_ONLY"}, status=403)
+            return
+        body = self.read_json()
+        venue_id = str(body.get("venueId") or "").strip()
+        raw_cat = str(body.get("category") or "").strip()
+        cat = _SEATING_MAP.get(raw_cat.lower(), raw_cat)
+        verified = bool(body.get("verified", True))
+
+        data = load_data()
+        venue = next((v for v in data.get("venues", []) if v.get("id") == venue_id), None)
+        if not venue:
+            self.send_json_response({"success": False, "error": "VENUE_NOT_FOUND"}, status=404)
+            return
+        area = (venue.get("seatingAreas") or {}).get(cat)
+        if not area:
+            self.send_json_response({"success": False, "error": "SEATING_AREA_NOT_FOUND"}, status=404)
+            return
+        area["verified"] = verified
+        for p in area.get("photos") or []:
+            p["verified"] = verified
+        save_data(data)
+        self.send_json_response({"success": True, "verified": verified})
 
     def handle_get_passport(self):
         session = self.get_authenticated_session()
@@ -1994,11 +2462,14 @@ class DineDynamicHandler(http.server.SimpleHTTPRequestHandler):
         req_end = scheduled_at + (duration_minutes * 60)
         hold_minutes = body.get("holdMinutes")
         req_table_id = str(body.get("tableId") or "").strip()
+        alt_seating = str(body.get("alternativeSeating") or "").strip()
+        norm_alt = _SEATING_MAP.get(alt_seating.lower(), alt_seating) if alt_seating else ""
         active_holds = get_overlapping_reservations(data.get("reservations", []), venue_id, scheduled_at, duration_minutes, now)
         occ_ids = {r.get("tableId") or f"T-{int(r.get('tableNum', 0)):02d}" for r in active_holds}
 
         venue_tables = get_venue_tables(target_venue) if target_venue else []
         chosen_table = None
+        seating_status = "requested"
         if venue_tables:
             eligible = [
                 t for t in venue_tables
@@ -2012,9 +2483,16 @@ class DineDynamicHandler(http.server.SimpleHTTPRequestHandler):
                         "error": f"TABLE_UNAVAILABLE: Table {req_table_id} is occupied, blocked, or too small for {party_size} guests."
                     }, status=409)
                     return
+                seating_status = "confirmed_table"
             elif seating_pref and seating_pref != "Any Available":
                 norm_pref = _SEATING_MAP.get(seating_pref.lower(), seating_pref)
                 chosen_table = next((t for t in eligible if t["seatingCategory"].lower() == norm_pref.lower()), None)
+                if chosen_table:
+                    seating_status = "requested"
+                elif norm_alt and norm_alt in SEATING_CATEGORIES:
+                    chosen_table = next((t for t in eligible if t["seatingCategory"].lower() == norm_alt.lower()), None)
+                    if chosen_table:
+                        seating_status = "alternative"
                 if not chosen_table and norm_pref in SEATING_CATEGORIES:
                     alts = sorted(list({t["seatingCategory"] for t in eligible}))
                     self.send_json_response({
@@ -2048,6 +2526,8 @@ class DineDynamicHandler(http.server.SimpleHTTPRequestHandler):
         effective_expires = (now + int(hold_minutes) * 60) if hold_minutes else (scheduled_at + hold_ttl_seconds)
 
         venue_name = target_venue["name"] if target_venue else "Dehradun Cafe"
+        area_meta = ((target_venue or {}).get("seatingAreas") or {}).get(seating_cat) or {}
+        seating_charge_rupees = int(area_meta.get("extraChargeRupees") or 0)
 
         reservation = {
             "id": str(uuid.uuid4()),
@@ -2064,6 +2544,10 @@ class DineDynamicHandler(http.server.SimpleHTTPRequestHandler):
             "groupId": group_id,
             "timeSlot": time_slot,
             "seatingPref": seating_cat,
+            "requestedSeating": seating_pref,
+            "alternativeSeating": alt_seating,
+            "seatingStatus": seating_status,
+            "seatingChargeRupees": seating_charge_rupees,
             "tableId": table_id,
             "tableNum": table_num,
             "tableName": table_name,
