@@ -1401,6 +1401,11 @@
 
               <!-- Floor & Kitchen Actions -->
               <div class="flex items-center gap-2 shrink-0 w-full sm:w-auto pt-2 sm:pt-0 border-t sm:border-t-0" style="border-color: var(--border-subtle);">
+                ${(r.orderItems && r.orderItems.length > 0 && !r.itemsConfirmedByCafe) ? `
+                  <button onclick="ownerConfirmItems('${r.id}')" class="px-3 py-2 rounded-xl text-xs font-bold border border-emerald-500/40 text-emerald-400 hover:bg-emerald-500/10 cursor-pointer">
+                    ✓ Confirm Items
+                  </button>
+                ` : ''}
                 ${(r.prepStatus === 'requested' || r.prepStatus === 'pending_arrival') ? `
                   <button onclick="ownerStartCooking('${r.id}')" class="px-3.5 py-2 rounded-xl text-xs font-black transition shadow-md bg-gradient-to-r from-orange-500 to-amber-500 hover:from-orange-400 hover:to-amber-400 text-black flex items-center justify-center gap-1 cursor-pointer">
                     <span>🔥 Start Cooking (15m Timer)</span>
@@ -1452,6 +1457,19 @@
           </div>
         `;
       }).join('');
+    }
+
+    async function ownerConfirmItems(resId) {
+      try {
+        const res = await fetch('/api/owner/confirm-items', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          credentials: 'include',
+          body: JSON.stringify({ reservationId: resId })
+        });
+        const data = await res.json();
+        if (data.success) fetchLiveFloorReservations();
+      } catch (e) {}
     }
 
     async function ownerBookingDecision(resId, decision) {

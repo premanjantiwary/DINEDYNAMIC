@@ -1025,6 +1025,8 @@ class DineDynamicHandler(http.server.SimpleHTTPRequestHandler):
             "/api/order/calculate-bill": self.handle_calculate_bill,
             "/api/ml/recommend-addons": self.handle_ml_recommend_addons,
             "/api/order/trigger-prep": self.handle_trigger_prep,
+            "/api/order/report-delay": self.handle_report_delay,
+            "/api/owner/confirm-items": self.handle_owner_confirm_items,
             "/api/owner/start-cooking": self.handle_owner_start_cooking,
             "/api/owner/kitchen-ready": self.handle_owner_kitchen_ready,
             "/api/owner/register": self.handle_owner_register,
@@ -1037,6 +1039,7 @@ class DineDynamicHandler(http.server.SimpleHTTPRequestHandler):
             "/api/dev/reset-catalog": self.handle_dev_reset_catalog,
             "/api/payment/create-order": self.handle_payment_create_order,
             "/api/payment/verify": self.handle_payment_verify,
+            "/api/payment/webhook": self.handle_payment_webhook,
             "/api/split/create": self.handle_create_split,
             "/api/split/mark-paid": self.handle_mark_split_paid,
             "/api/owner/update-discount": self.handle_owner_update_discount,
@@ -2408,6 +2411,16 @@ class DineDynamicHandler(http.server.SimpleHTTPRequestHandler):
         body = self.read_json()
         res_id = body.get("reservationId") or body.get("holdId")
         eta_minutes = int(body.get("etaMinutes", 15))
+        gps_only = bool(body.get("gpsProximityOnly", False))
+        customer_confirmed = body.get("customerConfirmed", True)
+
+        # Invariant: Never auto-start food prep simply because GPS indicates proximity
+        if gps_only and not customer_confirmed:
+            self.send_json_response({
+                "success": False,
+                "error": "CONFIRMATION_REQUIRED: Customer arrival confirmation is required before alerting the kitchen."
+            }, status=400)
+            return
 
         data = load_data()
         target = None
@@ -2416,6 +2429,7 @@ class DineDynamicHandler(http.server.SimpleHTTPRequestHandler):
                 res["prepStatus"] = "requested"
                 res["prepRequestedAt"] = time.time()
                 res["etaMinutes"] = eta_minutes
+                res["customerArrivalConfirmed"] = True
                 target = res
                 break
 
@@ -2428,6 +2442,50 @@ class DineDynamicHandler(http.server.SimpleHTTPRequestHandler):
             })
         else:
             self.send_json_response({"success": False, "error": "Reservation not found"}, status=404)
+
+    def handle_report_delay(self):
+        body = self.read_json()
+        res_id = body.get("reservationId") or body.get("holdId")
+        delay_minutes = max(5, min(120, int(body.get("delayMinutes", 15))))
+        reason = str(body.get("reason") or "Traffic delay").strip()
+
+        data = load_data()
+        target = next((r for r in data.get("reservations", []) if r.get("id") == res_id or r.get("holdId") == res_id), None)
+        if not target:
+            self.send_json_response({"success": False, "error": "Reservation not found"}, status=404)
+            return
+
+        target["etaMinutes"] = int(target.get("etaMinutes", 15)) + delay_minutes
+        target["travelDelayed"] = True
+        target["delayReason"] = reason
+        target["expiresAt"] = max(target.get("expiresAt", time.time()), time.time()) + (delay_minutes * 60)
+        log_audit_event(data, "TRAVEL_DELAY_REPORTED", "guest", target.get("guestName"), target["id"], {"delayMinutes": delay_minutes})
+        save_data(data)
+        self.send_json_response({"success": True, "reservation": target, "newEtaMinutes": target["etaMinutes"]})
+
+    def handle_owner_confirm_items(self):
+        body = self.read_json()
+        res_id = body.get("reservationId") or body.get("holdId")
+        session = self.get_authenticated_session()
+        is_dev = session and session.get("role") == "dev"
+        linked_venue_id = session.get("impersonatedVenueId") if is_dev else (session.get("linkedVenueId") if session else None)
+        if not is_dev and not linked_venue_id:
+            self.send_json_response({"success": False, "error": "UNAUTHORIZED: Owner login required."}, status=403)
+            return
+
+        data = load_data()
+        target = next((r for r in data.get("reservations", []) if r.get("id") == res_id or r.get("holdId") == res_id), None)
+        if not target:
+            self.send_json_response({"success": False, "error": "Reservation not found"}, status=404)
+            return
+        if not is_dev and target.get("venueId") != linked_venue_id:
+            self.send_json_response({"success": False, "error": "FORBIDDEN"}, status=403)
+            return
+
+        target["itemsConfirmedByCafe"] = True
+        target["itemsConfirmedAt"] = time.time()
+        save_data(data)
+        self.send_json_response({"success": True, "reservation": target})
 
     def handle_owner_start_cooking(self):
         body = self.read_json()
@@ -2672,6 +2730,54 @@ class DineDynamicHandler(http.server.SimpleHTTPRequestHandler):
     # ---------------------------------------------------------------------------
     # POST-PAYMENT FRIEND BILL SPLIT & NOTIFICATIONS
     # ---------------------------------------------------------------------------
+    def handle_payment_webhook(self):
+        raw_len = int(self.headers.get("Content-Length", 0))
+        raw_body = self.rfile.read(raw_len) if raw_len > 0 else b"{}"
+        sig = self.headers.get("X-Razorpay-Signature", "").strip()
+        secret = os.environ.get("RAZORPAY_WEBHOOK_SECRET", "dd-webhook-test-secret")
+        expected = hmac.new(secret.encode("utf-8"), raw_body, hashlib.sha256).hexdigest()
+
+        if not sig or not hmac.compare_digest(sig, expected):
+            self.send_json_response({"success": False, "error": "INVALID_WEBHOOK_SIGNATURE"}, status=401)
+            return
+
+        payload = json.loads(raw_body.decode("utf-8"))
+        event_id = str(payload.get("eventId") or "").strip()
+        event_type = str(payload.get("event") or "").strip()
+        order_id = str(payload.get("orderId") or "").strip()
+        split_id = str(payload.get("splitId") or "").strip()
+        participant_id = str(payload.get("participantId") or "").strip()
+
+        data = load_data()
+        if event_id and f"wh:{event_id}" in data.get("idempotency", {}):
+            self.send_json_response(data["idempotency"][f"wh:{event_id}"])
+            return
+
+        if event_type == "payment.captured":
+            if split_id and participant_id:
+                for sp in data.get("splits", []):
+                    if sp.get("splitId") == split_id:
+                        for pt in sp.get("participants", []):
+                            if pt.get("id") == participant_id:
+                                pt["status"] = "paid"
+                                pt["paidAt"] = time.time()
+            for pay in data.get("payments", []):
+                if pay.get("orderId") == order_id:
+                    pay["webhookVerified"] = True
+                    pay["status"] = "PAID"
+            log_audit_event(data, "WEBHOOK_PAYMENT_CAPTURED", "gateway", "razorpay", order_id or split_id, {"eventId": event_id})
+        elif event_type == "payment.failed":
+            for pay in data.get("payments", []):
+                if pay.get("orderId") == order_id:
+                    pay["status"] = "FAILED"
+            log_audit_event(data, "WEBHOOK_PAYMENT_FAILED", "gateway", "razorpay", order_id or split_id, {"eventId": event_id})
+
+        resp = {"success": True, "event": event_type, "duplicate": False}
+        if event_id:
+            data.setdefault("idempotency", {})[f"wh:{event_id}"] = {**resp, "duplicate": True}
+        save_data(data)
+        self.send_json_response(resp)
+
     def handle_create_split(self):
         body = self.read_json()
         order_id = body.get("orderId", f"ORDER-{uuid.uuid4().hex[:6].upper()}")
@@ -2705,10 +2811,11 @@ class DineDynamicHandler(http.server.SimpleHTTPRequestHandler):
             cleaned_friends.append({
                 "name": name,
                 "phone": norm_phone,
-                "sharePaise": int(f.get("sharePaise", 0))
+                "sharePaise": int(f.get("sharePaise", 0)),
+                "items": f.get("items", [])
             })
 
-        # Compute exact paise shares
+        # Compute exact paise shares across 3 modes: equal | item_wise | custom
         if split_mode == "equal":
             total_people = len(cleaned_friends) + (1 if include_payer else 0)
             base = total_paise // total_people
@@ -2720,6 +2827,15 @@ class DineDynamicHandler(http.server.SimpleHTTPRequestHandler):
                 offset = 1
             for i, cf in enumerate(cleaned_friends):
                 cf["sharePaise"] = base + (1 if (i + offset) < rem else 0)
+        elif split_mode == "item_wise":
+            for cf in cleaned_friends:
+                if cf["items"]:
+                    cf["sharePaise"] = sum(max(1, int(it.get("qty", 1))) * int(it.get("pricePaise", 0)) for it in cf["items"])
+            friends_sum = sum(cf["sharePaise"] for cf in cleaned_friends)
+            payer_share_paise = max(0, total_paise - friends_sum) if include_payer else 0
+            if friends_sum + payer_share_paise != total_paise or any(cf["sharePaise"] <= 0 for cf in cleaned_friends):
+                self.send_json_response({"success": False, "error": "ITEM_SHARE_MISMATCH: Selected friend items must be positive and not exceed the bill total."}, status=400)
+                return
         else:
             friends_sum = sum(cf["sharePaise"] for cf in cleaned_friends)
             payer_share_paise = max(0, total_paise - friends_sum) if include_payer else 0

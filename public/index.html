@@ -2489,26 +2489,25 @@
             </div>
 
             ${isKitchenHeadStart ? `
-              <!-- Deposit Percent Slider / Selector -->
+              <!-- Advance Payment Selector (0%, 20%, 50%, 100%) -->
               <div class="pt-2 border-t border-amber-500/20 space-y-1.5">
-                <span class="text-[10px] font-bold uppercase tracking-wider block" style="color: var(--text-muted);">Select Advance Deposit:</span>
-                <div class="grid grid-cols-2 gap-2">
-                  <button 
-                    onclick="setPreOrderDeposit(25)" 
-                    class="p-2 rounded-xl border text-center transition cursor-pointer flex flex-col items-center ${b.depositPercent === 25 ? 'bg-amber-500/20 border-amber-500 text-amber-500' : ''}"
-                    style="${b.depositPercent !== 25 ? 'background: var(--card-bg); border-color: var(--border-subtle); color: var(--text-secondary);' : ''}"
-                  >
-                    <span class="text-xs font-bold">25% Deposit (Standard)</span>
-                    <span class="text-[11px] font-mono font-black" style="color: var(--text-primary);">Pay ₹${Math.round((b.finalTotalPaise * 0.25) / 100)} Now</span>
-                  </button>
-                  <button 
-                    onclick="setPreOrderDeposit(50)" 
-                    class="p-2 rounded-xl border text-center transition cursor-pointer flex flex-col items-center ${b.depositPercent === 50 ? 'bg-amber-500/20 border-amber-500 text-amber-500' : ''}"
-                    style="${b.depositPercent !== 50 ? 'background: var(--card-bg); border-color: var(--border-subtle); color: var(--text-secondary);' : ''}"
-                  >
-                    <span class="text-xs font-bold">50% Deposit (Priority Fast)</span>
-                    <span class="text-[11px] font-mono font-black" style="color: var(--text-primary);">Pay ₹${Math.round((b.finalTotalPaise * 0.5) / 100)} Now</span>
-                  </button>
+                <span class="text-[10px] font-bold uppercase tracking-wider block" style="color: var(--text-muted);">Select Optional Advance Payment:</span>
+                <div class="grid grid-cols-4 gap-1.5">
+                  ${[
+                    { pct: 0, label: '0% (At Cafe)' },
+                    { pct: 20, label: '20% Advance' },
+                    { pct: 50, label: '50% Advance' },
+                    { pct: 100, label: '100% Full Pay' }
+                  ].map(opt => `
+                    <button 
+                      onclick="setPreOrderDeposit(${opt.pct})" 
+                      class="p-2 rounded-xl border text-center transition cursor-pointer flex flex-col items-center ${b.depositPercent === opt.pct ? 'bg-amber-500/20 border-amber-500 text-amber-500' : ''}"
+                      style="${b.depositPercent !== opt.pct ? 'background: var(--card-bg); border-color: var(--border-subtle); color: var(--text-secondary);' : ''}"
+                    >
+                      <span class="text-[10px] font-bold">${opt.label}</span>
+                      <span class="text-[10px] font-mono font-black" style="color: var(--text-primary);">₹${Math.round((b.finalTotalPaise * (opt.pct / 100)) / 100)}</span>
+                    </button>
+                  `).join('')}
                 </div>
               </div>
             ` : ''}
@@ -3713,13 +3712,16 @@
             </label>
           </div>
 
-          <!-- Spacious Mode Switcher (Apple Monochrome) -->
-          <div class="grid grid-cols-2 p-1.5 rounded-2xl border text-sm font-extrabold gap-1" style="background: var(--card-inner); border-color: var(--border-subtle);">
+          <!-- Spacious 3-Mode Switcher (Apple Monochrome) -->
+          <div class="grid grid-cols-3 p-1.5 rounded-2xl border text-xs sm:text-sm font-extrabold gap-1" style="background: var(--card-inner); border-color: var(--border-subtle);">
             <button onclick="setSplitMode('equal')" class="py-3 rounded-xl transition cursor-pointer shadow-sm" style="${splitMode === 'equal' ? 'background: var(--btn-primary-bg); color: var(--btn-primary-text);' : 'color: var(--text-secondary); box-shadow: none;'}">
               ⚖️ Equal Split
             </button>
+            <button onclick="setSplitMode('item_wise')" class="py-3 rounded-xl transition cursor-pointer shadow-sm" style="${splitMode === 'item_wise' ? 'background: var(--btn-primary-bg); color: var(--btn-primary-text);' : 'color: var(--text-secondary); box-shadow: none;'}">
+              🍽️ Item-Wise
+            </button>
             <button onclick="setSplitMode('custom')" class="py-3 rounded-xl transition cursor-pointer shadow-sm" style="${splitMode === 'custom' ? 'background: var(--btn-primary-bg); color: var(--btn-primary-text);' : 'color: var(--text-secondary); box-shadow: none;'}">
-              ✏️ Custom ₹xx.xx
+              ✏️ Custom ₹xx
             </button>
           </div>
 
