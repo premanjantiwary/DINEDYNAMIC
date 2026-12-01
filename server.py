@@ -510,6 +510,7 @@ def load_data():
     data.setdefault("idempotency", {})
     data.setdefault("groups", [])
     data.setdefault("waitlist", [])
+    data.setdefault("celebrations", [])
     return data
 
 def save_data(data):
@@ -564,8 +565,8 @@ def _detect_image_ext(raw_bytes):
     return None
 
 
-def validate_and_save_seating_photo(venue_id, file_name, data_url_or_b64):
-    """Validate image extension, magic bytes, and size (<=5MB), then save under public/uploads/seating/<venueId>/."""
+def validate_and_save_seating_photo(venue_id, file_name, data_url_or_b64, sub_folder="seating"):
+    """Validate image extension, magic bytes, and size (<=5MB), then save under public/uploads/<sub_folder>/<venueId>/."""
     if not data_url_or_b64 or not isinstance(data_url_or_b64, str):
         raise ValueError("INVALID_IMAGE: No image payload provided.")
     ext = os.path.splitext(str(file_name or "").strip().lower())[1]
@@ -597,13 +598,14 @@ def validate_and_save_seating_photo(venue_id, file_name, data_url_or_b64):
         raise ValueError("INVALID_IMAGE_BYTES: File contents do not match a valid JPG, PNG, or WebP image.")
 
     safe_venue = re.sub(r"[^a-zA-Z0-9_-]", "", str(venue_id or "venue")) or "venue"
-    venue_dir = os.path.join(SEATING_UPLOAD_DIR, safe_venue)
+    safe_sub = "celebrations" if sub_folder == "celebrations" else "seating"
+    venue_dir = os.path.join(PUBLIC_DIR, "uploads", safe_sub, safe_venue)
     os.makedirs(venue_dir, exist_ok=True)
-    out_name = f"seating_{uuid.uuid4().hex[:12]}{detected_ext}"
+    out_name = f"{safe_sub}_{uuid.uuid4().hex[:12]}{detected_ext}"
     out_path = os.path.join(venue_dir, out_name)
     with open(out_path, "wb") as f:
         f.write(raw_bytes)
-    return f"/uploads/seating/{safe_venue}/{out_name}", len(raw_bytes)
+    return f"/uploads/{safe_sub}/{safe_venue}/{out_name}", len(raw_bytes)
 
 
 def delete_seating_photo_file(photo_url):
@@ -739,6 +741,183 @@ def get_overlapping_reservations(reservations, venue_id, req_start, duration_min
         if r_start < req_end and req_start < r_end:
             overlaps.append(r)
     return overlaps
+
+
+OCCASION_CATEGORIES = [
+    {"id": "birthday", "name": "Birthday Celebration", "icon": "🎂", "description": "Custom cakes, balloons, candles & reserved celebration tables.", "image": "https://images.unsplash.com/photo-1530103862676-de8c9debad1d?auto=format&fit=crop&w=800&q=80"},
+    {"id": "anniversary", "name": "Anniversary", "icon": "🥂", "description": "Romantic candlelight setups, rose petals & curated dinner menus.", "image": "https://images.unsplash.com/photo-1519225421980-715cb0215aed?auto=format&fit=crop&w=800&q=80"},
+    {"id": "proposal", "name": "Marriage Proposal", "icon": "💍", "description": "Private rooftop corners, floral arches & discreet staff coordination.", "image": "https://images.unsplash.com/photo-1515934751635-c81c6bc9a2d8?auto=format&fit=crop&w=800&q=80"},
+    {"id": "surprise", "name": "Surprise Celebration", "icon": "🤫", "description": "Organiser-only private alerts, timed decor & confidential guest lists.", "image": "https://images.unsplash.com/photo-1513151233558-d860c5398176?auto=format&fit=crop&w=800&q=80"},
+    {"id": "friends_party", "name": "Friends Party", "icon": "🎉", "description": "Group-friendly platters, music setups & easy per-person bill splits.", "image": "https://images.unsplash.com/photo-1528605248644-14dd04022da1?auto=format&fit=crop&w=800&q=80"},
+    {"id": "graduation", "name": "Graduation Party", "icon": "🎓", "description": "Celebrate milestones with custom banners, cakes & group combos.", "image": "https://images.unsplash.com/photo-1523580494863-6f3031224c94?auto=format&fit=crop&w=800&q=80"},
+    {"id": "private_dinner", "name": "Private Dinner", "icon": "🕯️", "description": "Intimate private dining rooms with dedicated service & custom menus.", "image": "https://images.unsplash.com/photo-1414235077428-338989a2e8c0?auto=format&fit=crop&w=800&q=80"},
+    {"id": "corporate", "name": "Corporate Gathering", "icon": "💼", "description": "Team offsites, mixers & exclusive lounge buyouts with fixed packages.", "image": "https://images.unsplash.com/photo-1511578314322-379afb476865?auto=format&fit=crop&w=800&q=80"},
+    {"id": "family", "name": "Family Celebration", "icon": "🏡", "description": "Spacious garden & indoor seating with veg/non-veg family feasts.", "image": "https://images.unsplash.com/photo-1555396273-367ea4eb4db5?auto=format&fit=crop&w=800&q=80"},
+    {"id": "custom", "name": "Custom Occasion", "icon": "✨", "description": "Tailored decorations, custom quotations & bespoke venue setups.", "image": "https://images.unsplash.com/photo-1464366400600-7168b8af9bc3?auto=format&fit=crop&w=800&q=80"},
+]
+
+VALID_CELEBRATION_TRANSITIONS = {
+    "draft": {"request_submitted", "awaiting_approval", "cancelled"},
+    "request_submitted": {"awaiting_approval", "quotation_sent", "awaiting_advance_payment", "confirmed", "cancelled"},
+    "awaiting_approval": {"quotation_sent", "awaiting_advance_payment", "confirmed", "cancelled"},
+    "quotation_sent": {"awaiting_customer_confirmation", "quotation_sent", "cancelled"},
+    "awaiting_customer_confirmation": {"awaiting_advance_payment", "quotation_sent", "cancelled"},
+    "awaiting_advance_payment": {"confirmed", "cancelled"},
+    "confirmed": {"preparation_started", "cancelled", "refund_pending"},
+    "preparation_started": {"setup_ready", "cancelled", "refund_pending"},
+    "setup_ready": {"event_completed", "cancelled", "refund_pending"},
+    "event_completed": set(),
+    "cancelled": {"refund_pending"},
+    "refund_pending": {"refunded"},
+    "refunded": set(),
+}
+
+
+def transition_celebration_status(cel, next_status):
+    cur = cel.get("status", "request_submitted")
+    if cur == next_status:
+        return True
+    allowed = VALID_CELEBRATION_TRANSITIONS.get(cur, set())
+    if next_status not in allowed:
+        raise ValueError(f"INVALID_STATUS_TRANSITION: Cannot move from '{cur}' to '{next_status}'.")
+    cel["status"] = next_status
+    cel.setdefault("statusHistory", []).append({"status": next_status, "at": int(time.time())})
+    return True
+
+
+def get_venue_celebration_config(venue):
+    """Return restaurant-configured celebration capabilities, sections, packages, and prices."""
+    stored = venue.get("celebrationConfig") or {}
+    total_seats = int((venue.get("tableConfig") or {}).get("totalSeats", 28))
+    default_occasions = [o["name"] for o in OCCASION_CATEGORIES]
+    return {
+        "enabled": bool(stored.get("enabled", True)),
+        "supportedOccasions": stored.get("supportedOccasions") or default_occasions,
+        "supportedBookingTypes": stored.get("supportedBookingTypes") or ["special_table", "private_section", "entire_venue"],
+        "maxGuestCapacity": int(stored.get("maxGuestCapacity") or total_seats),
+        "minEventHours": int(stored.get("minEventHours") or 2),
+        "maxEventHours": int(stored.get("maxEventHours") or 6),
+        "depositOptions": stored.get("depositOptions") or [20, 50, 100],
+        "defaultDepositPercent": int(stored.get("defaultDepositPercent") or 20),
+        "cancellationPolicy": stored.get("cancellationPolicy") or "Free cancellation 24h+ before event; 50% refund 12-24h prior; non-refundable under 12h or no-show.",
+        "privateSections": stored.get("privateSections") if stored.get("privateSections") is not None else [
+            {"id": "sec-rooftop", "name": "Entire Rooftop", "maxGuests": max(12, total_seats // 2), "minSpendPaise": 800000, "rentalChargePaise": 250000, "available": True},
+            {"id": "sec-private", "name": "Private Dining Room", "maxGuests": 14, "minSpendPaise": 500000, "rentalChargePaise": 150000, "available": True},
+            {"id": "sec-garden", "name": "Garden Party Area", "maxGuests": max(16, total_seats // 2), "minSpendPaise": 600000, "rentalChargePaise": 180000, "available": True},
+        ],
+        "entireVenue": stored.get("entireVenue") or {
+            "enabled": True,
+            "maxGuests": total_seats,
+            "minSpendPaise": 1500000,
+            "exclusiveChargePaise": 500000,
+            "requiresApproval": True,
+        },
+        "decorations": stored.get("decorations") if stored.get("decorations") is not None else [
+            {"id": "dec-romantic", "name": "Romantic Candlelight Setup", "category": "Romantic", "pricePaise": 79900},
+            {"id": "dec-birthday", "name": "Birthday Balloon & Banner Setup", "category": "Birthday", "pricePaise": 99900},
+            {"id": "dec-anniv", "name": "Anniversary Rose & Fairy Lights", "category": "Anniversary", "pricePaise": 119900},
+            {"id": "dec-floral", "name": "Fresh Floral & Petals", "category": "Floral", "pricePaise": 129900},
+            {"id": "dec-premium", "name": "Premium Custom Theme Decor", "category": "Premium", "pricePaise": 249900},
+        ],
+        "cakes": stored.get("cakes") if stored.get("cakes") is not None else [
+            {"id": "cake-choc", "name": "Belgian Chocolate Cake (1 kg)", "flavor": "Chocolate", "pricePaise": 85000},
+            {"id": "cake-rv", "name": "Red Velvet Cake (1 kg)", "flavor": "Red Velvet", "pricePaise": 95000},
+            {"id": "cake-bf", "name": "Classic Black Forest (1 kg)", "flavor": "Black Forest", "pricePaise": 75000},
+            {"id": "cake-van", "name": "Vanilla Bean Cream Cake (1 kg)", "flavor": "Vanilla", "pricePaise": 70000},
+            {"id": "cake-byo", "name": "Customer-Provided Cake (Corkage)", "flavor": "Customer", "pricePaise": 20000},
+        ],
+        "flowers": stored.get("flowers") if stored.get("flowers") is not None else [
+            {"id": "flw-roses", "name": "Red Roses Bouquet", "pricePaise": 60000},
+            {"id": "flw-mixed", "name": "Mixed Seasonal Flowers", "pricePaise": 50000},
+            {"id": "flw-custom", "name": "Custom Floral Arrangement", "pricePaise": 150000},
+        ],
+        "services": stored.get("services") if stored.get("services") is not None else [
+            {"id": "srv-photo", "name": "Event Photography", "pricePaise": 250000},
+            {"id": "srv-video", "name": "Highlight Videography", "pricePaise": 350000},
+            {"id": "srv-led", "name": "LED Name Display", "pricePaise": 60000},
+            {"id": "srv-music", "name": "Curated Music Arrangement", "pricePaise": 150000},
+            {"id": "srv-msg", "name": "Personalised Message Card", "pricePaise": 15000},
+            {"id": "srv-light", "name": "Special Ambient Lighting", "pricePaise": 50000},
+        ],
+        "foodPackages": stored.get("foodPackages") if stored.get("foodPackages") is not None else [
+            {"id": "pkg-std", "name": "Standard Menu Pre-Order", "diet": "Veg & Non-Veg", "pricePerGuestPaise": 35000},
+            {"id": "pkg-veg", "name": "Celebration Veg Feast", "diet": "Veg", "pricePerGuestPaise": 55000},
+            {"id": "pkg-nonveg", "name": "Celebration Royal Feast", "diet": "Veg & Non-Veg", "pricePerGuestPaise": 75000},
+        ],
+        "photos": stored.get("photos") or [],
+    }
+
+
+def calculate_celebration_pricing(cfg, booking_type, section_id, guest_count, decor_ids, cake_ids, flower_ids, service_ids, food_pkg_id, deposit_percent=None):
+    """Calculate itemized celebration pricing strictly from restaurant-configured prices."""
+    venue_charge = 0
+    min_spend = 0
+    section_obj = None
+    if booking_type == "private_section":
+        section_obj = next((s for s in cfg["privateSections"] if s["id"] == section_id), None)
+        if section_obj:
+            venue_charge = int(section_obj.get("rentalChargePaise") or 0)
+            min_spend = int(section_obj.get("minSpendPaise") or 0)
+    elif booking_type == "entire_venue":
+        ev = cfg["entireVenue"]
+        venue_charge = int(ev.get("exclusiveChargePaise") or 0)
+        min_spend = int(ev.get("minSpendPaise") or 0)
+
+    decor_map = {d["id"]: d for d in cfg["decorations"]}
+    cake_map = {c["id"]: c for c in cfg["cakes"]}
+    flower_map = {f["id"]: f for f in cfg["flowers"]}
+    srv_map = {s["id"]: s for s in cfg["services"]}
+    food_map = {p["id"]: p for p in cfg["foodPackages"]}
+
+    decor_items = [decor_map[i] for i in (decor_ids or []) if i in decor_map]
+    cake_items = [cake_map[i] for i in (cake_ids or []) if i in cake_map]
+    flower_items = [flower_map[i] for i in (flower_ids or []) if i in flower_map]
+    srv_items = [srv_map[i] for i in (service_ids or []) if i in srv_map]
+    food_pkg = food_map.get(food_pkg_id)
+
+    decor_paise = sum(int(d.get("pricePaise") or 0) for d in decor_items)
+    cake_paise = sum(int(c.get("pricePaise") or 0) for c in cake_items)
+    flower_paise = sum(int(f.get("pricePaise") or 0) for f in flower_items)
+    srv_paise = sum(int(s.get("pricePaise") or 0) for s in srv_items)
+    food_paise = (int(food_pkg.get("pricePerGuestPaise") or 0) * guest_count) if food_pkg else 0
+    effective_food_or_min = max(food_paise, min_spend) if min_spend > 0 else food_paise
+
+    total_paise = venue_charge + effective_food_or_min + decor_paise + cake_paise + flower_paise + srv_paise
+    dep_pct = int(deposit_percent or cfg.get("defaultDepositPercent", 20))
+    if dep_pct not in cfg.get("depositOptions", [20, 50, 100]):
+        dep_pct = int(cfg.get("defaultDepositPercent", 20))
+    advance_paise = math.ceil(total_paise * dep_pct / 100)
+
+    return {
+        "venueOrSectionPaise": venue_charge,
+        "minSpendPaise": min_spend,
+        "foodPaise": effective_food_or_min,
+        "decorationPaise": decor_paise,
+        "cakePaise": cake_paise,
+        "flowersPaise": flower_paise,
+        "servicesPaise": srv_paise,
+        "totalEstimatedPaise": total_paise,
+        "depositPercent": dep_pct,
+        "advanceRequiredPaise": advance_paise,
+        "selectedItems": {
+            "section": section_obj,
+            "decorations": decor_items,
+            "cakes": cake_items,
+            "flowers": flower_items,
+            "services": srv_items,
+            "foodPackage": food_pkg,
+        }
+    }
+
+
+def sanitize_celebration_for_viewer(cel, viewer_role="public"):
+    """Strip private surpriseDetails & organiserToken when viewed by invited guests or public."""
+    out = dict(cel)
+    if viewer_role not in ("organiser", "owner", "dev"):
+        out.pop("organiserToken", None)
+        if out.get("isSurprise"):
+            out["surpriseDetails"] = {"hidden": True, "message": "Surprise details are kept confidential for the organiser and restaurant staff."}
+    return out
 
 def assign_table(active_holds, party_size):
     """Assign the lowest free table number and a descriptive label for the party size."""
@@ -1277,6 +1456,10 @@ class DineDynamicHandler(http.server.SimpleHTTPRequestHandler):
             "/api/owner/tables": self.handle_get_owner_tables,
             "/api/owner/seating-areas": self.handle_get_owner_seating_areas,
             "/api/seating-areas": lambda: self.handle_get_seating_areas(parsed),
+            "/api/celebrations/occasions": lambda: self.handle_get_celebration_occasions(parsed),
+            "/api/celebrations/venue-config": lambda: self.handle_get_celebration_venue_config(parsed),
+            "/api/celebrations/status": lambda: self.handle_get_celebration_status(parsed),
+            "/api/owner/celebrations": self.handle_get_owner_celebrations,
             "/api/booking/availability": lambda: self.handle_booking_availability(parsed),
             "/api/booking/table-map": lambda: self.handle_booking_table_map(parsed),
             "/api/passport": self.handle_get_passport,
@@ -1336,6 +1519,17 @@ class DineDynamicHandler(http.server.SimpleHTTPRequestHandler):
             "/api/owner/seating-areas/photo-action": self.handle_owner_seating_photo_action,
             "/api/seating-areas/report-photo": self.handle_report_seating_photo,
             "/api/admin/seating-areas/verify-photo": self.handle_admin_verify_seating_photo,
+            "/api/celebrations/request": self.handle_celebration_request,
+            "/api/celebrations/quote-response": self.handle_celebration_quote_response,
+            "/api/celebrations/pay-advance": self.handle_celebration_pay_advance,
+            "/api/celebrations/cancel": self.handle_celebration_cancel,
+            "/api/celebrations/refund": self.handle_celebration_refund,
+            "/api/celebrations/invite": self.handle_celebration_invite,
+            "/api/celebrations/rsvp": self.handle_celebration_rsvp,
+            "/api/owner/celebrations/config": self.handle_owner_celebrations_config,
+            "/api/owner/celebrations/upload-photo": self.handle_owner_celebrations_upload_photo,
+            "/api/owner/celebrations/decision": self.handle_owner_celebrations_decision,
+            "/api/owner/celebrations/quote": self.handle_owner_celebrations_quote,
             "/api/owner/seat-reservation": self.handle_owner_seat_reservation,
             "/api/group/create": self.handle_create_group,
             "/api/group/join": self.handle_join_group,
@@ -4477,6 +4671,685 @@ class DineDynamicHandler(http.server.SimpleHTTPRequestHandler):
             "user": sanitize_user(dev_user),
             "message": "Welcome back, Lead Developer! Master system privileges active."
         }, set_cookie=cookie)
+
+    # -------------------------------------------------------------------------
+    # CELEBRATION, SPECIAL OCCASIONS & PRIVATE VENUE BOOKING ENGINE
+    # -------------------------------------------------------------------------
+    def handle_get_celebration_occasions(self, parsed):
+        params = urllib.parse.parse_qs(parsed.query)
+        occasion_filter = params.get("occasion", [""])[0].strip()
+        data = load_data()
+        venues_summary = []
+        for v in data.get("venues", []):
+            cfg = get_venue_celebration_config(v)
+            if not cfg["enabled"]:
+                continue
+            if occasion_filter and occasion_filter not in cfg["supportedOccasions"]:
+                continue
+            venues_summary.append({
+                "id": v["id"],
+                "name": v["name"],
+                "hubArea": v.get("hubArea"),
+                "coverImage": v.get("coverImage"),
+                "maxGuestCapacity": cfg["maxGuestCapacity"],
+                "supportedOccasions": cfg["supportedOccasions"],
+                "supportedBookingTypes": cfg["supportedBookingTypes"],
+                "photosCount": len(cfg["photos"]),
+                "photos": cfg["photos"][:4],
+                "privateSectionsCount": len(cfg["privateSections"]),
+                "entireVenueEnabled": bool(cfg["entireVenue"].get("enabled", True)),
+            })
+        self.send_json_response({
+            "success": True,
+            "occasions": OCCASION_CATEGORIES,
+            "venues": venues_summary
+        })
+
+    def handle_get_celebration_venue_config(self, parsed):
+        from datetime import datetime
+        params = urllib.parse.parse_qs(parsed.query)
+        venue_id = params.get("venueId", [""])[0].strip()
+        date_str = params.get("date", [""])[0].strip()
+        time_str = params.get("time", [""])[0].strip()
+        duration_hours = max(1, min(12, int(params.get("durationHours", [3])[0])))
+
+        data = load_data()
+        venue = next((v for v in data.get("venues", []) if v.get("id") == venue_id), None)
+        if not venue:
+            self.send_json_response({"success": False, "error": "VENUE_NOT_FOUND"}, status=404)
+            return
+        cfg = get_venue_celebration_config(venue)
+
+        # Annotate section availability for the requested date/time if provided
+        booked_section_ids = set()
+        entire_venue_conflict = False
+        if date_str and time_str:
+            try:
+                req_start = datetime.strptime(f"{date_str} {time_str}", "%Y-%m-%d %H:%M").timestamp()
+                req_end = req_start + duration_hours * 3600
+                for c in data.get("celebrations", []):
+                    if c.get("venueId") != venue_id or c.get("status") in ("cancelled", "refunded", "draft"):
+                        continue
+                    c_start = c.get("eventStartTs", 0)
+                    c_end = c.get("eventEndTs", 0)
+                    if c_start < req_end and req_start < c_end:
+                        if c.get("bookingType") == "entire_venue":
+                            entire_venue_conflict = True
+                        elif c.get("bookingType") == "private_section" and c.get("sectionId"):
+                            booked_section_ids.add(c["sectionId"])
+            except ValueError:
+                pass
+
+        sections_out = []
+        for s in cfg["privateSections"]:
+            sections_out.append({
+                **s,
+                "isAvailableForSlot": bool(s.get("available", True)) and (not entire_venue_conflict) and (s["id"] not in booked_section_ids)
+            })
+        cfg["privateSections"] = sections_out
+        cfg["entireVenue"]["isAvailableForSlot"] = bool(cfg["entireVenue"].get("enabled", True)) and (not entire_venue_conflict)
+
+        self.send_json_response({
+            "success": True,
+            "venueId": venue_id,
+            "venueName": venue["name"],
+            "openTime": venue.get("openTime", "09:00"),
+            "closeTime": venue.get("closeTime", "23:00"),
+            "config": cfg
+        })
+
+    def handle_celebration_request(self):
+        from datetime import datetime
+        body = self.read_json()
+        venue_id = str(body.get("venueId") or "").strip()
+        occasion = str(body.get("occasion") or "Birthday Celebration").strip()
+        booking_type = str(body.get("bookingType") or "special_table").strip()
+        event_date = str(body.get("eventDate") or "").strip()
+        start_time = str(body.get("startTime") or "19:00").strip()
+        duration_hours = max(1, min(12, int(body.get("durationHours") or 3)))
+        guest_count = max(1, int(body.get("guestCount") or 2))
+        organiser_name = str(body.get("organiserName") or "DineDynamic Guest").strip()
+        organiser_phone = str(body.get("organiserPhone") or "").strip()
+        section_id = str(body.get("sectionId") or "").strip()
+        seating_pref = str(body.get("seatingPref") or "Any Available").strip()
+        table_id = str(body.get("tableId") or "").strip()
+        decor_ids = body.get("decorationIds") or []
+        cake_ids = body.get("cakeIds") or []
+        flower_ids = body.get("flowerIds") or []
+        service_ids = body.get("serviceIds") or []
+        food_pkg_id = str(body.get("foodPackageId") or "").strip()
+        deposit_pct = body.get("depositPercent")
+        is_draft = bool(body.get("isDraft", False))
+        is_surprise = bool(body.get("isSurprise", False))
+        surprise_details = body.get("surpriseDetails") or {}
+        special_instructions = str(body.get("specialInstructions") or "").strip()[:500]
+        music_req = str(body.get("musicRequirements") or "").strip()[:200]
+        photo_req = str(body.get("photographyRequirements") or "").strip()[:200]
+
+        if not venue_id or not event_date or not organiser_phone:
+            self.send_json_response({"success": False, "error": "MISSING_FIELDS: venueId, eventDate, and organiserPhone are required."}, status=400)
+            return
+
+        if booking_type not in ("special_table", "private_section", "entire_venue"):
+            self.send_json_response({"success": False, "error": "INVALID_BOOKING_TYPE"}, status=400)
+            return
+
+        try:
+            start_dt = datetime.strptime(f"{event_date} {start_time}", "%Y-%m-%d %H:%M")
+        except ValueError:
+            self.send_json_response({"success": False, "error": "INVALID_DATETIME: Use YYYY-MM-DD and HH:MM."}, status=400)
+            return
+
+        start_ts = start_dt.timestamp()
+        end_ts = start_ts + duration_hours * 3600
+
+        data = load_data()
+        now = time.time()
+        expire_stale_holds(data.get("reservations", []), now)
+        venue = next((v for v in data.get("venues", []) if v.get("id") == venue_id), None)
+        if not venue:
+            self.send_json_response({"success": False, "error": "VENUE_NOT_FOUND"}, status=404)
+            return
+
+        cfg = get_venue_celebration_config(venue)
+        if not cfg["enabled"]:
+            self.send_json_response({"success": False, "error": "CELEBRATIONS_DISABLED: This restaurant does not accept celebration bookings."}, status=400)
+            return
+        if occasion not in cfg["supportedOccasions"] and occasion != "Custom Occasion":
+            self.send_json_response({"success": False, "error": f"OCCASION_NOT_SUPPORTED: {occasion} is not offered by this venue."}, status=400)
+            return
+        if booking_type not in cfg["supportedBookingTypes"]:
+            self.send_json_response({"success": False, "error": f"BOOKING_TYPE_NOT_SUPPORTED: {booking_type}"}, status=400)
+            return
+
+        # Capacity validation
+        max_cap = cfg["maxGuestCapacity"]
+        if booking_type == "private_section":
+            sec = next((s for s in cfg["privateSections"] if s["id"] == section_id), None)
+            if not sec:
+                self.send_json_response({"success": False, "error": "SECTION_NOT_FOUND"}, status=404)
+                return
+            if not sec.get("available", True):
+                self.send_json_response({"success": False, "error": "SECTION_UNAVAILABLE: Section is disabled."}, status=409)
+                return
+            max_cap = int(sec.get("maxGuests") or max_cap)
+        elif booking_type == "entire_venue":
+            if not cfg["entireVenue"].get("enabled", True):
+                self.send_json_response({"success": False, "error": "ENTIRE_VENUE_DISABLED"}, status=400)
+                return
+            max_cap = int(cfg["entireVenue"].get("maxGuests") or max_cap)
+
+        if guest_count > max_cap:
+            self.send_json_response({
+                "success": False,
+                "error": f"CAPACITY_EXCEEDED: {guest_count} guests exceeds max capacity of {max_cap}."
+            }, status=400)
+            return
+
+        # Conflict checks
+        for c in data.get("celebrations", []):
+            if c.get("venueId") != venue_id or c.get("status") in ("cancelled", "refunded", "draft"):
+                continue
+            if c.get("eventStartTs", 0) < end_ts and start_ts < c.get("eventEndTs", 0):
+                if c.get("bookingType") == "entire_venue":
+                    self.send_json_response({"success": False, "error": "ENTIRE_VENUE_BOOKED: Restaurant has an exclusive event during this window."}, status=409)
+                    return
+                if booking_type == "entire_venue":
+                    self.send_json_response({"success": False, "error": "CONFLICTING_EVENT: Another celebration overlaps this entire-venue window."}, status=409)
+                    return
+                if booking_type == "private_section" and c.get("bookingType") == "private_section" and c.get("sectionId") == section_id:
+                    self.send_json_response({"success": False, "error": "SECTION_UNAVAILABLE: This private section is already reserved for the selected time."}, status=409)
+                    return
+
+        affected_reservations = 0
+        linked_table_id = table_id
+        if booking_type == "special_table":
+            overlaps = get_overlapping_reservations(data.get("reservations", []), venue_id, start_ts, duration_hours * 60, now)
+            occ_ids = {r.get("tableId") or f"T-{int(r.get('tableNum', 0)):02d}" for r in overlaps}
+            tables = get_venue_tables(venue)
+            eligible = [t for t in tables if not t.get("isBlocked") and t.get("capacity", 2) >= guest_count and t["tableId"] not in occ_ids]
+            if linked_table_id:
+                chosen = next((t for t in eligible if t["tableId"] == linked_table_id), None)
+                if not chosen:
+                    self.send_json_response({"success": False, "error": f"TABLE_UNAVAILABLE: Table {linked_table_id} is unavailable."}, status=409)
+                    return
+            elif seating_pref and seating_pref != "Any Available":
+                norm_p = _SEATING_MAP.get(seating_pref.lower(), seating_pref)
+                chosen = next((t for t in eligible if t["seatingCategory"].lower() == norm_p.lower()), None)
+                if not chosen:
+                    self.send_json_response({"success": False, "error": f"SEATING_UNAVAILABLE: No {norm_p} tables free for {guest_count} guests."}, status=409)
+                    return
+                linked_table_id = chosen["tableId"]
+            elif eligible:
+                linked_table_id = eligible[0]["tableId"]
+            else:
+                self.send_json_response({"success": False, "error": "ALL_TABLES_HELD: No tables free for this celebration window."}, status=409)
+                return
+        elif booking_type == "entire_venue":
+            overlaps = get_overlapping_reservations(data.get("reservations", []), venue_id, start_ts, duration_hours * 60, now)
+            affected_reservations = len(overlaps)
+
+        pricing = calculate_celebration_pricing(
+            cfg, booking_type, section_id, guest_count,
+            decor_ids, cake_ids, flower_ids, service_ids, food_pkg_id, deposit_pct
+        )
+
+        if is_draft:
+            initial_status = "draft"
+        elif booking_type in ("entire_venue", "private_section"):
+            initial_status = "awaiting_approval"
+        else:
+            initial_status = "request_submitted"
+
+        cel_id = f"CEL-{uuid.uuid4().hex[:8].upper()}"
+        organiser_token = uuid.uuid4().hex
+
+        cel_record = {
+            "id": cel_id,
+            "organiserToken": organiser_token,
+            "venueId": venue_id,
+            "venueName": venue["name"],
+            "occasion": occasion,
+            "bookingType": booking_type,
+            "sectionId": section_id,
+            "seatingPref": seating_pref,
+            "tableId": linked_table_id,
+            "eventDate": event_date,
+            "startTime": start_time,
+            "durationHours": duration_hours,
+            "eventStartTs": start_ts,
+            "eventEndTs": end_ts,
+            "guestCount": guest_count,
+            "organiserName": organiser_name,
+            "organiserPhone": organiser_phone,
+            "pricing": pricing,
+            "totalPaise": pricing["totalEstimatedPaise"],
+            "advanceRequiredPaise": pricing["advanceRequiredPaise"],
+            "paidPaise": 0,
+            "balancePaise": pricing["totalEstimatedPaise"],
+            "cancellationPolicy": cfg["cancellationPolicy"],
+            "requiresApproval": booking_type in ("entire_venue", "private_section"),
+            "affectedReservationsCount": affected_reservations,
+            "isSurprise": is_surprise,
+            "surpriseDetails": {
+                "recipientArrivalTime": str(surprise_details.get("recipientArrivalTime") or ""),
+                "decorReadyTime": str(surprise_details.get("decorReadyTime") or ""),
+                "staffInstructions": str(surprise_details.get("staffInstructions") or ""),
+                "personalMessage": str(surprise_details.get("personalMessage") or ""),
+            } if is_surprise else None,
+            "specialInstructions": special_instructions,
+            "musicRequirements": music_req,
+            "photographyRequirements": photo_req,
+            "quotation": None,
+            "guests": [],
+            "status": initial_status,
+            "statusHistory": [{"status": initial_status, "at": int(now)}],
+            "createdAt": int(now),
+        }
+
+        data.setdefault("celebrations", []).append(cel_record)
+        save_data(data)
+        self.send_json_response({
+            "success": True,
+            "celebration": cel_record,
+            "organiserToken": organiser_token
+        })
+
+    def handle_get_celebration_status(self, parsed):
+        params = urllib.parse.parse_qs(parsed.query)
+        cel_id = params.get("id", [""])[0].strip()
+        org_token = params.get("organiserToken", [""])[0].strip() or self.headers.get("X-Organiser-Token", "")
+        data = load_data()
+        cel = next((c for c in data.get("celebrations", []) if c.get("id") == cel_id), None)
+        if not cel:
+            self.send_json_response({"success": False, "error": "CELEBRATION_NOT_FOUND"}, status=404)
+            return
+        viewer_role = "public"
+        if org_token and org_token == cel.get("organiserToken"):
+            viewer_role = "organiser"
+        else:
+            session = self.get_authenticated_session()
+            if session and session.get("role") in ("owner", "dev"):
+                viewer_role = session["role"]
+        self.send_json_response({
+            "success": True,
+            "celebration": sanitize_celebration_for_viewer(cel, viewer_role=viewer_role)
+        })
+
+    def handle_get_owner_celebrations(self):
+        auth = self.require_owner()
+        if not auth:
+            return
+        is_dev, venue_id = auth
+        parsed = urllib.parse.urlparse(self.path)
+        params = urllib.parse.parse_qs(parsed.query)
+        target_id = params.get("venueId", [""])[0].strip() if is_dev else venue_id
+        if not target_id:
+            target_id = venue_id
+        data = load_data()
+        venue = next((v for v in data.get("venues", []) if v.get("id") == target_id), None)
+        if not venue:
+            self.send_json_response({"success": False, "error": "VENUE_NOT_FOUND"}, status=404)
+            return
+        cfg = get_venue_celebration_config(venue)
+        cels = [c for c in data.get("celebrations", []) if c.get("venueId") == target_id]
+        cels.sort(key=lambda x: x.get("createdAt", 0), reverse=True)
+        self.send_json_response({
+            "success": True,
+            "venueId": target_id,
+            "config": cfg,
+            "celebrations": cels
+        })
+
+    def handle_owner_celebrations_config(self):
+        body = self.read_json()
+        auth = self.require_owner()
+        if not auth:
+            return
+        is_dev, venue_id = auth
+        target_id = body.get("venueId") if is_dev and body.get("venueId") else venue_id
+        data = load_data()
+        venue = next((v for v in data.get("venues", []) if v.get("id") == target_id), None)
+        if not venue:
+            self.send_json_response({"success": False, "error": "VENUE_NOT_FOUND"}, status=404)
+            return
+        cur = get_venue_celebration_config(venue)
+        for key in ("enabled", "supportedOccasions", "supportedBookingTypes", "maxGuestCapacity",
+                    "minEventHours", "maxEventHours", "depositOptions", "defaultDepositPercent",
+                    "cancellationPolicy", "privateSections", "entireVenue", "decorations",
+                    "cakes", "flowers", "services", "foodPackages"):
+            if key in body:
+                cur[key] = body[key]
+        venue["celebrationConfig"] = cur
+        save_data(data)
+        self.send_json_response({"success": True, "config": cur})
+
+    def handle_owner_celebrations_upload_photo(self):
+        body = self.read_json()
+        auth = self.require_owner()
+        if not auth:
+            return
+        is_dev, venue_id = auth
+        target_id = body.get("venueId") if is_dev and body.get("venueId") else venue_id
+        data = load_data()
+        venue = next((v for v in data.get("venues", []) if v.get("id") == target_id), None)
+        if not venue:
+            self.send_json_response({"success": False, "error": "VENUE_NOT_FOUND"}, status=404)
+            return
+        file_name = str(body.get("fileName") or "decor.jpg").strip()
+        data_url = body.get("dataUrl") or ""
+        photo_type = str(body.get("photoType") or "decoration").strip()
+        caption = str(body.get("caption") or "").strip()[:140]
+        try:
+            url_path, byte_len = validate_and_save_seating_photo(target_id, file_name, data_url, sub_folder="celebrations")
+        except ValueError as ve:
+            self.send_json_response({"success": False, "error": str(ve)}, status=400)
+            return
+        cfg = get_venue_celebration_config(venue)
+        photo_obj = {
+            "id": f"cph-{uuid.uuid4().hex[:8]}",
+            "url": url_path,
+            "photoType": photo_type,
+            "caption": caption,
+            "sizeBytes": byte_len,
+            "createdAt": int(time.time())
+        }
+        cfg["photos"].append(photo_obj)
+        venue["celebrationConfig"] = cfg
+        save_data(data)
+        self.send_json_response({"success": True, "photo": photo_obj, "photos": cfg["photos"]})
+
+    def handle_owner_celebrations_decision(self):
+        body = self.read_json()
+        auth = self.require_owner()
+        if not auth:
+            return
+        is_dev, venue_id = auth
+        cel_id = str(body.get("celebrationId") or "").strip()
+        decision = str(body.get("decision") or "").strip()
+        data = load_data()
+        cel = next((c for c in data.get("celebrations", []) if c.get("id") == cel_id), None)
+        if not cel:
+            self.send_json_response({"success": False, "error": "CELEBRATION_NOT_FOUND"}, status=404)
+            return
+        if not is_dev and cel.get("venueId") != venue_id:
+            self.send_json_response({"success": False, "error": "FORBIDDEN"}, status=403)
+            return
+        decision_map = {
+            "approve": "awaiting_advance_payment",
+            "reject": "cancelled",
+            "start_prep": "preparation_started",
+            "setup_ready": "setup_ready",
+            "complete": "event_completed",
+        }
+        next_status = decision_map.get(decision, decision)
+        try:
+            transition_celebration_status(cel, next_status)
+        except ValueError as ve:
+            self.send_json_response({"success": False, "error": str(ve)}, status=400)
+            return
+        save_data(data)
+        self.send_json_response({"success": True, "celebration": cel})
+
+    def handle_owner_celebrations_quote(self):
+        body = self.read_json()
+        auth = self.require_owner()
+        if not auth:
+            return
+        is_dev, venue_id = auth
+        cel_id = str(body.get("celebrationId") or "").strip()
+        data = load_data()
+        cel = next((c for c in data.get("celebrations", []) if c.get("id") == cel_id), None)
+        if not cel:
+            self.send_json_response({"success": False, "error": "CELEBRATION_NOT_FOUND"}, status=404)
+            return
+        if not is_dev and cel.get("venueId") != venue_id:
+            self.send_json_response({"success": False, "error": "FORBIDDEN"}, status=403)
+            return
+
+        venue_paise = max(0, int(body.get("venueChargesPaise") or 0))
+        food_paise = max(0, int(body.get("foodPackagePaise") or 0))
+        decor_paise = max(0, int(body.get("decorationChargesPaise") or 0))
+        cake_paise = max(0, int(body.get("cakeChargesPaise") or 0))
+        services_paise = max(0, int(body.get("additionalServicesPaise") or 0))
+        total_paise = venue_paise + food_paise + decor_paise + cake_paise + services_paise
+        adv_paise = max(0, int(body.get("advanceRequiredPaise") or math.ceil(total_paise * 0.3)))
+        valid_hours = max(1, int(body.get("validHours") or 48))
+
+        now = int(time.time())
+        cel["quotation"] = {
+            "id": f"Q-{uuid.uuid4().hex[:6].upper()}",
+            "venueChargesPaise": venue_paise,
+            "foodPackagePaise": food_paise,
+            "decorationChargesPaise": decor_paise,
+            "cakeChargesPaise": cake_paise,
+            "additionalServicesPaise": services_paise,
+            "totalPaise": total_paise,
+            "advanceRequiredPaise": adv_paise,
+            "notes": str(body.get("notes") or "").strip()[:300],
+            "createdAt": now,
+            "expiresAt": now + valid_hours * 3600,
+            "status": "pending"
+        }
+        try:
+            transition_celebration_status(cel, "quotation_sent")
+            transition_celebration_status(cel, "awaiting_customer_confirmation")
+        except ValueError as ve:
+            self.send_json_response({"success": False, "error": str(ve)}, status=400)
+            return
+        save_data(data)
+        self.send_json_response({"success": True, "celebration": cel})
+
+    def handle_celebration_quote_response(self):
+        body = self.read_json()
+        cel_id = str(body.get("celebrationId") or "").strip()
+        action = str(body.get("action") or "").strip()
+        data = load_data()
+        cel = next((c for c in data.get("celebrations", []) if c.get("id") == cel_id), None)
+        if not cel or not cel.get("quotation"):
+            self.send_json_response({"success": False, "error": "QUOTATION_NOT_FOUND"}, status=404)
+            return
+        q = cel["quotation"]
+        if time.time() > q.get("expiresAt", 0):
+            self.send_json_response({"success": False, "error": "QUOTATION_EXPIRED"}, status=410)
+            return
+        try:
+            if action == "accept":
+                q["status"] = "accepted"
+                cel["totalPaise"] = q["totalPaise"]
+                cel["advanceRequiredPaise"] = q["advanceRequiredPaise"]
+                cel["balancePaise"] = max(0, q["totalPaise"] - cel.get("paidPaise", 0))
+                transition_celebration_status(cel, "awaiting_advance_payment")
+            elif action == "reject":
+                q["status"] = "rejected"
+                transition_celebration_status(cel, "cancelled")
+            else:
+                self.send_json_response({"success": False, "error": "INVALID_ACTION"}, status=400)
+                return
+        except ValueError as ve:
+            self.send_json_response({"success": False, "error": str(ve)}, status=400)
+            return
+        save_data(data)
+        self.send_json_response({"success": True, "celebration": cel})
+
+    def handle_celebration_pay_advance(self):
+        body = self.read_json()
+        cel_id = str(body.get("celebrationId") or "").strip()
+        pay_mode = str(body.get("paymentMode") or "advance").strip()  # advance | full | balance
+        gateway_verified = bool(body.get("gatewayVerified", False))
+        gateway_ref = str(body.get("gatewayPaymentId") or "").strip()
+
+        if not gateway_verified or not gateway_ref:
+            self.send_json_response({
+                "success": False,
+                "error": "PAYMENT_FAILED: Payment was not verified by gateway."
+            }, status=400)
+            return
+
+        data = load_data()
+        cel = next((c for c in data.get("celebrations", []) if c.get("id") == cel_id), None)
+        if not cel:
+            self.send_json_response({"success": False, "error": "CELEBRATION_NOT_FOUND"}, status=404)
+            return
+
+        if cel.get("status") not in ("request_submitted", "awaiting_approval", "awaiting_advance_payment", "confirmed"):
+            self.send_json_response({"success": False, "error": f"INVALID_PAYMENT_STATE: Status is {cel.get('status')}"}, status=400)
+            return
+
+        total_paise = int(cel.get("totalPaise") or 0)
+        paid_so_far = int(cel.get("paidPaise") or 0)
+        if pay_mode == "full":
+            amount_paise = max(0, total_paise - paid_so_far)
+        elif pay_mode == "balance":
+            amount_paise = max(0, total_paise - paid_so_far)
+        else:
+            amount_paise = min(total_paise - paid_so_far, int(cel.get("advanceRequiredPaise") or math.ceil(total_paise * 0.2)))
+
+        if amount_paise <= 0:
+            self.send_json_response({"success": False, "error": "NOTHING_TO_PAY"}, status=400)
+            return
+
+        now = time.time()
+        txn_id = f"TXN-CEL-{int(now * 1000) % 1000000:06d}"
+        payment_rec = {
+            "id": txn_id,
+            "celebrationId": cel_id,
+            "venueId": cel["venueId"],
+            "venueName": cel["venueName"],
+            "guestName": cel["organiserName"],
+            "payablePaise": amount_paise,
+            "gatewayPaymentId": gateway_ref,
+            "paymentMode": pay_mode,
+            "status": "PAID",
+            "createdAt": now
+        }
+        data.setdefault("payments", []).append(payment_rec)
+        cel["paidPaise"] = paid_so_far + amount_paise
+        cel["balancePaise"] = max(0, total_paise - cel["paidPaise"])
+        cel.setdefault("paymentRecords", []).append(payment_rec)
+
+        if cel.get("status") != "confirmed":
+            try:
+                transition_celebration_status(cel, "confirmed")
+            except ValueError:
+                cel["status"] = "confirmed"
+                cel.setdefault("statusHistory", []).append({"status": "confirmed", "at": int(now)})
+
+        save_data(data)
+        self.send_json_response({"success": True, "payment": payment_rec, "celebration": cel})
+
+    def handle_celebration_cancel(self):
+        body = self.read_json()
+        cel_id = str(body.get("celebrationId") or "").strip()
+        reason = str(body.get("reason") or "Cancelled by organiser").strip()[:200]
+        data = load_data()
+        cel = next((c for c in data.get("celebrations", []) if c.get("id") == cel_id), None)
+        if not cel:
+            self.send_json_response({"success": False, "error": "CELEBRATION_NOT_FOUND"}, status=404)
+            return
+        try:
+            if cel.get("paidPaise", 0) > 0:
+                transition_celebration_status(cel, "refund_pending")
+            else:
+                transition_celebration_status(cel, "cancelled")
+        except ValueError as ve:
+            self.send_json_response({"success": False, "error": str(ve)}, status=400)
+            return
+        cel["cancellationReason"] = reason
+        save_data(data)
+        self.send_json_response({"success": True, "celebration": cel})
+
+    def handle_celebration_refund(self):
+        body = self.read_json()
+        cel_id = str(body.get("celebrationId") or "").strip()
+        auth = self.require_owner()
+        if not auth:
+            return
+        data = load_data()
+        cel = next((c for c in data.get("celebrations", []) if c.get("id") == cel_id), None)
+        if not cel:
+            self.send_json_response({"success": False, "error": "CELEBRATION_NOT_FOUND"}, status=404)
+            return
+        try:
+            transition_celebration_status(cel, "refunded")
+        except ValueError as ve:
+            self.send_json_response({"success": False, "error": str(ve)}, status=400)
+            return
+        cel["refundedPaise"] = int(body.get("refundPaise") or cel.get("paidPaise") or 0)
+        save_data(data)
+        self.send_json_response({"success": True, "celebration": cel})
+
+    def handle_celebration_invite(self):
+        body = self.read_json()
+        cel_id = str(body.get("celebrationId") or "").strip()
+        org_token = str(body.get("organiserToken") or "").strip()
+        guests = body.get("guests") or []
+        split_food = bool(body.get("splitFoodExpenses", False))
+        split_deposit_confirmed = bool(body.get("splitDepositConfirmed", False))
+
+        data = load_data()
+        cel = next((c for c in data.get("celebrations", []) if c.get("id") == cel_id), None)
+        if not cel:
+            self.send_json_response({"success": False, "error": "CELEBRATION_NOT_FOUND"}, status=404)
+            return
+        if org_token and org_token != cel.get("organiserToken"):
+            self.send_json_response({"success": False, "error": "FORBIDDEN: Invalid organiser token."}, status=403)
+            return
+
+        existing = cel.setdefault("guests", [])
+        for g in guests:
+            name = str(g.get("name") or "").strip()
+            phone = str(g.get("phone") or "").strip()
+            if not name:
+                continue
+            existing.append({
+                "id": f"gst-{uuid.uuid4().hex[:6]}",
+                "name": name,
+                "phone": phone,
+                "rsvp": "invited"
+            })
+
+        total_attendees = max(1, len(existing) + 1)
+        food_paise = int((cel.get("pricing") or {}).get("foodPaise") or 0)
+        deposit_paise = int(cel.get("advanceRequiredPaise") or 0)
+        per_guest_food = math.ceil(food_paise / total_attendees) if split_food and food_paise > 0 else 0
+        per_guest_deposit = math.ceil(deposit_paise / total_attendees) if (split_deposit_confirmed and deposit_paise > 0) else 0
+
+        cel["expenseSplit"] = {
+            "splitFoodExpenses": split_food,
+            "splitDepositConfirmed": split_deposit_confirmed,
+            "perGuestFoodPaise": per_guest_food,
+            "perGuestDepositPaise": per_guest_deposit
+        }
+        save_data(data)
+        self.send_json_response({
+            "success": True,
+            "guests": existing,
+            "expenseSplit": cel["expenseSplit"],
+            "publicInvite": sanitize_celebration_for_viewer(cel, viewer_role="public")
+        })
+
+    def handle_celebration_rsvp(self):
+        body = self.read_json()
+        cel_id = str(body.get("celebrationId") or "").strip()
+        guest_id = str(body.get("guestId") or "").strip()
+        rsvp = str(body.get("rsvp") or "attending").strip()
+        if rsvp not in ("attending", "declined", "maybe"):
+            self.send_json_response({"success": False, "error": "INVALID_RSVP"}, status=400)
+            return
+        data = load_data()
+        cel = next((c for c in data.get("celebrations", []) if c.get("id") == cel_id), None)
+        if not cel:
+            self.send_json_response({"success": False, "error": "CELEBRATION_NOT_FOUND"}, status=404)
+            return
+        gst = next((g for g in cel.get("guests", []) if g.get("id") == guest_id), None)
+        if not gst:
+            self.send_json_response({"success": False, "error": "GUEST_NOT_FOUND"}, status=404)
+            return
+        gst["rsvp"] = rsvp
+        save_data(data)
+        self.send_json_response({"success": True, "guest": gst})
+
 
 class ReusableTCPServer(socketserver.ThreadingMixIn, socketserver.TCPServer):
     allow_reuse_address = True

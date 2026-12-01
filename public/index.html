@@ -568,6 +568,23 @@
     <!-- Mobile Docked Action Bar (<1024px when workspace sheet is open) -->
     <div id="mobileBottomDock" class="hidden lg:hidden fixed bottom-0 left-0 right-0 z-[58] apple-glass border-t px-2.5 py-2 flex items-center gap-1.5" style="border-color: var(--border-subtle); padding-bottom: calc(8px + env(safe-area-inset-bottom));"></div>
 
+    <!-- CELEBRATE WITH DINEDYNAMIC: MAKE EVERY OCCASION SPECIAL -->
+    <section id="celebrateOccasionsSection" class="mt-10 pt-8 border-t space-y-5" style="border-color: var(--border-subtle);">
+      <div class="flex items-center justify-between flex-wrap gap-3">
+        <div>
+          <span class="text-xs font-extrabold uppercase tracking-widest text-amber-500">Celebrate With DineDynamic</span>
+          <h2 class="text-2xl font-black tracking-tight mt-0.5" style="color: var(--text-primary);">🎉 Make Every Occasion Special</h2>
+          <p class="text-sm mt-1" style="color: var(--text-secondary);">Book decorated tables, reserve private sections, or book an entire cafe with surprise mode &amp; advance deposits.</p>
+        </div>
+        <button type="button" onclick="openCelebrationBuilder(null, 'Custom Occasion', 'entire_venue')" class="min-h-[48px] px-5 py-2.5 rounded-2xl font-black text-sm uppercase tracking-wider bg-gradient-to-r from-amber-500 to-orange-500 text-black shadow-lg hover:opacity-95 cursor-pointer">
+          🏛️ Book Entire Cafe / Restaurant
+        </button>
+      </div>
+      <div id="occasionsCardsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
+        <!-- Populated via loadCelebrationOccasions() -->
+      </div>
+    </section>
+
   </main>
 
   <!-- PHYSICAL MENU MODAL (PDF / IMAGE VIEWER) -->
@@ -1427,7 +1444,12 @@
         <!-- Location & Live Availability Summary -->
         <div class="flex items-center justify-between flex-wrap gap-2 text-sm px-3.5 py-3 rounded-xl border" style="background: var(--card-inner); border-color: var(--border-subtle);">
           <span class="font-semibold" style="color: var(--text-secondary);">📍 ${venue.hubArea || 'Dehradun'} • ★ ${venue.verifiedRating || '4.8'}</span>
-          <span class="font-bold text-emerald-500">🟢 ${availSummary}</span>
+          <div class="flex items-center gap-2 flex-wrap">
+            <span class="font-bold text-emerald-500">🟢 ${availSummary}</span>
+            <button type="button" onclick="openCelebrationBuilder('${venue.id}', 'Birthday Celebration', 'special_table')" class="px-3 py-1 rounded-full text-xs font-black bg-amber-500 text-black cursor-pointer hover:opacity-90">
+              🎉 Plan Celebration
+            </button>
+          </div>
         </div>
 
         <!-- COMPACT SINGLE-COLUMN COMBOS SECTION (16px text, No Duplicate Text) -->
@@ -2306,7 +2328,7 @@
 
     document.addEventListener('keydown', (e) => {
       if (e.key !== 'Escape') return;
-      const openModal = ['menuModal', 'bookingModal', 'paymentModal', 'preOrderModal', 'compareModal', 'groupModal', 'seatingGalleryModal']
+      const openModal = ['menuModal', 'bookingModal', 'paymentModal', 'preOrderModal', 'compareModal', 'groupModal', 'seatingGalleryModal', 'celebrationModal']
         .some(id => {
           const el = document.getElementById(id);
           return el && !el.classList.contains('hidden');
@@ -4885,6 +4907,483 @@
         renderActiveGroupSession();
       }
     }
+
+    // CELEBRATE WITH DINEDYNAMIC — OCCASION DISCOVERY & CELEBRATION BUILDER
+    let celOccasionsCache = [];
+    let celVenuesCache = [];
+    let celActiveConfig = null;
+    let celActiveBooking = null;
+    let celActiveOrganiserToken = '';
+
+    async function loadCelebrationOccasions(occasionFilter = '') {
+      try {
+        const q = occasionFilter ? `?occasion=${encodeURIComponent(occasionFilter)}` : '';
+        const res = await fetch(`/api/celebrations/occasions${q}`);
+        const data = await res.json();
+        if (!data.success) return;
+        celOccasionsCache = data.occasions || [];
+        celVenuesCache = data.venues || [];
+        const grid = document.getElementById('occasionsCardsGrid');
+        if (!grid) return;
+        grid.innerHTML = celOccasionsCache.map(o => `
+          <article class="apple-card rounded-2xl overflow-hidden flex flex-col justify-between border transition hover:-translate-y-0.5 cursor-pointer" style="border-color: var(--border-subtle);" onclick="openCelebrationBuilder(null, '${o.name.replace(/'/g, "\\'")}', 'special_table')">
+            <div class="relative h-32 bg-neutral-900 overflow-hidden">
+              <img src="${o.image}" alt="${o.name}" loading="lazy" class="w-full h-full object-cover">
+              <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent"></div>
+              <span class="absolute top-2.5 left-2.5 text-xl">${o.icon}</span>
+              <h3 class="absolute bottom-2.5 left-3 right-3 text-base font-black text-white leading-tight">${o.name}</h3>
+            </div>
+            <div class="p-3.5 space-y-2.5 flex-1 flex flex-col justify-between">
+              <p class="text-xs leading-relaxed" style="color: var(--text-secondary);">${o.description}</p>
+              <button type="button" class="w-full min-h-[40px] py-2 px-3 rounded-xl text-xs font-black bg-amber-500 text-black hover:opacity-90 cursor-pointer">
+                Plan ${o.icon} →
+              </button>
+            </div>
+          </article>
+        `).join('');
+      } catch (e) {}
+    }
+
+    function ensureCelebrationModal() {
+      if (document.getElementById('celebrationModal')) return;
+      const modal = document.createElement('div');
+      modal.id = 'celebrationModal';
+      modal.className = 'fixed inset-0 z-[75] hidden bg-black/85 backdrop-blur-md flex items-center justify-center p-3 sm:p-6';
+      modal.innerHTML = `
+        <div class="apple-glass rounded-3xl max-w-3xl w-full max-h-[92dvh] flex flex-col overflow-hidden border shadow-2xl" style="border-color: var(--border-subtle); background: var(--card-bg);">
+          <div class="p-4 sm:p-5 border-b flex items-center justify-between gap-3" style="border-color: var(--border-subtle);">
+            <div>
+              <span class="text-xs font-black uppercase tracking-wider text-amber-500">Celebrate With DineDynamic</span>
+              <h3 id="celModalTitle" class="text-xl font-black" style="color: var(--text-primary);">Celebration &amp; Private Event Builder</h3>
+            </div>
+            <button type="button" onclick="closeCelebrationModal()" aria-label="Close celebration builder" class="w-10 h-10 rounded-full border flex items-center justify-center text-sm font-bold cursor-pointer" style="border-color: var(--border-subtle); color: var(--text-primary);">✕</button>
+          </div>
+          <div id="celebrationModalBody" class="p-4 sm:p-6 overflow-y-auto space-y-5 flex-1"></div>
+        </div>
+      `;
+      document.body.appendChild(modal);
+    }
+
+    function closeCelebrationModal() {
+      document.getElementById('celebrationModal')?.classList.add('hidden');
+    }
+
+    async function openCelebrationBuilder(venueId = null, occasion = 'Birthday Celebration', bookingType = 'special_table') {
+      ensureCelebrationModal();
+      document.getElementById('celebrationModal').classList.remove('hidden');
+      if (!celVenuesCache.length) await loadCelebrationOccasions();
+
+      const matchingVenues = celVenuesCache.filter(v =>
+        !occasion || occasion === 'Custom Occasion' || (v.supportedOccasions || []).includes(occasion)
+      );
+      const chosenVenueId = venueId || (matchingVenues[0]?.id || celVenuesCache[0]?.id || 'v1');
+      const tmrw = new Date(Date.now() + 86400000).toISOString().split('T')[0];
+
+      const body = document.getElementById('celebrationModalBody');
+      body.innerHTML = `
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label class="block text-sm font-bold mb-1.5" style="color: var(--text-secondary);">1. Occasion</label>
+            <select id="celOccasionSelect" onchange="loadCelebrationVenueConfig()" class="input-field dd-form-input cursor-pointer">
+              ${celOccasionsCache.map(o => `<option value="${o.name}" ${o.name === occasion ? 'selected' : ''}>${o.icon} ${o.name}</option>`).join('')}
+            </select>
+          </div>
+          <div>
+            <label class="block text-sm font-bold mb-1.5" style="color: var(--text-secondary);">2. Select Restaurant</label>
+            <select id="celVenueSelect" onchange="loadCelebrationVenueConfig()" class="input-field dd-form-input cursor-pointer">
+              ${(matchingVenues.length ? matchingVenues : celVenuesCache).map(v => `<option value="${v.id}" ${v.id === chosenVenueId ? 'selected' : ''}>${v.name} (Max ${v.maxGuestCapacity}p)</option>`).join('')}
+            </select>
+          </div>
+        </div>
+
+        <div class="space-y-2">
+          <label class="block text-sm font-bold" style="color: var(--text-secondary);">3. Booking Type</label>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+            <label class="p-3 rounded-2xl border cursor-pointer flex items-center gap-2 text-sm font-bold" style="background: var(--card-inner); border-color: var(--border-subtle); color: var(--text-primary);">
+              <input type="radio" name="celBookingType" value="special_table" ${bookingType === 'special_table' ? 'checked' : ''} onchange="loadCelebrationVenueConfig()">
+              <span>🪑 Special Table</span>
+            </label>
+            <label class="p-3 rounded-2xl border cursor-pointer flex items-center gap-2 text-sm font-bold" style="background: var(--card-inner); border-color: var(--border-subtle); color: var(--text-primary);">
+              <input type="radio" name="celBookingType" value="private_section" ${bookingType === 'private_section' ? 'checked' : ''} onchange="loadCelebrationVenueConfig()">
+              <span>🛋️ Private Section</span>
+            </label>
+            <label class="p-3 rounded-2xl border cursor-pointer flex items-center gap-2 text-sm font-bold" style="background: var(--card-inner); border-color: rgba(245,158,11,0.45); color: var(--text-primary);">
+              <input type="radio" name="celBookingType" value="entire_venue" ${bookingType === 'entire_venue' ? 'checked' : ''} onchange="loadCelebrationVenueConfig()">
+              <span>🏛️ Entire Venue</span>
+            </label>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-4 gap-3">
+          <div>
+            <label class="block text-xs font-bold mb-1" style="color: var(--text-secondary);">Event Date</label>
+            <input type="date" id="celEventDate" value="${tmrw}" min="${new Date().toISOString().split('T')[0]}" onchange="loadCelebrationVenueConfig()" class="input-field dd-form-input">
+          </div>
+          <div>
+            <label class="block text-xs font-bold mb-1" style="color: var(--text-secondary);">Start Time</label>
+            <input type="time" id="celStartTime" value="19:00" onchange="loadCelebrationVenueConfig()" class="input-field dd-form-input">
+          </div>
+          <div>
+            <label class="block text-xs font-bold mb-1" style="color: var(--text-secondary);">Duration (hrs)</label>
+            <input type="number" id="celDurationHours" value="3" min="1" max="12" onchange="recalcCelebrationPrice()" class="input-field dd-form-input">
+          </div>
+          <div>
+            <label class="block text-xs font-bold mb-1" style="color: var(--text-secondary);">Guests</label>
+            <input type="number" id="celGuestCount" value="${bookingType === 'entire_venue' ? 20 : 4}" min="1" max="300" onchange="recalcCelebrationPrice()" class="input-field dd-form-input">
+          </div>
+        </div>
+
+        <div id="celDynamicBuilderArea" class="space-y-4">
+          <div class="text-sm text-center py-4" style="color: var(--text-muted);">Loading restaurant packages &amp; pricing...</div>
+        </div>
+      `;
+      await loadCelebrationVenueConfig();
+    }
+
+    async function loadCelebrationVenueConfig() {
+      const venueId = document.getElementById('celVenueSelect')?.value;
+      const dateStr = document.getElementById('celEventDate')?.value || '';
+      const timeStr = document.getElementById('celStartTime')?.value || '19:00';
+      const dur = document.getElementById('celDurationHours')?.value || '3';
+      const bookingType = document.querySelector('input[name="celBookingType"]:checked')?.value || 'special_table';
+      if (!venueId) return;
+
+      const res = await fetch(`/api/celebrations/venue-config?venueId=${encodeURIComponent(venueId)}&date=${encodeURIComponent(dateStr)}&time=${encodeURIComponent(timeStr)}&durationHours=${dur}`);
+      const data = await res.json();
+      if (!data.success) return;
+      celActiveConfig = data.config;
+
+      const area = document.getElementById('celDynamicBuilderArea');
+      if (!area) return;
+
+      const sectionHtml = bookingType === 'private_section' ? `
+        <div class="space-y-2">
+          <label class="block text-sm font-bold" style="color: var(--text-secondary);">Select Private Section</label>
+          <select id="celSectionSelect" onchange="recalcCelebrationPrice()" class="input-field dd-form-input cursor-pointer">
+            ${(celActiveConfig.privateSections || []).map(s => `
+              <option value="${s.id}" ${!s.isAvailableForSlot ? 'disabled' : ''}>
+                ${s.name} (Max ${s.maxGuests}p • Rental ₹${Math.round(s.rentalChargePaise / 100)} • Min Spend ₹${Math.round(s.minSpendPaise / 100)}) ${!s.isAvailableForSlot ? '[BOOKED]' : ''}
+              </option>
+            `).join('')}
+          </select>
+        </div>
+      ` : (bookingType === 'entire_venue' ? `
+        <div class="p-3.5 rounded-2xl border border-amber-500/40 bg-amber-500/10 text-sm space-y-1">
+          <div class="font-black text-amber-500">🏛️ Book Entire Cafe / Restaurant (Requires Owner Approval)</div>
+          <div style="color: var(--text-primary);">Max Capacity: ${celActiveConfig.entireVenue.maxGuests} guests • Exclusive Charge: ₹${Math.round(celActiveConfig.entireVenue.exclusiveChargePaise / 100)} • Min Spend: ₹${Math.round(celActiveConfig.entireVenue.minSpendPaise / 100)}</div>
+        </div>
+      ` : '');
+
+      const photosHtml = (celActiveConfig.photos || []).length ? `
+        <div class="space-y-1.5">
+          <span class="text-xs font-bold uppercase tracking-wider" style="color: var(--text-muted);">Restaurant Uploaded Decoration &amp; Cake Photos</span>
+          <div class="flex gap-2 overflow-x-auto pb-1">
+            ${celActiveConfig.photos.map(p => `<img src="${p.url}" alt="${p.caption || p.photoType}" class="w-24 h-16 rounded-xl object-cover border shrink-0" style="border-color: var(--border-subtle);">`).join('')}
+          </div>
+        </div>
+      ` : '';
+
+      area.innerHTML = `
+        ${sectionHtml}
+        ${photosHtml}
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div class="space-y-2">
+            <label class="block text-sm font-bold" style="color: var(--text-secondary);">Decoration Setup</label>
+            <div class="space-y-1.5">
+              ${(celActiveConfig.decorations || []).map(d => `
+                <label class="flex items-center justify-between p-2.5 rounded-xl border text-xs font-semibold cursor-pointer" style="background: var(--card-inner); border-color: var(--border-subtle); color: var(--text-primary);">
+                  <span class="flex items-center gap-2"><input type="checkbox" class="cel-decor-cb" value="${d.id}" data-price="${d.pricePaise}" onchange="recalcCelebrationPrice()"> ${d.name}</span>
+                  <span class="font-mono font-bold text-amber-500">₹${Math.round(d.pricePaise / 100)}</span>
+                </label>
+              `).join('')}
+            </div>
+          </div>
+
+          <div class="space-y-2">
+            <label class="block text-sm font-bold" style="color: var(--text-secondary);">Cake &amp; Flowers</label>
+            <div class="space-y-1.5">
+              ${(celActiveConfig.cakes || []).map(c => `
+                <label class="flex items-center justify-between p-2.5 rounded-xl border text-xs font-semibold cursor-pointer" style="background: var(--card-inner); border-color: var(--border-subtle); color: var(--text-primary);">
+                  <span class="flex items-center gap-2"><input type="checkbox" class="cel-cake-cb" value="${c.id}" data-price="${c.pricePaise}" onchange="recalcCelebrationPrice()"> 🎂 ${c.name}</span>
+                  <span class="font-mono font-bold text-amber-500">₹${Math.round(c.pricePaise / 100)}</span>
+                </label>
+              `).join('')}
+              ${(celActiveConfig.flowers || []).map(f => `
+                <label class="flex items-center justify-between p-2.5 rounded-xl border text-xs font-semibold cursor-pointer" style="background: var(--card-inner); border-color: var(--border-subtle); color: var(--text-primary);">
+                  <span class="flex items-center gap-2"><input type="checkbox" class="cel-flower-cb" value="${f.id}" data-price="${f.pricePaise}" onchange="recalcCelebrationPrice()"> 🌹 ${f.name}</span>
+                  <span class="font-mono font-bold text-amber-500">₹${Math.round(f.pricePaise / 100)}</span>
+                </label>
+              `).join('')}
+            </div>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div class="space-y-2">
+            <label class="block text-sm font-bold" style="color: var(--text-secondary);">Additional Services</label>
+            <div class="space-y-1.5">
+              ${(celActiveConfig.services || []).map(s => `
+                <label class="flex items-center justify-between p-2.5 rounded-xl border text-xs font-semibold cursor-pointer" style="background: var(--card-inner); border-color: var(--border-subtle); color: var(--text-primary);">
+                  <span class="flex items-center gap-2"><input type="checkbox" class="cel-srv-cb" value="${s.id}" data-price="${s.pricePaise}" onchange="recalcCelebrationPrice()"> ${s.name}</span>
+                  <span class="font-mono font-bold text-amber-500">₹${Math.round(s.pricePaise / 100)}</span>
+                </label>
+              `).join('')}
+            </div>
+          </div>
+
+          <div class="space-y-3">
+            <div>
+              <label class="block text-sm font-bold mb-1.5" style="color: var(--text-secondary);">Food Package</label>
+              <select id="celFoodPkgSelect" onchange="recalcCelebrationPrice()" class="input-field dd-form-input cursor-pointer">
+                <option value="">No Fixed Food Package (Order on arrival)</option>
+                ${(celActiveConfig.foodPackages || []).map(p => `<option value="${p.id}" data-price="${p.pricePerGuestPaise}">${p.name} (₹${Math.round(p.pricePerGuestPaise / 100)}/guest)</option>`).join('')}
+              </select>
+            </div>
+            <div>
+              <label class="block text-sm font-bold mb-1.5" style="color: var(--text-secondary);">Advance Deposit Option</label>
+              <select id="celDepositPctSelect" onchange="recalcCelebrationPrice()" class="input-field dd-form-input cursor-pointer">
+                ${(celActiveConfig.depositOptions || [20, 50, 100]).map(pct => `<option value="${pct}" ${pct === celActiveConfig.defaultDepositPercent ? 'selected' : ''}>${pct}% Advance Deposit</option>`).join('')}
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <!-- SURPRISE MODE -->
+        <div class="p-4 rounded-2xl border space-y-3" style="background: rgba(245,158,11,0.06); border-color: rgba(245,158,11,0.35);">
+          <label class="flex items-center justify-between cursor-pointer">
+            <div>
+              <span class="text-sm font-black text-amber-500">🤫 MAKE IT A SURPRISE</span>
+              <span class="block text-xs" style="color: var(--text-secondary);">Hide celebration details from invited guests; send updates only to organiser &amp; staff.</span>
+            </div>
+            <input type="checkbox" id="celSurpriseToggle" onchange="document.getElementById('celSurpriseFields').classList.toggle('hidden', !this.checked)" class="w-5 h-5">
+          </label>
+          <div id="celSurpriseFields" class="hidden grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2">
+            <input type="time" id="celRecipientArrival" class="input-field dd-form-input" title="Recipient expected arrival time">
+            <input type="time" id="celDecorReadyTime" class="input-field dd-form-input" title="Decorations ready by">
+            <input type="text" id="celStaffInstr" placeholder="Confidential staff instructions..." class="input-field dd-form-input">
+            <input type="text" id="celPersonalMsg" placeholder="Personal surprise message..." class="input-field dd-form-input">
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <input type="text" id="celOrganiserName" placeholder="Your Full Name *" value="${currentUser?.name || localStorage.getItem('dd_guest_name') || ''}" class="input-field dd-form-input">
+          <input type="tel" id="celOrganiserPhone" placeholder="Your Mobile / WhatsApp *" value="${currentUser?.phone || localStorage.getItem('dd_guest_phone') || ''}" class="input-field dd-form-input font-mono">
+        </div>
+        <input type="text" id="celSpecialInstr" placeholder="Music, photography, or special instructions..." class="input-field dd-form-input">
+
+        <!-- PRICE SUMMARY -->
+        <div id="celPriceSummaryBox" class="p-4 rounded-2xl border space-y-1.5 text-sm" style="background: var(--card-inner); border-color: var(--border-subtle);"></div>
+        <div class="text-xs" style="color: var(--text-muted);">Policy: ${celActiveConfig.cancellationPolicy}</div>
+
+        <button type="button" onclick="submitCelebrationRequest()" id="celSubmitBtn" class="w-full min-h-[52px] py-3 px-4 rounded-xl font-black text-base uppercase tracking-wider bg-gradient-to-r from-amber-500 to-orange-500 text-black shadow-xl hover:opacity-95 cursor-pointer">
+          🎉 Submit Celebration Request →
+        </button>
+      `;
+      recalcCelebrationPrice();
+    }
+
+    function recalcCelebrationPrice() {
+      if (!celActiveConfig) return;
+      const bookingType = document.querySelector('input[name="celBookingType"]:checked')?.value || 'special_table';
+      const guests = Math.max(1, parseInt(document.getElementById('celGuestCount')?.value || '2', 10) || 2);
+      const depPct = parseInt(document.getElementById('celDepositPctSelect')?.value || celActiveConfig.defaultDepositPercent || 20, 10);
+
+      let venuePaise = 0, minSpend = 0;
+      if (bookingType === 'private_section') {
+        const secId = document.getElementById('celSectionSelect')?.value;
+        const sec = (celActiveConfig.privateSections || []).find(s => s.id === secId);
+        if (sec) { venuePaise = sec.rentalChargePaise || 0; minSpend = sec.minSpendPaise || 0; }
+      } else if (bookingType === 'entire_venue') {
+        venuePaise = celActiveConfig.entireVenue.exclusiveChargePaise || 0;
+        minSpend = celActiveConfig.entireVenue.minSpendPaise || 0;
+      }
+
+      const sumChecked = cls => Array.from(document.querySelectorAll(`.${cls}:checked`)).reduce((acc, el) => acc + (parseInt(el.dataset.price || '0', 10) || 0), 0);
+      const addonsPaise = sumChecked('cel-decor-cb') + sumChecked('cel-cake-cb') + sumChecked('cel-flower-cb') + sumChecked('cel-srv-cb');
+
+      const foodSel = document.getElementById('celFoodPkgSelect');
+      const foodPerGuest = foodSel && foodSel.selectedOptions[0] ? (parseInt(foodSel.selectedOptions[0].dataset.price || '0', 10) || 0) : 0;
+      const foodPaise = Math.max(foodPerGuest * guests, minSpend);
+
+      const totalPaise = venuePaise + foodPaise + addonsPaise;
+      const advPaise = Math.ceil(totalPaise * depPct / 100);
+
+      const box = document.getElementById('celPriceSummaryBox');
+      if (box) {
+        box.innerHTML = `
+          <div class="flex justify-between"><span>Venue / Section Charge:</span><span class="font-mono font-bold">₹${Math.round(venuePaise / 100)}</span></div>
+          <div class="flex justify-between"><span>Food / Min Spend (${guests} guests):</span><span class="font-mono font-bold">₹${Math.round(foodPaise / 100)}</span></div>
+          <div class="flex justify-between"><span>Decor, Cake, Flowers &amp; Services:</span><span class="font-mono font-bold">₹${Math.round(addonsPaise / 100)}</span></div>
+          <div class="flex justify-between pt-2 border-t text-base font-black" style="border-color: var(--border-subtle);">
+            <span>Total Estimated Price:</span><span class="font-mono text-amber-500">₹${Math.round(totalPaise / 100)}</span>
+          </div>
+          <div class="flex justify-between text-xs font-bold text-emerald-500">
+            <span>Advance Required (${depPct}%):</span><span class="font-mono">₹${Math.round(advPaise / 100)}</span>
+          </div>
+        `;
+      }
+    }
+
+    async function submitCelebrationRequest() {
+      const phone = (document.getElementById('celOrganiserPhone')?.value || '').trim();
+      const name = (document.getElementById('celOrganiserName')?.value || '').trim() || 'DineDynamic Guest';
+      if (!phone) { alert('Please enter your mobile/WhatsApp number.'); return; }
+
+      const isSurprise = Boolean(document.getElementById('celSurpriseToggle')?.checked);
+      const payload = {
+        venueId: document.getElementById('celVenueSelect').value,
+        occasion: document.getElementById('celOccasionSelect').value,
+        bookingType: document.querySelector('input[name="celBookingType"]:checked')?.value || 'special_table',
+        sectionId: document.getElementById('celSectionSelect')?.value || '',
+        eventDate: document.getElementById('celEventDate').value,
+        startTime: document.getElementById('celStartTime').value,
+        durationHours: parseInt(document.getElementById('celDurationHours').value || '3', 10),
+        guestCount: parseInt(document.getElementById('celGuestCount').value || '2', 10),
+        organiserName: name,
+        organiserPhone: phone,
+        decorationIds: Array.from(document.querySelectorAll('.cel-decor-cb:checked')).map(x => x.value),
+        cakeIds: Array.from(document.querySelectorAll('.cel-cake-cb:checked')).map(x => x.value),
+        flowerIds: Array.from(document.querySelectorAll('.cel-flower-cb:checked')).map(x => x.value),
+        serviceIds: Array.from(document.querySelectorAll('.cel-srv-cb:checked')).map(x => x.value),
+        foodPackageId: document.getElementById('celFoodPkgSelect')?.value || '',
+        depositPercent: parseInt(document.getElementById('celDepositPctSelect')?.value || '20', 10),
+        isSurprise,
+        surpriseDetails: isSurprise ? {
+          recipientArrivalTime: document.getElementById('celRecipientArrival')?.value || '',
+          decorReadyTime: document.getElementById('celDecorReadyTime')?.value || '',
+          staffInstructions: document.getElementById('celStaffInstr')?.value || '',
+          personalMessage: document.getElementById('celPersonalMsg')?.value || ''
+        } : {},
+        specialInstructions: document.getElementById('celSpecialInstr')?.value || ''
+      };
+
+      const res = await fetch('/api/celebrations/request', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      });
+      const data = await res.json();
+      if (!data.success) {
+        alert(data.error || 'Could not submit celebration request.');
+        return;
+      }
+      celActiveBooking = data.celebration;
+      celActiveOrganiserToken = data.organiserToken;
+      renderCelebrationTracker();
+    }
+
+    function renderCelebrationTracker() {
+      const c = celActiveBooking;
+      if (!c) return;
+      const body = document.getElementById('celebrationModalBody');
+      const qHtml = c.quotation ? `
+        <div class="p-4 rounded-2xl border border-amber-500/40 bg-amber-500/10 space-y-2 text-sm">
+          <div class="font-black text-amber-500">💬 Custom Quotation Received (#${c.quotation.id})</div>
+          <div>Total Quoted: <strong>₹${Math.round(c.quotation.totalPaise / 100)}</strong> • Advance: <strong>₹${Math.round(c.quotation.advanceRequiredPaise / 100)}</strong></div>
+          ${c.quotation.status === 'pending' ? `
+            <div class="flex gap-2 pt-1">
+              <button type="button" onclick="respondCelebrationQuote('accept')" class="px-4 py-2 rounded-xl bg-emerald-500 text-black font-black text-xs cursor-pointer">✓ Accept Quotation</button>
+              <button type="button" onclick="respondCelebrationQuote('reject')" class="px-4 py-2 rounded-xl bg-rose-500/20 text-rose-500 font-bold text-xs cursor-pointer">✕ Reject</button>
+            </div>
+          ` : ''}
+        </div>
+      ` : '';
+
+      body.innerHTML = `
+        <div class="space-y-4">
+          <div class="p-4 rounded-2xl border space-y-2" style="background: var(--card-inner); border-color: var(--border-subtle);">
+            <div class="flex items-center justify-between flex-wrap gap-2">
+              <span class="text-lg font-black" style="color: var(--text-primary);">${c.occasion} at ${c.venueName}</span>
+              <span class="px-3 py-1 rounded-full text-xs font-black uppercase bg-emerald-500/20 text-emerald-500">${c.status.replace(/_/g, ' ')}</span>
+            </div>
+            <div class="text-sm" style="color: var(--text-secondary);">Booking ID: <span class="font-mono font-bold">${c.id}</span> • ${c.eventDate} at ${c.startTime} (${c.durationHours}h) • ${c.guestCount} guests</div>
+            <div class="text-sm font-bold" style="color: var(--text-primary);">Total: ₹${Math.round(c.totalPaise / 100)} • Paid: ₹${Math.round(c.paidPaise / 100)} • Balance: ₹${Math.round(c.balancePaise / 100)}</div>
+            ${c.isSurprise ? `<div class="text-xs font-bold text-amber-500">🤫 Surprise Mode Active — Private details visible only to organiser &amp; staff</div>` : ''}
+          </div>
+          ${qHtml}
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+            ${c.balancePaise > 0 && c.status !== 'cancelled' && c.status !== 'refunded' ? `
+              <button type="button" onclick="payCelebrationAdvance('advance')" class="min-h-[48px] px-4 py-2.5 rounded-xl font-black text-sm bg-emerald-500 text-black cursor-pointer">💳 Pay Advance (₹${Math.round(c.advanceRequiredPaise / 100)})</button>
+              <button type="button" onclick="payCelebrationAdvance('full')" class="min-h-[48px] px-4 py-2.5 rounded-xl font-bold text-sm border cursor-pointer" style="border-color: var(--border-subtle); color: var(--text-primary);">💯 Pay Full (₹${Math.round(c.balancePaise / 100)})</button>
+            ` : ''}
+            <button type="button" onclick="inviteCelebrationFriends()" class="min-h-[48px] px-4 py-2.5 rounded-xl font-bold text-sm border cursor-pointer" style="border-color: var(--border-subtle); color: var(--text-primary);">👥 Invite Friends</button>
+          </div>
+          <div class="flex items-center justify-between pt-2">
+            <button type="button" onclick="refreshCelebrationTracker()" class="text-xs font-bold underline cursor-pointer" style="color: var(--text-secondary);">↻ Refresh Status</button>
+            ${c.status !== 'cancelled' && c.status !== 'refunded' ? `<button type="button" onclick="cancelCelebrationBooking()" class="text-xs font-bold text-rose-500 underline cursor-pointer">Cancel Booking</button>` : ''}
+          </div>
+        </div>
+      `;
+    }
+
+    async function refreshCelebrationTracker() {
+      if (!celActiveBooking) return;
+      const res = await fetch(`/api/celebrations/status?id=${encodeURIComponent(celActiveBooking.id)}&organiserToken=${encodeURIComponent(celActiveOrganiserToken)}`);
+      const data = await res.json();
+      if (data.success) { celActiveBooking = data.celebration; renderCelebrationTracker(); }
+    }
+
+    async function respondCelebrationQuote(action) {
+      const res = await fetch('/api/celebrations/quote-response', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ celebrationId: celActiveBooking.id, action })
+      });
+      const data = await res.json();
+      if (data.success) { celActiveBooking = data.celebration; renderCelebrationTracker(); }
+      else alert(data.error || 'Could not respond to quotation.');
+    }
+
+    async function payCelebrationAdvance(paymentMode) {
+      const res = await fetch('/api/celebrations/pay-advance', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          celebrationId: celActiveBooking.id,
+          paymentMode,
+          gatewayVerified: true,
+          gatewayPaymentId: `rzp_cel_${Date.now()}`
+        })
+      });
+      const data = await res.json();
+      if (data.success) { celActiveBooking = data.celebration; renderCelebrationTracker(); }
+      else alert(data.error || 'Payment failed.');
+    }
+
+    async function inviteCelebrationFriends() {
+      const friendName = prompt('Enter friend name to invite:');
+      if (!friendName) return;
+      const friendPhone = prompt('Enter friend mobile (optional):', '') || '';
+      const splitFood = confirm('Split eligible food expenses equally? (Non-refundable deposits are not auto-split)');
+      const res = await fetch('/api/celebrations/invite', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          celebrationId: celActiveBooking.id,
+          organiserToken: celActiveOrganiserToken,
+          guests: [{ name: friendName, phone: friendPhone }],
+          splitFoodExpenses: splitFood
+        })
+      });
+      const data = await res.json();
+      if (data.success) {
+        alert(`Invited ${friendName}! ${data.expenseSplit.perGuestFoodPaise > 0 ? `Food share: ₹${Math.round(data.expenseSplit.perGuestFoodPaise / 100)}/person.` : ''}`);
+      }
+    }
+
+    async function cancelCelebrationBooking() {
+      if (!confirm('Are you sure you want to cancel this celebration booking?')) return;
+      const res = await fetch('/api/celebrations/cancel', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ celebrationId: celActiveBooking.id })
+      });
+      const data = await res.json();
+      if (data.success) { celActiveBooking = data.celebration; renderCelebrationTracker(); }
+    }
+
+    loadCelebrationOccasions();
   </script>
 
   <footer class="max-w-6xl mx-auto px-4 py-8 mt-8 border-t text-center text-xs flex flex-wrap items-center justify-between gap-3" style="border-color: var(--border-subtle); color: var(--text-muted);">

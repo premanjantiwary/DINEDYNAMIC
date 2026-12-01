@@ -785,6 +785,76 @@
       <div id="ownerSeatingSummaryList" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5 pt-2"></div>
     </section>
 
+    <!-- CELEBRATIONS & EVENTS MANAGEMENT -->
+    <section class="apple-glass rounded-3xl p-6 space-y-5" style="border: 1px solid rgba(245, 158, 11, 0.4);">
+      <div class="flex items-center justify-between flex-wrap gap-2">
+        <div class="flex items-center gap-2.5">
+          <div class="w-8 h-8 rounded-xl bg-amber-500 flex items-center justify-center text-black font-black text-sm shadow-md">🎉</div>
+          <div>
+            <h3 class="text-base font-extrabold" style="color: var(--text-primary);">Celebrations &amp; Events Management</h3>
+            <span class="text-[11px]" style="color: var(--text-secondary);">Configure occasions, upload decor/cake photos, send custom quotations &amp; manage event prep</span>
+          </div>
+        </div>
+        <button type="button" onclick="fetchOwnerCelebrations()" class="px-3 py-1.5 rounded-xl text-xs font-bold border cursor-pointer" style="border-color: var(--border-subtle); color: var(--text-primary);">↻ Refresh Events</button>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div class="p-4 rounded-2xl border space-y-3" style="background: var(--card-inner); border-color: var(--border-subtle);">
+          <div class="flex items-center justify-between">
+            <label class="flex items-center gap-2 text-xs font-bold cursor-pointer" style="color: var(--text-primary);">
+              <input type="checkbox" id="celEnabledCheck" checked class="rounded"> Enable Celebration &amp; Private Event Bookings
+            </label>
+          </div>
+          <div class="grid grid-cols-2 gap-2.5">
+            <div>
+              <label class="text-[10px] font-bold uppercase block mb-1" style="color: var(--text-muted);">Max Event Guests</label>
+              <input type="number" id="celMaxGuestsInput" min="2" max="500" value="28" class="w-full px-3 py-2 rounded-xl border text-xs" style="background: var(--card-bg); border-color: var(--border-subtle); color: var(--text-primary);">
+            </div>
+            <div>
+              <label class="text-[10px] font-bold uppercase block mb-1" style="color: var(--text-muted);">Default Advance Deposit (%)</label>
+              <select id="celDepositSelect" class="w-full px-3 py-2 rounded-xl border text-xs font-semibold" style="background: var(--card-bg); border-color: var(--border-subtle); color: var(--text-primary);">
+                <option value="20">20% Advance</option>
+                <option value="50">50% Advance</option>
+                <option value="100">100% Full</option>
+              </select>
+            </div>
+          </div>
+          <div>
+            <label class="text-[10px] font-bold uppercase block mb-1" style="color: var(--text-muted);">Supported Occasions</label>
+            <div id="celOccasionsCheckboxes" class="flex flex-wrap gap-1.5"></div>
+          </div>
+          <button type="button" onclick="saveOwnerCelebrationConfig()" class="w-full py-2.5 rounded-xl text-xs font-black bg-amber-500 text-black hover:opacity-90 cursor-pointer">💾 Save Celebration Settings</button>
+        </div>
+
+        <div class="p-4 rounded-2xl border space-y-3" style="background: var(--card-inner); border-color: var(--border-subtle);">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold" style="color: var(--text-primary);">Decoration &amp; Cake Showcase Photos</span>
+            <span class="text-[10px]" style="color: var(--text-muted);">JPG, PNG, WebP</span>
+          </div>
+          <div class="grid grid-cols-3 gap-2">
+            <select id="celPhotoTypeSelect" class="px-2 py-1.5 rounded-xl border text-xs" style="background: var(--card-bg); border-color: var(--border-subtle); color: var(--text-primary);">
+              <option value="decoration">Decoration</option>
+              <option value="cake">Cake</option>
+              <option value="section">Private Section</option>
+            </select>
+            <input type="text" id="celPhotoCaptionInput" placeholder="Caption..." class="col-span-2 px-2.5 py-1.5 rounded-xl border text-xs" style="background: var(--card-bg); border-color: var(--border-subtle); color: var(--text-primary);">
+          </div>
+          <div class="flex items-center gap-2">
+            <input type="file" id="celPhotoFileInput" multiple accept=".jpg,.jpeg,.png,.webp" class="text-xs w-full file:mr-2 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-bold file:bg-amber-500 file:text-black cursor-pointer">
+            <button type="button" onclick="uploadOwnerCelebrationPhoto()" class="px-3 py-2 rounded-xl text-xs font-bold bg-emerald-500 text-black shrink-0 cursor-pointer">Upload</button>
+          </div>
+          <div id="celOwnerPhotosGrid" class="grid grid-cols-3 gap-2 max-h-40 overflow-y-auto">
+            <div class="col-span-3 text-center py-4 text-xs" style="color: var(--text-muted);">No celebration photos uploaded yet.</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="pt-3 border-t space-y-2.5" style="border-color: var(--border-subtle);">
+        <div class="text-xs font-bold" style="color: var(--text-primary);">📋 Incoming Celebration &amp; Private Event Requests</div>
+        <div id="ownerCelebrationsList" class="space-y-3 text-xs" style="color: var(--text-secondary);">No celebration requests yet.</div>
+      </div>
+    </section>
+
     <!-- LIVE MENU AVAILABILITY & CUSTOMER FEEDBACK (PHASE 7) -->
     <section class="apple-glass rounded-3xl p-6 space-y-4" style="border: 1px solid rgba(59, 130, 246, 0.35);">
       <div class="flex items-center justify-between flex-wrap gap-2">
@@ -2013,6 +2083,132 @@
       }
     }
 
+    const ALL_CELEBRATION_OCCASIONS = [
+      'Birthday Celebration', 'Anniversary', 'Marriage Proposal', 'Surprise Celebration',
+      'Friends Party', 'Graduation Party', 'Private Dinner', 'Corporate Gathering',
+      'Family Celebration', 'Custom Occasion'
+    ];
+
+    async function fetchOwnerCelebrations() {
+      try {
+        const res = await fetch('/api/owner/celebrations', { headers: ownerHeaders() });
+        const data = await res.json();
+        if (!data.success) return;
+        const cfg = data.config || {};
+        document.getElementById('celEnabledCheck').checked = cfg.enabled !== false;
+        document.getElementById('celMaxGuestsInput').value = cfg.maxGuestCapacity || 28;
+        document.getElementById('celDepositSelect').value = String(cfg.defaultDepositPercent || 20);
+
+        const supported = cfg.supportedOccasions || ALL_CELEBRATION_OCCASIONS;
+        document.getElementById('celOccasionsCheckboxes').innerHTML = ALL_CELEBRATION_OCCASIONS.map(occ => `
+          <label class="inline-flex items-center gap-1 px-2 py-1 rounded-lg border text-[11px] font-semibold cursor-pointer" style="background: var(--card-bg); border-color: var(--border-subtle); color: var(--text-primary);">
+            <input type="checkbox" class="cel-occ-cb" value="${occ}" ${supported.includes(occ) ? 'checked' : ''}>
+            <span>${occ}</span>
+          </label>
+        `).join('');
+
+        const photos = cfg.photos || [];
+        document.getElementById('celOwnerPhotosGrid').innerHTML = photos.length ? photos.map(p => `
+          <div class="rounded-xl overflow-hidden border" style="border-color: var(--border-subtle); background: var(--card-bg);">
+            <img src="${p.url}" alt="${p.caption || p.photoType}" class="w-full h-16 object-cover">
+            <div class="p-1 text-[9px] truncate font-semibold" style="color: var(--text-secondary);">${p.photoType}: ${p.caption || 'Setup'}</div>
+          </div>
+        `).join('') : '<div class="col-span-3 text-center py-4 text-xs" style="color: var(--text-muted);">No celebration photos uploaded yet.</div>';
+
+        const list = data.celebrations || [];
+        document.getElementById('ownerCelebrationsList').innerHTML = list.length ? list.map(c => {
+          const surp = c.isSurprise && c.surpriseDetails ? `
+            <div class="p-2 rounded-xl border border-amber-500/40 bg-amber-500/10 text-[11px] space-y-0.5">
+              <div class="font-black text-amber-500">🤫 SURPRISE EVENT — KEEP CONFIDENTIAL FROM GUESTS</div>
+              <div>Recipient Arrival: ${c.surpriseDetails.recipientArrivalTime || 'TBD'} • Decor Ready By: ${c.surpriseDetails.decorReadyTime || 'TBD'}</div>
+              <div>Staff Instructions: ${c.surpriseDetails.staffInstructions || 'None'}</div>
+            </div>
+          ` : '';
+          return `
+            <div class="p-4 rounded-2xl border space-y-2.5" style="background: var(--card-inner); border-color: var(--border-subtle);">
+              <div class="flex items-center justify-between flex-wrap gap-2">
+                <div>
+                  <span class="font-black text-sm" style="color: var(--text-primary);">${c.occasion} (${c.bookingType.replace('_', ' ').toUpperCase()})</span>
+                  <span class="ml-2 text-[11px] font-mono" style="color: var(--text-muted);">#${c.id}</span>
+                </div>
+                <span class="px-2.5 py-1 rounded-full text-[10px] font-black uppercase bg-amber-500/20 text-amber-500">${c.status.replace(/_/g, ' ')}</span>
+              </div>
+              <div class="text-[11px]" style="color: var(--text-secondary);">
+                Organiser: <strong>${c.organiserName}</strong> (${c.organiserPhone}) • ${c.eventDate} at ${c.startTime} (${c.durationHours}h) • ${c.guestCount} guests
+              </div>
+              <div class="text-[11px] font-semibold" style="color: var(--text-primary);">
+                Total: ₹${Math.round((c.totalPaise || 0) / 100)} • Paid: ₹${Math.round((c.paidPaise || 0) / 100)} • Balance: ₹${Math.round((c.balancePaise || 0) / 100)}
+              </div>
+              ${surp}
+              <div class="flex items-center gap-1.5 flex-wrap pt-1">
+                <button type="button" onclick="ownerCelDecision('${c.id}', 'approve')" class="px-2.5 py-1 rounded-lg bg-emerald-500 text-black font-bold text-[11px] cursor-pointer">✓ Approve</button>
+                <button type="button" onclick="ownerCelQuote('${c.id}')" class="px-2.5 py-1 rounded-lg bg-amber-500 text-black font-bold text-[11px] cursor-pointer">💬 Send Quote</button>
+                <button type="button" onclick="ownerCelDecision('${c.id}', 'start_prep')" class="px-2.5 py-1 rounded-lg border font-bold text-[11px] cursor-pointer" style="border-color: var(--border-subtle); color: var(--text-primary);">🎨 Start Prep</button>
+                <button type="button" onclick="ownerCelDecision('${c.id}', 'setup_ready')" class="px-2.5 py-1 rounded-lg border font-bold text-[11px] cursor-pointer" style="border-color: var(--border-subtle); color: var(--text-primary);">✨ Setup Ready</button>
+                <button type="button" onclick="ownerCelDecision('${c.id}', 'complete')" class="px-2.5 py-1 rounded-lg border font-bold text-[11px] cursor-pointer" style="border-color: var(--border-subtle); color: var(--text-primary);">🏁 Complete</button>
+                <button type="button" onclick="ownerCelDecision('${c.id}', 'reject')" class="px-2.5 py-1 rounded-lg bg-rose-500/20 text-rose-500 font-bold text-[11px] cursor-pointer">✕ Reject</button>
+              </div>
+            </div>
+          `;
+        }).join('') : '<div class="p-4 rounded-xl border text-center" style="border-color: var(--border-subtle); color: var(--text-muted);">No celebration requests yet.</div>';
+      } catch (e) {}
+    }
+
+    async function saveOwnerCelebrationConfig() {
+      const enabled = document.getElementById('celEnabledCheck').checked;
+      const maxGuestCapacity = parseInt(document.getElementById('celMaxGuestsInput').value || '28', 10) || 28;
+      const defaultDepositPercent = parseInt(document.getElementById('celDepositSelect').value || '20', 10) || 20;
+      const supportedOccasions = Array.from(document.querySelectorAll('.cel-occ-cb:checked')).map(cb => cb.value);
+      const data = await ownerPost('/api/owner/celebrations/config', { enabled, maxGuestCapacity, defaultDepositPercent, supportedOccasions });
+      if (data.success) alert('Celebration settings saved!');
+      else alert(data.error || 'Could not save celebration settings.');
+    }
+
+    async function uploadOwnerCelebrationPhoto() {
+      const input = document.getElementById('celPhotoFileInput');
+      const files = Array.from(input.files || []);
+      if (!files.length) { alert('Select JPG, PNG, or WebP photos first.'); return; }
+      const photoType = document.getElementById('celPhotoTypeSelect').value;
+      const caption = document.getElementById('celPhotoCaptionInput').value.trim();
+      for (const file of files) {
+        const dataUrl = await new Promise((resolve, reject) => {
+          const r = new FileReader();
+          r.onload = () => resolve(r.result);
+          r.onerror = reject;
+          r.readAsDataURL(file);
+        });
+        await ownerPost('/api/owner/celebrations/upload-photo', { fileName: file.name, dataUrl, photoType, caption });
+      }
+      input.value = '';
+      document.getElementById('celPhotoCaptionInput').value = '';
+      fetchOwnerCelebrations();
+    }
+
+    async function ownerCelDecision(celebrationId, decision) {
+      const data = await ownerPost('/api/owner/celebrations/decision', { celebrationId, decision });
+      if (data.success) fetchOwnerCelebrations();
+      else alert(data.error || 'Action failed.');
+    }
+
+    async function ownerCelQuote(celebrationId) {
+      const venueRs = parseInt(prompt('Venue / Section charge (₹):', '2500') || '0', 10) || 0;
+      const foodRs = parseInt(prompt('Food package total (₹):', '8000') || '0', 10) || 0;
+      const decorRs = parseInt(prompt('Decoration charge (₹):', '1500') || '0', 10) || 0;
+      const cakeRs = parseInt(prompt('Cake charge (₹):', '950') || '0', 10) || 0;
+      const advRs = parseInt(prompt('Advance required (₹):', String(Math.ceil((venueRs + foodRs + decorRs + cakeRs) * 0.3))) || '0', 10) || 0;
+      const data = await ownerPost('/api/owner/celebrations/quote', {
+        celebrationId,
+        venueChargesPaise: venueRs * 100,
+        foodPackagePaise: foodRs * 100,
+        decorationChargesPaise: decorRs * 100,
+        cakeChargesPaise: cakeRs * 100,
+        additionalServicesPaise: 0,
+        advanceRequiredPaise: advRs * 100
+      });
+      if (data.success) { alert('Custom quotation sent to customer!'); fetchOwnerCelebrations(); }
+      else alert(data.error || 'Could not send quotation.');
+    }
+
     initTheme();
     renderDishes();
     checkOwnerAuth();
@@ -2023,6 +2219,7 @@
         fetchOwnerMenuAndFeedback();
         fetchOwnerTablesAndCalendar();
         fetchOwnerSeatingAreas();
+        fetchOwnerCelebrations();
         setInterval(fetchLiveFloorReservations, 3000);
         setInterval(fetchOwnerEarnings, 10000);
       }
