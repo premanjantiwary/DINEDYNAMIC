@@ -1154,9 +1154,9 @@
                   <span>🍽️</span>
                   <span>Pre-Order</span>
                 </button>
-                <button onclick="event.stopPropagation(); openBookingModal('${v.id}', '${v.name.replace(/'/g, "\\'")}')" class="text-xs font-semibold transition flex items-center gap-1 px-2.5 py-1.5 rounded-full hover:opacity-80 cursor-pointer" style="background: var(--card-inner); color: var(--text-primary); border: 1px solid var(--border-subtle);" title="Reserve a table">
+                <button onclick="event.stopPropagation(); openBookingModal('${v.id}', '${v.name.replace(/'/g, "\\'")}')" class="text-xs font-bold transition flex items-center gap-1 px-3 py-1.5 rounded-full hover:opacity-85 cursor-pointer bg-emerald-500/15 text-emerald-500 border border-emerald-500/30" title="Book a Table">
                   <span>🪑</span>
-                  <span>Hold</span>
+                  <span>Book a Table</span>
                 </button>
                 <span class="text-xs font-semibold transition flex items-center gap-1 px-3 py-1.5 rounded-full group-hover:opacity-100" style="background: var(--card-inner); color: var(--accent-amber); border: 1px solid var(--border-subtle);">
                   <span>Combos</span> <span>→</span>
@@ -1302,8 +1302,8 @@
           <button onclick="openPaymentModal('${venue.id}', '${venue.name}')" class="py-3 px-3 rounded-xl font-bold text-xs tracking-wider uppercase transition border hover:opacity-85 flex items-center justify-center gap-1 cursor-pointer" style="background: var(--card-inner); border-color: var(--border-subtle); color: var(--text-primary);">
             <span>⚡ Pay (${venue.discountConfig ? venue.discountConfig.discountPercent : 15}% OFF)</span>
           </button>
-          <button onclick="openBookingModal('${venue.id}', '${venue.name.replace(/'/g, "\\'")}')" class="py-3 px-3 rounded-xl font-bold text-xs transition border hover:opacity-80 flex items-center justify-center gap-1 cursor-pointer" style="background: var(--card-inner); border-color: var(--border-subtle); color: var(--text-primary);">
-            <span>🪑 Hold</span>
+          <button onclick="openBookingModal('${venue.id}', '${venue.name.replace(/'/g, "\\'")}')" class="py-3 px-3.5 rounded-xl font-bold text-xs tracking-wider uppercase transition border border-emerald-500/30 bg-emerald-500/15 text-emerald-500 hover:opacity-85 flex items-center justify-center gap-1 cursor-pointer">
+            <span>🪑 Book a Table</span>
           </button>
           ${websiteBtn}
         </div>
