@@ -118,7 +118,58 @@ def run_tests():
         c_fl, _ = req(f"{base}/api/group/leave", "POST", {"groupId": gid, "participantId": f1_pid})
         assert c_fl == 200
 
-        print("ALL PHASE 3 & PHASE 4 TESTS PASSED!")
+        # 5. Group Plan with 3-Venue Vote
+        c_gp, gp = req(f"{base}/api/group/plan", "POST", {
+            "organiserName": "Planner", "date": tomorrow, "time": "19:30", "guestLimit": 5, "budgetPerPersonPaise": 25000
+        })
+        assert c_gp == 200 and len(gp["group"]["shortlistedVenues"]) >= 2, gp
+        pgid = gp["group"]["groupId"]
+        ptok = gp["group"]["inviteToken"]
+        p_host = gp["participantId"]
+        second_vid = gp["group"]["shortlistedVenues"][1]["venueId"]
+
+        c_pj, pj = req(f"{base}/api/group/join", "POST", {"inviteToken": ptok, "name": "Voter 2"})
+        assert c_pj == 200
+        p_v2 = pj["participantId"]
+
+        c_vt1, _ = req(f"{base}/api/group/vote", "POST", {"groupId": pgid, "participantId": p_v2, "venueId": second_vid})
+        c_vt2, _ = req(f"{base}/api/group/vote", "POST", {"groupId": pgid, "participantId": p_host, "venueId": second_vid})
+        assert c_vt1 == 200 and c_vt2 == 200
+
+        c_fin, fin = req(f"{base}/api/group/finalize-vote", "POST", {"groupId": pgid})
+        assert c_fin == 200 and fin["winningVenueId"] == second_vid and fin["group"]["votingOpen"] is False
+
+        # 6. Deposit Tiers + Guest Reliability + Bill Adjustment
+        d_ns = server.load_data()
+        d_ns["reservations"].append({"id": "ns-1", "venueId": "v1", "phone": "9990001112", "status": "no_show"})
+        server.save_data(d_ns)
+
+        c_dep1, dep1 = req(f"{base}/api/reserve", "POST", {
+            "venueId": "v1", "guestName": "Clean Guest", "phone": "9990001111",
+            "slotMode": "scheduled", "scheduledDate": tomorrow, "scheduledTime": "14:00", "partySize": 4
+        })
+        c_dep2, dep2 = req(f"{base}/api/reserve", "POST", {
+            "venueId": "v1", "guestName": "NoShow Guest", "phone": "9990001112",
+            "slotMode": "scheduled", "scheduledDate": tomorrow, "scheduledTime": "16:00", "partySize": 4
+        })
+        assert c_dep1 == 200 and c_dep2 == 200
+        assert dep2["reservation"]["depositRequiredPaise"] > dep1["reservation"]["depositRequiredPaise"]
+        assert "Reliability Guard" in dep2["reservation"]["depositTierLabel"]
+
+        d_paid = server.load_data()
+        for r in d_paid["reservations"]:
+            if r["id"] == dep1["reservation"]["id"]:
+                r["paymentStatus"] = "deposit_paid"
+                r["depositPaidPaise"] = dep1["reservation"]["depositRequiredPaise"]
+        server.save_data(d_paid)
+
+        c_bill, bill = req(f"{base}/api/order/calculate-bill", "POST", {
+            "venueId": "v1", "reservationId": dep1["reservation"]["id"],
+            "items": [{"name": "Mountain Cheese Maggi", "qty": 4}]
+        })
+        assert c_bill == 200 and bill["depositCreditedPaise"] == dep1["reservation"]["depositRequiredPaise"], bill
+
+        print("ALL PHASE 3, PHASE 4, GROUP VOTE & DEPOSIT TIER TESTS PASSED!")
     finally:
         server.save_data(orig)
         httpd.shutdown()

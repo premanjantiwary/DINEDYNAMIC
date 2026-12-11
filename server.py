@@ -1531,6 +1531,9 @@ class DineDynamicHandler(http.server.SimpleHTTPRequestHandler):
             "/api/owner/celebrations/quote": self.handle_owner_celebrations_quote,
             "/api/owner/seat-reservation": self.handle_owner_seat_reservation,
             "/api/group/create": self.handle_create_group,
+            "/api/group/plan": self.handle_create_group_plan,
+            "/api/group/vote": self.handle_vote_group_venue,
+            "/api/group/finalize-vote": self.handle_finalize_group_vote,
             "/api/group/join": self.handle_join_group,
             "/api/group/leave": self.handle_leave_group,
             "/api/group/cart": self.handle_update_group_cart,
@@ -2741,6 +2744,25 @@ class DineDynamicHandler(http.server.SimpleHTTPRequestHandler):
         area_meta = ((target_venue or {}).get("seatingAreas") or {}).get(seating_cat) or {}
         seating_charge_rupees = int(area_meta.get("extraChargeRupees") or 0)
 
+        # P1 Deposit Tiers + Guest Reliability (adjusts against final bill)
+        from datetime import datetime as _dt_mod
+        slot_dt = _dt_mod.fromtimestamp(scheduled_at)
+        is_peak = (19 <= slot_dt.hour <= 21) or (slot_dt.weekday() >= 4)
+        base_dep = 0 if party_size <= 2 else (20000 if party_size <= 5 else 50000)
+        peak_dep = 10000 if is_peak else 0
+        prior_noshows = sum(
+            1 for r in data.get("reservations", [])
+            if phone and r.get("phone") == phone and r.get("status") == "no_show"
+        )
+        reliability_dep = min(prior_noshows, 3) * 20000
+        deposit_req_paise = base_dep + peak_dep + reliability_dep
+        if prior_noshows > 0:
+            deposit_tier_label = f"Reliability Guard ({prior_noshows} prior no-show)"
+        elif deposit_req_paise == 0:
+            deposit_tier_label = "Zero-Deposit Off-Peak"
+        else:
+            deposit_tier_label = f"{'Peak ' if is_peak else ''}Group Deposit ({party_size}p)"
+
         reservation = {
             "id": str(uuid.uuid4()),
             "venueId": venue_id,
@@ -2770,7 +2792,10 @@ class DineDynamicHandler(http.server.SimpleHTTPRequestHandler):
             "createdAt": now,
             "expiresAt": effective_expires,
             "bookingSource": booking_source,
-            "platformFeePaise": 0 if booking_source == "direct_link" else 2000
+            "platformFeePaise": 0 if booking_source == "direct_link" else 2000,
+            "depositRequiredPaise": deposit_req_paise,
+            "depositTierLabel": deposit_tier_label,
+            "depositAdjustsToBill": True
         }
 
         if "reservations" not in data:
@@ -3278,6 +3303,139 @@ class DineDynamicHandler(http.server.SimpleHTTPRequestHandler):
         save_data(data)
         self.send_json_response({"success": True, "group": group, "participantId": host_id})
 
+    def handle_create_group_plan(self):
+        body = self.read_json()
+        organiser_name = str(body.get("organiserName") or "Group Host").strip()
+        date_str = str(body.get("date") or "").strip()
+        time_str = str(body.get("time") or "19:30").strip()
+        guest_limit = max(2, min(20, int(body.get("guestLimit", 5))))
+        budget_pp = max(6000, int(body.get("budgetPerPersonPaise", 30000)))
+        req_venue_ids = [str(x).strip() for x in (body.get("venueIds") or []) if str(x).strip()]
+
+        data = load_data()
+        venues = data.get("venues", [])
+        if req_venue_ids:
+            picked = [v for v in venues if v.get("id") in req_venue_ids][:3]
+        else:
+            picked = []
+            for v in venues:
+                if v.get("isApproved", True) is False:
+                    continue
+                combo = solve_knapsack_combo(v.get("menu", []), budget_pp)
+                if combo:
+                    picked.append((v, combo))
+            picked.sort(key=lambda x: x[0].get("billAccuracyScore", 95), reverse=True)
+            picked = [x[0] for x in picked[:3]]
+
+        if not picked:
+            self.send_json_response({"success": False, "error": "NO_BUDGET_VENUES"}, status=404)
+            return
+
+        group_id = f"GRP-{uuid.uuid4().hex[:6].upper()}"
+        invite_token = secrets.token_urlsafe(12)
+        host_id = f"p-{uuid.uuid4().hex[:6]}"
+        now = time.time()
+
+        shortlisted = []
+        for idx, v in enumerate(picked):
+            combo = solve_knapsack_combo(v.get("menu", []), budget_pp)
+            shortlisted.append({
+                "venueId": v["id"],
+                "name": v["name"],
+                "coverImage": v.get("coverImage", ""),
+                "hubArea": v.get("hubArea", "Dehradun"),
+                "avgSpendPaise": v.get("avgSpendPaise", 0),
+                "bestCombo": combo,
+                "votes": [host_id] if idx == 0 else []
+            })
+
+        group = {
+            "groupId": group_id,
+            "inviteToken": invite_token,
+            "mode": "vote",
+            "votingOpen": True,
+            "winningVenueId": None,
+            "shortlistedVenues": shortlisted,
+            "venueId": picked[0]["id"],
+            "venueName": picked[0]["name"],
+            "date": date_str,
+            "time": time_str,
+            "guestLimit": guest_limit,
+            "budgetPerPersonPaise": budget_pp,
+            "organiserId": host_id,
+            "organiserName": organiser_name,
+            "status": "voting",
+            "createdAt": now,
+            "expiresAt": now + 86400,
+            "participants": [{
+                "participantId": host_id,
+                "name": organiser_name,
+                "isOrganiser": True,
+                "dietaryPrefs": {"vegOnly": False, "allergens": []},
+                "cart": [],
+                "totalPaise": 0,
+                "paymentStatus": "pending"
+            }]
+        }
+        data.setdefault("groups", []).append(group)
+        save_data(data)
+        self.send_json_response({
+            "success": True,
+            "group": group,
+            "participantId": host_id,
+            "shareUrl": f"/?group={invite_token}"
+        })
+
+    def handle_vote_group_venue(self):
+        body = self.read_json()
+        group_id = str(body.get("groupId") or "").strip()
+        participant_id = str(body.get("participantId") or "").strip()
+        venue_id = str(body.get("venueId") or "").strip()
+
+        with db.atomic_lock():
+            data = load_data()
+            group = next((g for g in data.get("groups", []) if g.get("groupId") == group_id), None)
+            if not group:
+                self.send_json_response({"success": False, "error": "GROUP_NOT_FOUND"}, status=404)
+                return
+            if not group.get("votingOpen", False):
+                self.send_json_response({"success": False, "error": "VOTING_CLOSED"}, status=409)
+                return
+            shortlisted = group.get("shortlistedVenues") or []
+            target = next((s for s in shortlisted if s.get("venueId") == venue_id), None)
+            if not target:
+                self.send_json_response({"success": False, "error": "VENUE_NOT_SHORTLISTED"}, status=404)
+                return
+            for s in shortlisted:
+                votes = [pid for pid in s.get("votes", []) if pid != participant_id]
+                if s["venueId"] == venue_id and participant_id:
+                    votes.append(participant_id)
+                s["votes"] = votes
+            save_data(data)
+        self.send_json_response({"success": True, "group": group})
+
+    def handle_finalize_group_vote(self):
+        body = self.read_json()
+        group_id = str(body.get("groupId") or "").strip()
+        with db.atomic_lock():
+            data = load_data()
+            group = next((g for g in data.get("groups", []) if g.get("groupId") == group_id), None)
+            if not group:
+                self.send_json_response({"success": False, "error": "GROUP_NOT_FOUND"}, status=404)
+                return
+            shortlisted = group.get("shortlistedVenues") or []
+            if not shortlisted:
+                self.send_json_response({"success": False, "error": "NO_SHORTLISTED_VENUES"}, status=400)
+                return
+            winner = max(shortlisted, key=lambda s: len(s.get("votes", [])))
+            group["votingOpen"] = False
+            group["status"] = "open"
+            group["winningVenueId"] = winner["venueId"]
+            group["venueId"] = winner["venueId"]
+            group["venueName"] = winner["name"]
+            save_data(data)
+        self.send_json_response({"success": True, "group": group, "winningVenueId": winner["venueId"]})
+
     def handle_get_group_status(self, parsed):
         params = urllib.parse.parse_qs(parsed.query)
         group_id = params.get("groupId", [""])[0]
@@ -3563,7 +3721,19 @@ class DineDynamicHandler(http.server.SimpleHTTPRequestHandler):
         net_after_disc = max(0, item_subtotal_paise - discount_paise)
         gst_paise = 0 if tax_inclusive else math.ceil(net_after_disc * gst_pct / 100)
         platform_fee_paise = 2000 # Flat ₹20 platform convenience fee
-        final_total_paise = net_after_disc + gst_paise + platform_fee_paise
+        gross_total_paise = net_after_disc + gst_paise + platform_fee_paise
+        res_ref = str(body.get("reservationId") or body.get("holdId") or "").strip()
+        deposit_credited_paise = 0
+        if res_ref:
+            matched_res = next(
+                (r for r in data.get("reservations", []) if r.get("id") == res_ref or r.get("holdId") == res_ref),
+                None
+            )
+            if matched_res and matched_res.get("depositAdjustsToBill"):
+                deposit_credited_paise = int(matched_res.get("depositPaidPaise") or 0)
+                if deposit_credited_paise == 0 and matched_res.get("paymentStatus") == "deposit_paid":
+                    deposit_credited_paise = int(matched_res.get("depositRequiredPaise") or 0)
+        final_total_paise = max(0, gross_total_paise - deposit_credited_paise)
         deposit_paise = (final_total_paise * deposit_percent) // 100
         balance_paise = final_total_paise - deposit_paise
         per_person_paise = final_total_paise // max(1, party_size)
@@ -3581,6 +3751,7 @@ class DineDynamicHandler(http.server.SimpleHTTPRequestHandler):
             "gstPercent": gst_pct,
             "gstPaise": gst_paise,
             "platformFeePaise": platform_fee_paise,
+            "depositCreditedPaise": deposit_credited_paise,
             "finalTotalPaise": final_total_paise,
             "depositPercent": deposit_percent,
             "depositPaise": deposit_paise,
