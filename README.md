@@ -42,92 +42,31 @@ dinedynamic/
 │   │   └── index.ts                   # Strict TypeScript definitions & Paise standard
 │   │
 │   └── lib/
-│       ├── knapsack.ts                # Multiple-Choice Knapsack meal combo solver
-│       ├── reservation.ts             # Redis SET NX PX + Postgres exclusion lock engine
-│       └── spatial.ts                 # PostGIS spatial radius & geodetic distance runner
-│
-├── tests/
-│   └── knapsack.pbt.test.ts           # 1,000-run mathematical property-based test
-│
-└── scratch/
-    ├── apple_airbnb_hybrid.html       # Apple × Airbnb live interactive prototype
-    ├── creative_ui_demo.html          # Dark espresso aesthetic prototype
-    └── interactive_demo.html          # Basic layout prototype
+## 2. Actual Running Architecture (`server.py` + SQLite `db.py` + `public/`)
+
+> Note: Earlier prototype docs referenced PostgreSQL/PostGIS/Redis/TypeScript (`schema.sql`, `src/lib/*`). The live application runs on a zero-dependency Python HTTP server backed by SQLite (`dinedynamic.db`) with thread-safe `RLock` transactions (`db.atomic_lock()`), and vanilla HTML/Tailwind/JS in `public/`.
+
+```text
+goal one/
+├── server.py                  # Python ThreadingHTTPServer + REST API + Knapsack + Booking & Split-Bill engine
+├── db.py                      # SQLite KV persistence + in-memory cache + db.atomic_lock() concurrency guard
+├── dinedynamic.db             # Local SQLite database (auto-created on startup)
+├── public/
+│   ├── index.html             # Customer discovery, budget combos, table hold/booking, group dining & split-bill
+│   ├── owner.html             # Restaurant partner portal (tables, seating photos, 3-package quick publish, kitchen)
+│   └── legal.html             # Privacy, Cancellation & Refund policies
+├── test_advanced_booking.py   # Concurrency, hold expiration, seating & tax-aware budget tests
+├── test_celebrations.py       # Celebration packages, quotations & surprise-mode privacy tests
+├── test_seating_photos.py     # Seating photo upload & gallery tests
+└── test_phase3_phase4.py      # Group dining, split-bill & pre-arrival kitchen prep tests
 ```
 
----
-
-## 3. Deep Dive: Every File, What It Does & Where It Lives
-
-### File 1: `schema.sql` (The Database Blueprint)
-* **Where it lives:** `dinedynamic/schema.sql`
-* **What it does:** Sets up PostgreSQL with PostGIS extensions and creates 6 core tables:
-  1. `venues`: Stores cafes, their exact GPS coordinate on Earth (`GEOGRAPHY(Point, 4326)`), and average spend.
-  2. `menu_categories` & `menu_items`: Stores dishes, veg/non-veg flags, and prices in **integer paise**.
-  3. `table_inventory`: Stores physical tables (e.g., 'Rooftop Table 1', capacity 2).
-  4. `reservations`: Stores booking windows (`tstzrange`) and holds.
-  5. `bill_verifications`: Tracks user receipt submissions to compute the cafe's "Verified Bill Accuracy" score.
-* **Key Syntax You Must Know:**
-  ```sql
-  -- This single line stops two people from booking the same table at the same time:
-  CONSTRAINT no_overlapping_table_bookings EXCLUDE USING gist (
-      table_id WITH =,
-      booking_window WITH &&
-  ) WHERE (status IN ('held', 'confirmed', 'seated'))
-  ```
-  * `tstzrange`: A timestamp range representing the dining window (e.g., `[2026-11-24 19:00, 2026-11-24 20:30)`).
-  * `WITH &&`: The PostGIS range overlap operator. It tells the database: *"If another row has the same `table_id` and the time ranges overlap, immediately throw an error!"*
-
----
-
-### File 2: `src/types/index.ts` (The Type Contracts)
-* **Where it lives:** `dinedynamic/src/types/index.ts`
-* **What it does:** Defines the TypeScript interfaces. It enforces that money is always called `Paise`, never `number` or `float`.
-* **Key Syntax:**
-  ```typescript
-  export type Paise = number; // Integer paise (₹1.50 = 150 paise)
-  export type CategoryGroup = 'main' | 'beverage' | 'side' | 'dessert';
-  ```
-
----
-
-### File 3: `src/lib/knapsack.ts` (The Algorithmic Brain)
-* **Where it lives:** `dinedynamic/src/lib/knapsack.ts`
-* **What it does:** Runs the **Multiple-Choice Knapsack Problem (MCKP)** algorithm. When a student enters ₹140, it looks at the menu and calculates the combo that gives the highest rating (e.g., Cheese Maggi ₹80 + Iced Chai ₹60 = ₹140).
-* **Why it's fast:** It quantizes prices to ₹5 (500 paise) steps:
-  $$\text{weight} = \left\lceil \frac{\text{price}}{500} \right\rceil$$
-  This shrinks the 2D DP matrix from thousands of columns down to just 28 columns for a ₹140 budget, running in under 1 millisecond.
-
----
-
-### File 4: `src/lib/reservation.ts` (The Concurrency Guard)
-* **Where it lives:** `dinedynamic/src/lib/reservation.ts`
-* **What it does:** Coordinates the fast 10-minute table hold.
-* **How it works:**
-  1. Calls Redis: `SET hold:{tableId}:{slot} {holdToken} NX PX 600000`
-     * `NX`: Only set if nobody else holds it.
-     * `PX 600000`: Automatically expires after 10 minutes (600,000 ms) so abandoned holds free up automatically!
-  2. If Redis succeeds, it writes to PostgreSQL. If someone beats you, it returns a clean rejection: *"Slot currently held by another user."*
-  3. Uses an atomic **Lua Script** to cancel holds:
-     ```lua
-     if redis.call("get", KEYS[1]) == ARGV[1] then
-       return redis.call("del", KEYS[1])
-     else
-       return 0
-     end
-     ```
-     This ensures you can never accidentally delete someone else's expired lock.
-
----
-
-### File 5: `src/lib/spatial.ts` (The PostGIS Map Matcher)
-* **Where it lives:** `dinedynamic/src/lib/spatial.ts`
-* **What it does:** Replaces standard flat lat/long queries with real ellipsoidal geodetic distance math.
-* **Key Syntax:**
-  ```sql
-  ST_DWithin(v.location, ST_SetSRID(ST_MakePoint($1, $2), 4326)::geography, $3)
-  ```
-  * Calculates real walking distance in meters from Rajpur Road or Mussoorie Road using the WGS84 ellipsoid.
+### Core Guarantees in Code
+* **Integer Paise Standard**: All menu prices, GST calculations, deposits, and splits are computed in integer paise (`₹100 = 10000`).
+* **Tax-Aware Budget Invariant**: `handle_get_venues()` and `handle_calculate_bill()` ensure `combo_cost + GST <= budgetPaise` and label `"Incl. GST"` / `"+5% GST incl."` transparently.
+* **Atomic Hold Concurrency**: `handle_reserve_table()` and `handle_confirm_reservation()` acquire `db.atomic_lock()` across the read-check-modify-write cycle so concurrent holds for the same table/slot deterministically return `409 Conflict` to all but the first caller.
+* **Free Branded Direct Link**: `/?venue=<id>` and `/book/<id>` open directly to a venue's booking workspace with `bookingSource: "direct_link"` (`platformFeePaise: 0`).
+* **Manual Pre-Arrival Trigger**: One-tap `"I'm 15m / 20m / 30m away"` buttons work without GPS on hill roads (`POST /api/order/trigger-prep`).
 
 ---
 

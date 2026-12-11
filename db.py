@@ -12,6 +12,11 @@ _INITIALIZED = False
 _MEM_CACHE = None
 
 
+def atomic_lock():
+    """Return the re-entrant DB lock for atomic read-check-modify-write cycles."""
+    return _DB_LOCK
+
+
 def _get_conn():
     conn = sqlite3.connect(DB_PATH, timeout=15.0, check_same_thread=False)
     conn.execute("PRAGMA journal_mode=WAL;")

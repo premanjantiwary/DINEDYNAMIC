@@ -1471,6 +1471,9 @@ class DineDynamicHandler(http.server.SimpleHTTPRequestHandler):
         handler = routes.get(parsed.path)
         if handler:
             handler()
+        elif parsed.path.startswith("/book/"):
+            self.path = "/index.html"
+            super().do_GET()
         else:
             super().do_GET()
 
@@ -1648,13 +1651,28 @@ class DineDynamicHandler(http.server.SimpleHTTPRequestHandler):
             # Calculate exact distance
             dist_km = haversine_distance_km(user_lat, user_lng, venue["latitude"], venue["longitude"])
 
+            # Tax-aware budget invariant: ensure combo total + GST never exceeds budget_paise
+            tax_inclusive = bool(venue.get("taxInclusive", True))
+            gst_pct = 0 if tax_inclusive else int(venue.get("gstPercent", 5))
+            effective_menu_budget = budget_paise if gst_pct == 0 else int(budget_paise * 100 / (100 + gst_pct))
+
             # Run Knapsack Optimizer on eligible menu items only
-            combo = solve_knapsack_combo(eligible_menu, budget_paise)
+            combo = solve_knapsack_combo(eligible_menu, effective_menu_budget)
             if not combo:
                 continue # Invariant: Do not show venue if no full meal fits budget
 
+            gst_paise = 0 if tax_inclusive else math.ceil(combo["totalCostPaise"] * gst_pct / 100)
+            tax_incl_total = combo["totalCostPaise"] + gst_paise
+            if tax_incl_total > budget_paise:
+                continue
+
+            combo["gstPaise"] = gst_paise
+            combo["finalTaxInclusivePaise"] = tax_incl_total
             item = dict(venue)
-            item["remainingBudgetPaise"] = max(0, budget_paise - combo["totalCostPaise"])
+            item["taxInclusive"] = tax_inclusive
+            item["gstPercent"] = gst_pct
+            item["optimalCombo"] = combo
+            item["remainingBudgetPaise"] = max(0, budget_paise - tax_incl_total)
             item["filteredMenu"] = eligible_menu
             if item.get("kycStatus") == "rejected":
                 continue
@@ -2604,7 +2622,10 @@ class DineDynamicHandler(http.server.SimpleHTTPRequestHandler):
     def handle_reserve_table(self):
         body = self.read_json()
         idem_key = (self.headers.get("Idempotency-Key") or body.get("idempotencyKey") or "").strip()
+        with db.atomic_lock():
+            self._execute_reserve_table(body, idem_key)
 
+    def _execute_reserve_table(self, body, idem_key):
         venue_id = body.get("venueId")
         guest_name = body.get("guestName", "DineDynamic Guest")
         phone = body.get("phone", "")
@@ -2612,6 +2633,7 @@ class DineDynamicHandler(http.server.SimpleHTTPRequestHandler):
         seating_pref = body.get("seatingPref", "Any Available")
         party_size = int(body.get("partySize", 2))
         party_type = body.get("partyType", "Couple")
+        booking_source = str(body.get("bookingSource") or "marketplace").strip()[:40]
 
         slot_mode = str(body.get("slotMode") or "now").strip().lower()
         scheduled_date = str(body.get("scheduledDate") or "").strip()
@@ -2747,7 +2769,8 @@ class DineDynamicHandler(http.server.SimpleHTTPRequestHandler):
             "paymentStatus": "pending",
             "createdAt": now,
             "expiresAt": effective_expires,
-            "platformFeePaise": 2000
+            "bookingSource": booking_source,
+            "platformFeePaise": 0 if booking_source == "direct_link" else 2000
         }
 
         if "reservations" not in data:
@@ -2778,29 +2801,30 @@ class DineDynamicHandler(http.server.SimpleHTTPRequestHandler):
             self.send_json_response({"success": False, "error": "MISSING_RESERVATION_ID"}, status=400)
             return
 
-        data = load_data()
-        now = time.time()
-        expire_stale_holds(data.get("reservations", []), now)
-        target = next((r for r in data.get("reservations", []) if r.get("id") == res_id or r.get("holdId") == res_id), None)
-        if not target:
-            self.send_json_response({"success": False, "error": "RESERVATION_NOT_FOUND"}, status=404)
-            return
-        if target.get("status") == "expired":
-            save_data(data)
-            self.send_json_response({"success": False, "error": "HOLD_EXPIRED: Your table hold expired. Please select a table again."}, status=410)
-            return
-        if target.get("status") == "confirmed":
-            self.send_json_response({"success": True, "reservation": target, "alreadyConfirmed": True})
-            return
+        with db.atomic_lock():
+            data = load_data()
+            now = time.time()
+            expire_stale_holds(data.get("reservations", []), now)
+            target = next((r for r in data.get("reservations", []) if r.get("id") == res_id or r.get("holdId") == res_id), None)
+            if not target:
+                self.send_json_response({"success": False, "error": "RESERVATION_NOT_FOUND"}, status=404)
+                return
+            if target.get("status") == "expired":
+                save_data(data)
+                self.send_json_response({"success": False, "error": "HOLD_EXPIRED: Your table hold expired. Please select a table again."}, status=410)
+                return
+            if target.get("status") == "confirmed":
+                self.send_json_response({"success": True, "reservation": target, "alreadyConfirmed": True})
+                return
 
-        target["status"] = "confirmed"
-        target["confirmedAt"] = now
-        sched_at = target.get("scheduledAt", now)
-        dur = int(target.get("durationMinutes", 60)) * 60
-        target["expiresAt"] = max(sched_at + dur, now + dur)
-        log_audit_event(data, "BOOKING_CONFIRMED", "guest", target.get("guestName"), target["id"], {"tableId": target.get("tableId")})
-        save_data(data)
-        self.send_json_response({"success": True, "reservation": target, "message": "Booking confirmed!"})
+            target["status"] = "confirmed"
+            target["confirmedAt"] = now
+            sched_at = target.get("scheduledAt", now)
+            dur = int(target.get("durationMinutes", 60)) * 60
+            target["expiresAt"] = max(sched_at + dur, now + dur)
+            log_audit_event(data, "BOOKING_CONFIRMED", "guest", target.get("guestName"), target["id"], {"tableId": target.get("tableId")})
+            save_data(data)
+            self.send_json_response({"success": True, "reservation": target, "message": "Booking confirmed!"})
 
     def handle_owner_register(self):
         body = self.read_json()
@@ -3534,8 +3558,12 @@ class DineDynamicHandler(http.server.SimpleHTTPRequestHandler):
             discount_percent = int(discount_cfg.get("discountPercent", 15))
             discount_paise = (item_subtotal_paise * discount_percent) // 100
 
+        tax_inclusive = bool(venue.get("taxInclusive", True))
+        gst_pct = 0 if tax_inclusive else int(venue.get("gstPercent", 5))
+        net_after_disc = max(0, item_subtotal_paise - discount_paise)
+        gst_paise = 0 if tax_inclusive else math.ceil(net_after_disc * gst_pct / 100)
         platform_fee_paise = 2000 # Flat ₹20 platform convenience fee
-        final_total_paise = max(0, item_subtotal_paise - discount_paise) + platform_fee_paise
+        final_total_paise = net_after_disc + gst_paise + platform_fee_paise
         deposit_paise = (final_total_paise * deposit_percent) // 100
         balance_paise = final_total_paise - deposit_paise
         per_person_paise = final_total_paise // max(1, party_size)
@@ -3549,6 +3577,9 @@ class DineDynamicHandler(http.server.SimpleHTTPRequestHandler):
             "itemSubtotalPaise": item_subtotal_paise,
             "discountPercent": discount_percent,
             "discountPaise": discount_paise,
+            "taxInclusive": tax_inclusive,
+            "gstPercent": gst_pct,
+            "gstPaise": gst_paise,
             "platformFeePaise": platform_fee_paise,
             "finalTotalPaise": final_total_paise,
             "depositPercent": deposit_percent,
@@ -3735,6 +3766,9 @@ class DineDynamicHandler(http.server.SimpleHTTPRequestHandler):
             "billPaise": bill_paise,
             "discountPercent": discount_percent,
             "discountPaise": discount_paise,
+            "taxInclusive": tax_inclusive,
+            "gstPercent": gst_pct,
+            "gstPaise": gst_paise,
             "platformFeePaise": platform_fee_paise,
             "payablePaise": payable_paise,
             "cafePayoutPaise": cafe_payout_paise,

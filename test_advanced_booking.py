@@ -108,7 +108,36 @@ def run_tests():
         st_map2 = {t["tableId"]: t["status"] for t in tm2["tables"]}
         assert st_map2["T-03"] == "blocked"
 
-        print("ALL ADVANCED BOOKING, TABLE MAP & HOLD->CONFIRM TESTS PASSED!")
+        # 8. 10-thread atomic concurrency test on T-02 at 21:00 -> exactly 1 HTTP 200 and 9 HTTP 409
+        from concurrent.futures import ThreadPoolExecutor
+        def try_hold(idx):
+            return req(f"{base}/api/reserve", "POST", {
+                "venueId": v_id, "guestName": f"Race-{idx}", "slotMode": "scheduled",
+                "scheduledDate": tomorrow, "scheduledTime": "21:00", "partySize": 2,
+                "tableId": "T-02", "holdMinutes": 5, "bookingSource": "direct_link"
+            })
+        with ThreadPoolExecutor(max_workers=10) as pool:
+            results = list(pool.map(try_hold, range(10)))
+        codes = [r[0] for r in results]
+        assert codes.count(200) == 1 and codes.count(409) == 9, f"Concurrency race failed: {codes}"
+        win_res = [r[1]["reservation"] for r in results if r[0] == 200][0]
+        assert win_res.get("platformFeePaise") == 0 and win_res.get("bookingSource") == "direct_link", win_res
+
+        # 9. Tax-aware budget invariant: combo finalTaxInclusivePaise <= budget for non-inclusive GST venue
+        d_tax = server.load_data()
+        for v in d_tax["venues"]:
+            if v["id"] == v_id:
+                v["taxInclusive"] = False
+                v["gstPercent"] = 5
+        server.save_data(d_tax)
+        c_v, v_resp = req(f"{base}/api/venues?budget=20000")
+        assert c_v == 200
+        test_v = [v for v in v_resp["venues"] if v["id"] == v_id]
+        if test_v and test_v[0].get("optimalCombo"):
+            oc = test_v[0]["optimalCombo"]
+            assert oc["finalTaxInclusivePaise"] <= 20000, f"Tax-inclusive combo exceeded ₹200 budget: {oc}"
+
+        print("ALL ADVANCED BOOKING, CONCURRENCY (10-THREAD), TAX BUDGET & TABLE MAP TESTS PASSED!")
     finally:
         server.save_data(orig)
         httpd.shutdown()

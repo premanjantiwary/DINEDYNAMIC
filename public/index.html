@@ -1189,6 +1189,19 @@
         document.getElementById('headerCount').innerText = `${allVenues.length} Verified Cafes`;
         renderCards();
 
+        if (!window._directVenueHandled) {
+          window._directVenueHandled = true;
+          const urlParams = new URLSearchParams(window.location.search);
+          let directId = urlParams.get('venue');
+          if (!directId && window.location.pathname.startsWith('/book/')) {
+            directId = window.location.pathname.replace('/book/', '').split('/')[0];
+          }
+          if (directId) {
+            window.ddBookingSource = 'direct_link';
+            selectedVenueId = directId;
+          }
+        }
+
         if (selectedVenueId) {
           const match = allVenues.find(v => v.id === selectedVenueId);
           if (match) openDetailPanel(match.id, false);
@@ -1234,7 +1247,7 @@
                 <span>${combo.badge || '⚡ AI Combo'}</span>
               </span>
               <span class="font-mono-num font-bold px-2 py-0.5 rounded text-[11px]" style="background: rgba(245, 158, 11, 0.15); color: var(--accent-amber);">
-                ₹${Math.round(combo.totalCostPaise / 100)} total
+                ₹${Math.round((combo.finalTaxInclusivePaise || combo.totalCostPaise) / 100)} total
               </span>
             </div>
             <p class="text-xs leading-relaxed font-semibold" style="color: var(--text-primary);">
@@ -1242,7 +1255,7 @@
             </p>
             <div class="text-[10px] text-emerald-500 font-semibold flex items-center justify-between pt-0.5">
               <span>✓ ${combo.itemCount || combo.items.length} Items • ₹${Math.round((v.remainingBudgetPaise || 0) / 100)} left</span>
-              <span class="font-mono text-[10px]" style="color: var(--text-muted);">≤ ₹${currentBudget}</span>
+              <span class="font-mono text-[10px]" style="color: var(--text-muted);">${v.taxInclusive !== false ? 'Incl. GST' : `+${v.gstPercent || 5}% GST incl.`} • ≤ ₹${currentBudget}</span>
             </div>
           </div>
         ` : '';
@@ -1481,8 +1494,9 @@
                   </div>
                   ${showTitle ? `<h4 class="text-base font-bold" style="color: var(--text-primary);">${rawTitle}</h4>` : ''}
                   <p class="text-base leading-relaxed font-medium" style="color: var(--text-primary);">${itemsText}</p>
-                  <div class="text-xs ${costRupees <= currentBudget ? 'text-emerald-500' : 'text-neutral-400'} font-semibold">
-                    ${costRupees <= currentBudget ? `✓ Under ₹${currentBudget} budget` : `Requires ₹${costRupees} budget`}
+                  <div class="text-xs ${costRupees <= currentBudget ? 'text-emerald-500' : 'text-neutral-400'} font-semibold flex items-center justify-between">
+                    <span>${costRupees <= currentBudget ? `✓ Under ₹${currentBudget} budget` : `Requires ₹${costRupees} budget`}</span>
+                    <span class="font-mono text-[11px]" style="color: var(--text-muted);">${v.taxInclusive !== false ? 'Incl. GST' : `+${v.gstPercent || 5}% GST incl.`}</span>
                   </div>
                 </div>
               `;
@@ -2390,7 +2404,8 @@
             tableId: selectedTableId,
             holdMinutes: holdMinutes,
             partySize: guests,
-            partyType: currentPartyLabel
+            partyType: currentPartyLabel,
+            bookingSource: window.ddBookingSource || 'marketplace'
           })
         });
 
@@ -2551,6 +2566,19 @@
 
           <!-- Real-Time Actions -->
           <div class="space-y-2 pt-1">
+            <!-- Primary Manual Pre-Arrival Trigger (Hills/Low-GPS Friendly) -->
+            <div class="p-3 rounded-xl border space-y-2" style="background: rgba(245, 158, 11, 0.08); border-color: rgba(245, 158, 11, 0.3);">
+              <div class="flex items-center justify-between">
+                <span class="text-[11px] font-bold" style="color: var(--accent-amber);">🚗 Leaving for the cafe?</span>
+                <span id="manualEtaStatus_${res.id}" class="text-[10px] font-mono" style="color: var(--text-muted);">Manual ETA (no GPS needed)</span>
+              </div>
+              <div class="grid grid-cols-3 gap-1.5">
+                <button type="button" onclick="triggerManualEtaPrep('${res.id}', 15)" class="py-2 rounded-lg text-xs font-bold border transition hover:opacity-85 cursor-pointer" style="background: var(--card-inner); border-color: var(--border-subtle); color: var(--text-primary);">I'm 15m away</button>
+                <button type="button" onclick="triggerManualEtaPrep('${res.id}', 20)" class="py-2 rounded-lg text-xs font-bold border transition hover:opacity-85 cursor-pointer" style="background: var(--card-inner); border-color: var(--border-subtle); color: var(--text-primary);">I'm 20m away</button>
+                <button type="button" onclick="triggerManualEtaPrep('${res.id}', 30)" class="py-2 rounded-lg text-xs font-bold border transition hover:opacity-85 cursor-pointer" style="background: var(--card-inner); border-color: var(--border-subtle); color: var(--text-primary);">I'm 30m away</button>
+              </div>
+            </div>
+
             <a href="${whatsappUrl}" target="_blank" class="w-full py-3 rounded-xl font-bold text-xs uppercase tracking-wider transition shadow-md bg-emerald-600 hover:bg-emerald-500 text-white flex items-center justify-center gap-2">
               <span>📲 Send Pass to WhatsApp</span>
             </a>
@@ -2567,6 +2595,29 @@
         </div>
       `;
       updateTimer();
+      body.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
+
+    async function triggerManualEtaPrep(resId, etaMinutes) {
+      const statusEl = document.getElementById(`manualEtaStatus_${resId}`);
+      try {
+        const res = await fetch('/api/order/trigger-prep', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ reservationId: resId, etaMinutes, customerConfirmed: true })
+        });
+        const data = await res.json();
+        if (data.success) {
+          if (statusEl) {
+            statusEl.innerText = `✓ Sent ${etaMinutes}m ETA to kitchen`;
+            statusEl.className = 'text-[10px] font-bold text-emerald-400';
+          }
+        } else {
+          alert(data.error || 'Could not send arrival ETA.');
+        }
+      } catch (e) {
+        alert('Network error sending arrival ETA.');
+      }
     }
 
     async function cancelCurrentHold(resId) {

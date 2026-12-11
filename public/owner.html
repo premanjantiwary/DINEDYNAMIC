@@ -797,7 +797,22 @@
             <span class="text-[11px]" style="color: var(--text-secondary);">Configure occasions, upload decor/cake photos, send custom quotations &amp; manage event prep</span>
           </div>
         </div>
-        <button type="button" onclick="fetchOwnerCelebrations()" class="px-3 py-1.5 rounded-xl text-xs font-bold border cursor-pointer" style="border-color: var(--border-subtle); color: var(--text-primary);">↻ Refresh Events</button>
+        <div class="flex items-center gap-2 flex-wrap">
+          <button type="button" onclick="publishStandard3Packages()" class="px-3 py-1.5 rounded-xl text-xs font-black bg-emerald-500 hover:bg-emerald-400 text-black cursor-pointer shadow-sm">⚡ Publish 3 Standard Packages</button>
+          <button type="button" onclick="fetchOwnerCelebrations()" class="px-3 py-1.5 rounded-xl text-xs font-bold border cursor-pointer" style="border-color: var(--border-subtle); color: var(--text-primary);">↻ Refresh Events</button>
+        </div>
+      </div>
+
+      <!-- Free Branded Direct Booking Link (0% Platform Fee) -->
+      <div class="p-3.5 rounded-2xl border flex flex-wrap items-center justify-between gap-3" style="background: rgba(16, 185, 129, 0.08); border-color: rgba(16, 185, 129, 0.35);">
+        <div class="space-y-0.5">
+          <div class="text-xs font-extrabold text-emerald-400">🔗 Free Direct Booking Link (Instagram Bio / WhatsApp • ₹0 Fee)</div>
+          <div class="text-[11px]" style="color: var(--text-secondary);">Share this link directly with your guests — opens straight to your cafe's table booking &amp; menu.</div>
+        </div>
+        <div class="flex items-center gap-2 flex-1 max-w-md">
+          <input type="text" id="ownerDirectLinkInput" readonly value="Loading your venue link..." class="input-field text-xs font-mono flex-1" />
+          <button type="button" onclick="copyOwnerDirectLink()" class="px-3 py-2 rounded-xl text-xs font-black bg-amber-500 hover:bg-amber-400 text-black cursor-pointer shrink-0">Copy Link</button>
+        </div>
       </div>
 
       <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -1775,6 +1790,11 @@
         if (!el) return;
         if (data.success && data.authenticated && data.user) {
           if (data.user.role === 'owner') {
+            window._ownerLinkedVenueId = data.user.linkedVenueId || '';
+            const linkInput = document.getElementById('ownerDirectLinkInput');
+            if (linkInput && window._ownerLinkedVenueId) {
+              linkInput.value = `${window.location.origin}/?venue=${encodeURIComponent(window._ownerLinkedVenueId)}`;
+            }
             el.innerHTML = `🟢 <span class="font-bold">${data.user.name}</span> <span class="text-neutral-400 font-normal">(${data.user.linkedVenueId || 'Partner'})</span>`;
           } else {
             el.innerHTML = `👤 <span class="font-bold">${data.user.name}</span>`;
@@ -2203,6 +2223,42 @@
       });
       if (data.success) alert('Celebration settings saved!');
       else alert(data.error || 'Could not save celebration settings.');
+    }
+
+    function copyOwnerDirectLink() {
+      const input = document.getElementById('ownerDirectLinkInput');
+      if (!input || !input.value) return;
+      navigator.clipboard?.writeText(input.value).then(() => {
+        alert('Direct booking link copied! Paste it in your Instagram bio or WhatsApp.');
+      }).catch(() => {
+        input.select();
+        document.execCommand('copy');
+        alert('Direct booking link copied!');
+      });
+    }
+
+    async function publishStandard3Packages() {
+      const payload = {
+        enabled: true,
+        maxGuestCapacity: parseInt(document.getElementById('celMaxGuestsInput')?.value || '24', 10) || 24,
+        defaultDepositPercent: 20,
+        minEventHours: 2,
+        maxEventHours: 4,
+        supportedBookingTypes: ['special_table', 'private_section'],
+        supportedOccasions: ['Birthday Celebration', 'Anniversary', 'Friends Party', 'Private Dinner', 'Family Celebration'],
+        packages: [
+          { id: 'pkg_date', name: 'Candlelight Date Table', guests: 2, pricePaise: 99900, includes: 'Window/Corner table + Candlelight setup + 2 desserts' },
+          { id: 'pkg_bday', name: 'Birthday Group Table', guests: 6, pricePaise: 249900, includes: 'Reserved group table + Balloon & banner decor + 500g Cake' },
+          { id: 'pkg_private', name: 'Private Section Celebration', guests: 14, pricePaise: 699900, includes: 'Private lounge/rooftop zone + Floral decor + Custom menu' }
+        ]
+      };
+      const data = await ownerPost('/api/owner/celebrations/config', payload);
+      if (data.success) {
+        alert('⚡ 3 Standard Celebration Packages published!');
+        fetchOwnerCelebrations();
+      } else {
+        alert(data.error || 'Could not publish standard packages.');
+      }
     }
 
     async function uploadOwnerCelebrationPhoto() {
