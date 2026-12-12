@@ -1496,7 +1496,7 @@
                   <p class="text-base leading-relaxed font-medium" style="color: var(--text-primary);">${itemsText}</p>
                   <div class="text-xs ${costRupees <= currentBudget ? 'text-emerald-500' : 'text-neutral-400'} font-semibold flex items-center justify-between">
                     <span>${costRupees <= currentBudget ? `✓ Under ₹${currentBudget} budget` : `Requires ₹${costRupees} budget`}</span>
-                    <span class="font-mono text-[11px]" style="color: var(--text-muted);">${v.taxInclusive !== false ? 'Incl. GST' : `+${v.gstPercent || 5}% GST incl.`}</span>
+                    <span class="font-mono text-[11px]" style="color: var(--text-muted);">${venue.taxInclusive !== false ? 'Incl. GST' : `+${venue.gstPercent || 5}% GST incl.`}</span>
                   </div>
                 </div>
               `;
