@@ -1482,91 +1482,42 @@
 
         const isSelected = v.id === selectedVenueId;
         const starRating = v.billAccuracyScore ? (v.billAccuracyScore / 20).toFixed(1) : '4.8';
-        const effDiscountPct = (v.effectiveDiscount && v.effectiveDiscount.discountPercent) || (v.discountConfig && v.discountConfig.discountPercent) || 15;
+        const comboSummary = combo
+          ? `Best combo ₹${Math.round((combo.finalTaxInclusivePaise || combo.totalCostPaise) / 100)} • ${combo.itemCount || combo.items.length} items`
+          : `From ₹${Math.round(v.minSpendPaise / 100)} min spend`;
 
         return `
-          <article onclick="openDetailPanel('${v.id}')" data-venue-id="${v.id}" aria-current="${isSelected ? 'true' : 'false'}" class="apple-card rounded-2xl overflow-hidden flex flex-col justify-between h-full group cafe-card cursor-pointer transition-all duration-300 hover:shadow-2xl hover:-translate-y-0.5 ${isSelected ? 'active-card dd-card-selected ring-2 ring-amber-500' : ''}" data-price="${Math.round(v.avgSpendPaise / 100)}">
+          <article onclick="openDetailPanel('${v.id}')" data-venue-id="${v.id}" aria-current="${isSelected ? 'true' : 'false'}" class="apple-card overflow-hidden flex flex-col justify-between h-full group cafe-card cursor-pointer ${isSelected ? 'active-card dd-card-selected' : ''}" data-price="${Math.round(v.avgSpendPaise / 100)}">
             <div>
-              <!-- District Wide Aspect Ratio Real Photography -->
-              <div class="dd-card-hero relative aspect-[16/10] overflow-hidden bg-neutral-900">
-                <img src="${v.coverImage}" alt="${v.name}" class="w-full h-full object-cover group-hover:scale-105 transition duration-700" loading="lazy" />
-                <div class="absolute inset-0 bg-gradient-to-t from-black/65 via-transparent to-black/25 pointer-events-none"></div>
-
-                <!-- Verified Bill Accuracy Badge -->
-                <div class="dd-card-compact-hide absolute top-3 left-3 bg-black/75 backdrop-blur-md px-2.5 py-1 rounded-full text-[11px] font-semibold text-emerald-400 border border-white/10 flex items-center gap-1 shadow-md">
-                  <span>✓</span> 100% Bill Accuracy
-                </div>
-
-                <!-- District Area & Distance Tag -->
-                <div class="dd-card-compact-hide absolute bottom-3 left-3 bg-black/75 backdrop-blur-md px-2.5 py-1 rounded-full text-[11px] font-medium text-white border border-white/10 shadow-md">
-                  📍 ${v.distanceKm || '3.5'} km • ${v.hubArea}
-                </div>
-
-                <!-- Live Crowd / Seat Meter -->
+              <div class="dd-card-hero relative aspect-[16/10] overflow-hidden bg-[#F5F5F5]">
+                <img src="${v.coverImage}" alt="${v.name}" class="w-full h-full object-cover" loading="lazy" />
+                <div class="absolute inset-0 bg-gradient-to-t pointer-events-none"></div>
                 ${v.liveAvailability ? `
-                  <div class="absolute bottom-2 right-2 bg-black/80 backdrop-blur-md px-2.5 py-1 rounded-full text-xs font-bold border border-white/15 shadow-md flex items-center gap-1.5 ${v.liveAvailability.status === 'packed' ? 'text-rose-400' : (v.liveAvailability.status === 'filling' ? 'text-amber-400' : 'text-emerald-400')}">
-                    <span class="w-2 h-2 rounded-full ${v.liveAvailability.status === 'packed' ? 'bg-rose-400' : (v.liveAvailability.status === 'filling' ? 'bg-amber-400' : 'bg-emerald-400 animate-pulse')}"></span>
-                    <span>${v.liveAvailability.freeTables} of ${v.liveAvailability.totalTables} free now</span>
+                  <div class="absolute bottom-3 right-3 bg-black/75 px-3 py-1 rounded-[30px] text-xs font-medium text-white flex items-center gap-1.5">
+                    <span>${v.liveAvailability.freeTables === 0 ? 'Fully booked' : `${v.liveAvailability.freeTables} free now`}</span>
                   </div>
-                ` : ''}
-
-                <!-- Cafe Direct Web Link -->
-                ${v.websiteUrl ? `
-                  <a href="${v.websiteUrl}" target="_blank" onclick="event.stopPropagation();" class="dd-card-compact-hide absolute top-3 right-3 bg-black/80 hover:bg-black text-white backdrop-blur-md px-3 py-1 rounded-full text-xs font-bold border border-white/20 flex items-center gap-1.5 transition hover:scale-105 z-10 shadow-lg" title="Open Cafe Website">
-                    <span>🌐 Web</span> <span>↗</span>
-                  </a>
                 ` : ''}
               </div>
 
-              <!-- District Typography & Rating Block -->
-              <div class="dd-card-body p-4 space-y-2.5">
-                <div class="flex items-start justify-between gap-2">
-                  <h3 class="font-extrabold text-[1.1875rem] leading-snug tracking-tight line-clamp-2" style="color: var(--text-primary);">${v.name}</h3>
-                  <div class="bg-emerald-700 text-white font-bold text-xs px-2.5 py-1 rounded-md flex items-center gap-1 shadow-sm shrink-0" title="${v.reviewsCount ? `${v.reviewsCount} Verified Diner Reviews` : 'Verified Rating'}">
-                    <span>${v.verifiedRating || starRating}</span>
-                    <span class="text-xs">★</span>
-                    ${v.reviewsCount ? `<span class="text-xs opacity-90">(${v.reviewsCount})</span>` : ''}
-                  </div>
+              <div class="dd-card-body p-5 space-y-2">
+                <div class="flex items-start justify-between gap-3">
+                  <h3 class="font-semibold leading-snug" style="color: var(--text-primary);">${v.name}</h3>
+                  <span class="px-3 py-1 rounded-[30px] bg-[#F5F5F5] text-[#111111] font-semibold text-sm shrink-0">${v.verifiedRating || starRating} ★</span>
                 </div>
 
-                <p class="text-sm font-medium truncate" style="color: var(--text-secondary);">
-                  ${(v.vibeTags || []).slice(0, 2).join(' • ')} • ₹${Math.round(v.avgSpendPaise / 100)} avg
+                <p class="text-base" style="color: var(--text-secondary);">
+                  ${v.distanceKm || '3.5'} km • ${v.hubArea} • ₹${Math.round(v.avgSpendPaise / 100)} avg
                 </p>
 
-                <div class="dd-card-compact-hide space-y-2.5">
-                  ${(v.effectiveDiscount && v.effectiveDiscount.isHappyHour) ? `
-                    <div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-extrabold border bg-emerald-500/15 border-emerald-500/40 text-emerald-400">
-                      <span>⚡</span> ${v.effectiveDiscount.label}
-                    </div>
-                  ` : ((v.discountConfig && v.discountConfig.enabled) ? `
-                    <div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-bold border" style="background: rgba(245, 158, 11, 0.12); border-color: rgba(245, 158, 11, 0.35); color: var(--accent-amber);">
-                      <span>🏷️</span> Flat ${effDiscountPct}% Cafe Discount via DineDynamic Pay
-                    </div>
-                  ` : '')}
-
-                  ${comboHtml}
-                </div>
+                <p class="text-base font-medium" style="color: var(--text-primary);">
+                  ${comboSummary}
+                </p>
               </div>
             </div>
 
-            <!-- Bottom Action Footer (Hidden in Selected Compact Mode) -->
-            <div class="dd-card-compact-hide p-4 pt-2.5 border-t mt-1 flex items-center justify-between gap-2 flex-wrap" style="border-color: var(--card-inner-border);">
-              <div class="shrink-0">
-                <span class="text-xs" style="color: var(--text-muted);">From </span>
-                <span class="text-sm font-bold font-mono-num" style="color: var(--text-primary);">₹${Math.round(v.minSpendPaise / 100)}</span>
-                <span class="text-xs" style="color: var(--text-muted);"> min</span>
-              </div>
-              <div class="flex items-center gap-1.5 flex-wrap">
-                <button type="button" onclick="event.stopPropagation(); openGroupDiningModal('${v.id}')" class="text-[11px] font-bold px-2.5 py-1.5 rounded-full border transition cursor-pointer whitespace-nowrap" style="background: var(--card-inner); border-color: var(--border-subtle); color: var(--text-primary);" title="Start a Group Dining Session with Friends">
-                  👥 Group
-                </button>
-                <button type="button" onclick="event.stopPropagation(); toggleCompareVenue('${v.id}')" class="text-[11px] font-bold px-2.5 py-1.5 rounded-full border transition cursor-pointer whitespace-nowrap ${compareVenueIds.includes(v.id) ? 'bg-amber-500 text-black border-amber-500' : ''}" style="${compareVenueIds.includes(v.id) ? '' : 'background: var(--card-inner); border-color: var(--border-subtle); color: var(--text-secondary);'}" title="Compare Side-by-Side">
-                  ⚖️ ${compareVenueIds.includes(v.id) ? 'Added' : 'Compare'}
-                </button>
-                <button type="button" onclick="event.stopPropagation(); openDetailPanel('${v.id}')" class="text-[11px] font-bold transition flex items-center gap-1 px-2.5 py-1.5 rounded-full cursor-pointer whitespace-nowrap" style="background: var(--card-inner); color: var(--accent-amber); border: 1px solid var(--border-subtle);">
-                  <span>Combos</span> <span>→</span>
-                </button>
-              </div>
+            <div class="px-5 pb-5 pt-3 border-t flex items-center justify-between gap-3" style="border-color: var(--card-inner-border);">
+              <span class="text-base" style="color: var(--text-secondary);">From <strong style="color: var(--text-primary);">₹${Math.round(v.minSpendPaise / 100)}</strong></span>
+              <span class="text-base font-semibold" style="color: var(--text-primary);">View &amp; Book →</span>
             </div>
           </article>
         `;
@@ -1676,12 +1627,21 @@
           </div>
         </div>
 
-        <!-- Location & Live Availability Summary -->
-        <div class="flex items-center justify-between flex-wrap gap-2 text-sm px-3.5 py-3 rounded-xl border" style="background: var(--card-inner); border-color: var(--border-subtle);">
-          <span class="font-semibold" style="color: var(--text-secondary);">📍 ${venue.hubArea || 'Dehradun'} • ★ ${venue.verifiedRating || '4.8'}</span>
+        <!-- Location, Discount, Group, Compare & Live Availability Summary (Moved into Inner Interface) -->
+        <div class="p-4 rounded-[30px] border space-y-3" style="background: var(--card-inner); border-color: var(--border-subtle);">
+          <div class="flex items-center justify-between flex-wrap gap-2 text-base">
+            <span class="font-semibold" style="color: var(--text-secondary);">📍 ${venue.distanceKm || '3.5'} km • ${venue.hubArea || 'Dehradun'} • ★ ${venue.verifiedRating || '4.8'} • ✓ 100% Bill Accuracy</span>
+            <span class="font-semibold text-[#111111]">${availSummary}</span>
+          </div>
           <div class="flex items-center gap-2 flex-wrap">
-            <span class="font-bold text-emerald-500">🟢 ${availSummary}</span>
-            <button type="button" onclick="openCelebrationBuilder('${venue.id}', 'Birthday Celebration', 'special_table')" class="px-3 py-1 rounded-full text-xs font-black bg-amber-500 text-black cursor-pointer hover:opacity-90">
+            <span class="px-3 py-1 rounded-[30px] bg-white border text-sm font-medium text-[#111111]" style="border-color: var(--border-subtle);">🏷️ Flat ${effPct}% Cafe Discount via Pay</span>
+            <button type="button" onclick="openGroupDiningModal('${venue.id}')" class="px-4 py-2 rounded-[30px] bg-white border text-sm font-semibold text-[#111111] cursor-pointer hover:opacity-85" style="border-color: var(--border-subtle);">
+              👥 Group Dining
+            </button>
+            <button type="button" onclick="openCompareModal()" class="px-4 py-2 rounded-[30px] bg-white border text-sm font-semibold text-[#111111] cursor-pointer hover:opacity-85" style="border-color: var(--border-subtle);">
+              ⚖️ Compare
+            </button>
+            <button type="button" onclick="openCelebrationBuilder('${venue.id}', 'Birthday Celebration', 'special_table')" class="px-4 py-2 rounded-[30px] bg-[#111111] text-[#FFFFFF] text-sm font-semibold cursor-pointer hover:opacity-85">
               🎉 Plan Celebration
             </button>
           </div>
