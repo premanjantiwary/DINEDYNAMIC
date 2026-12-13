@@ -2465,12 +2465,100 @@ class DineDynamicHandler(http.server.SimpleHTTPRequestHandler):
 
         reward_points = (len(verified_visits) * 50) + (verified_reviews_count * 20)
         tier = "Connoisseur" if reward_points >= 300 else ("Foodie" if reward_points >= 100 else "Explorer")
+        if reward_points < 100:
+            next_tier, next_tier_pts, prog_pct = "Foodie", 100, min(100, int((reward_points / 100) * 100))
+        elif reward_points < 300:
+            next_tier, next_tier_pts, prog_pct = "Connoisseur", 300, min(100, int(((reward_points - 100) / 200) * 100))
+        else:
+            next_tier, next_tier_pts, prog_pct = None, 300, 100
+
+        from datetime import datetime as _dt_fmt
+        payments_by_ref = {}
+        for pay in data.get("payments", []):
+            ref = pay.get("holdId") or pay.get("reservationId") or pay.get("orderId")
+            if ref:
+                payments_by_ref[ref] = pay
+
+        stamps_map = {}
+        for r in verified_visits:
+            vid = r.get("venueId")
+            if not vid:
+                continue
+            v_obj = venues_map.get(vid, {})
+            ts = float(r.get("seatedAt") or r.get("scheduledAt") or r.get("createdAt") or time.time())
+            date_label = _dt_fmt.fromtimestamp(ts).strftime("%d %b %Y")
+            if vid not in stamps_map:
+                my_rev = None
+                for rv in v_obj.get("reviews", []):
+                    if rv.get("verifiedDiner") and u_name and (rv.get("guestName", "").strip().lower() == u_name):
+                        my_rev = {
+                            "rating": rv.get("rating"),
+                            "comment": rv.get("comment") or rv.get("text") or "",
+                            "ownerReply": rv.get("ownerReply") or rv.get("reply") or ""
+                        }
+                        break
+                stamps_map[vid] = {
+                    "venueId": vid,
+                    "venueName": v_obj.get("name") or r.get("venueName") or "Cafe",
+                    "hubArea": v_obj.get("hubArea") or "Dehradun",
+                    "firstVisitTs": ts,
+                    "firstVisitAt": date_label,
+                    "visitCount": 0,
+                    "visitDates": [],
+                    "orders": [],
+                    "myReview": my_rev
+                }
+            st = stamps_map[vid]
+            st["visitCount"] += 1
+            if ts < st["firstVisitTs"]:
+                st["firstVisitTs"] = ts
+                st["firstVisitAt"] = date_label
+            st["visitDates"].append(date_label)
+            pay_rec = payments_by_ref.get(r.get("holdId")) or payments_by_ref.get(r.get("id"))
+            order_items = r.get("orderItems") or (pay_rec.get("items") if pay_rec else None) or []
+            total_paise = int((pay_rec or {}).get("totalPaidPaise") or (pay_rec or {}).get("finalTotalPaise") or r.get("paidPaise") or 0)
+            if order_items or total_paise > 0:
+                st["orders"].append({
+                    "date": date_label,
+                    "items": order_items,
+                    "totalPaise": total_paise
+                })
+
+        stamps_list = sorted(stamps_map.values(), key=lambda x: x["firstVisitTs"])
+        visited_set = set(unique_cafes)
+        now_ts = time.time()
+        all_res = data.get("reservations", [])
+        airports = []
+        for v in data.get("venues", []):
+            if v.get("isApproved", True) is False:
+                continue
+            lat = v.get("latitude")
+            lng = v.get("longitude")
+            if lat is None or lng is None:
+                continue
+            max_t = int((v.get("tableConfig") or {}).get("totalTables", 8))
+            occ = len(get_overlapping_reservations(all_res, v["id"], now_ts, 60, now_ts))
+            free_t = max(0, max_t - occ)
+            airports.append({
+                "id": v["id"],
+                "name": v.get("name", ""),
+                "latitude": lat,
+                "longitude": lng,
+                "hubArea": v.get("hubArea", "Dehradun"),
+                "rating": v.get("verifiedRating") or round((v.get("billAccuracyScore", 92) / 20), 1),
+                "freeTables": free_t,
+                "totalTables": max_t,
+                "visited": v["id"] in visited_set
+            })
 
         self.send_json_response({
             "success": True,
             "passport": {
                 "userName": user.get("name", "DineDynamic Explorer"),
                 "tier": tier,
+                "nextTier": next_tier,
+                "nextTierPoints": next_tier_pts,
+                "progressPercent": prog_pct,
                 "rewardPoints": reward_points,
                 "visitsCount": len(verified_visits),
                 "cafesDiscovered": len(unique_cafes),
@@ -2478,7 +2566,9 @@ class DineDynamicHandler(http.server.SimpleHTTPRequestHandler):
                 "combosTried": combos_tried,
                 "experiencesCount": len(experiences),
                 "experiences": sorted(list(experiences)),
-                "verifiedReviews": verified_reviews_count
+                "verifiedReviews": verified_reviews_count,
+                "stamps": stamps_list,
+                "airports": airports
             }
         })
 
