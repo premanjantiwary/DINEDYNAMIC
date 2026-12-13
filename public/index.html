@@ -2430,12 +2430,35 @@
       renderBookingFormInto(body, currentBookingVenue, true);
     }
 
+    function getKolkataDateStr(offsetDays = 0) {
+      const target = new Date(Date.now() + offsetDays * 86400000);
+      return new Intl.DateTimeFormat('en-CA', {
+        timeZone: 'Asia/Kolkata',
+        year: 'numeric',
+        month: '2-digit',
+        day: '2-digit'
+      }).format(target);
+    }
+
+    function formatKolkataDateDisplay(yyyyMmDd) {
+      if (!yyyyMmDd) return '';
+      const [y, m, d] = yyyyMmDd.split('-').map(Number);
+      if (!y || !m || !d) return yyyyMmDd;
+      const dt = new Date(Date.UTC(y, m - 1, d, 12, 0, 0));
+      return dt.toLocaleDateString('en-GB', {
+        timeZone: 'Asia/Kolkata',
+        day: '2-digit',
+        month: 'short',
+        year: 'numeric'
+      });
+    }
+
     function renderBookingFormInto(container, venue, isModal) {
       if (liveHoldTimerInterval) clearInterval(liveHoldTimerInterval);
       if (liveHoldStatusPollInterval) clearInterval(liveHoldStatusPollInterval);
 
-      const todayStr = new Date().toISOString().split('T')[0];
-      const tmrwStr = new Date(Date.now() + 86400000).toISOString().split('T')[0];
+      const todayStr = getKolkataDateStr(0);
+      const tmrwStr = getKolkataDateStr(1);
       const effPct = (venue.effectiveDiscount && venue.effectiveDiscount.discountPercent) || (venue.discountConfig && venue.discountConfig.discountPercent) || 15;
       const safeName = (venue.name || '').replace(/'/g, "\\'");
 
@@ -2464,14 +2487,17 @@
           <!-- 1. Flexible Date & Duration Selection -->
           <div class="space-y-2.5">
             <div class="flex items-center justify-between flex-wrap gap-2">
-              <label class="text-sm font-bold uppercase tracking-wider" style="color: var(--text-secondary);">1. Date, Duration &amp; Guests</label>
+              <div>
+                <label class="text-sm font-bold uppercase tracking-wider block" style="color: var(--text-secondary);">1. Date, Duration &amp; Guests</label>
+                <span id="liveBookDateFormatted" class="text-sm font-semibold text-[#111111]">${formatKolkataDateDisplay(todayStr)}</span>
+              </div>
               <div class="flex items-center gap-2">
-                <button type="button" onclick="setBookingDate('${todayStr}')" class="min-h-[40px] px-3.5 py-1.5 rounded-full text-sm font-bold border cursor-pointer" style="background: var(--card-inner); border-color: var(--border-subtle); color: var(--text-primary);">Today</button>
-                <button type="button" onclick="setBookingDate('${tmrwStr}')" class="min-h-[40px] px-3.5 py-1.5 rounded-full text-sm font-bold border cursor-pointer" style="background: var(--card-inner); border-color: var(--border-subtle); color: var(--text-primary);">Tomorrow</button>
+                <button type="button" id="btnBookToday" onclick="setBookingDate('${todayStr}')" class="min-h-[40px] px-3.5 py-1.5 rounded-full text-sm font-bold border cursor-pointer" style="background: #111111; border-color: #111111; color: #FFFFFF;">Today</button>
+                <button type="button" id="btnBookTomorrow" onclick="setBookingDate('${tmrwStr}')" class="min-h-[40px] px-3.5 py-1.5 rounded-full text-sm font-bold border cursor-pointer" style="background: var(--card-inner); border-color: var(--border-subtle); color: var(--text-primary);">Tomorrow</button>
               </div>
             </div>
             <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-              <input type="date" id="liveBookDate" value="${todayStr}" min="${todayStr}" onchange="loadBookingAvailability()" class="input-field dd-form-input" aria-label="Booking date" />
+              <input type="date" id="liveBookDate" value="${todayStr}" min="${todayStr}" onchange="onBookingDateInputChange(this.value)" class="input-field dd-form-input" aria-label="Booking date" />
               <select id="liveBookDuration" onchange="loadBookingAvailability()" class="input-field dd-form-input cursor-pointer" aria-label="Booking duration">
                 <option value="60" selected>60 mins</option>
                 <option value="90">90 mins</option>
@@ -2543,14 +2569,62 @@
       loadBookingAvailability();
     }
 
+    function syncBookingDateControls(dateStr) {
+      const todayStr = getKolkataDateStr(0);
+      const tmrwStr = getKolkataDateStr(1);
+      const fmtEl = document.getElementById('liveBookDateFormatted');
+      if (fmtEl) fmtEl.innerText = formatKolkataDateDisplay(dateStr);
+      const btnToday = document.getElementById('btnBookToday');
+      const btnTmrw = document.getElementById('btnBookTomorrow');
+      if (btnToday) {
+        const active = dateStr === todayStr;
+        btnToday.style.backgroundColor = active ? '#111111' : '#F5F5F5';
+        btnToday.style.color = active ? '#FFFFFF' : '#111111';
+        btnToday.style.borderColor = active ? '#111111' : '#E5E5E5';
+      }
+      if (btnTmrw) {
+        const active = dateStr === tmrwStr;
+        btnTmrw.style.backgroundColor = active ? '#111111' : '#F5F5F5';
+        btnTmrw.style.color = active ? '#FFFFFF' : '#111111';
+        btnTmrw.style.borderColor = active ? '#111111' : '#E5E5E5';
+      }
+    }
+
+    function onBookingDateInputChange(val) {
+      const todayStr = getKolkataDateStr(0);
+      const el = document.getElementById('liveBookDate');
+      let cleanVal = val || todayStr;
+      if (cleanVal < todayStr) {
+        cleanVal = todayStr;
+        if (el) el.value = todayStr;
+        alert('Past dates cannot be selected. Resetting to today.');
+      }
+      selectedSlotTime = '';
+      selectedTableId = null;
+      syncBookingDateControls(cleanVal);
+      loadBookingAvailability();
+    }
+
     function setBookingDate(dateStr) {
       const el = document.getElementById('liveBookDate');
-      if (el) { el.value = dateStr; loadBookingAvailability(); }
+      selectedSlotTime = '';
+      selectedTableId = null;
+      if (el) el.value = dateStr;
+      syncBookingDateControls(dateStr);
+      loadBookingAvailability();
     }
 
     async function loadBookingAvailability() {
       if (!currentBookingVenue) return;
-      const dateStr = document.getElementById('liveBookDate')?.value || new Date().toISOString().split('T')[0];
+      const todayStr = getKolkataDateStr(0);
+      const tmrwStr = getKolkataDateStr(1);
+      const el = document.getElementById('liveBookDate');
+      let dateStr = el?.value || todayStr;
+      if (dateStr < todayStr) {
+        dateStr = todayStr;
+        if (el) el.value = todayStr;
+      }
+      syncBookingDateControls(dateStr);
       const guests = parseInt(document.getElementById('liveBookGuests')?.value || currentPartySize, 10) || 2;
       const dur = parseInt(document.getElementById('liveBookDuration')?.value || '60', 10) || 60;
 
@@ -2561,7 +2635,7 @@
       const slots = data.slots || [];
       if (!selectedSlotTime || !slots.some(s => s.time === selectedSlotTime && s.isAvailable)) {
         const firstAvail = slots.find(s => s.isAvailable);
-        selectedSlotTime = firstAvail ? firstAvail.time : (slots[0]?.time || '');
+        selectedSlotTime = firstAvail ? firstAvail.time : '';
       }
 
       const grid = document.getElementById('bookingSlotsGrid');
@@ -2572,7 +2646,12 @@
             style="${selectedSlotTime === s.time && s.isAvailable ? 'background: var(--btn-primary-bg); color: var(--btn-primary-text); border-color: transparent;' : 'background: var(--card-bg); color: var(--text-primary); border-color: var(--border-subtle);'}">
             ${s.label} <span class="text-xs opacity-80">(${s.availableCount})</span>
           </button>
-        `).join('') : `<span class="text-sm col-span-full" style="color: var(--text-muted);">No slots remaining today — try Tomorrow!</span>`;
+        `).join('') : `
+          <div class="col-span-full flex items-center justify-between flex-wrap gap-3 p-3 rounded-[24px] bg-[#F5F5F5]">
+            <span class="text-sm font-medium text-[#707072]">${dateStr === todayStr ? 'No slots remaining today.' : 'No slots available for this date.'}</span>
+            ${dateStr === todayStr ? `<button type="button" onclick="setBookingDate('${tmrwStr}')" class="px-4 py-2 rounded-[30px] bg-[#111111] text-[#FFFFFF] text-sm font-semibold cursor-pointer">Show tomorrow</button>` : ''}
+          </div>
+        `;
       }
 
       const cats = ['Any Available', ...(data.seatingCategories || [])];
@@ -2664,7 +2743,7 @@
 
       let tableStatusMap = {};
       try {
-        const dStr = document.getElementById('liveBookDate')?.value || new Date().toISOString().split('T')[0];
+        const dStr = document.getElementById('liveBookDate')?.value || getKolkataDateStr(0);
         const tStr = selectedSlotTime || '19:00';
         const r = await fetch(`/api/booking/table-map?venueId=${encodeURIComponent(venueId)}&date=${dStr}&time=${tStr}&partySize=2&seatingCategory=${encodeURIComponent(category)}`);
         const d = await r.json();
@@ -2829,7 +2908,16 @@
 
     async function loadBookingTableMap() {
       if (!currentBookingVenue) return;
-      const dateStr = document.getElementById('liveBookDate')?.value || '';
+      const mapEl = document.getElementById('bookingTableMap');
+      if (!selectedSlotTime) {
+        if (mapEl) {
+          mapEl.innerHTML = `<div class="col-span-full text-center text-base py-6 font-medium text-[#707072]">Select a time to see available tables</div>`;
+        }
+        const hintEl = document.getElementById('slotVsNowHint');
+        if (hintEl) hintEl.textContent = '';
+        return;
+      }
+      const dateStr = document.getElementById('liveBookDate')?.value || getKolkataDateStr(0);
       const guests = parseInt(document.getElementById('liveBookGuests')?.value || currentPartySize, 10) || 2;
       const dur = parseInt(document.getElementById('liveBookDuration')?.value || '60', 10) || 60;
       const url = `/api/booking/table-map?venueId=${encodeURIComponent(currentBookingVenue.id)}&date=${encodeURIComponent(dateStr)}&time=${encodeURIComponent(selectedSlotTime)}&partySize=${guests}&durationMinutes=${dur}&seatingCategory=${encodeURIComponent(selectedSeatingCategory)}`;
@@ -2907,7 +2995,6 @@
         }
       }
 
-      const mapEl = document.getElementById('bookingTableMap');
       if (mapEl) {
         const visibleTables = selectedSeatingCategory === 'Any Available'
           ? (data.tables || [])
@@ -2977,8 +3064,12 @@
 
       const guestName = (nameInput?.value || '').trim() || `${currentPartyLabel} Guest`;
       const phone = (phoneInput?.value || '').trim();
-      const scheduledDate = document.getElementById('liveBookDate')?.value || new Date().toISOString().split('T')[0];
-      const scheduledTime = selectedSlotTime || '19:00';
+      const scheduledDate = document.getElementById('liveBookDate')?.value || getKolkataDateStr(0);
+      if (!selectedSlotTime) {
+        alert('Please select an available time slot first.');
+        return;
+      }
+      const scheduledTime = selectedSlotTime;
       const guests = parseInt(document.getElementById('liveBookGuests')?.value || currentPartySize, 10) || 2;
 
       if (!phone) {
@@ -5747,7 +5838,7 @@
       if (!v) return;
       const modal = document.getElementById('groupDiningModal');
       const body = document.getElementById('groupDiningBody');
-      const today = new Date().toISOString().split('T')[0];
+      const today = getKolkataDateStr(0);
       body.innerHTML = `
         <div class="p-4 rounded-2xl border space-y-3" style="background: var(--card-inner); border-color: var(--border-subtle);">
           <div class="font-bold text-sm" style="color: var(--text-primary);">Start a Group Table at ${v.name}</div>
@@ -6009,7 +6100,7 @@
 
       celSelectedVenueId = venueId;
       celCompareIds = [];
-      const tmrw = new Date(Date.now() + 86400000).toISOString().split('T')[0];
+      const tmrw = getKolkataDateStr(1);
 
       const body = document.getElementById('celebrationModalBody');
       body.innerHTML = `
@@ -6044,7 +6135,7 @@
             <div class="grid grid-cols-2 gap-2.5">
               <div>
                 <label class="block text-xs font-bold mb-1" style="color: var(--text-secondary);">Event Date</label>
-                <input type="date" id="celEventDate" value="${tmrw}" min="${new Date().toISOString().split('T')[0]}" onchange="discoverCelebrationRestaurants(true)" class="input-field dd-form-input">
+                <input type="date" id="celEventDate" value="${tmrw}" min="${getKolkataDateStr(0)}" onchange="discoverCelebrationRestaurants(true)" class="input-field dd-form-input">
               </div>
               <div>
                 <label class="block text-xs font-bold mb-1" style="color: var(--text-secondary);">Start Time</label>
