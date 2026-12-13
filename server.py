@@ -58,8 +58,10 @@ load_env_file()
 
 PORT = int(os.environ.get("PORT", 5000))
 LIVE_AUTH_MODE = os.environ.get("LIVE_AUTH_MODE", "true").lower() == "true"
-DEV_ADMIN_KEY = os.environ.get("DINEDYNAMIC_DEV_KEY", "dd-master-dev-2026")
-SESSION_SECRET = os.environ.get("DINEDYNAMIC_SESSION_SECRET", "dinedynamic-production-safe-key-2026")
+DEV_ADMIN_KEY = os.environ.get("DINEDYNAMIC_DEV_KEY") or secrets.token_urlsafe(24)
+SESSION_SECRET = os.environ.get("DINEDYNAMIC_SESSION_SECRET") or secrets.token_urlsafe(32)
+if not os.environ.get("DINEDYNAMIC_DEV_KEY") or not os.environ.get("DINEDYNAMIC_SESSION_SECRET"):
+    print("[SECURITY] DINEDYNAMIC_DEV_KEY / DINEDYNAMIC_SESSION_SECRET not set; using ephemeral per-process secrets.")
 DATA_FILE = os.path.join(os.path.dirname(__file__), "data_store.json")
 PUBLIC_DIR = os.path.join(os.path.dirname(__file__), "public")
 
@@ -1413,7 +1415,7 @@ class DineDynamicHandler(http.server.SimpleHTTPRequestHandler):
             dev_key = raw[0] if isinstance(raw, list) and raw else (raw or "")
         dev_key = dev_key or self.headers.get("X-Dev-Key", "")
         session = self.get_authenticated_session()
-        if (session and session.get("role") == "dev") or (dev_key == DEV_ADMIN_KEY):
+        if (session and session.get("role") == "dev") or (dev_key and secrets.compare_digest(dev_key, DEV_ADMIN_KEY)):
             return True
         self.send_json_response({"success": False, "error": "UNAUTHORIZED: Invalid developer master key."}, status=401)
         return False
@@ -2612,12 +2614,7 @@ class DineDynamicHandler(http.server.SimpleHTTPRequestHandler):
 
     def handle_get_dev_venues(self, parsed):
         params = urllib.parse.parse_qs(parsed.query)
-        dev_key = params.get("devKey", [""])[0] or self.headers.get("X-Dev-Key", "")
-        session = self.get_authenticated_session()
-        is_dev = (session and session.get("role") == "dev") or (dev_key == DEV_ADMIN_KEY)
-
-        if not is_dev:
-            self.send_json_response({"success": False, "error": "UNAUTHORIZED: Invalid developer master key."}, status=401)
+        if not self.require_dev(params):
             return
 
         data = load_data()
@@ -2651,15 +2648,10 @@ class DineDynamicHandler(http.server.SimpleHTTPRequestHandler):
 
     def handle_dev_approve_venue(self):
         body = self.read_json()
-        dev_key = body.get("devKey", "") or self.headers.get("X-Dev-Key", "")
+        if not self.require_dev(body):
+            return
         venue_id = body.get("venueId", "").strip()
         status = body.get("status", "verified").strip()
-
-        session = self.get_authenticated_session()
-        is_dev = (session and session.get("role") == "dev") or (dev_key == DEV_ADMIN_KEY)
-        if not is_dev:
-            self.send_json_response({"success": False, "error": "UNAUTHORIZED: Invalid developer master key."}, status=401)
-            return
         if status not in ("verified", "pending_review", "rejected"):
             self.send_json_response({"success": False, "error": "INVALID_STATUS"}, status=400)
             return
@@ -2827,7 +2819,7 @@ class DineDynamicHandler(http.server.SimpleHTTPRequestHandler):
             seating_cat = seating_pref
 
         hold_id = str(uuid.uuid4())[:8]
-        check_in_otp = str(math.floor(1000 + (now % 1) * 9000))
+        check_in_otp = str(secrets.randbelow(9000) + 1000)
         effective_expires = (now + int(hold_minutes) * 60) if hold_minutes else (scheduled_at + hold_ttl_seconds)
 
         venue_name = target_venue["name"] if target_venue else "Dehradun Cafe"
@@ -4043,23 +4035,23 @@ class DineDynamicHandler(http.server.SimpleHTTPRequestHandler):
         body = self.read_json()
         idem_key = (self.headers.get("Idempotency-Key") or body.get("idempotencyKey") or body.get("orderId") or "").strip()
 
-        venue_id = body.get("venueId")
+        venue_id = str(body.get("venueId") or "").strip()
         order_id = body.get("orderId")
-        payable_paise = int(body.get("payablePaise", 0))
-        discount_paise = int(body.get("discountPaise", 0))
-        platform_fee_paise = int(body.get("platformFeePaise", 2000))
-        payment_method = body.get("paymentMethod", "upi_gpay")
-        guest_name = body.get("guestName", "DineDynamic Guest")
-        party_size = int(body.get("partySize", 2))
-        party_type = body.get("partyType", "Couple")
+        payable_paise = max(0, int(body.get("payablePaise", 0)))
+        discount_paise = max(0, int(body.get("discountPaise", 0)))
+        platform_fee_paise = max(0, int(body.get("platformFeePaise", 2000)))
+        payment_method = str(body.get("paymentMethod") or "upi_gpay").strip()
+        guest_name = str(body.get("guestName") or "DineDynamic Guest").strip()[:80]
+        party_size = max(1, min(20, int(body.get("partySize", 2))))
+        party_type = str(body.get("partyType") or "Couple").strip()[:40]
 
         # Kitchen Head-Start and Pre-Order options
         items = body.get("items", [])
         is_kitchen_prep = bool(body.get("isKitchenPrep", False))
-        deposit_percent = int(body.get("depositPercent", 100 if not is_kitchen_prep else 25))
-        deposit_paise = int(body.get("depositPaise", payable_paise))
-        balance_paise = int(body.get("balancePaise", 0))
-        final_total_paise = int(body.get("finalTotalPaise", payable_paise))
+        deposit_percent = max(1, min(100, int(body.get("depositPercent", 100 if not is_kitchen_prep else 25))))
+        deposit_paise = max(0, int(body.get("depositPaise", payable_paise)))
+        balance_paise = max(0, int(body.get("balancePaise", 0)))
+        final_total_paise = max(0, int(body.get("finalTotalPaise", payable_paise)))
         prep_status = "pending_arrival" if is_kitchen_prep else None
 
         data = load_data()
@@ -4068,7 +4060,27 @@ class DineDynamicHandler(http.server.SimpleHTTPRequestHandler):
             return
         now = time.time()
         txn_id = f"TXN-DD-{int(now * 1000) % 1000000:06d}"
-        check_in_otp = str(math.floor(1000 + (now % 1) * 9000))
+        check_in_otp = str(secrets.randbelow(9000) + 1000)
+
+        # Server-side price verification when menu items are supplied
+        venue_obj = next((v for v in data.get("venues", []) if v.get("id") == venue_id), None)
+        if items and venue_obj:
+            menu_lookup = {m.get("name", "").lower(): int(m.get("pricePaise", 0)) for m in venue_obj.get("menu", [])}
+            srv_sub = 0
+            for it in items:
+                it_name = str(it.get("name", "")).strip().lower()
+                qty = max(1, int(it.get("qty", 1)))
+                if it_name in menu_lookup:
+                    srv_sub += menu_lookup[it_name] * qty
+            if srv_sub > 0:
+                disc_cfg = get_effective_discount(venue_obj)
+                discount_paise = (srv_sub * int(disc_cfg.get("discountPercent", 15))) // 100 if (disc_cfg.get("enabled", True) and srv_sub >= disc_cfg.get("minSpendPaise", 0)) else 0
+                net_sub = max(0, srv_sub - discount_paise)
+                gst_paise = 0 if bool(venue_obj.get("taxInclusive", True)) else math.ceil(net_sub * int(venue_obj.get("gstPercent", 5)) / 100)
+                final_total_paise = net_sub + gst_paise + platform_fee_paise
+                deposit_paise = (final_total_paise * deposit_percent) // 100
+                balance_paise = final_total_paise - deposit_paise
+                payable_paise = deposit_paise
 
         # Dynamic table assignment
         active_holds = [r for r in data.get("reservations", []) if r.get("venueId") == venue_id and r.get("status") in ["held", "confirmed", "paid_confirmed"]]
@@ -4922,7 +4934,7 @@ class DineDynamicHandler(http.server.SimpleHTTPRequestHandler):
         body = self.read_json()
         dev_key = body.get("devKey", "").strip() or self.headers.get("X-Dev-Key", "")
 
-        if dev_key != DEV_ADMIN_KEY:
+        if not dev_key or not secrets.compare_digest(dev_key, DEV_ADMIN_KEY):
             self.send_json_response({"success": False, "error": "UNAUTHORIZED_DEV_KEY: Master developer key is required."}, status=401)
             return
 
