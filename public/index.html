@@ -315,6 +315,155 @@
     z-index: 75;
   }
 
+  /* Side-by-Side Cafe Comparison Modal */
+  .dd-compare-dialog {
+    width: 90vw;
+    max-width: 1200px;
+    max-height: 90vh;
+    padding: 32px;
+    background: #FFFFFF;
+    border: 1px solid #E5E5E5;
+    border-radius: 30px;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+  }
+  .dd-compare-title {
+    font-size: 32px !important;
+    font-weight: 700 !important;
+    line-height: 1.2 !important;
+    color: #111111 !important;
+  }
+  .dd-compare-close {
+    min-height: 48px !important;
+    padding: 0 20px !important;
+    border-radius: 30px;
+    background: #F5F5F5;
+    color: #111111 !important;
+    font-size: 16px !important;
+    font-weight: 600 !important;
+  }
+  #compareModalBody {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+  }
+  .dd-compare-scroll {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    overflow-x: auto;
+  }
+  .dd-compare-table {
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 0;
+  }
+  .dd-compare-table thead th {
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    background: #FFFFFF;
+    border-bottom: 1px solid #E5E5E5;
+    padding: 16px;
+    text-align: left;
+    vertical-align: bottom;
+    min-width: 220px;
+  }
+  .dd-compare-table th.dd-cmp-label-col,
+  .dd-compare-table td.dd-cmp-label-col {
+    position: sticky;
+    left: 0;
+    z-index: 8;
+    background: #FFFFFF;
+    width: 170px;
+    min-width: 170px;
+    font-size: 16px;
+    font-weight: 500;
+    color: #707072;
+  }
+  .dd-compare-table thead th.dd-cmp-label-col {
+    z-index: 15;
+  }
+  .dd-compare-table tbody tr {
+    min-height: 64px;
+  }
+  .dd-compare-table tbody td {
+    height: 64px;
+    padding: 16px;
+    border-bottom: 1px solid #E5E5E5;
+    vertical-align: middle;
+    font-size: 20px;
+    color: #111111;
+    min-width: 220px;
+    white-space: normal;
+  }
+  .dd-cmp-cafe-name {
+    font-size: 22px;
+    font-weight: 700;
+    line-height: 1.25;
+    color: #111111;
+  }
+  .dd-cmp-best-tag {
+    display: block;
+    margin-top: 4px;
+    font-size: 14px;
+    font-weight: 500;
+    color: #707072;
+  }
+  .dd-cmp-seating-wrap {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .dd-cmp-seating-pill {
+    display: inline-block;
+    padding: 6px 12px;
+    border-radius: 30px;
+    background: #F5F5F5;
+    color: #111111;
+    font-size: 14px;
+    font-weight: 500;
+    line-height: 1.3;
+  }
+  .dd-cmp-book-btn {
+    width: 100%;
+    min-height: 56px !important;
+    padding: 0 20px;
+    border-radius: 30px;
+    background: #111111;
+    color: #FFFFFF;
+    font-size: 16px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .dd-cmp-book-btn:disabled {
+    background: #F5F5F5;
+    color: #707072;
+    cursor: not-allowed;
+  }
+  @media (max-width: 767px) {
+    #compareModal {
+      padding: 0 !important;
+    }
+    .dd-compare-dialog {
+      width: 100vw;
+      height: 100dvh;
+      max-width: 100vw;
+      max-height: 100dvh;
+      border-radius: 0 !important;
+      padding: 16px;
+    }
+    .dd-compare-table th.dd-cmp-label-col,
+    .dd-compare-table td.dd-cmp-label-col {
+      width: 110px;
+      min-width: 110px;
+      max-width: 110px;
+      padding: 12px 10px;
+    }
+  }
+
   button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible {
     outline: 2px solid var(--accent-amber);
     outline-offset: 2px;
@@ -1928,22 +2077,110 @@
         alert('Increase budget or clear filters to load at least 2 cafes to compare.');
         return;
       }
+
+      const enriched = items.map(v => {
+        const rating = parseFloat(v.verifiedRating || (v.billAccuracyScore ? (v.billAccuracyScore / 20).toFixed(1) : 4.8));
+        const comboPaise = v.optimalCombo ? (v.optimalCombo.finalTaxInclusivePaise || v.optimalCombo.totalCostPaise) : null;
+        const comboRupees = comboPaise !== null ? Math.round(comboPaise / 100) : null;
+        const leftRupees = Math.round((v.remainingBudgetPaise || 0) / 100);
+        const dist = (v.distanceKm !== undefined && v.distanceKm !== null) ? parseFloat(v.distanceKm) : null;
+        const free = v.liveAvailability ? Number(v.liveAvailability.freeTables) : 8;
+        const total = v.liveAvailability ? Number(v.liveAvailability.totalTables) : 8;
+        const seating = (v.seatingTypes && v.seatingTypes.length ? v.seatingTypes : (v.vibeTags || ['Indoor']));
+        return { v, rating, comboRupees, leftRupees, dist, free, total, seating };
+      });
+
+      const maxRating = Math.max(...enriched.map(x => x.rating));
+      const priced = enriched.filter(x => x.comboRupees !== null).map(x => x.comboRupees);
+      const minPrice = priced.length ? Math.min(...priced) : null;
+      const dists = enriched.filter(x => x.dist !== null).map(x => x.dist);
+      const minDist = dists.length ? Math.min(...dists) : null;
+      const maxFree = Math.max(...enriched.map(x => x.free));
+
       body.innerHTML = `
-        <div class="grid grid-cols-1 md:grid-cols-${items.length} gap-4">
-          ${items.map(v => `
-            <div class="p-4 rounded-2xl border space-y-2.5 text-xs" style="background: var(--card-inner); border-color: var(--border-subtle);">
-              <h4 class="font-extrabold text-sm" style="color: var(--text-primary);">${v.name}</h4>
-              <div class="space-y-1.5" style="color: var(--text-secondary);">
-                <div>📍 Distance: <strong style="color: var(--text-primary);">${v.distanceKm} km</strong> (${v.hubArea})</div>
-                <div>★ Rating: <strong class="text-emerald-400">${v.verifiedRating || 4.8}</strong></div>
-                <div>🍽️ Best Combo: <strong class="text-amber-400">₹${v.optimalCombo ? Math.round(v.optimalCombo.totalCostPaise/100) : '--'}</strong> (₹${Math.round((v.remainingBudgetPaise||0)/100)} left)</div>
-                <div>🪑 Free Tables: <strong>${v.liveAvailability ? `${v.liveAvailability.freeTables}/${v.liveAvailability.totalTables}` : '8/8'}</strong></div>
-                <div>🕒 Hours: <strong>${v.openTime || '09:00'} – ${v.closeTime || '23:00'}</strong></div>
-                <div>✨ Seating: <strong>${(v.seatingTypes || v.vibeTags || []).slice(0,3).join(', ')}</strong></div>
-              </div>
-              <button onclick="document.getElementById('compareModal').classList.add('hidden'); openBookingModal('${v.id}')" class="w-full py-2 rounded-xl font-bold bg-amber-500 text-black cursor-pointer">Book This Cafe →</button>
-            </div>
-          `).join('')}
+        <div class="dd-compare-scroll">
+          <table class="dd-compare-table">
+            <thead>
+              <tr>
+                <th class="dd-cmp-label-col">Compare</th>
+                ${enriched.map(x => `
+                  <th>
+                    <div class="dd-cmp-cafe-name">${x.v.name}</div>
+                  </th>
+                `).join('')}
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td class="dd-cmp-label-col">Rating</td>
+                ${enriched.map(x => `
+                  <td>
+                    <span style="color: #111111; font-weight: 600;">★ ${x.rating.toFixed(1)}</span>
+                    ${x.rating === maxRating ? `<span class="dd-cmp-best-tag">Highest rated</span>` : ''}
+                  </td>
+                `).join('')}
+              </tr>
+              <tr>
+                <td class="dd-cmp-label-col">Best Combo price</td>
+                ${enriched.map(x => `
+                  <td>
+                    <span style="color: #111111; font-weight: 600;">${x.comboRupees !== null ? `₹${x.comboRupees}` : '—'}</span>
+                    ${minPrice !== null && x.comboRupees === minPrice ? `<span class="dd-cmp-best-tag">Lowest price</span>` : ''}
+                  </td>
+                `).join('')}
+              </tr>
+              <tr>
+                <td class="dd-cmp-label-col">Amount left</td>
+                ${enriched.map(x => `
+                  <td><span style="color: #111111;">₹${x.leftRupees}</span></td>
+                `).join('')}
+              </tr>
+              <tr>
+                <td class="dd-cmp-label-col">Distance and area</td>
+                ${enriched.map(x => `
+                  <td>
+                    <span style="color: #111111;">${x.dist !== null ? `${x.dist} km` : '—'} • ${x.v.hubArea || 'Dehradun'}</span>
+                    ${minDist !== null && x.dist === minDist ? `<span class="dd-cmp-best-tag">Closest</span>` : ''}
+                  </td>
+                `).join('')}
+              </tr>
+              <tr>
+                <td class="dd-cmp-label-col">Free Tables</td>
+                ${enriched.map(x => `
+                  <td>
+                    <span style="color: #111111;">${x.free === 0 ? 'Fully booked' : `${x.free} / ${x.total}`}</span>
+                    ${maxFree > 0 && x.free === maxFree ? `<span class="dd-cmp-best-tag">Most free tables</span>` : ''}
+                  </td>
+                `).join('')}
+              </tr>
+              <tr>
+                <td class="dd-cmp-label-col">Hours</td>
+                ${enriched.map(x => `
+                  <td><span style="color: #111111;">${x.v.openTime || '09:00'} – ${x.v.closeTime || '23:00'}</span></td>
+                `).join('')}
+              </tr>
+              <tr>
+                <td class="dd-cmp-label-col">Seating</td>
+                ${enriched.map(x => `
+                  <td>
+                    <div class="dd-cmp-seating-wrap">
+                      ${x.seating.map(s => `<span class="dd-cmp-seating-pill">${s}</span>`).join('')}
+                    </div>
+                  </td>
+                `).join('')}
+              </tr>
+              <tr>
+                <td class="dd-cmp-label-col">Action</td>
+                ${enriched.map(x => `
+                  <td>
+                    <button type="button" ${x.free === 0 ? 'disabled' : ''} onclick="document.getElementById('compareModal').classList.add('hidden'); openDetailPanel('${x.v.id}'); window.scrollTo({ top: 0, behavior: 'smooth' });" class="dd-cmp-book-btn">
+                      ${x.free === 0 ? 'Fully booked' : 'Book This Cafe'}
+                    </button>
+                  </td>
+                `).join('')}
+              </tr>
+            </tbody>
+          </table>
         </div>`;
       modal.classList.remove('hidden');
     }
@@ -4934,11 +5171,11 @@
     <button onclick="openCompareModal()" class="px-4 py-1.5 rounded-full font-extrabold bg-amber-500 text-black cursor-pointer">⚖️ Compare Side-by-Side</button>
   </div>
 
-  <div id="compareModal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="w-full max-w-4xl rounded-3xl p-6 border space-y-4 shadow-2xl" style="background: var(--card-bg); border-color: var(--border-subtle);">
-      <div class="flex items-center justify-between">
-        <h3 class="text-lg font-extrabold" style="color: var(--text-primary);">⚖️ Side-by-Side Cafe Comparison</h3>
-        <button onclick="document.getElementById('compareModal').classList.add('hidden')" class="text-sm font-bold px-3 py-1 rounded-xl border cursor-pointer" style="border-color: var(--border-subtle); color: var(--text-secondary);">✕ Close</button>
+  <div id="compareModal" class="hidden fixed inset-0 z-50 bg-black/75 flex items-center justify-center p-4">
+    <div class="dd-compare-dialog">
+      <div class="flex items-center justify-between gap-4 shrink-0">
+        <h3 class="dd-compare-title">Side-by-Side Cafe Comparison</h3>
+        <button type="button" onclick="document.getElementById('compareModal').classList.add('hidden')" class="dd-compare-close cursor-pointer shrink-0">✕ Close</button>
       </div>
       <div id="compareModalBody"></div>
     </div>
