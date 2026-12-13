@@ -1834,19 +1834,13 @@
           <div class="space-y-4">${customMealHtml}</div>
         </div>
 
-        <!-- TAB 2: EXPLORE SEATING AREAS (VISUAL GALLERY) -->
-        <div id="ddTabSeating" class="hidden space-y-3 pt-2">
-          <div class="flex items-center justify-between flex-wrap gap-2">
-            <div>
-              <span class="text-sm font-bold uppercase tracking-wider block" style="color: var(--text-secondary);">
-                🪑 Explore Seating Areas
-              </span>
-              <span class="text-xs" style="color: var(--text-muted);">See actual seating photos &amp; available tables</span>
-            </div>
-            <span class="text-xs font-bold px-2.5 py-1 rounded-full border border-emerald-500/30 bg-emerald-500/10 text-emerald-500">📸 Restaurant Uploaded Photos</span>
+        <!-- TAB 2: EXPLORE SEATING AREAS (SIMPLIFIED CARDS + ⓘ POPUP) -->
+        <div id="ddTabSeating" class="hidden space-y-6 pt-2">
+          <div>
+            <h3 class="font-bold text-[#111111]">Explore seating areas</h3>
           </div>
-          <div id="profileSeatingAreasGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <div class="col-span-full text-sm py-4 text-center" style="color: var(--text-muted);">Loading seating areas...</div>
+          <div id="profileSeatingAreasGrid" class="grid grid-cols-1 md:grid-cols-3 gap-6">
+            <div class="col-span-full text-base py-4 text-center text-[#707072]">Loading seating areas...</div>
           </div>
         </div>
 
@@ -2621,58 +2615,101 @@
           return;
         }
         grid.innerHTML = currentProfileSeatingAreas.map(a => {
-          const hasPhotos = a.photos && a.photos.length > 0;
-          const headerMedia = hasPhotos ? `
-              <div class="relative overflow-hidden">
-                <img src="${a.primaryPhotoUrl}" alt="${a.areaName}" loading="lazy" class="w-full h-32 object-cover group-hover:scale-105 transition duration-500">
-                <div class="absolute top-2 left-2 flex items-center gap-1 flex-wrap">
-                  <span class="px-2.5 py-0.5 rounded-full text-xs font-black bg-black/75 text-white">${a.displayLabel}</span>
-                  ${a.isPremium ? '<span class="px-2.5 py-0.5 rounded-full text-xs font-black bg-amber-500 text-black">★ PREMIUM</span>' : ''}
-                  ${a.verified ? '<span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-500 text-black">✓ Verified</span>' : ''}
-                </div>
-                <span class="absolute bottom-2 right-2 px-2.5 py-0.5 rounded-full text-xs font-bold bg-black/75 text-white">📷 ${a.photos.length}</span>
-              </div>
-          ` : `
-              <div class="px-3 pt-3 flex items-center justify-between gap-2 flex-wrap">
-                <div class="flex items-center gap-1 flex-wrap">
-                  <span class="px-2.5 py-0.5 rounded-full text-xs font-black bg-black/75 text-white">${a.displayLabel}</span>
-                  ${a.isPremium ? '<span class="px-2.5 py-0.5 rounded-full text-xs font-black bg-amber-500 text-black">★ PREMIUM</span>' : ''}
-                </div>
-                <span class="text-xs font-medium" style="color: var(--text-muted);">📷 No photos yet</span>
-              </div>
-          `;
-          const chargeBadge = a.extraChargeRupees > 0
-            ? `<span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-amber-500/20 text-amber-500 border border-amber-500/30">+₹${a.extraChargeRupees}</span>`
-            : `<span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-500/15 text-emerald-500">No Extra Fee</span>`;
-          const availBadge = a.hasOpenTables
-            ? `<span class="text-xs font-bold text-emerald-500">🟢 ${a.availableCount}/${a.totalTables} Free (${a.availableTableIds.join(', ')})</span>`
-            : `<span class="text-xs font-bold text-rose-500">🔴 Currently Full</span>`;
+          const dot = a.hasOpenTables ? '🟢' : '🔴';
+          const availText = `${a.availableCount} of ${a.totalTables} tables free`;
+          const feeHtml = a.extraChargeRupees > 0
+            ? `<div class="font-medium text-[#111111]" style="font-size: 18px;">+₹${a.extraChargeRupees} extra fee</div>`
+            : '';
+          const safeVName = (venueName || '').replace(/'/g, "\\'");
+          const safeAreaName = (a.areaName || a.displayLabel || '').replace(/"/g, '&quot;');
           return `
-            <div class="rounded-2xl border overflow-hidden group flex flex-col" style="background: var(--card-inner); border-color: var(--border-subtle);">
-              ${headerMedia}
-              <div class="p-3.5 space-y-2 flex-1 flex flex-col justify-between">
-                <div class="space-y-1.5">
-                  <div class="flex items-center justify-between gap-2">
-                    <h4 class="text-sm font-extrabold truncate" style="color: var(--text-primary);">${a.areaName}</h4>
-                    ${chargeBadge}
-                  </div>
-                  <p class="text-xs line-clamp-2" style="color: var(--text-secondary);">${a.description}</p>
-                  <div class="text-xs font-semibold" style="color: var(--text-muted);">Capacity: ${a.capacityRange} • Tables: ${a.tableIds.join(', ') || 'Auto'}</div>
-                  <div>${availBadge}</div>
-                </div>
-                <div class="flex items-center gap-2 pt-1">
-                  <button type="button" onclick="openSeatingGalleryModal('${venueId}', '${(venueName || '').replace(/'/g, "\\'")}', '${a.category}')" class="flex-1 min-h-[40px] py-1.5 px-3 rounded-xl text-xs font-bold border cursor-pointer hover:opacity-85" style="background: var(--card-bg); border-color: var(--border-subtle); color: var(--text-primary);">
-                    🖼️ View Photos ${hasPhotos ? `(${a.photos.length})` : ''}
-                  </button>
-                  <button type="button" onclick="selectedSeatingCategory='${a.category}'; openBookingModal('${venueId}', '${(venueName || '').replace(/'/g, "\\'")}')" class="min-h-[40px] py-1.5 px-3 rounded-xl text-xs font-black bg-emerald-500 text-black cursor-pointer hover:opacity-90">
-                    Book
+            <div class="rounded-[30px] border p-6 flex flex-col justify-between gap-5" style="background: #FFFFFF; border-color: #E5E5E5;">
+              <div class="space-y-3">
+                <div class="flex items-start justify-between gap-2">
+                  <h4 class="font-bold text-[#111111]" style="font-size: 24px; line-height: 1.2;">${a.areaName}</h4>
+                  <button type="button" onclick="openSeatingInfoPopup('${venueId}', '${safeVName}', '${a.category}')" aria-label="More info about ${safeAreaName}" class="w-12 h-12 shrink-0 rounded-full bg-[#F5F5F5] text-[#111111] font-bold text-lg flex items-center justify-center cursor-pointer hover:opacity-85">
+                    ⓘ
                   </button>
                 </div>
+                <div class="font-medium text-[#111111]" style="font-size: 18px;">${dot} ${availText}</div>
+                ${feeHtml}
               </div>
+              <button type="button" onclick="selectedSeatingCategory='${a.category}'; openBookingModal('${venueId}', '${safeVName}')" class="w-full min-h-[56px] rounded-[30px] bg-[#111111] text-[#FFFFFF] text-base font-semibold cursor-pointer hover:opacity-85">
+                Book
+              </button>
             </div>
           `;
         }).join('');
       } catch (e) {}
+    }
+
+    function closeSeatingInfoPopup() {
+      document.getElementById('seatingInfoPopup')?.classList.add('hidden');
+    }
+
+    async function openSeatingInfoPopup(venueId, venueName, category) {
+      const a = currentProfileSeatingAreas.find(item => item.category === category);
+      if (!a) return;
+      let popup = document.getElementById('seatingInfoPopup');
+      if (!popup) {
+        popup = document.createElement('div');
+        popup.id = 'seatingInfoPopup';
+        popup.className = 'hidden fixed inset-0 z-[85] bg-black/75 flex items-center justify-center md:p-4';
+        popup.onclick = (e) => { if (e.target === popup) closeSeatingInfoPopup(); };
+        document.body.appendChild(popup);
+      }
+
+      let tableStatusMap = {};
+      try {
+        const dStr = document.getElementById('liveBookDate')?.value || new Date().toISOString().split('T')[0];
+        const tStr = selectedSlotTime || '19:00';
+        const r = await fetch(`/api/booking/table-map?venueId=${encodeURIComponent(venueId)}&date=${dStr}&time=${tStr}&partySize=2&seatingCategory=${encodeURIComponent(category)}`);
+        const d = await r.json();
+        (d.tables || []).forEach(t => { tableStatusMap[t.tableId] = t.status; });
+      } catch (e) {}
+
+      const tablesList = (a.tableIds || []).map(tid => {
+        const st = tableStatusMap[tid] || ((a.availableTableIds || []).includes(tid) ? 'available' : 'booked');
+        const label = st === 'available' ? 'Free' : (st === 'held' ? 'Held' : 'Booked');
+        const dot = st === 'available' ? '🟢' : (st === 'held' ? '🟡' : '🔴');
+        return `<span class="px-3 py-1.5 rounded-[30px] bg-[#F5F5F5] text-[#111111] text-sm font-medium">${dot} ${tid} — ${label}</span>`;
+      }).join('') || '<span class="text-sm text-[#707072]">Assigned at check-in</span>';
+
+      const photosHtml = (a.photos && a.photos.length > 0) ? `
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          ${a.photos.map(ph => `<img src="${ph.url}" alt="${a.areaName}" class="w-full h-44 object-cover rounded-[24px] bg-[#F5F5F5]" loading="lazy" />`).join('')}
+        </div>
+      ` : `<p class="text-base text-[#707072]">No photos yet</p>`;
+
+      const safeVName = (venueName || '').replace(/'/g, "\\'");
+      popup.innerHTML = `
+        <div class="w-full h-full md:h-auto md:max-w-xl md:max-h-[90vh] overflow-y-auto bg-[#FFFFFF] md:rounded-[30px] p-6 md:p-8 space-y-6">
+          <div class="flex items-start justify-between gap-4">
+            <div class="space-y-1">
+              <h3 class="font-bold text-[#111111]">${a.areaName}</h3>
+              <p class="text-base text-[#707072]">${a.description}</p>
+            </div>
+            <button type="button" onclick="closeSeatingInfoPopup()" class="min-h-[48px] px-4 rounded-[30px] bg-[#F5F5F5] text-[#111111] text-base font-semibold cursor-pointer shrink-0">✕ Close</button>
+          </div>
+          <div class="space-y-4 text-base">
+            <div><strong class="text-[#111111]">Guest capacity:</strong> <span class="text-[#707072]">${a.capacityRange}</span></div>
+            <div><strong class="text-[#111111]">Fee:</strong> <span class="text-[#707072]">${a.extraChargeRupees > 0 ? `+₹${a.extraChargeRupees}` : 'No extra fee'}</span></div>
+            <div class="space-y-2">
+              <strong class="text-[#111111] block">Tables</strong>
+              <div class="flex flex-wrap gap-2">${tablesList}</div>
+            </div>
+            <div class="space-y-2">
+              <strong class="text-[#111111] block">Photos</strong>
+              ${photosHtml}
+              <div class="text-sm text-[#707072] pt-1">📸 Restaurant Uploaded Photos</div>
+            </div>
+          </div>
+          <button type="button" onclick="closeSeatingInfoPopup(); selectedSeatingCategory='${a.category}'; openBookingModal('${venueId}', '${safeVName}')" class="w-full min-h-[56px] rounded-[30px] bg-[#111111] text-[#FFFFFF] text-base font-semibold cursor-pointer">
+            Book
+          </button>
+        </div>
+      `;
+      popup.classList.remove('hidden');
     }
 
     function ensureSeatingGalleryModal() {
@@ -2904,7 +2941,12 @@
 
     document.addEventListener('keydown', (e) => {
       if (e.key !== 'Escape') return;
-      const openModal = ['menuModal', 'bookingModal', 'paymentModal', 'preOrderModal', 'compareModal', 'groupModal', 'seatingGalleryModal', 'celebrationModal']
+      const seatingPopup = document.getElementById('seatingInfoPopup');
+      if (seatingPopup && !seatingPopup.classList.contains('hidden')) {
+        closeSeatingInfoPopup();
+        return;
+      }
+      const openModal = ['menuModal', 'bookingModal', 'paymentModal', 'preOrderModal', 'compareModal', 'groupModal', 'seatingGalleryModal', 'celebrationModal', 'passportModal']
         .some(id => {
           const el = document.getElementById(id);
           return el && !el.classList.contains('hidden');
