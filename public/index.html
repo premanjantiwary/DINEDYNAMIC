@@ -648,6 +648,9 @@
             <!-- Populated via renderRightBookingPanel() -->
           </aside>
         </div>
+
+        <!-- SUGGESTED OTHER CAFES & COMPARE SECTION -->
+        <section id="suggestedCafesSection" aria-label="More Dehradun cafes and comparison" class="pt-12 mt-8 border-t space-y-6" style="border-color: var(--border-subtle);"></section>
       </section>
 
     </div>
@@ -1619,9 +1622,64 @@
         if (cardEl) cardEl.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
       }
       loadProfileSeatingAreas(venue.id, venue.name);
-      if (window.innerWidth >= 1024) {
-        renderRightBookingPanel(venue);
+      renderRightBookingPanel(venue);
+      renderSuggestedCafes(venue);
+    }
+
+    function compareSelectedWith(currentId, otherId) {
+      compareVenueIds = [currentId, otherId];
+      openCompareModal();
+    }
+
+    function renderSuggestedCafes(currentVenue) {
+      const container = document.getElementById('suggestedCafesSection');
+      if (!container) return;
+      const others = (allVenues || []).filter(v => v.id !== currentVenue.id).slice(0, 3);
+      if (!others.length) {
+        container.innerHTML = '';
+        return;
       }
+      container.innerHTML = `
+        <div class="flex items-center justify-between flex-wrap gap-4">
+          <div>
+            <h2>Explore &amp; Compare Other Cafes</h2>
+            <p class="dd-intro text-[#707072] mt-1">Switch to another Dehradun spot or compare side-by-side with ${currentVenue.name}.</p>
+          </div>
+          <button type="button" onclick="openCompareModal()" class="dd-cta-btn rounded-[30px] bg-[#111111] text-[#FFFFFF] hover:opacity-85 cursor-pointer flex items-center gap-2">
+            <span>⚖️</span><span>Compare Cafes</span>
+          </button>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+          ${others.map(o => {
+            const comboText = o.optimalCombo
+              ? `${o.optimalCombo.items.map(it => it.name).join(' + ')} (₹${Math.round((o.optimalCombo.finalTaxInclusivePaise || o.optimalCombo.totalCostPaise) / 100)})`
+              : `Avg ₹${Math.round((o.avgSpendPaise || 0) / 100)} / person`;
+            return `
+              <article class="apple-card p-5 flex flex-col justify-between gap-4">
+                <div class="space-y-3">
+                  <div class="relative aspect-[16/10] rounded-[24px] overflow-hidden bg-[#F5F5F5]">
+                    <img src="${o.coverImage}" alt="${o.name}" class="w-full h-full object-cover" loading="lazy" />
+                    <div class="absolute inset-0 pointer-events-none bg-gradient-to-t"></div>
+                    <span class="absolute bottom-3 left-3 px-3 py-1 rounded-[30px] text-xs font-medium bg-black/75 text-white">${o.hubArea || 'Dehradun'} • ${o.verifiedRating || '4.8'} ★</span>
+                  </div>
+                  <div class="space-y-1">
+                    <h3 class="font-semibold text-[#111111]">${o.name}</h3>
+                    <p class="text-base text-[#707072]">${comboText}</p>
+                  </div>
+                </div>
+                <div class="flex items-center gap-2 flex-wrap pt-2 border-t" style="border-color: var(--border-subtle);">
+                  <button type="button" onclick="openDetailPanel('${o.id}'); window.scrollTo({ top: 0, behavior: 'smooth' });" class="flex-1 min-h-[48px] px-4 py-2 rounded-[30px] bg-[#111111] text-[#FFFFFF] text-base font-medium hover:opacity-85 cursor-pointer">
+                    View &amp; Book →
+                  </button>
+                  <button type="button" onclick="compareSelectedWith('${currentVenue.id}', '${o.id}')" class="min-h-[48px] px-4 py-2 rounded-[30px] bg-[#F5F5F5] text-[#111111] text-base font-medium hover:opacity-85 cursor-pointer">
+                    ⚖️ Compare
+                  </button>
+                </div>
+              </article>
+            `;
+          }).join('')}
+        </div>
+      `;
     }
 
     // RESET TO BROWSE MODE (Full Width List + Restore Scroll)
@@ -1858,8 +1916,18 @@
       const modal = document.getElementById('compareModal');
       const body = document.getElementById('compareModalBody');
       if (!modal || !body) return;
-      const items = compareVenueIds.map(id => allVenues.find(v => v.id === id)).filter(Boolean);
-      if (items.length < 2) return;
+      let items = compareVenueIds.map(id => allVenues.find(v => v.id === id)).filter(Boolean);
+      if (items.length < 2 && allVenues.length >= 2) {
+        const fallback = selectedVenueId
+          ? [allVenues.find(v => v.id === selectedVenueId), ...allVenues.filter(v => v.id !== selectedVenueId)].filter(Boolean)
+          : allVenues;
+        items = fallback.slice(0, Math.min(3, fallback.length));
+        compareVenueIds = items.map(v => v.id);
+      }
+      if (items.length < 2) {
+        alert('Increase budget or clear filters to load at least 2 cafes to compare.');
+        return;
+      }
       body.innerHTML = `
         <div class="grid grid-cols-1 md:grid-cols-${items.length} gap-4">
           ${items.map(v => `
