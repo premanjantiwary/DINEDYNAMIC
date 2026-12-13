@@ -1817,7 +1817,7 @@
         const starRating = v.billAccuracyScore ? (v.billAccuracyScore / 20).toFixed(1) : '4.8';
         const comboSummary = combo
           ? `Best combo ₹${Math.round((combo.finalTaxInclusivePaise || combo.totalCostPaise) / 100)} • ${combo.itemCount || combo.items.length} items`
-          : `From ₹${Math.round(v.minSpendPaise / 100)} min spend`;
+          : `Menu items from ₹${Math.round(v.minSpendPaise / 100)}`;
 
         return `
           <article onclick="openDetailPanel('${v.id}')" data-venue-id="${v.id}" aria-current="${isSelected ? 'true' : 'false'}" class="apple-card overflow-hidden flex flex-col justify-between h-full group cafe-card cursor-pointer ${isSelected ? 'active-card dd-card-selected' : ''}" data-price="${Math.round(v.avgSpendPaise / 100)}">
@@ -1839,7 +1839,7 @@
                 </div>
 
                 <p class="text-base" style="color: var(--text-secondary);">
-                  ${v.distanceKm || '3.5'} km • ${v.hubArea} • ₹${Math.round(v.avgSpendPaise / 100)} avg
+                  ${v.distanceKm || '3.5'} km • ${v.hubArea} • ₹${Math.round(v.avgSpendPaise / 100)} avg/person
                 </p>
 
                 <p class="text-base font-medium" style="color: var(--text-primary);">
@@ -1849,7 +1849,7 @@
             </div>
 
             <div class="px-5 pb-5 pt-3 border-t flex items-center justify-between gap-3" style="border-color: var(--card-inner-border);">
-              <span class="text-base" style="color: var(--text-secondary);">From <strong style="color: var(--text-primary);">₹${Math.round(v.minSpendPaise / 100)}</strong></span>
+              <span class="text-base" style="color: var(--text-secondary);">Menu from <strong style="color: var(--text-primary);">₹${Math.round(v.minSpendPaise / 100)}</strong></span>
               <span class="text-base font-semibold" style="color: var(--text-primary);">View &amp; Book →</span>
             </div>
           </article>
