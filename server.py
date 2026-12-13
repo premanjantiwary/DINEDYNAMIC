@@ -34,36 +34,8 @@ from email.mime.text import MIMEText
 from email.mime.multipart import MIMEMultipart
 import db
 import ml_engine
-
-def load_env_file():
-    """Load key=value pairs from .env file into os.environ without external dependencies."""
-    env_path = os.path.join(os.path.dirname(os.path.abspath(__file__)), ".env")
-    if not os.path.exists(env_path):
-        return
-    try:
-        with open(env_path, "r", encoding="utf-8") as f:
-            for line in f:
-                line = line.strip()
-                if not line or line.startswith("#") or "=" not in line:
-                    continue
-                k, v = line.split("=", 1)
-                k = k.strip()
-                v = v.strip().strip('"').strip("'")
-                if k and k not in os.environ:
-                    os.environ[k] = v
-    except Exception as e:
-        print(f"[ENV Warning] Could not read .env: {e}")
-
-load_env_file()
-
-PORT = int(os.environ.get("PORT", 5000))
-LIVE_AUTH_MODE = os.environ.get("LIVE_AUTH_MODE", "true").lower() == "true"
-DEV_ADMIN_KEY = os.environ.get("DINEDYNAMIC_DEV_KEY") or secrets.token_urlsafe(24)
-SESSION_SECRET = os.environ.get("DINEDYNAMIC_SESSION_SECRET") or secrets.token_urlsafe(32)
-if not os.environ.get("DINEDYNAMIC_DEV_KEY") or not os.environ.get("DINEDYNAMIC_SESSION_SECRET"):
-    print("[SECURITY] DINEDYNAMIC_DEV_KEY / DINEDYNAMIC_SESSION_SECRET not set; using ephemeral per-process secrets.")
-DATA_FILE = os.path.join(os.path.dirname(__file__), "data_store.json")
-PUBLIC_DIR = os.path.join(os.path.dirname(__file__), "public")
+from app.config import DATA_FILE, DEV_ADMIN_KEY, LIVE_AUTH_MODE, PORT, PUBLIC_DIR, SESSION_SECRET, load_env_file
+from app.security import generate_session_token, hash_password, sanitize_user, verify_password, verify_session_token
 
 # ---------------------------------------------------------------------------
 # REAL GMAIL SMTP EMAIL DISPATCHER (Zero-Cost Email Delivery)
@@ -256,63 +228,6 @@ def send_split_notification_sms(phone, message_text):
             return {"delivered": False, "method": "fast2sms_error", "detail": str(e)}
 
     return {"delivered": False, "method": "in_app_and_whatsapp", "detail": "In-app alert active & WhatsApp link ready"}
-
-# ---------------------------------------------------------------------------
-# CRYPTOGRAPHIC & SECURITY HELPERS (Zero-Leak Architecture)
-# ---------------------------------------------------------------------------
-def hash_password(password, salt=None):
-    """PBKDF2-HMAC-SHA256 with 100,000 rounds and 16-byte random salt."""
-    if not salt:
-        salt = secrets.token_hex(16)
-    hashed = hashlib.pbkdf2_hmac("sha256", password.encode("utf-8"), salt.encode("utf-8"), 100000)
-    return f"{salt}:{hashed.hex()}"
-
-def verify_password(stored_hash, password_to_check):
-    """Constant-time password verification."""
-    try:
-        salt, expected_hex = stored_hash.split(":")
-        check_hashed = hashlib.pbkdf2_hmac("sha256", password_to_check.encode("utf-8"), salt.encode("utf-8"), 100000)
-        return hmac.compare_digest(check_hashed.hex(), expected_hex)
-    except Exception:
-        return False
-
-def generate_session_token(user_id, role="user"):
-    """Cryptographically signed HMAC-SHA256 session token valid for 30 days."""
-    now = int(time.time())
-    expires_at = now + 86400 * 30
-    payload = f"{user_id}:{role}:{expires_at}"
-    sig = hmac.new(SESSION_SECRET.encode("utf-8"), payload.encode("utf-8"), hashlib.sha256).hexdigest()
-    raw_token = f"{payload}:{sig}"
-    return base64.urlsafe_b64encode(raw_token.encode("utf-8")).decode("utf-8")
-
-def verify_session_token(token_str):
-    """Validates signature and expiration of session token."""
-    try:
-        raw_token = base64.urlsafe_b64decode(token_str.encode("utf-8")).decode("utf-8")
-        parts = raw_token.split(":")
-        if len(parts) != 4:
-            return None
-        user_id, role, expires_at_str, sig = parts
-        expires_at = int(expires_at_str)
-        if time.time() > expires_at:
-            return None
-        payload = f"{user_id}:{role}:{expires_at_str}"
-        expected_sig = hmac.new(SESSION_SECRET.encode("utf-8"), payload.encode("utf-8"), hashlib.sha256).hexdigest()
-        if not hmac.compare_digest(expected_sig, sig):
-            return None
-        return {"userId": user_id, "role": role, "expiresAt": expires_at}
-    except Exception:
-        return None
-
-def sanitize_user(user):
-    """Strip all private/sensitive fields before sending user data over wire."""
-    if not user:
-        return None
-    safe = dict(user)
-    safe.pop("passwordHash", None)
-    safe.pop("otpHash", None)
-    safe.pop("otpExpiresAt", None)
-    return safe
 
 # ---------------------------------------------------------------------------
 # DEHRADUN LOCALITY HUBS & GEODETIC COORDINATES
