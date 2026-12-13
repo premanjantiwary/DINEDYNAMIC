@@ -10,6 +10,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+<link rel="stylesheet" href="/css/design.css" />
 <style>
   :root {
     color-scheme: light;
@@ -2640,7 +2641,9 @@
             </div>
           `;
         }).join('');
-      } catch (e) {}
+      } catch (e) {
+        grid.innerHTML = '<div class="col-span-full text-base py-4 text-center text-[#707072]">Could not load seating areas. Please try again.</div>';
+      }
     }
 
     function closeSeatingInfoPopup() {
@@ -2666,7 +2669,9 @@
         const r = await fetch(`/api/booking/table-map?venueId=${encodeURIComponent(venueId)}&date=${dStr}&time=${tStr}&partySize=2&seatingCategory=${encodeURIComponent(category)}`);
         const d = await r.json();
         (d.tables || []).forEach(t => { tableStatusMap[t.tableId] = t.status; });
-      } catch (e) {}
+      } catch (e) {
+        grid.innerHTML = '<div class="col-span-full text-base py-4 text-center text-[#707072]">Could not load seating areas. Please try again.</div>';
+      }
 
       const tablesList = (a.tableIds || []).map(tid => {
         const st = tableStatusMap[tid] || ((a.availableTableIds || []).includes(tid) ? 'available' : 'booked');
@@ -3079,7 +3084,9 @@
               statusBadge.innerText = '🎉 SEATED BY CAFE COUNTER!';
             }
           }
-        } catch (e) {}
+        } catch (e) {
+        grid.innerHTML = '<div class="col-span-full text-base py-4 text-center text-[#707072]">Could not load seating areas. Please try again.</div>';
+      }
       }, 3500);
 
       const mapsQuery = encodeURIComponent(`${res.venueName} Dehradun`);
@@ -4231,7 +4238,9 @@
               renderActiveBookingBanner();
             }
           }
-        } catch (e) {}
+        } catch (e) {
+        grid.innerHTML = '<div class="col-span-full text-base py-4 text-center text-[#707072]">Could not load seating areas. Please try again.</div>';
+      }
       }, 3000);
     }
 
@@ -4828,7 +4837,9 @@
             badge.className = 'text-[9px] px-2 py-0.5 rounded-full font-mono bg-rose-500/20 text-rose-400 border border-rose-500/30';
           }
         }
-      } catch (e) {}
+      } catch (e) {
+        grid.innerHTML = '<div class="col-span-full text-base py-4 text-center text-[#707072]">Could not load seating areas. Please try again.</div>';
+      }
     }
 
     async function saveAndTestSmtp() {
@@ -4953,7 +4964,9 @@
           venueName: b.venueName,
           totalPaise: b.depositPaise || b.finalTotalPaise || 0
         });
-      } catch (e) {}
+      } catch (e) {
+        grid.innerHTML = '<div class="col-span-full text-base py-4 text-center text-[#707072]">Could not load seating areas. Please try again.</div>';
+      }
     }
 
     function openSplitBillModal(ctx) {
@@ -5304,7 +5317,9 @@
           if (refreshModal) renderSplitTracker(data.split);
           checkFriendSplitNotifications();
         }
-      } catch (e) {}
+      } catch (e) {
+        grid.innerHTML = '<div class="col-span-full text-base py-4 text-center text-[#707072]">Could not load seating areas. Please try again.</div>';
+      }
     }
 
     async function checkFriendSplitNotifications() {
@@ -5357,7 +5372,9 @@
               return;
             }
           }
-        } catch (e) {}
+        } catch (e) {
+        grid.innerHTML = '<div class="col-span-full text-base py-4 text-center text-[#707072]">Could not load seating areas. Please try again.</div>';
+      }
       }
 
       try {
@@ -5385,7 +5402,9 @@
           </div>
         `).join('');
         syncHeroWorkspaceLayout();
-      } catch (e) {}
+      } catch (e) {
+        grid.innerHTML = '<div class="col-span-full text-base py-4 text-center text-[#707072]">Could not load seating areas. Please try again.</div>';
+      }
     }
 
     // INITIAL RUN
@@ -5924,7 +5943,9 @@
             </div>
           </article>
         `).join('');
-      } catch (e) {}
+      } catch (e) {
+        grid.innerHTML = '<div class="col-span-full text-base py-4 text-center text-[#707072]">Could not load seating areas. Please try again.</div>';
+      }
     }
 
     function ensureCelebrationModal() {
