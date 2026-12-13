@@ -34,24 +34,49 @@
     }
     .dd-display {
       font-family: 'Anton', sans-serif;
-      font-size: 40px;
-      font-weight: 500;
-      line-height: 0.9;
+      font-size: 48px;
+      font-weight: 400;
+      line-height: 0.95;
       text-transform: uppercase;
       color: #111111;
     }
-    @media (min-width: 960px) {
-      .dd-display { font-size: 76px; }
+    @media (min-width: 600px) {
+      .dd-display { font-size: 72px; }
+    }
+    @media (min-width: 1024px) {
+      .dd-display { font-size: 96px; }
     }
     .dd-section-h2 {
       font-size: 24px;
-      font-weight: 500;
+      font-weight: 600;
       line-height: 1.2;
       color: #111111;
     }
+    @media (min-width: 600px) {
+      .dd-section-h2 { font-size: 28px; }
+    }
+    @media (min-width: 1024px) {
+      .dd-section-h2 { font-size: 32px; }
+    }
+    h3 {
+      font-size: 18px;
+      font-weight: 600;
+      line-height: 1.3;
+      color: #111111;
+    }
+    @media (min-width: 600px) { h3 { font-size: 20px; } }
+    @media (min-width: 1024px) { h3 { font-size: 22px; } }
+    .dd-intro {
+      font-size: 16px;
+      font-weight: 400;
+      line-height: 1.5;
+      max-width: 70ch;
+    }
+    @media (min-width: 600px) { .dd-intro { font-size: 18px; } }
+    p, li { max-width: 70ch; font-size: 16px; line-height: 1.5; }
     .dd-link {
       color: #707072;
-      font-size: 14px;
+      font-size: 16px;
       font-weight: 500;
       transition: color 0.15s ease, opacity 0.15s ease;
     }
@@ -60,11 +85,12 @@
       background: #111111;
       color: #FFFFFF;
       border-radius: 30px;
-      font-size: 14px;
+      font-size: 16px;
       font-weight: 500;
       padding: 10px 20px;
       transition: opacity 0.15s ease;
     }
+    .dd-caption { font-size: 14px; font-weight: 500; line-height: 1.5; }
     .dd-btn:hover { opacity: 0.85; }
     @media (prefers-reduced-motion: reduce) {
       * { transition: none !important; }
@@ -89,9 +115,9 @@
 
   <main class="dd-shell py-12 space-y-12">
     <section class="space-y-4">
-      <span class="text-xs font-medium uppercase tracking-wider text-[#707072] block">Public Legal Compliance</span>
+      <span class="dd-caption uppercase tracking-wider text-[#707072] block">Public Legal Compliance</span>
       <h1 class="dd-display">DineDynamic Policies</h1>
-      <p class="text-base text-[#707072] max-w-2xl">Transparent privacy, cancellation, no-show, and settlement terms for diners and partner cafes.</p>
+      <p class="dd-intro text-[#707072]">Transparent privacy, cancellation, no-show, and settlement terms for diners and partner cafes.</p>
     </section>
 
     <section id="refund" class="rounded-[30px] p-8 md:p-12 space-y-4" style="background: #F5F5F5;">

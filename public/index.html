@@ -49,18 +49,39 @@
 
   .dd-display {
     font-family: 'Anton', sans-serif;
-    font-size: 40px;
-    font-weight: 500;
-    line-height: 0.9;
+    font-size: 48px;
+    font-weight: 400;
+    line-height: 0.95;
     text-transform: uppercase;
     color: #111111;
   }
-  @media (min-width: 960px) {
-    .dd-display { font-size: 76px; }
+  @media (min-width: 600px) {
+    .dd-display { font-size: 72px; }
+  }
+  @media (min-width: 1024px) {
+    .dd-display { font-size: 96px; }
   }
 
-  h2 { font-size: 24px; font-weight: 500; line-height: 1.2; color: #111111; }
-  h3 { font-size: 20px; font-weight: 500; line-height: 1.2; color: #111111; }
+  h2 { font-size: 24px !important; font-weight: 600 !important; line-height: 1.2 !important; color: #111111; }
+  @media (min-width: 600px) { h2 { font-size: 28px !important; } }
+  @media (min-width: 1024px) { h2 { font-size: 32px !important; } }
+
+  h3 { font-size: 18px !important; font-weight: 600 !important; line-height: 1.3 !important; color: #111111; }
+  @media (min-width: 600px) { h3 { font-size: 20px !important; } }
+  @media (min-width: 1024px) { h3 { font-size: 22px !important; } }
+
+  .dd-intro {
+    font-size: 16px;
+    font-weight: 400;
+    line-height: 1.5;
+    max-width: 70ch;
+  }
+  @media (min-width: 600px) { .dd-intro { font-size: 18px; } }
+
+  p { max-width: 70ch; }
+  nav a, nav button, button { font-size: 16px; font-weight: 500; }
+  label { font-size: 14px; font-weight: 500; line-height: 1.5; }
+  .text-\[9px\], .text-\[10px\], .text-\[11px\] { font-size: 12px !important; }
 
   .font-mono-num {
     font-family: 'Inter', monospace;
@@ -339,7 +360,7 @@
   <section id="heroWorkspaceGrid" class="dd-page-shell py-12">
     <div class="mb-6 space-y-2">
       <h1 class="dd-display">Discover Your Place. Decide Your Budget.</h1>
-      <p class="text-base text-[#707072]">Book your experience and dine together across Dehradun.</p>
+      <p class="dd-intro text-[#707072]">Book your experience and dine together across Dehradun.</p>
     </div>
     <div id="heroGridInner" class="block">
       <!-- LEFT / MAIN: AIRBNB SEARCH CAPSULE (Large Space) -->
