@@ -2957,15 +2957,15 @@
 
             <!-- Confirm & Pay Actions -->
             <div class="space-y-3 pt-1">
-              <button type="button" id="liveBookSubmitBtn" onclick="executeTableHold(5)" class="w-full min-h-[56px] rounded-[30px] bg-[#111111] text-[#FFFFFF] text-base font-semibold hover:opacity-88 cursor-pointer">
-                Hold &amp; confirm table (5 min hold)
+              <button type="button" onclick="openPreOrderModal('${venue.id}')" class="w-full min-h-[52px] rounded-[30px] border border-[#CACACB] bg-[#FFFFFF] text-[#111111] text-base font-semibold hover:border-[#111111] cursor-pointer">
+                Pre-order food (optional)
               </button>
               <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <button type="button" onclick="openPreOrderModal('${venue.id}')" class="w-full min-h-[52px] rounded-[30px] border border-[#CACACB] bg-[#FFFFFF] text-[#111111] text-base font-semibold hover:border-[#111111] cursor-pointer">
-                  Pre-order food
+                <button type="button" id="liveBookSubmitBtn" onclick="executeTableHold(5)" class="w-full min-h-[56px] rounded-[30px] bg-[#111111] text-[#FFFFFF] text-base font-semibold hover:opacity-88 cursor-pointer">
+                  Hold table (5 min)
                 </button>
-                <button type="button" onclick="openPaymentModal('${venue.id}')" class="w-full min-h-[52px] rounded-[30px] border border-[#CACACB] bg-[#FFFFFF] text-[#111111] text-base font-semibold hover:border-[#111111] cursor-pointer">
-                  ${(venue.discountPercent || 0) > 0 ? `Pay at cafe (${venue.discountPercent}% off)` : 'Pay at cafe'}
+                <button type="button" onclick="openPaymentModal('${venue.id}')" class="w-full min-h-[56px] rounded-[30px] border border-[#111111] bg-[#FFFFFF] text-[#111111] text-base font-semibold hover:bg-[#F5F5F5] cursor-pointer">
+                  ${((venue.effectiveDiscount && venue.effectiveDiscount.discountPercent) || (venue.discountConfig && venue.discountConfig.discountPercent) || 0) > 0 ? `Pay now (${(venue.effectiveDiscount && venue.effectiveDiscount.discountPercent) || venue.discountConfig.discountPercent}% off)` : 'Pay now'}
                 </button>
               </div>
             </div>
@@ -3515,9 +3515,7 @@
                 <p class="text-sm leading-snug text-[#707072]">${activeArea.description}</p>
                 <div class="flex items-center justify-between gap-2 pt-0.5">
                   <span class="text-sm text-[#707072]">${activeArea.capacityRange} · ${activeArea.availableCount} free</span>
-                  <button type="button" onclick="openSeatingGalleryModal('${currentBookingVenue.id}', '${(currentBookingVenue.name || '').replace(/'/g, "\\'")}', '${activeArea.category}', currentBookingSeatingAreas)" class="text-sm font-semibold text-[#111111] underline cursor-pointer">
-                    View photos (${(activeArea.photos || []).length})
-                  </button>
+                  ${(activeArea.photos || []).length > 0 ? `<button type="button" onclick="openSeatingGalleryModal('${currentBookingVenue.id}', '${(currentBookingVenue.name || '').replace(/'/g, "\\'")}', '${activeArea.category}', currentBookingSeatingAreas)" class="text-sm font-semibold text-[#111111] underline cursor-pointer">View photos (${activeArea.photos.length})</button>` : ''}
                 </div>
               </div>
             </div>
@@ -3531,13 +3529,12 @@
 
       const altWrapper = document.getElementById('seatingAltWrapper');
       const guestsCapEl = document.getElementById('bwTableGuestsCaption');
-      if (guestsCapEl) guestsCapEl.textContent = `Showing tables for ${guests}+ guests`;
+      if (guestsCapEl) guestsCapEl.textContent = `Only free tables for ${guests}+ guests can be selected`;
       const notice = document.getElementById('seatingAltNotice');
-      const suitableTables = (data.tables || []).filter(t => (t.capacity || 2) >= guests);
-      const visibleTables = selectedSeatingCategory === 'Any Available'
-        ? suitableTables
-        : suitableTables.filter(t => t.seatingCategory === selectedSeatingCategory);
-      const hasSuitableFree = visibleTables.some(t => t.status === 'available');
+      const areaTables = selectedSeatingCategory === 'Any Available'
+        ? (data.tables || [])
+        : (data.tables || []).filter(t => t.seatingCategory === selectedSeatingCategory);
+      const hasSuitableFree = areaTables.some(t => t.status === 'available' && (t.capacity || 2) >= guests);
 
       if (altWrapper && notice) {
         if (!hasSuitableFree && selectedSeatingCategory !== 'Any Available') {
@@ -3550,14 +3547,16 @@
       }
 
       if (mapEl) {
-        mapEl.innerHTML = visibleTables.length ? visibleTables.map(t => {
+        mapEl.innerHTML = areaTables.length ? areaTables.map(t => {
           const isAvail = t.status === 'available';
+          const fitsGuests = (t.capacity || 2) >= guests;
+          const canSelect = isAvail && fitsGuests;
           const isSel = selectedTableId === t.tableId;
-          const dotColor = t.status === 'available' ? '#16A34A' : (t.status === 'held' ? '#CA8A04' : '#DC2626');
-          const statusLabel = t.status === 'available' ? 'Free' : (t.status === 'held' ? 'Held' : (t.status === 'booked' ? 'Booked' : 'Blocked'));
+          const dotColor = isAvail ? '#16A34A' : (t.status === 'held' ? '#CA8A04' : '#DC2626');
+          const statusLabel = isAvail ? (fitsGuests ? 'Free' : `Free · Too small (${t.capacity} max)`) : (t.status === 'held' ? 'Held' : (t.status === 'booked' ? 'Booked' : 'Blocked'));
           return `
-            <button type="button" ${!isAvail ? 'disabled' : ''} onclick="selectSpecificTable('${t.tableId}')"
-              class="min-h-[88px] p-4 rounded-2xl border text-left transition flex flex-col justify-between gap-2 w-full bg-[#FFFFFF] ${!isAvail ? 'opacity-50 cursor-not-allowed border-[#E5E5E5]' : 'cursor-pointer hover:border-[#111111]'} ${isSel ? 'border-2 border-[#111111]' : 'border-[#E5E5E5]'}">
+            <button type="button" ${!canSelect ? 'disabled' : ''} onclick="selectSpecificTable('${t.tableId}')"
+              class="min-h-[88px] p-4 rounded-2xl border text-left transition flex flex-col justify-between gap-2 w-full bg-[#FFFFFF] ${!canSelect ? 'opacity-50 cursor-not-allowed border-[#E5E5E5]' : 'cursor-pointer hover:border-[#111111]'} ${isSel ? 'border-2 border-[#111111]' : 'border-[#E5E5E5]'}">
               <div class="flex items-center justify-between gap-2 w-full">
                 <span class="text-base font-semibold text-[#111111] flex items-center gap-2 whitespace-nowrap"><span style="width:10px;height:10px;border-radius:9999px;background:${dotColor};display:inline-block;"></span>${t.tableId}</span>
                 <span class="text-sm font-mono font-medium text-[#707072] whitespace-nowrap">${t.capacity} guests</span>
@@ -3565,7 +3564,7 @@
               <div class="text-sm font-medium text-[#707072] whitespace-normal break-words leading-snug">${statusLabel} · ${t.seatingCategory}</div>
             </button>
           `;
-        }).join('') : `<div class="col-span-full text-center text-base py-4 text-[#707072]">No tables for ${guests} guests in ${selectedSeatingCategory}.</div>`;
+        }).join('') : `<div class="col-span-full text-center text-base py-4 text-[#707072]">No tables in ${selectedSeatingCategory}.</div>`;
       }
     }
 
@@ -3669,13 +3668,13 @@
         } else {
           alert('Reservation Notice: ' + (data.error || 'Could not hold table.'));
           btn.disabled = false;
-          btn.textContent = 'Hold & confirm table (5 min hold)';
+          btn.textContent = 'Hold table (5 min)';
           loadBookingAvailability();
         }
       } catch (err) {
         alert('Network error. Please verify server is running.');
         btn.disabled = false;
-        btn.textContent = 'Hold & confirm table (5 min hold)';
+        btn.textContent = 'Hold table (5 min)';
       }
     }
 
