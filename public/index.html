@@ -134,9 +134,15 @@
   }
 
   /* Monochrome DESIGN.md overrides for legacy utility classes */
-  .bg-amber-500, .bg-emerald-500, .bg-emerald-600, .bg-purple-600, [class*="bg-gradient-"] {
+  .bg-amber-500, .bg-emerald-500, .bg-emerald-600, .bg-purple-600, [class*="bg-gradient-"]:not(.pointer-events-none):not(.bg-gradient-to-t) {
     background: #111111 !important;
     background-image: none !important;
+    color: #FFFFFF !important;
+  }
+  .bg-gradient-to-t, .pointer-events-none[class*="bg-gradient-"] {
+    background: linear-gradient(to top, rgba(17, 17, 17, 0.72), transparent) !important;
+  }
+  .bg-black\/75.text-emerald-400, .bg-black\/75 .text-emerald-400 {
     color: #FFFFFF !important;
   }
   .text-amber-400, .text-amber-500, .text-emerald-400, .text-emerald-500, .text-rose-400, .text-rose-500, .text-purple-400 {
@@ -287,44 +293,21 @@
     }
   }
 
+  .dd-split-layout.has-selection {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  #workspacePanel {
+    position: static;
+    height: auto;
+    max-height: none;
+    overflow-y: visible;
+    padding-bottom: 48px;
+  }
+
   @media (min-width: 1024px) {
-    .dd-split-layout.has-selection {
-      grid-template-columns: 300px minmax(0, 1fr);
-    }
-    #workspacePanel {
-      position: sticky;
-      top: 84px;
-      height: calc(100dvh - 100px);
-      overflow-y: auto;
-      padding-bottom: 32px;
-    }
-  }
-
-  @media (min-width: 1280px) {
-    .dd-split-layout.has-selection {
-      grid-template-columns: 300px minmax(0, 1fr);
-    }
     .dd-workspace-cols {
-      grid-template-columns: minmax(0, 1.1fr) minmax(440px, 0.9fr);
-    }
-  }
-
-  @media (max-width: 1023px) {
-    #workspacePanel.dd-mobile-sheet {
-      position: fixed;
-      inset: 0;
-      z-index: 55;
-      background-color: var(--bg-body);
-      height: 100dvh;
-      max-height: 100dvh;
-      border-radius: 0;
-      padding: 12px;
-      padding-bottom: calc(88px + env(safe-area-inset-bottom));
-      overflow-y: auto;
-      overflow-x: hidden;
-    }
-    #bookingPanel {
-      display: none;
+      grid-template-columns: minmax(0, 1.15fr) minmax(420px, 0.85fr);
+      gap: 24px;
     }
   }
 
@@ -597,9 +580,10 @@
     </div>
   </section>
 
-  <!-- DYNAMIC 3-PANEL DISCOVERY CONTAINER -->
+  <!-- DYNAMIC DISCOVERY & DEDICATED CAFE INTERFACE -->
   <main class="dd-page-shell py-12">
 
+    <div id="browseHeaderBar">
     <!-- Monochrome Quick-Action Bar for All Backend Workflows -->
     <div class="mb-8 flex flex-wrap items-center gap-3">
       <button type="button" onclick="openGroupDiningModal(selectedVenueId || (allVenues[0] && allVenues[0].id))" class="dd-cta-btn rounded-[30px] bg-[#111111] text-[#FFFFFF] hover:opacity-85 cursor-pointer flex items-center gap-2">
@@ -630,6 +614,7 @@
           Zero Bill Surprises
         </span>
       </div>
+    </div>
     </div>
 
     <!-- Two-Mode Discovery Layout: Browse Mode (Full Width) | Selected Mode (Compact List + Single-Scroll Workspace) -->
@@ -1458,20 +1443,20 @@
       const mobileDock = document.getElementById('mobileBottomDock');
 
       wrapper.classList.add('has-selection');
-      left.dataset.mode = 'selected';
-      left.className = 'w-full min-w-0';
-      grid.className = 'dd-cards-grid';
+      document.getElementById('heroWorkspaceGrid')?.classList.add('hidden');
+      document.getElementById('browseHeaderBar')?.classList.add('hidden');
+      document.getElementById('celebrateOccasionsSection')?.classList.add('hidden');
+      left.classList.add('hidden');
 
       if (workspace) {
-        workspace.classList.remove('hidden');
-        if (window.innerWidth < 1024) workspace.classList.add('dd-mobile-sheet');
-        else workspace.classList.remove('dd-mobile-sheet');
-        if (wasInBrowseMode) workspace.scrollTop = 0;
+        workspace.classList.remove('hidden', 'dd-mobile-sheet');
       }
 
       if (bookingPanel) {
-        if (window.innerWidth >= 1024) bookingPanel.classList.remove('hidden');
-        else bookingPanel.classList.add('hidden');
+        bookingPanel.classList.remove('hidden');
+      }
+      if (wasInBrowseMode) {
+        window.scrollTo({ top: 0, behavior: 'instant' });
       }
       if (closeBtn) closeBtn.classList.remove('hidden');
 
@@ -1645,6 +1630,9 @@
       selectedVenueId = null;
       const wrapper = document.getElementById('splitWrapper');
       if (wrapper) wrapper.classList.remove('has-selection');
+      document.getElementById('heroWorkspaceGrid')?.classList.remove('hidden');
+      document.getElementById('browseHeaderBar')?.classList.remove('hidden');
+      document.getElementById('celebrateOccasionsSection')?.classList.remove('hidden');
       const left = document.getElementById('leftContainer');
       left.dataset.mode = 'browse';
       left.className = 'w-full min-w-0';
