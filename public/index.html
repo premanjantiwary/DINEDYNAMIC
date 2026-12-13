@@ -446,6 +446,62 @@
     color: #707072;
     cursor: not-allowed;
   }
+  .dd-booking-wizard {
+    max-width: 560px;
+    width: 100%;
+    margin-inline: auto;
+  }
+  .dd-bw-input {
+    min-height: 56px !important;
+    font-size: 16px !important;
+    background: #FFFFFF !important;
+    color: #111111 !important;
+    border: 1px solid #CACACB !important;
+    border-radius: 24px !important;
+    padding: 12px 16px !important;
+  }
+  .dd-bw-input:focus {
+    border: 2px solid #111111 !important;
+    outline: none !important;
+  }
+  .dd-bw-chip {
+    min-height: 44px;
+    padding: 8px 16px;
+    border-radius: 30px;
+    font-size: 16px;
+    font-weight: 500;
+    border: 1px solid #CACACB;
+    background: #FFFFFF;
+    color: #111111;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .dd-bw-chip.active {
+    background: #111111;
+    color: #FFFFFF;
+    border-color: #111111;
+  }
+  .dd-bw-chip:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+    text-decoration: line-through;
+  }
+  .dd-bw-sticky-footer {
+    position: sticky;
+    bottom: 0;
+    background: #FFFFFF;
+    border-top: 1px solid #E5E5E5;
+    padding-top: 16px;
+    padding-bottom: 8px;
+  }
+  @media (max-width: 767px) {
+    #bookingPanel {
+      padding: 16px !important;
+    }
+    .dd-bw-sticky-footer {
+      padding-bottom: calc(12px + env(safe-area-inset-bottom));
+    }
+  }
   /* Full-Screen Dining Passport Page */
   #passportModal {
     position: fixed;
@@ -2453,116 +2509,128 @@
       });
     }
 
+    let bookingWizardState = {
+      step: 1,
+      date: '',
+      guests: 2,
+      duration: 60,
+      slotTime: '',
+      slotLabel: '',
+      autoPickedInitialDate: false
+    };
+
+    function formatKolkataChipLabel(yyyyMmDd, offsetIdx) {
+      const [y, m, d] = yyyyMmDd.split('-').map(Number);
+      const dt = new Date(Date.UTC(y, m - 1, d, 12, 0, 0));
+      const dayMonth = dt.toLocaleDateString('en-GB', { timeZone: 'Asia/Kolkata', day: '2-digit', month: 'short' });
+      if (offsetIdx === 0) return `Today · ${dayMonth}`;
+      if (offsetIdx === 1) return `Tomorrow · ${dayMonth}`;
+      const wk = dt.toLocaleDateString('en-GB', { timeZone: 'Asia/Kolkata', weekday: 'short' });
+      return `${wk} · ${dayMonth}`;
+    }
+
     function renderBookingFormInto(container, venue, isModal) {
       if (liveHoldTimerInterval) clearInterval(liveHoldTimerInterval);
       if (liveHoldStatusPollInterval) clearInterval(liveHoldStatusPollInterval);
 
       const todayStr = getKolkataDateStr(0);
-      const tmrwStr = getKolkataDateStr(1);
-      const effPct = (venue.effectiveDiscount && venue.effectiveDiscount.discountPercent) || (venue.discountConfig && venue.discountConfig.discountPercent) || 15;
-      const safeName = (venue.name || '').replace(/'/g, "\\'");
+      bookingWizardState = {
+        step: 1,
+        date: todayStr,
+        guests: Math.max(1, Math.min(20, currentPartySize || 2)),
+        duration: 60,
+        slotTime: '',
+        slotLabel: '',
+        autoPickedInitialDate: false
+      };
+      selectedSlotTime = '';
+      selectedTableId = null;
+
+      const dateChips = Array.from({ length: 7 }, (_, i) => {
+        const dStr = getKolkataDateStr(i);
+        return `<button type="button" data-bw-date="${dStr}" onclick="setBookingDate('${dStr}')" class="dd-bw-chip shrink-0 ${i === 0 ? 'active' : ''}">${formatKolkataChipLabel(dStr, i)}</button>`;
+      }).join('');
 
       container.innerHTML = `
-        <div class="space-y-6">
-          <div class="rounded-2xl p-4 border flex items-center justify-between gap-3 flex-wrap" style="background: var(--card-inner); border-color: var(--border-subtle);">
-            <div class="min-w-0">
-              <span class="text-xs font-bold uppercase tracking-wider block text-amber-500">Booking at</span>
-              <h3 class="font-extrabold text-lg leading-snug break-words" style="color: var(--text-primary);">${venue.name || ''}</h3>
-              <p class="text-sm break-words" style="color: var(--text-secondary);">📍 ${venue.hubArea || 'Dehradun'} • ${venue.openTime || '09:00'}–${venue.closeTime || '23:00'}</p>
-            </div>
-            <span class="text-xs px-3 py-1 rounded-full font-bold bg-emerald-500/15 text-emerald-500 border border-emerald-500/30 shrink-0">🟢 Live</span>
+        <div class="dd-booking-wizard space-y-6">
+          <!-- Clean Header (Sentence case, no emojis, no Live pill) -->
+          <div class="space-y-1">
+            <h3 class="font-bold text-[#111111]" style="font-size: 24px; line-height: 1.2;">Book a table at ${venue.name || ''}</h3>
+            <p class="text-base text-[#707072]">${venue.hubArea || 'Dehradun'} · Open ${venue.openTime || '09:00'} to ${venue.closeTime || '23:00'}</p>
           </div>
 
-          <div class="dd-form-grid-2">
-            <div>
-              <label for="liveBookName" class="block text-sm font-bold mb-1.5" style="color: var(--text-secondary);">Guest Name *</label>
-              <input type="text" id="liveBookName" placeholder="e.g. Rohan Verma" value="${currentUser?.name || localStorage.getItem('dd_guest_name') || ''}" class="input-field dd-form-input" />
+          <!-- 3-Step Progress Bar -->
+          <div class="space-y-2" aria-label="Booking progress">
+            <div class="flex items-center justify-between text-sm font-medium">
+              <span id="bwStepLabel1" class="text-[#111111] font-semibold">1. When</span>
+              <span id="bwStepLabel2" class="text-[#707072]">2. Table</span>
+              <span id="bwStepLabel3" class="text-[#707072]">3. Details</span>
             </div>
-            <div>
-              <label for="liveBookPhone" class="block text-sm font-bold mb-1.5" style="color: var(--text-secondary);">WhatsApp / Mobile *</label>
-              <input type="tel" id="liveBookPhone" placeholder="e.g. +91 98765 43210" value="${currentUser?.phone || localStorage.getItem('dd_guest_phone') || ''}" class="input-field dd-form-input font-mono" />
+            <div class="grid grid-cols-3 gap-2">
+              <div id="bwBar1" class="h-1.5 rounded-full bg-[#111111]"></div>
+              <div id="bwBar2" class="h-1.5 rounded-full bg-[#E5E5E5]"></div>
+              <div id="bwBar3" class="h-1.5 rounded-full bg-[#E5E5E5]"></div>
             </div>
           </div>
 
-          <!-- 1. Flexible Date & Duration Selection -->
-          <div class="space-y-2.5">
-            <div class="flex items-center justify-between flex-wrap gap-2">
-              <div>
-                <label class="text-sm font-bold uppercase tracking-wider block" style="color: var(--text-secondary);">1. Date, Duration &amp; Guests</label>
-                <span id="liveBookDateFormatted" class="text-sm font-semibold text-[#111111]">${formatKolkataDateDisplay(todayStr)}</span>
+          <!-- STEP 1: WHEN -->
+          <div id="bwStep1" class="space-y-6">
+            <!-- Date Chips (Next 7 days) + Calendar -->
+            <div class="space-y-3">
+              <div class="flex items-center justify-between gap-2">
+                <label for="liveBookDate" class="text-base font-semibold text-[#111111]">Select date</label>
+                <span id="liveBookDateFormatted" class="text-base font-medium text-[#707072]">${formatKolkataDateDisplay(todayStr)}</span>
               </div>
-              <div class="flex items-center gap-2">
-                <button type="button" id="btnBookToday" onclick="setBookingDate('${todayStr}')" class="min-h-[40px] px-3.5 py-1.5 rounded-full text-sm font-bold border cursor-pointer" style="background: #111111; border-color: #111111; color: #FFFFFF;">Today</button>
-                <button type="button" id="btnBookTomorrow" onclick="setBookingDate('${tmrwStr}')" class="min-h-[40px] px-3.5 py-1.5 rounded-full text-sm font-bold border cursor-pointer" style="background: var(--card-inner); border-color: var(--border-subtle); color: var(--text-primary);">Tomorrow</button>
+              <div id="bwDateChipsRow" class="flex items-center gap-2 overflow-x-auto pb-1">${dateChips}</div>
+              <input type="date" id="liveBookDate" value="${todayStr}" min="${todayStr}" onchange="onBookingDateInputChange(this.value)" class="dd-bw-input w-full" aria-label="Choose custom date" />
+              <div id="bwDateError" class="hidden text-sm text-[#111111] font-medium"></div>
+            </div>
+
+            <!-- Guests Stepper (- / +) -->
+            <div class="space-y-2">
+              <label for="liveBookGuests" class="block text-base font-semibold text-[#111111]">Guests</label>
+              <div class="flex items-center justify-between dd-bw-input" style="padding: 0 12px !important;">
+                <button type="button" id="bwGuestDecBtn" onclick="stepBookingGuests(-1)" aria-label="Decrease guests" class="w-11 h-11 rounded-full bg-[#F5F5F5] text-[#111111] font-bold text-lg flex items-center justify-center cursor-pointer">−</button>
+                <span id="bwGuestsDisplay" class="text-base font-semibold text-[#111111]">${bookingWizardState.guests} guests</span>
+                <button type="button" id="bwGuestIncBtn" onclick="stepBookingGuests(1)" aria-label="Increase guests" class="w-11 h-11 rounded-full bg-[#F5F5F5] text-[#111111] font-bold text-lg flex items-center justify-center cursor-pointer">+</button>
               </div>
+              <input type="hidden" id="liveBookGuests" value="${bookingWizardState.guests}" />
             </div>
-            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-              <input type="date" id="liveBookDate" value="${todayStr}" min="${todayStr}" onchange="onBookingDateInputChange(this.value)" class="input-field dd-form-input" aria-label="Booking date" />
-              <select id="liveBookDuration" onchange="loadBookingAvailability()" class="input-field dd-form-input cursor-pointer" aria-label="Booking duration">
-                <option value="60" selected>60 mins</option>
-                <option value="90">90 mins</option>
-                <option value="120">120 mins</option>
-              </select>
-              <input type="number" id="liveBookGuests" value="${currentPartySize}" min="1" max="20" onchange="loadBookingAvailability()" class="input-field dd-form-input" title="Number of guests" aria-label="Number of guests" />
-            </div>
-          </div>
 
-          <!-- 2. Dynamic Available Time Slots -->
-          <div class="space-y-2">
-            <label class="text-sm font-bold uppercase tracking-wider block" style="color: var(--text-secondary);">2. Available Time Slots</label>
-            <div id="bookingSlotsGrid" class="dd-slots-grid p-3 rounded-2xl border" style="background: var(--card-inner); border-color: var(--border-subtle);">
-              <span class="text-base" style="color: var(--text-muted);">Loading slots...</span>
+            <!-- Duration Chips -->
+            <div class="space-y-2">
+              <label class="block text-base font-semibold text-[#111111]">Duration</label>
+              <div id="bwDurationChips" class="flex flex-wrap gap-2">
+                <button type="button" data-bw-dur="60" onclick="setBookingDuration(60)" class="dd-bw-chip active">60 mins</button>
+                <button type="button" data-bw-dur="90" onclick="setBookingDuration(90)" class="dd-bw-chip">90 mins</button>
+                <button type="button" data-bw-dur="120" onclick="setBookingDuration(120)" class="dd-bw-chip">120 mins</button>
+              </div>
+              <input type="hidden" id="liveBookDuration" value="60" />
             </div>
-          </div>
 
-          <!-- 3. Seat Type Chips + Availability -->
-          <div class="space-y-2.5">
-            <div class="flex items-center justify-between flex-wrap gap-1">
-              <label class="text-sm font-bold uppercase tracking-wider block" style="color: var(--text-secondary);">3. Seat Type &amp; Availability</label>
-              <span id="slotVsNowHint" class="text-xs font-medium" style="color: var(--text-muted);"></span>
-            </div>
-            <div id="bookingSeatingPills" class="flex flex-wrap gap-2"></div>
-            <div id="bookingSeatingPreview" class="hidden rounded-2xl border p-3.5 space-y-2.5" style="background: var(--card-inner); border-color: var(--border-subtle);"></div>
-            <div class="space-y-1.5 pt-1">
-              <label for="liveBookAltSeating" class="text-sm font-bold uppercase block" style="color: var(--text-secondary);">Alternative Preference</label>
-              <select id="liveBookAltSeating" class="input-field dd-form-input font-semibold cursor-pointer">
-                <option value="">No Alternative (Notify me)</option>
-              </select>
-            </div>
-            <div id="seatingAltNotice" class="hidden text-sm p-3 rounded-xl border border-amber-500/40 text-amber-500"></div>
-          </div>
-
-          <!-- 4. Interactive Floor Table Map -->
-          <div class="space-y-3 pt-2">
-            <div class="flex items-center justify-between flex-wrap gap-2">
-              <label class="text-sm font-bold uppercase tracking-wider" style="color: var(--text-secondary);">4. Select Table</label>
-              <div class="flex items-center flex-wrap gap-3 text-xs font-medium" style="color: var(--text-secondary);">
-                <span>🟢 Free</span><span>🟡 Held</span><span>🔴 Booked</span>
+            <!-- Time Slots Chips -->
+            <div class="space-y-2">
+              <label class="block text-base font-semibold text-[#111111]">Available times</label>
+              <div id="bookingSlotsGrid" class="flex flex-wrap gap-2">
+                <span class="text-base text-[#707072]">Loading available times...</span>
               </div>
             </div>
-            <div id="bookingTableMap" class="dd-table-grid rounded-2xl border" style="background: var(--card-inner); border-color: var(--border-subtle);"></div>
           </div>
 
-          <div>
-            <label for="liveBookRequests" class="block text-sm font-bold mb-1.5" style="color: var(--text-secondary);">Special Requests</label>
-            <input type="text" id="liveBookRequests" placeholder="e.g. Birthday setup, quiet corner" class="input-field dd-form-input" />
+          <!-- STEP 2 & 3 PLACEHOLDER (Awaiting Step 1 Approval) -->
+          <div id="bwStep2Preview" class="hidden space-y-4 py-4">
+            <h4 class="text-lg font-semibold text-[#111111]">Step 2 (Table) &amp; Step 3 (Details)</h4>
+            <p class="text-base text-[#707072]">Step 1 choices saved: <span id="bwPreviewSummary" class="text-[#111111] font-medium"></span></p>
+            <button type="button" onclick="goToBookingStep(1)" class="px-5 min-h-[48px] rounded-[30px] bg-[#F5F5F5] text-[#111111] text-base font-semibold cursor-pointer">Back to When</button>
           </div>
 
-          <!-- Consolidated Actions: Hold/Book + Pre-Order + Pay (52px tall, 16px text, full width) -->
-          <div id="bookingFoodChip" class="hidden px-4 py-2.5 rounded-[24px] bg-[#FFFFFF] border border-[#111111] text-sm font-semibold text-[#111111]"></div>
-          <div class="space-y-2.5 pt-1">
-            <button type="button" onclick="executeTableHold(5)" id="liveBookSubmitBtn" class="w-full min-h-[52px] py-3 px-4 rounded-xl font-black text-base uppercase tracking-wider transition shadow-lg cursor-pointer bg-emerald-500 hover:opacity-95 text-black flex items-center justify-center gap-2">
-              <span>🪑 Hold &amp; Book Table (5 Min Hold)</span>
-              <span>→</span>
+          <!-- Sticky Summary & Continue Bar -->
+          <div class="dd-bw-sticky-footer space-y-2">
+            <div id="bwStep1Summary" class="text-sm font-medium text-[#707072]"></div>
+            <div id="bwStep1Missing" class="text-sm font-medium text-[#111111]"></div>
+            <button type="button" id="bwContinueBtn" onclick="goToBookingStep(2)" disabled class="w-full min-h-[56px] rounded-[30px] bg-[#111111] text-[#FFFFFF] text-base font-semibold disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer">
+              Continue
             </button>
-            ${!isModal ? `
-              <button type="button" onclick="openPreOrderModal('${venue.id}', true)" class="w-full min-h-[52px] py-3 px-4 rounded-xl font-black text-base uppercase tracking-wide transition shadow-sm cursor-pointer bg-gradient-to-r from-amber-500 to-orange-500 text-black hover:opacity-95 flex items-center justify-center gap-2">
-                <span>🍽️ Pre-Order Food</span>
-              </button>
-              <button type="button" onclick="openPaymentModal('${venue.id}', '${safeName}')" class="w-full min-h-[52px] py-3 px-4 rounded-xl font-bold text-base uppercase tracking-wide transition border hover:opacity-85 cursor-pointer flex items-center justify-center gap-2" style="background: var(--card-inner); border-color: var(--border-subtle); color: var(--text-primary);">
-                <span>⚡ Pay (${effPct}% OFF)</span>
-              </button>
-            ` : ''}
           </div>
         </div>
       `;
@@ -2570,45 +2638,102 @@
     }
 
     function syncBookingDateControls(dateStr) {
-      const todayStr = getKolkataDateStr(0);
-      const tmrwStr = getKolkataDateStr(1);
       const fmtEl = document.getElementById('liveBookDateFormatted');
       if (fmtEl) fmtEl.innerText = formatKolkataDateDisplay(dateStr);
-      const btnToday = document.getElementById('btnBookToday');
-      const btnTmrw = document.getElementById('btnBookTomorrow');
-      if (btnToday) {
-        const active = dateStr === todayStr;
-        btnToday.style.backgroundColor = active ? '#111111' : '#F5F5F5';
-        btnToday.style.color = active ? '#FFFFFF' : '#111111';
-        btnToday.style.borderColor = active ? '#111111' : '#E5E5E5';
+      document.querySelectorAll('#bwDateChipsRow [data-bw-date]').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.bwDate === dateStr);
+      });
+      bookingWizardState.date = dateStr;
+      updateStep1ContinueState();
+    }
+
+    function stepBookingGuests(delta) {
+      const next = Math.max(1, Math.min(20, (bookingWizardState.guests || 2) + delta));
+      bookingWizardState.guests = next;
+      const hidden = document.getElementById('liveBookGuests');
+      const disp = document.getElementById('bwGuestsDisplay');
+      if (hidden) hidden.value = next;
+      if (disp) disp.innerText = `${next} ${next === 1 ? 'guest' : 'guests'}`;
+      selectedSlotTime = '';
+      bookingWizardState.slotTime = '';
+      bookingWizardState.slotLabel = '';
+      loadBookingAvailability();
+    }
+
+    function setBookingDuration(mins) {
+      bookingWizardState.duration = mins;
+      const hidden = document.getElementById('liveBookDuration');
+      if (hidden) hidden.value = mins;
+      document.querySelectorAll('#bwDurationChips [data-bw-dur]').forEach(btn => {
+        btn.classList.toggle('active', parseInt(btn.dataset.bwDur, 10) === mins);
+      });
+      selectedSlotTime = '';
+      bookingWizardState.slotTime = '';
+      bookingWizardState.slotLabel = '';
+      loadBookingAvailability();
+    }
+
+    function updateStep1ContinueState() {
+      const btn = document.getElementById('bwContinueBtn');
+      const sumEl = document.getElementById('bwStep1Summary');
+      const missEl = document.getElementById('bwStep1Missing');
+      const ready = Boolean(bookingWizardState.date && bookingWizardState.guests >= 1 && bookingWizardState.duration && selectedSlotTime);
+      if (sumEl) {
+        sumEl.innerText = `${formatKolkataDateDisplay(bookingWizardState.date)} · ${bookingWizardState.guests} ${bookingWizardState.guests === 1 ? 'guest' : 'guests'} · ${bookingWizardState.duration} mins${bookingWizardState.slotLabel ? ` · ${bookingWizardState.slotLabel}` : ''}`;
       }
-      if (btnTmrw) {
-        const active = dateStr === tmrwStr;
-        btnTmrw.style.backgroundColor = active ? '#111111' : '#F5F5F5';
-        btnTmrw.style.color = active ? '#FFFFFF' : '#111111';
-        btnTmrw.style.borderColor = active ? '#111111' : '#E5E5E5';
+      if (missEl) {
+        missEl.innerText = ready ? '' : 'Select an available time slot to continue';
       }
+      if (btn) btn.disabled = !ready;
+    }
+
+    function goToBookingStep(step) {
+      bookingWizardState.step = step;
+      const s1 = document.getElementById('bwStep1');
+      const s2p = document.getElementById('bwStep2Preview');
+      const b1 = document.getElementById('bwBar1');
+      const b2 = document.getElementById('bwBar2');
+      if (s1) s1.classList.toggle('hidden', step !== 1);
+      if (s2p) s2p.classList.toggle('hidden', step === 1);
+      if (b2) b2.style.backgroundColor = step >= 2 ? '#111111' : '#E5E5E5';
+      const prevSum = document.getElementById('bwPreviewSummary');
+      if (prevSum) {
+        prevSum.innerText = `${formatKolkataDateDisplay(bookingWizardState.date)}, ${bookingWizardState.guests} guests, ${bookingWizardState.duration} mins at ${bookingWizardState.slotLabel || selectedSlotTime}`;
+      }
+      if (b1) b1.style.backgroundColor = '#111111';
     }
 
     function onBookingDateInputChange(val) {
       const todayStr = getKolkataDateStr(0);
       const el = document.getElementById('liveBookDate');
+      const errEl = document.getElementById('bwDateError');
       let cleanVal = val || todayStr;
       if (cleanVal < todayStr) {
         cleanVal = todayStr;
         if (el) el.value = todayStr;
-        alert('Past dates cannot be selected. Resetting to today.');
+        if (errEl) {
+          errEl.innerText = 'Past dates cannot be selected.';
+          errEl.classList.remove('hidden');
+        }
+      } else if (errEl) {
+        errEl.classList.add('hidden');
       }
       selectedSlotTime = '';
-      selectedTableId = null;
+      bookingWizardState.slotTime = '';
+      bookingWizardState.slotLabel = '';
+      bookingWizardState.autoPickedInitialDate = true;
       syncBookingDateControls(cleanVal);
       loadBookingAvailability();
     }
 
     function setBookingDate(dateStr) {
       const el = document.getElementById('liveBookDate');
+      const errEl = document.getElementById('bwDateError');
+      if (errEl) errEl.classList.add('hidden');
       selectedSlotTime = '';
-      selectedTableId = null;
+      bookingWizardState.slotTime = '';
+      bookingWizardState.slotLabel = '';
+      bookingWizardState.autoPickedInitialDate = true;
       if (el) el.value = dateStr;
       syncBookingDateControls(dateStr);
       loadBookingAvailability();
@@ -2619,60 +2744,59 @@
       const todayStr = getKolkataDateStr(0);
       const tmrwStr = getKolkataDateStr(1);
       const el = document.getElementById('liveBookDate');
+      const grid = document.getElementById('bookingSlotsGrid');
       let dateStr = el?.value || todayStr;
       if (dateStr < todayStr) {
         dateStr = todayStr;
         if (el) el.value = todayStr;
       }
       syncBookingDateControls(dateStr);
-      const guests = parseInt(document.getElementById('liveBookGuests')?.value || currentPartySize, 10) || 2;
-      const dur = parseInt(document.getElementById('liveBookDuration')?.value || '60', 10) || 60;
+      if (grid) grid.innerHTML = `<span class="text-base text-[#707072]">Loading available times...</span>`;
 
-      const res = await fetch(`/api/booking/availability?venueId=${encodeURIComponent(currentBookingVenue.id)}&date=${encodeURIComponent(dateStr)}&partySize=${guests}&durationMinutes=${dur}`);
-      const data = await res.json();
-      if (!data.success) return;
+      const guests = bookingWizardState.guests || parseInt(document.getElementById('liveBookGuests')?.value || currentPartySize, 10) || 2;
+      const dur = bookingWizardState.duration || parseInt(document.getElementById('liveBookDuration')?.value || '60', 10) || 60;
 
-      const slots = data.slots || [];
-      if (!selectedSlotTime || !slots.some(s => s.time === selectedSlotTime && s.isAvailable)) {
-        const firstAvail = slots.find(s => s.isAvailable);
-        selectedSlotTime = firstAvail ? firstAvail.time : '';
-      }
+      try {
+        const res = await fetch(`/api/booking/availability?venueId=${encodeURIComponent(currentBookingVenue.id)}&date=${encodeURIComponent(dateStr)}&partySize=${guests}&durationMinutes=${dur}`);
+        const data = await res.json();
+        if (!data.success) {
+          if (grid) grid.innerHTML = `<div class="text-base text-[#111111]">Could not load times. <button type="button" onclick="loadBookingAvailability()" class="underline font-semibold cursor-pointer">Retry</button></div>`;
+          return;
+        }
 
-      const grid = document.getElementById('bookingSlotsGrid');
-      if (grid) {
-        grid.innerHTML = slots.length ? slots.map(s => `
-          <button type="button" ${!s.isAvailable ? 'disabled' : ''} onclick="selectBookingSlot('${s.time}')"
-            class="min-h-[44px] px-3 py-2 rounded-xl text-[0.9375rem] font-bold border transition ${!s.isAvailable ? 'opacity-35 cursor-not-allowed line-through' : 'cursor-pointer'}"
-            style="${selectedSlotTime === s.time && s.isAvailable ? 'background: var(--btn-primary-bg); color: var(--btn-primary-text); border-color: transparent;' : 'background: var(--card-bg); color: var(--text-primary); border-color: var(--border-subtle);'}">
-            ${s.label} <span class="text-xs opacity-80">(${s.availableCount})</span>
-          </button>
-        `).join('') : `
-          <div class="col-span-full flex items-center justify-between flex-wrap gap-3 p-3 rounded-[24px] bg-[#F5F5F5]">
-            <span class="text-sm font-medium text-[#707072]">${dateStr === todayStr ? 'No slots remaining today.' : 'No slots available for this date.'}</span>
-            ${dateStr === todayStr ? `<button type="button" onclick="setBookingDate('${tmrwStr}')" class="px-4 py-2 rounded-[30px] bg-[#111111] text-[#FFFFFF] text-sm font-semibold cursor-pointer">Show tomorrow</button>` : ''}
-          </div>
-        `;
-      }
+        const slots = data.slots || [];
+        const hasAvail = slots.some(s => s.isAvailable);
+        if (!hasAvail && !bookingWizardState.autoPickedInitialDate && dateStr === todayStr) {
+          bookingWizardState.autoPickedInitialDate = true;
+          setBookingDate(tmrwStr);
+          return;
+        }
+        bookingWizardState.autoPickedInitialDate = true;
 
-      const cats = ['Any Available', ...(data.seatingCategories || [])];
-      if (!cats.includes(selectedSeatingCategory)) selectedSeatingCategory = 'Any Available';
-      const pills = document.getElementById('bookingSeatingPills');
-      if (pills) {
-        pills.innerHTML = cats.map(c => `
-          <button type="button" onclick="selectSeatingCategory('${c}')" class="px-2.5 py-1 rounded-full text-[11px] font-bold border cursor-pointer transition"
-            style="${selectedSeatingCategory === c ? 'background: var(--btn-primary-bg); color: var(--btn-primary-text); border-color: transparent;' : 'background: var(--card-inner); color: var(--text-secondary); border-color: var(--border-subtle);'}">
-            ${c}
-          </button>
-        `).join('');
+        if (!selectedSlotTime || !slots.some(s => s.time === selectedSlotTime && s.isAvailable)) {
+          const firstAvail = slots.find(s => s.isAvailable);
+          selectedSlotTime = firstAvail ? firstAvail.time : '';
+          bookingWizardState.slotTime = selectedSlotTime;
+          bookingWizardState.slotLabel = firstAvail ? firstAvail.label : '';
+        }
+
+        if (grid) {
+          grid.innerHTML = slots.length ? slots.map(s => `
+            <button type="button" ${!s.isAvailable ? 'disabled' : ''} onclick="selectBookingSlot('${s.time}', '${s.label}')"
+              class="dd-bw-chip ${selectedSlotTime === s.time && s.isAvailable ? 'active' : ''}">
+              ${s.label}
+            </button>
+          `).join('') : `
+            <div class="w-full flex items-center justify-between flex-wrap gap-3 p-3 rounded-[24px] bg-[#F5F5F5]">
+              <span class="text-base text-[#707072]">${dateStr === todayStr ? 'No times available today.' : 'Sold out for this date.'}</span>
+              ${dateStr === todayStr ? `<button type="button" onclick="setBookingDate('${tmrwStr}')" class="px-4 py-2 rounded-[30px] bg-[#111111] text-[#FFFFFF] text-sm font-semibold cursor-pointer">Show tomorrow</button>` : ''}
+            </div>
+          `;
+        }
+        updateStep1ContinueState();
+      } catch (err) {
+        if (grid) grid.innerHTML = `<div class="text-base text-[#111111]">Could not load times. <button type="button" onclick="loadBookingAvailability()" class="underline font-semibold cursor-pointer">Retry</button></div>`;
       }
-      const altSel = document.getElementById('liveBookAltSeating');
-      if (altSel) {
-        const prevAlt = altSel.value;
-        altSel.innerHTML = '<option value="">No Alternative (Notify me)</option>' +
-          (data.seatingCategories || []).filter(c => c !== selectedSeatingCategory).map(c => `<option value="${c}">${c}</option>`).join('');
-        if (prevAlt && prevAlt !== selectedSeatingCategory) altSel.value = prevAlt;
-      }
-      loadBookingTableMap();
     }
 
     let currentBookingSeatingAreas = [];
@@ -2903,7 +3027,16 @@
       `;
     }
 
-    function selectBookingSlot(t) { selectedSlotTime = t; selectedTableId = null; loadBookingAvailability(); }
+    function selectBookingSlot(t, lbl) {
+      selectedSlotTime = t;
+      bookingWizardState.slotTime = t;
+      bookingWizardState.slotLabel = lbl || t;
+      selectedTableId = null;
+      document.querySelectorAll('#bookingSlotsGrid .dd-bw-chip').forEach(btn => {
+        btn.classList.toggle('active', btn.textContent.trim() === (lbl || t).trim());
+      });
+      updateStep1ContinueState();
+    }
     function selectSeatingCategory(c) { selectedSeatingCategory = c; selectedTableId = null; loadBookingAvailability(); }
 
     async function loadBookingTableMap() {
