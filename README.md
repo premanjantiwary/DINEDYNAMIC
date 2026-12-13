@@ -1,137 +1,74 @@
-# ☕ DineDynamic: The Complete Beginner-to-Pro Engineering Handbook
+# DineDynamic — Budget-First Dining, Table Booking & Group Outing Platform
 
-> **Project:** DineDynamic — A Concurrency-Safe, Budget-First, Vibe-Driven Dining & Reservation Engine  
-> **Pilot Hub:** Dehradun, Uttarakhand (Rajpur Road, Mussoorie Road, UPES, Graphic Era)  
-> **Design Vibe:** Apple Frosted Glass Capsule × Airbnb High-Clarity Listing Cards  
-> **Core Guarantee:** No vague `₹₹` labels. The user's budget is a strict mathematical invariant ($B \in \mathbb{N}$ in paise).
+> **Positioning:** *"Discover your place. Decide your budget. Book your experience. Dine together."*  
+> **Initial Focus:** Dehradun, Uttarakhand (Rajpur Road, Mussoorie Diversion, Graphic Era, Clock Tower)
 
----
+## What It Does
+DineDynamic is a dine-in discovery, table reservation, group dining, and pre-arrival ordering platform where a user's per-person budget is enforced as a strict mathematical invariant (`combo_cost + GST <= budgetPaise`).
 
-## 📖 Table of Contents
-1. [Project Overview & Philosophy](#1-project-overview--philosophy)
-2. [Folder & File Directory](#2-folder--file-directory)
-3. [Deep Dive: Every File, What It Does & Where It Lives](#3-deep-dive-every-file-what-it-does--where-it-lives)
-4. [Important Syntax & Algorithms Explained for Beginners](#4-important-syntax--algorithms-explained-for-beginners)
-5. [The Concurrency Engine: How Double-Booking Is Eliminated](#5-the-concurrency-engine-how-double-booking-is-eliminated)
-6. [Copyright & Clean-Room Safety Explained](#6-copyright--clean-room-safety-explained)
-7. [Job Interview Defense: How to Answer Like a Staff Engineer](#7-job-interview-defense-how-to-answer-like-a-staff-engineer)
+## Key Features
+- **Budget-First Discovery & Combos:** Strict per-person budget filtering (`₹100`, `₹150`, `₹200`, `₹300`, `₹500`, `₹1,000`, or custom slider) with tax-aware (`Incl. GST` / `+GST`) combo recommendations and a **Build Custom Meal** builder.
+- **Experience & Vibe Filters:** Combine views (Mountain, Valley, River, City), ambience, seating, occasions, and Veg-only filters.
+- **Interactive Table Holds & Seating Areas:** Real-time table map (`Free / Held / Booked`), 5-minute atomic holds (`db.atomic_lock()`), hold expiration, deposit tiers with no-show reliability guards, and seating zone photo galleries.
+- **Group Dining, 3-Venue Vote & Split-Bill:** Create group sessions, shortlist 3 budget-matching cafes for friends to vote on, manage individual carts, and split bills (equal, item-wise, or custom).
+- **Pre-Arrival Kitchen Sync:** Optional advance payment and manual **"I'm 15m / 20m / 30m away"** ETA triggers for hill-road connectivity where GPS is unreliable.
+- **Full-Screen Dining Passport & Loyalty:** Leaflet + OpenStreetMap view with airport markers (visited dark, unvisited outlined), live plane location marker, OTP-verified visit stamps, order history, and tier progress.
+- **Side-by-Side Cafe Comparison:** Compare up to 3 cafes on rating, combo price, amount left, distance, free tables, hours, and seating.
+- **Restaurant Owner Dashboard (`/owner.html`):** Manage tables, seating photos, menus, 1-click 3-package celebration publish, free direct booking links (`/?venue=<id>`), and kitchen prep.
 
----
-
-## 1. Project Overview & Philosophy
-
-Most restaurant discovery platforms (Zomato, Swiggy Dineout, Google Maps) use vague price tags like `₹₹ (₹800 for two)`. For a college student or young couple with only ₹150 in their pocket, that is useless—one beverage alone can cost ₹180!
-
-**DineDynamic changes the game with two unbreakable mathematical rules:**
-* **Invariant I1:** A cafe is visible *only* if at least one complete meal (Main + Drink) has a total bill $\le B$.
-* **Invariant I2:** No recommended meal combo can *ever* exceed the user's budget $B$.
-
----
-
-## 2. Folder & File Directory
-
-Here is the exact structure of your project codebase:
-
-```
-dinedynamic/
-│
-├── schema.sql                         # PostgreSQL 16 + PostGIS complete database schema
-│
-├── src/
-│   ├── types/
-│   │   └── index.ts                   # Strict TypeScript definitions & Paise standard
-│   │
-│   └── lib/
-## 2. Actual Running Architecture (`server.py` + SQLite `db.py` + `public/`)
-
-> Note: Earlier prototype docs referenced PostgreSQL/PostGIS/Redis/TypeScript (`schema.sql`, `src/lib/*`). The live application runs on a zero-dependency Python HTTP server backed by SQLite (`dinedynamic.db`) with thread-safe `RLock` transactions (`db.atomic_lock()`), and vanilla HTML/Tailwind/JS in `public/`.
-
+## Architecture
 ```text
 goal one/
-├── server.py                  # Python ThreadingHTTPServer + REST API + Knapsack + Booking & Split-Bill engine
-├── db.py                      # SQLite KV persistence + in-memory cache + db.atomic_lock() concurrency guard
-├── dinedynamic.db             # Local SQLite database (auto-created on startup)
+├── server.py                  # ThreadingHTTPServer, REST APIs, Knapsack & Booking engine
+├── db.py                      # SQLite KV persistence + in-memory cache + db.atomic_lock()
+├── app/
+│   ├── config.py              # Environment loader & runtime configuration
+│   └── security.py            # PBKDF2 password hashing & HMAC-SHA256 session tokens
 ├── public/
-│   ├── index.html             # Customer discovery, budget combos, table hold/booking, group dining & split-bill
-│   ├── owner.html             # Restaurant partner portal (tables, seating photos, 3-package quick publish, kitchen)
-│   └── legal.html             # Privacy, Cancellation & Refund policies
-├── test_advanced_booking.py   # Concurrency, hold expiration, seating & tax-aware budget tests
-├── test_celebrations.py       # Celebration packages, quotations & surprise-mode privacy tests
-├── test_seating_photos.py     # Seating photo upload & gallery tests
-└── test_phase3_phase4.py      # Group dining, split-bill & pre-arrival kitchen prep tests
+│   ├── css/design.css         # Shared monochrome DESIGN.md tokens & layout shell
+│   ├── index.html             # Customer discovery, booking, group dining, passport & comparison
+│   ├── owner.html             # Partner restaurant dashboard
+│   ├── legal.html             # Privacy, cancellation & refund policies
+│   └── dev.html               # Developer master console
+├── tests/
+│   └── test_core_booking_otp_loyalty.py
+└── test_*.py                  # Domain regression test suites
 ```
 
-### Core Guarantees in Code
-* **Integer Paise Standard**: All menu prices, GST calculations, deposits, and splits are computed in integer paise (`₹100 = 10000`).
-* **Tax-Aware Budget Invariant**: `handle_get_venues()` and `handle_calculate_bill()` ensure `combo_cost + GST <= budgetPaise` and label `"Incl. GST"` / `"+5% GST incl."` transparently.
-* **Atomic Hold Concurrency**: `handle_reserve_table()` and `handle_confirm_reservation()` acquire `db.atomic_lock()` across the read-check-modify-write cycle so concurrent holds for the same table/slot deterministically return `409 Conflict` to all but the first caller.
-* **Free Branded Direct Link**: `/?venue=<id>` and `/book/<id>` open directly to a venue's booking workspace with `bookingSource: "direct_link"` (`platformFeePaise: 0`).
-* **Manual Pre-Arrival Trigger**: One-tap `"I'm 15m / 20m / 30m away"` buttons work without GPS on hill roads (`POST /api/order/trigger-prep`).
+## Setup & Running Locally
+1. **Requirements:** Python 3.10+ (standard library + `scikit-learn`/`numpy`/`joblib` if using `ml_engine.py`, listed in `requirements.txt`).
+2. **Environment:** Copy `.env.example` to `.env` and set your secrets:
+   ```powershell
+   copy .env.example .env
+   ```
+3. **Start the server:**
+   ```powershell
+   python server.py
+   ```
+4. Open `http://localhost:5000/` (Customer App), `http://localhost:5000/owner.html` (Owner Dashboard), or `http://localhost:5000/legal.html` (Policies).
 
----
+## Environment Variables (`.env.example`)
+| Variable | Description |
+|---|---|
+| `PORT` | HTTP server port (default `5000`) |
+| `LIVE_AUTH_MODE` | `true` hides `devOtp` from API responses; `false` returns `devOtp` for local testing |
+| `DINEDYNAMIC_DEV_KEY` | Master key for `/api/auth/dev-login` and `/api/dev/*` (ephemeral random key generated if unset) |
+| `DINEDYNAMIC_SESSION_SECRET` | HMAC-SHA256 secret for signing session cookies (ephemeral random key generated if unset) |
+| `GMAIL_SMTP_USER`, `GMAIL_SMTP_PASS`, `GMAIL_SMTP_HOST`, `GMAIL_SMTP_PORT` | Optional Gmail SMTP credentials for live email OTP delivery |
+| `FAST2SMS_API_KEY`, `TWILIO_ACCOUNT_SID`, `TWILIO_AUTH_TOKEN`, `TWILIO_FROM_NUMBER` | Optional SMS gateway credentials for phone OTP delivery |
 
-## 4. Important Syntax & Concepts Explained for Beginners
-
-| Term | What It Means in Plain English | Hindi Analogy |
-| :--- | :--- | :--- |
-| **Paise Standard (`BIGINT`)** | Storing all money as integer paise (₹100 = 10,000 paise). Prevents floating-point decimals like `0.30000000000000004`. | *पैसे को हमेशा पूर्णांक (integer) में रखें ताकि हिसाब में 1 पैसे का भी फर्क न आये।* |
-| **Exclusion Constraint** | A database rule that stops two rows from overlapping in time for the same table. | *एक ही कुर्सी पर दो लोग एक समय पर नहीं बैठ सकते — डेटाबेस खुद रोक देता है।* |
-| **Multiple-Choice Knapsack** | Picking at most 1 item from Group A (Mains) and 1 from Group B (Drinks) to maximize value under budget. | *बजट के भीतर सबसे अच्छा खाना + चाय का कॉम्बो चुनना।* |
-| **Redis `SET NX PX`** | In-memory atomic lease. Sets a key only if it doesn't exist, and auto-deletes after 10 minutes. | *टेबल पर 10 मिनट के लिए "Reserved" बोर्ड लगाना।* |
-| **Lua Script** | A mini-program executed inside Redis in one single uninterruptible atomic step. | *एक ही झटके में बिना किसी रुकावट के पूरा होने वाला कोड।* |
-
----
-
-## 5. The Concurrency Engine: How Double-Booking Is Eliminated
-
-```
-CUSTOMER A (Clicks Hold Table at 7:00:00.001 PM)
-   │
-   ├─► Redis SET NX PX ───► Returns "OK" (Lock Acquired)
-   │                           │
-   │                           ▼
-   │                    Postgres INSERT (status: 'held') ───► Table Locked for 10 Mins!
-   │
-CUSTOMER B (Clicks Hold Table at 7:00:00.002 PM)
-   │
-   └─► Redis SET NX PX ───► Key already exists! Returns null.
-                               │
-                               ▼
-                        Instantly Rejects: "Slot currently held by another user."
+## Running Tests
+```powershell
+python -m py_compile server.py db.py app\config.py app\security.py
+python tests\test_core_booking_otp_loyalty.py
+python test_advanced_booking.py
+python test_celebrations.py
+python test_seating_photos.py
+python test_phase3_phase4.py
+python test_phase7_8_9.py
 ```
 
-Even if Redis were to crash or reboot, PostgreSQL's `no_overlapping_table_bookings` constraint blocks the duplicate booking at the database level!
-
----
-
-## 6. Copyright & Clean-Room Safety Explained
-
-* **Is it legal to be inspired by District or Airbnb?**
-  * **YES.** Under copyright law, UI layouts (like a search capsule or listing cards), concepts, and mathematical algorithms are **not copyrightable**.
-  * What is illegal is copying their brand names, logos, photos, or decompiling their closed-source mobile apps.
-* **Our Clean-Room Status:**
-  * 100% original TypeScript & SQL code written from scratch.
-  * Original name: **DineDynamic**.
-  * Original visual design: Apple frosted glass mixed with Airbnb clean listing hierarchy.
-  * Unique proprietary features: **Deterministic Budget Cap & Knapsack Combo Solver**.
-
----
-
-## 7. Job Interview Defense: How to Answer Like a Staff Engineer
-
-When you talk about this project to an interviewer, here is your playbook:
-
-### Question 1: *"Tell me about the most technically challenging project on your resume."*
-* **Your Answer:**
-  > *"I built DineDynamic, a concurrency-safe hyperlocal dining engine. While most apps use vague categorical price bands like ₹/₹₹, I formulated budget discovery as a strict mathematical invariant where no venue or suggested meal can exceed the user's budget. 
-  > 
-  > On the backend, I engineered a Multiple-Choice Knapsack optimizer running in under 2ms using price quantization, PostGIS spatial indexing for real geodetic distance in Dehradun, and a dual-layer concurrency engine combining Redis atomic leases with PostgreSQL range exclusion constraints to eliminate double-booking race conditions during peak hours."*
-
-### Question 2: *"Why didn't you just use standard Redis Redlock?"*
-* **Your Answer:**
-  > *"Redlock was designed for a distributed multi-node Redis cluster, which introduces operational complexity and is subject to Martin Kleppmann's critique regarding distributed clock skew and GC pauses. In our architecture, PostgreSQL is already the single source of truth. Using single-node Redis with `SET NX PX` and atomic Lua release scripts provides high-throughput fast-path holding, while PostgreSQL range exclusion constraints with `tstzrange` provide guaranteed ACID safety at the database tier."*
-
----
-
-### 🎉 Summary: What You Have Built
-You have a **production-ready codebase**, an **approved Apple × Airbnb design system**, a **mathematically proven algorithm**, and a **handbook** that prepares you to speak like an experienced software engineer in any technical interview!
+## Known Limitations
+- **Single-Node Concurrency:** Hold/booking atomicity uses an in-process `threading.RLock` (`db.atomic_lock()`) backed by SQLite `kv_store`; scaling to multiple worker processes requires migrating to PostgreSQL row/exclusion locks (`schema.sql`).
+- **Payment Gateway & OTP Delivery:** Live UPI settlement and SMS/email OTP delivery require configuring production Razorpay webhook secrets and SMTP/SMS keys in `.env`; without them, payment flows run in sandbox/simulated mode.
+- **Legacy Prototype Files:** `apple_airbnb_hybrid.html` and `src/*.ts` are early prototype artifacts not executed by `server.py`.
