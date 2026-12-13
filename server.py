@@ -1913,10 +1913,15 @@ class DineDynamicHandler(http.server.SimpleHTTPRequestHandler):
         self.send_json_response({"success": True, "table": tbl})
 
     def handle_booking_availability(self, parsed):
-        from datetime import datetime
+        from datetime import datetime, timedelta, timezone
+        IST = timezone(timedelta(hours=5, minutes=30))
+        today_ist = datetime.now(IST).strftime("%Y-%m-%d")
         params = urllib.parse.parse_qs(parsed.query)
         venue_id = params.get("venueId", [""])[0].strip()
-        date_str = params.get("date", [datetime.now().strftime("%Y-%m-%d")])[0].strip()
+        date_str = params.get("date", [today_ist])[0].strip()
+        if date_str < today_ist:
+            self.send_json_response({"success": False, "error": "PAST_DATE: Past dates cannot be booked.", "slots": []}, status=400)
+            return
         party_size = max(1, int(params.get("partySize", [2])[0]))
         duration_minutes = max(30, min(240, int(params.get("durationMinutes", [60])[0])))
 
@@ -1948,7 +1953,7 @@ class DineDynamicHandler(http.server.SimpleHTTPRequestHandler):
             hh, mm = divmod(cur, 60)
             t_str = f"{hh:02d}:{mm:02d}"
             try:
-                slot_dt = datetime.strptime(f"{date_str} {t_str}", "%Y-%m-%d %H:%M")
+                slot_dt = datetime.strptime(f"{date_str} {t_str}", "%Y-%m-%d %H:%M").replace(tzinfo=IST)
                 slot_ts = slot_dt.timestamp()
             except ValueError:
                 continue
@@ -2652,13 +2657,18 @@ class DineDynamicHandler(http.server.SimpleHTTPRequestHandler):
         scheduled_at = now
         if slot_mode == "scheduled" and scheduled_date and scheduled_time:
             try:
-                from datetime import datetime
-                dt = datetime.strptime(f"{scheduled_date} {scheduled_time}", "%Y-%m-%d %H:%M")
+                from datetime import datetime, timedelta, timezone
+                IST = timezone(timedelta(hours=5, minutes=30))
+                today_ist = datetime.now(IST).strftime("%Y-%m-%d")
+                if scheduled_date < today_ist:
+                    self.send_json_response({"success": False, "error": "PAST_SLOT: Past dates cannot be booked."}, status=400)
+                    return
+                dt = datetime.strptime(f"{scheduled_date} {scheduled_time}", "%Y-%m-%d %H:%M").replace(tzinfo=IST)
                 scheduled_at = dt.timestamp()
                 if scheduled_at < now - 300:
                     self.send_json_response({"success": False, "error": "PAST_SLOT: Please choose a future date and time slot."}, status=400)
                     return
-                time_slot = f"Scheduled: {dt.strftime('%d %b, %I:%M %p')}"
+                time_slot = f"Scheduled: {dt.strftime('%d %b %Y, %I:%M %p')}"
             except ValueError:
                 self.send_json_response({"success": False, "error": "INVALID_SLOT: Use YYYY-MM-DD and HH:MM."}, status=400)
                 return

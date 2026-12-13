@@ -446,6 +446,278 @@
     color: #707072;
     cursor: not-allowed;
   }
+  .dd-booking-wizard {
+    max-width: 560px;
+    width: 100%;
+    margin-inline: auto;
+  }
+  .dd-bw-input {
+    min-height: 56px !important;
+    font-size: 16px !important;
+    background: #FFFFFF !important;
+    color: #111111 !important;
+    border: 1px solid #CACACB !important;
+    border-radius: 24px !important;
+    padding: 12px 16px !important;
+  }
+  .dd-bw-input:focus {
+    border: 2px solid #111111 !important;
+    outline: none !important;
+  }
+  .dd-bw-chip {
+    min-height: 44px;
+    padding: 8px 16px;
+    border-radius: 30px;
+    font-size: 16px;
+    font-weight: 500;
+    border: 1px solid #CACACB;
+    background: #FFFFFF;
+    color: #111111;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .dd-bw-chip.active {
+    background: #111111;
+    color: #FFFFFF;
+    border-color: #111111;
+  }
+  .dd-bw-chip:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+    text-decoration: line-through;
+  }
+  .dd-bw-phone-wrap {
+    min-height: 56px;
+    background: #FFFFFF;
+    border: 1px solid #CACACB;
+    border-radius: 24px;
+    display: flex;
+    align-items: center;
+    overflow: hidden;
+  }
+  .dd-bw-phone-wrap:focus-within {
+    border: 2px solid #111111;
+  }
+  .dd-bw-phone-wrap input {
+    border: none !important;
+    background: transparent !important;
+    border-radius: 0 !important;
+    min-height: 52px !important;
+    font-size: 16px !important;
+    color: #111111 !important;
+    width: 100%;
+    padding: 0 16px 0 10px !important;
+    outline: none !important;
+  }
+  .dd-bw-sticky-footer {
+    position: sticky;
+    bottom: 0;
+    z-index: 20;
+    background: #FFFFFF;
+    border-top: 1px solid #E5E5E5;
+    padding-top: 16px;
+    padding-bottom: 12px;
+  }
+  @media (max-width: 1023px) {
+    #workspacePanel .dd-bw-sticky-footer {
+      bottom: 68px;
+    }
+  }
+  @media (max-width: 767px) {
+    #bookingPanel {
+      padding: 16px !important;
+    }
+    .dd-bw-sticky-footer {
+      padding-bottom: calc(12px + env(safe-area-inset-bottom));
+    }
+  }
+  /* Simplified Discovery Filter Bar */
+  .dd-filter-shell {
+    background: #F5F5F5;
+    border: 1px solid #E5E5E5;
+    border-radius: 30px;
+    padding: 20px;
+  }
+  .dd-filter-row {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 12px;
+    align-items: end;
+  }
+  @media (min-width: 1024px) {
+    .dd-filter-row {
+      grid-template-columns: minmax(0, 1.3fr) minmax(0, 1.15fr) minmax(0, 1.15fr) auto auto;
+    }
+  }
+  .dd-filter-label {
+    display: block;
+    font-size: 14px !important;
+    font-weight: 500;
+    color: #707072;
+    margin-bottom: 6px;
+    line-height: 1.4;
+  }
+  .dd-filter-trigger {
+    width: 100%;
+    height: 56px;
+    padding: 0 18px;
+    border-radius: 24px;
+    border: 1px solid #CACACB;
+    background: #FFFFFF;
+    color: #111111;
+    font-size: 16px;
+    font-weight: 500;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    cursor: pointer;
+    text-align: left;
+    transition: border-color 0.15s ease;
+  }
+  .dd-filter-trigger:hover,
+  .dd-filter-trigger:focus-visible,
+  .dd-filter-trigger[aria-expanded="true"] {
+    border-color: #111111;
+    outline: none;
+  }
+  .dd-filter-btn-secondary {
+    height: 56px;
+    width: 100%;
+    padding: 0 24px;
+    border-radius: 30px;
+    border: 1px solid #CACACB;
+    background: #FFFFFF;
+    color: #111111;
+    font-size: 16px;
+    font-weight: 600;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: border-color 0.15s ease, background-color 0.15s ease;
+  }
+  .dd-filter-btn-secondary:hover,
+  .dd-filter-btn-secondary:focus-visible {
+    border-color: #111111;
+    outline: none;
+  }
+  .dd-filter-btn-primary {
+    height: 56px;
+    width: 100%;
+    padding: 0 28px;
+    border-radius: 30px;
+    border: 1px solid #111111;
+    background: #111111;
+    color: #FFFFFF;
+    font-size: 16px;
+    font-weight: 600;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: opacity 0.15s ease;
+  }
+  .dd-filter-btn-primary:hover,
+  .dd-filter-btn-primary:focus-visible {
+    opacity: 0.88;
+    outline: none;
+  }
+  .dd-filter-dropdown {
+    position: absolute;
+    left: 0;
+    top: calc(100% + 8px);
+    width: 100%;
+    min-width: 280px;
+    background: #FFFFFF;
+    border: 1px solid #E5E5E5;
+    border-radius: 24px;
+    padding: 16px;
+    z-index: 50;
+  }
+  .dd-filter-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 36px;
+    padding: 6px 14px;
+    border-radius: 30px;
+    border: 1px solid #CACACB;
+    background: #FFFFFF;
+    color: #111111;
+    font-size: 14px;
+    font-weight: 500;
+  }
+  .dd-quick-actions-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
+  @media (min-width: 768px) {
+    .dd-quick-actions-grid {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 12px;
+    }
+  }
+  .dd-quick-action-btn {
+    min-height: 52px;
+    padding: 12px 24px;
+    border-radius: 30px;
+    border: 1px solid #E5E5E5;
+    background: #F5F5F5;
+    color: #111111;
+    font-size: 16px;
+    font-weight: 600;
+    text-align: center;
+    cursor: pointer;
+    transition: border-color 0.15s ease, opacity 0.15s ease;
+  }
+  .dd-quick-action-btn:hover,
+  .dd-quick-action-btn:focus-visible {
+    border-color: #111111;
+    outline: none;
+  }
+  #expFilterModal {
+    position: fixed;
+    inset: 0;
+    z-index: 90;
+    background: rgba(17, 17, 17, 0.45);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+  }
+  #expFilterModal.hidden {
+    display: none;
+  }
+  .dd-exp-modal-card {
+    background: #FFFFFF;
+    border: 1px solid #E5E5E5;
+    border-radius: 30px;
+    width: 100%;
+    max-width: 560px;
+    max-height: 90dvh;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+  @media (max-width: 767px) {
+    #expFilterModal {
+      padding: 0;
+    }
+    .dd-exp-modal-card {
+      max-width: none;
+      max-height: 100dvh;
+      height: 100dvh;
+      border-radius: 0;
+      border: none;
+    }
+  }
   /* Full-Screen Dining Passport Page */
   #passportModal {
     position: fixed;
@@ -604,200 +876,165 @@
   </nav>
 
   <!-- UNIFIED HERO WORKSPACE -->
-  <section id="heroWorkspaceGrid" class="dd-page-shell py-12">
+  <section id="heroWorkspaceGrid" class="dd-page-shell pt-10 pb-4">
     <div class="mb-6 space-y-2">
       <h1 class="dd-display">Discover Your Place. Decide Your Budget.</h1>
       <p class="dd-intro text-[#707072]">Book your experience and dine together across Dehradun.</p>
     </div>
     <div id="heroGridInner" class="block">
-      <!-- LEFT / MAIN: AIRBNB SEARCH CAPSULE (Large Space) -->
+      <!-- LEFT / MAIN: SIMPLIFIED DISCOVERY FILTER BAR -->
       <div id="searchCapsuleCol" class="w-full">
-        <div class="apple-glass rounded-3xl p-5 sm:p-6 shadow-2xl h-full flex flex-col justify-between">
-      
-      <!-- Upper Pill Bar -->
-      <div class="grid grid-cols-1 sm:grid-cols-3 divide-y sm:divide-y-0 sm:divide-x pb-4 mb-4 border-b gap-4 sm:gap-0" style="border-color: var(--border-subtle); divide-color: var(--border-subtle);">
-        
-        <!-- 1. WHERE IN DEHRADUN (Interactive Hub Selector + GPS) -->
-        <div class="sm:pr-4 relative">
-          <span class="text-[11px] font-semibold uppercase tracking-wider block" style="color: var(--text-muted);">Where in Dehradun</span>
-          <div onclick="toggleLocalityDropdown()" class="text-sm font-semibold mt-1 flex items-center justify-between cursor-pointer hover:opacity-85 transition select-none" style="color: var(--text-primary);" title="Change Dehradun Locality">
-            <div class="flex items-center gap-1.5 truncate">
-              <span class="text-amber-500">📍</span>
-              <span id="localityLabel">Rajpur Road (Jakhan)</span>
-            </div>
-            <span class="text-xs text-neutral-400">▾</span>
-          </div>
+        <div class="dd-filter-shell">
+          <div class="dd-filter-row">
 
-          <!-- Locality Dropdown Menu -->
-          <div id="localityDropdown" class="hidden absolute left-0 top-full mt-2 w-72 rounded-2xl apple-glass border shadow-2xl p-2 z-50 space-y-1" style="border-color: var(--border-subtle); background: var(--card-bg);">
-            <button onclick="useLiveGPS()" class="w-full text-left px-3 py-2 rounded-xl text-xs flex items-center justify-between hover:bg-emerald-500/10 border border-emerald-500/30 transition mb-1 text-emerald-400 font-bold cursor-pointer">
-              <span class="flex items-center gap-2"><span>📡</span><span>Use My Live GPS</span></span>
-              <span class="text-[10px] font-mono px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300">Auto-Detect</span>
-            </button>
-            <div class="border-t my-1 opacity-20" style="border-color: var(--border-subtle);"></div>
-            <div id="localityOptionsContainer" class="space-y-1 max-h-56 overflow-y-auto">
-              <!-- Populated via renderLocalityOptions() -->
-            </div>
-          </div>
-        </div>
+            <!-- 1. LOCATION DROPDOWN -->
+            <div class="relative">
+              <label for="localityTriggerBtn" class="dd-filter-label">Location</label>
+              <button type="button" id="localityTriggerBtn" onclick="toggleLocalityDropdown()" aria-expanded="false" aria-haspopup="listbox" class="dd-filter-trigger">
+                <span id="localityLabel" class="truncate">Rajpur Road (Jakhan)</span>
+                <span aria-hidden="true" class="text-[#707072]">▾</span>
+              </button>
 
-        <!-- 2. BUDGET LIMIT -->
-        <div class="sm:px-4">
-          <span class="text-[11px] font-semibold uppercase tracking-wider block" style="color: var(--text-muted);">Your Budget Limit</span>
-          <div class="text-sm font-semibold mt-1 flex items-baseline gap-1.5 flex-wrap" style="color: var(--text-primary);">
-            <span style="color: var(--text-muted);">Under</span>
-            <span id="budgetDisplay" class="text-xl font-bold font-mono-num" style="color: var(--text-primary);">₹140</span>
-            <span class="text-xs" style="color: var(--text-muted);">/ person</span>
-            <span id="totalGroupBudget" class="text-[11px] font-mono-num font-semibold px-2 py-0.5 rounded-full" style="background: rgba(245, 158, 11, 0.15); color: var(--accent-amber);">≈ ₹280 Total Table</span>
-          </div>
-        </div>
-
-        <!-- 3. PARTY SIZE & CUSTOM STEPPER -->
-        <div class="sm:pl-4 relative">
-          <span class="text-[11px] font-semibold uppercase tracking-wider block" style="color: var(--text-muted);">Party & Diners</span>
-          <div onclick="togglePartyDropdown()" class="text-sm font-semibold mt-1 flex items-center justify-between cursor-pointer hover:opacity-85 transition select-none" style="color: var(--text-primary);" title="Click to adjust party size">
-            <div class="flex items-center gap-1.5 truncate">
-              <span id="partyIcon">👫</span>
-              <span id="partyLabel">Couple (2 People)</span>
-            </div>
-            <span class="text-xs text-neutral-400">▾</span>
-          </div>
-
-          <!-- Party Dropdown Menu -->
-          <div id="partyDropdown" class="hidden absolute left-0 sm:right-0 top-full mt-2 w-72 rounded-2xl apple-glass border shadow-2xl p-2 z-50 space-y-1" style="border-color: var(--border-subtle); background: var(--card-bg);">
-            <!-- Custom Diners Stepper -->
-            <div class="p-2 border-b mb-1.5 rounded-xl" style="border-color: var(--border-subtle); background: var(--card-inner);">
-              <span class="text-[10px] font-bold uppercase tracking-wider block mb-1" style="color: var(--text-muted);">Custom Diners Count</span>
-              <div class="flex items-center justify-between rounded-xl p-1 border" style="background: var(--card-bg); border-color: var(--border-subtle);">
-                <button onclick="event.stopPropagation(); adjustPartySize(-1)" class="w-8 h-8 rounded-lg apple-card flex items-center justify-center font-bold text-base hover:bg-amber-500/20 transition cursor-pointer" style="color: var(--text-primary);">-</button>
-                <div class="flex items-baseline gap-1">
-                  <span id="customPartyNum" class="text-lg font-black font-mono-num text-amber-500">2</span>
-                  <span class="text-[11px]" style="color: var(--text-secondary);">Diners</span>
+              <div id="localityDropdown" class="hidden dd-filter-dropdown" role="listbox" aria-label="Choose location">
+                <button type="button" onclick="useLiveGPS()" class="w-full text-left px-3 py-2.5 rounded-2xl text-[15px] font-semibold flex items-center justify-between border border-[#E5E5E5] hover:border-[#111111] transition mb-2 text-[#111111] bg-[#F5F5F5] cursor-pointer">
+                  <span>Use my live GPS</span>
+                  <span class="text-[13px] font-medium text-[#707072]">Auto</span>
+                </button>
+                <div id="localityOptionsContainer" class="space-y-1 max-h-56 overflow-y-auto">
+                  <!-- Populated via renderLocalityOptions() -->
                 </div>
-                <button onclick="event.stopPropagation(); adjustPartySize(1)" class="w-8 h-8 rounded-lg apple-card flex items-center justify-center font-bold text-base hover:bg-amber-500/20 transition cursor-pointer" style="color: var(--text-primary);">+</button>
               </div>
             </div>
 
-            <!-- Quick Presets -->
-            <button onclick="setParty('solo', 1, '👤', 'Solo (1 Person)')" class="w-full text-left px-3 py-1.5 rounded-xl text-xs flex items-center justify-between hover:bg-amber-500/10 transition cursor-pointer">
-              <span class="flex items-center gap-2"><span class="text-sm">👤</span><span class="font-bold" style="color: var(--text-primary);">Solo</span></span>
-              <span class="text-[10px] font-mono px-2 py-0.5 rounded" style="background: var(--card-inner); color: var(--text-secondary);">1p</span>
-            </button>
-            <button onclick="setParty('couple', 2, '👫', 'Couple (2 People)')" class="w-full text-left px-3 py-1.5 rounded-xl text-xs flex items-center justify-between hover:bg-amber-500/10 transition cursor-pointer">
-              <span class="flex items-center gap-2"><span class="text-sm">👫</span><span class="font-bold" style="color: var(--text-primary);">Couple / Date</span></span>
-              <span class="text-[10px] font-mono px-2 py-0.5 rounded" style="background: var(--card-inner); color: var(--text-secondary);">2p</span>
-            </button>
-            <button onclick="setParty('boys', 4, '🛹', 'Group (4 Diners)')" class="w-full text-left px-3 py-1.5 rounded-xl text-xs flex items-center justify-between hover:bg-amber-500/10 transition cursor-pointer">
-              <span class="flex items-center gap-2"><span class="text-sm">🛹</span><span class="font-bold" style="color: var(--text-primary);">Group (4 Friends)</span></span>
-              <span class="text-[10px] font-mono px-2 py-0.5 rounded" style="background: var(--card-inner); color: var(--text-secondary);">4p</span>
-            </button>
-            <button onclick="setParty('gang', 8, '🎉', 'Party Gang (8 Diners)')" class="w-full text-left px-3 py-1.5 rounded-xl text-xs flex items-center justify-between hover:bg-amber-500/10 transition cursor-pointer">
-              <span class="flex items-center gap-2"><span class="text-sm">🎉</span><span class="font-bold" style="color: var(--text-primary);">Party Gang</span></span>
-              <span class="text-[10px] font-mono px-2 py-0.5 rounded" style="background: var(--card-inner); color: var(--text-secondary);">8p</span>
-            </button>
-            <button onclick="setParty('banquet', 12, '👑', 'Grand Feast (12+ Diners)')" class="w-full text-left px-3 py-1.5 rounded-xl text-xs flex items-center justify-between hover:bg-amber-500/10 transition cursor-pointer">
-              <span class="flex items-center gap-2"><span class="text-sm">👑</span><span class="font-bold" style="color: var(--text-primary);">Royal Feast</span></span>
-              <span class="text-[10px] font-mono px-2 py-0.5 rounded" style="background: var(--card-inner); color: var(--text-secondary);">12+p</span>
-            </button>
+            <!-- 2. BUDGET PER PERSON DROPDOWN -->
+            <div class="relative">
+              <label for="budgetTriggerBtn" class="dd-filter-label">Budget per person</label>
+              <button type="button" id="budgetTriggerBtn" onclick="toggleBudgetDropdown()" aria-expanded="false" aria-haspopup="true" class="dd-filter-trigger">
+                <span class="truncate">Under <span id="budgetDisplay" class="font-semibold font-mono-num">₹140</span> / person</span>
+                <span aria-hidden="true" class="text-[#707072]">▾</span>
+              </button>
+
+              <div id="budgetDropdown" class="hidden dd-filter-dropdown sm:w-80" role="dialog" aria-label="Budget per person">
+                <div class="grid grid-cols-3 gap-2 mb-4">
+                  <button type="button" onclick="setBudgetPreset(100)" class="dd-budget-preset min-h-[44px] px-3 rounded-[24px] text-[15px] font-semibold border border-[#E5E5E5] bg-[#F5F5F5] text-[#111111] hover:border-[#111111] cursor-pointer">₹100</button>
+                  <button type="button" onclick="setBudgetPreset(150)" class="dd-budget-preset min-h-[44px] px-3 rounded-[24px] text-[15px] font-semibold border border-[#E5E5E5] bg-[#F5F5F5] text-[#111111] hover:border-[#111111] cursor-pointer">₹150</button>
+                  <button type="button" onclick="setBudgetPreset(200)" class="dd-budget-preset min-h-[44px] px-3 rounded-[24px] text-[15px] font-semibold border border-[#E5E5E5] bg-[#F5F5F5] text-[#111111] hover:border-[#111111] cursor-pointer">₹200</button>
+                  <button type="button" onclick="setBudgetPreset(300)" class="dd-budget-preset min-h-[44px] px-3 rounded-[24px] text-[15px] font-semibold border border-[#E5E5E5] bg-[#F5F5F5] text-[#111111] hover:border-[#111111] cursor-pointer">₹300</button>
+                  <button type="button" onclick="setBudgetPreset(500)" class="dd-budget-preset min-h-[44px] px-3 rounded-[24px] text-[15px] font-semibold border border-[#E5E5E5] bg-[#F5F5F5] text-[#111111] hover:border-[#111111] cursor-pointer">₹500</button>
+                  <button type="button" onclick="setBudgetPreset(1000)" class="dd-budget-preset min-h-[44px] px-3 rounded-[24px] text-[15px] font-semibold border border-[#E5E5E5] bg-[#F5F5F5] text-[#111111] hover:border-[#111111] cursor-pointer">₹1,000</button>
+                </div>
+                <input
+                  type="range"
+                  id="budgetSlider"
+                  min="60"
+                  max="2000"
+                  value="140"
+                  step="10"
+                  aria-label="Budget per person slider"
+                  class="w-full"
+                  oninput="handleBudgetChange(this.value)"
+                />
+                <div id="totalGroupBudget" class="mt-2.5 text-[14px] font-medium text-[#707072] font-mono-num">Table total: ₹280 (2 people)</div>
+              </div>
+            </div>
+
+            <!-- 3. NUMBER OF PEOPLE DROPDOWN -->
+            <div class="relative">
+              <label for="partyTriggerBtn" class="dd-filter-label">Number of people</label>
+              <button type="button" id="partyTriggerBtn" onclick="togglePartyDropdown()" aria-expanded="false" aria-haspopup="true" class="dd-filter-trigger">
+                <span id="partyLabel" class="truncate">2 people</span>
+                <span aria-hidden="true" class="text-[#707072]">▾</span>
+              </button>
+
+              <div id="partyDropdown" class="hidden dd-filter-dropdown">
+                <div class="pb-3 mb-3 border-b border-[#E5E5E5]">
+                  <span class="dd-filter-label mb-2">Custom count</span>
+                  <div class="flex items-center justify-between rounded-[24px] p-1.5 border border-[#E5E5E5] bg-[#F5F5F5]">
+                    <button type="button" onclick="event.stopPropagation(); adjustPartySize(-1)" aria-label="Decrease people" class="w-10 h-10 rounded-full bg-[#FFFFFF] border border-[#E5E5E5] flex items-center justify-center font-bold text-lg text-[#111111] hover:border-[#111111] cursor-pointer">-</button>
+                    <div class="flex items-baseline gap-1.5">
+                      <span id="customPartyNum" class="text-lg font-bold font-mono-num text-[#111111]">2</span>
+                      <span class="text-[14px] text-[#707072]">people</span>
+                    </div>
+                    <button type="button" onclick="event.stopPropagation(); adjustPartySize(1)" aria-label="Increase people" class="w-10 h-10 rounded-full bg-[#FFFFFF] border border-[#E5E5E5] flex items-center justify-center font-bold text-lg text-[#111111] hover:border-[#111111] cursor-pointer">+</button>
+                  </div>
+                </div>
+                <div class="space-y-1">
+                  <button type="button" onclick="setParty('solo', 1, '', '1 person')" class="w-full text-left px-3 py-2.5 rounded-2xl text-[15px] font-medium text-[#111111] flex items-center justify-between hover:bg-[#F5F5F5] cursor-pointer">
+                    <span>Solo</span>
+                    <span class="text-[14px] font-mono-num text-[#707072]">1</span>
+                  </button>
+                  <button type="button" onclick="setParty('couple', 2, '', '2 people')" class="w-full text-left px-3 py-2.5 rounded-2xl text-[15px] font-medium text-[#111111] flex items-center justify-between hover:bg-[#F5F5F5] cursor-pointer">
+                    <span>Couple / Date</span>
+                    <span class="text-[14px] font-mono-num text-[#707072]">2</span>
+                  </button>
+                  <button type="button" onclick="setParty('boys', 4, '', '4 people')" class="w-full text-left px-3 py-2.5 rounded-2xl text-[15px] font-medium text-[#111111] flex items-center justify-between hover:bg-[#F5F5F5] cursor-pointer">
+                    <span>Group of 4</span>
+                    <span class="text-[14px] font-mono-num text-[#707072]">4</span>
+                  </button>
+                  <button type="button" onclick="setParty('gang', 8, '', '8 people')" class="w-full text-left px-3 py-2.5 rounded-2xl text-[15px] font-medium text-[#111111] flex items-center justify-between hover:bg-[#F5F5F5] cursor-pointer">
+                    <span>Large group</span>
+                    <span class="text-[14px] font-mono-num text-[#707072]">8</span>
+                  </button>
+                  <button type="button" onclick="setParty('banquet', 12, '', '12 people')" class="w-full text-left px-3 py-2.5 rounded-2xl text-[15px] font-medium text-[#111111] flex items-center justify-between hover:bg-[#F5F5F5] cursor-pointer">
+                    <span>Gathering</span>
+                    <span class="text-[14px] font-mono-num text-[#707072]">12+</span>
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <!-- 4. FILTERS BUTTON -->
+            <div>
+              <button type="button" id="openFiltersBtn" onclick="toggleExpFilterPanel()" class="dd-filter-btn-secondary">
+                <span>Filters</span>
+                <span id="activeFilterCountBadge" class="hidden px-2 py-0.5 rounded-full bg-[#111111] text-[#FFFFFF] text-[13px] font-mono-num">0</span>
+              </button>
+            </div>
+
+            <!-- 5. FIND CAFES BUTTON -->
+            <div>
+              <button type="button" id="findCafesBtn" onclick="findCafesAction()" class="dd-filter-btn-primary">Find cafes</button>
+            </div>
+
           </div>
         </div>
+
+        <!-- Active Filter Chips (shown only when filters are active) -->
+        <div id="activeFilterChipsBar" class="hidden flex flex-wrap items-center gap-2 mt-3" aria-live="polite"></div>
       </div>
 
-      <!-- Budget Presets + Tactile Slider Controls -->
-      <div class="space-y-2.5">
-        <div class="flex flex-wrap items-center gap-1.5">
-          <span class="text-[11px] font-semibold mr-1" style="color: var(--text-muted);">Quick Budget:</span>
-          <button type="button" onclick="setBudgetPreset(100)" class="px-2.5 py-1 rounded-full text-[11px] font-bold border hover:border-amber-500 transition cursor-pointer" style="background: var(--card-inner); border-color: var(--border-subtle); color: var(--text-primary);">₹100</button>
-          <button type="button" onclick="setBudgetPreset(150)" class="px-2.5 py-1 rounded-full text-[11px] font-bold border hover:border-amber-500 transition cursor-pointer" style="background: var(--card-inner); border-color: var(--border-subtle); color: var(--text-primary);">₹150</button>
-          <button type="button" onclick="setBudgetPreset(200)" class="px-2.5 py-1 rounded-full text-[11px] font-bold border hover:border-amber-500 transition cursor-pointer" style="background: var(--card-inner); border-color: var(--border-subtle); color: var(--text-primary);">₹200</button>
-          <button type="button" onclick="setBudgetPreset(300)" class="px-2.5 py-1 rounded-full text-[11px] font-bold border hover:border-amber-500 transition cursor-pointer" style="background: var(--card-inner); border-color: var(--border-subtle); color: var(--text-primary);">₹300</button>
-          <button type="button" onclick="setBudgetPreset(500)" class="px-2.5 py-1 rounded-full text-[11px] font-bold border hover:border-amber-500 transition cursor-pointer" style="background: var(--card-inner); border-color: var(--border-subtle); color: var(--text-primary);">₹500</button>
-          <button type="button" onclick="setBudgetPreset(1000)" class="px-2.5 py-1 rounded-full text-[11px] font-bold border hover:border-amber-500 transition cursor-pointer" style="background: var(--card-inner); border-color: var(--border-subtle); color: var(--text-primary);">₹1,000</button>
-        </div>
-        <div class="flex items-center justify-between text-xs" style="color: var(--text-secondary);">
-          <span>Drag to filter by exact per-person bill</span>
-          <span class="font-mono-num font-medium" style="color: var(--text-primary);">Min: ₹60 • Max: ₹2,000</span>
-        </div>
-        <input 
-          type="range" 
-          id="budgetSlider" 
-          min="60" 
-          max="2000" 
-          value="140" 
-          step="10" 
-          class="w-full"
-          oninput="handleBudgetChange(this.value)"
-        />
-        <div class="flex justify-between text-[11px] font-mono" style="color: var(--text-muted);">
-          <span>₹60 (Quick Bite)</span>
-          <span class="font-medium" style="color: var(--text-primary);">₹250 (Student Cap)</span>
-          <span>₹800 (Couple/Date)</span>
-          <span>₹2,000 (Royal Feast)</span>
-        </div>
-      </div>
+      <!-- FILTERS POPUP (Scrollable, full screen on mobile) -->
+      <div id="expFilterModal" class="hidden" role="dialog" aria-modal="true" aria-label="Filters" onclick="if(event.target === this) closeExpFilterModal()">
+        <div class="dd-exp-modal-card">
+          <div class="flex items-center justify-between px-6 py-4 border-b border-[#E5E5E5]">
+            <h2 class="text-[22px] font-semibold text-[#111111]">Filters</h2>
+            <button type="button" onclick="closeExpFilterModal()" aria-label="Close filters" class="w-12 h-12 rounded-full border border-[#E5E5E5] bg-[#FFFFFF] text-[#111111] text-xl font-medium flex items-center justify-center hover:border-[#111111] cursor-pointer">×</button>
+          </div>
 
-      <!-- Vibe Filter Pills -->
-      <div class="flex flex-wrap gap-2 pt-4 mt-4 border-t" style="border-color: var(--border-subtle);">
-        <button onclick="setVibe(null)" class="vibe-btn px-3.5 py-1.5 rounded-full text-xs font-medium transition" style="background-color: var(--btn-primary-bg); color: var(--btn-primary-text);">All Vibes</button>
-        <button onclick="setVibe('Mountain View')" class="vibe-btn px-3.5 py-1.5 rounded-full text-xs font-medium border transition" style="background: var(--card-inner); border-color: var(--border-subtle); color: var(--text-secondary);">⛰️ Mountain View</button>
-        <button onclick="setVibe('Quiet Study')" class="vibe-btn px-3.5 py-1.5 rounded-full text-xs font-medium border transition" style="background: var(--card-inner); border-color: var(--border-subtle); color: var(--text-secondary);">🤫 Quiet / Study</button>
-        <button onclick="setVibe('Sunset')" class="vibe-btn px-3.5 py-1.5 rounded-full text-xs font-medium border transition" style="background: var(--card-inner); border-color: var(--border-subtle); color: var(--text-secondary);">🌅 Sunset View</button>
-        <button onclick="setVibe('Garden Dining')" class="vibe-btn px-3.5 py-1.5 rounded-full text-xs font-medium border transition" style="background: var(--card-inner); border-color: var(--border-subtle); color: var(--text-secondary);">🌿 Open Garden</button>
-        <button type="button" onclick="toggleExpFilterPanel()" class="px-3.5 py-1.5 rounded-full text-xs font-bold border border-amber-500/40 text-amber-400 hover:bg-amber-500/10 transition cursor-pointer">🎛️ Multi-Filters & Veg</button>
-      </div>
+          <div class="flex-1 overflow-y-auto p-6 space-y-6">
+            <div>
+              <h3 class="text-[16px] font-semibold text-[#111111] mb-3">Vibes</h3>
+              <div class="flex flex-wrap gap-2.5">
+                <button type="button" onclick="togglePopupVibe('Mountain View')" data-vibe="Mountain View" class="dd-vibe-popup-btn min-h-[44px] px-4 py-2 rounded-[30px] text-[15px] font-medium border border-[#CACACB] bg-[#FFFFFF] text-[#111111] cursor-pointer">Mountain view</button>
+                <button type="button" onclick="togglePopupVibe('Quiet Study')" data-vibe="Quiet Study" class="dd-vibe-popup-btn min-h-[44px] px-4 py-2 rounded-[30px] text-[15px] font-medium border border-[#CACACB] bg-[#FFFFFF] text-[#111111] cursor-pointer">Quiet/study</button>
+                <button type="button" onclick="togglePopupVibe('Sunset')" data-vibe="Sunset" class="dd-vibe-popup-btn min-h-[44px] px-4 py-2 rounded-[30px] text-[15px] font-medium border border-[#CACACB] bg-[#FFFFFF] text-[#111111] cursor-pointer">Sunset view</button>
+                <button type="button" onclick="togglePopupVibe('Garden Dining')" data-vibe="Garden Dining" class="dd-vibe-popup-btn min-h-[44px] px-4 py-2 rounded-[30px] text-[15px] font-medium border border-[#CACACB] bg-[#FFFFFF] text-[#111111] cursor-pointer">Open garden</button>
+              </div>
+            </div>
 
-      <!-- Multi-Select Experience Filters Drawer -->
-      <div id="expFilterPanel" class="hidden mt-3 p-4 rounded-2xl border space-y-3 text-xs" style="background: var(--card-inner); border-color: var(--border-subtle);">
-        <div class="flex items-center justify-between">
-          <span class="font-bold" style="color: var(--text-primary);">Combine Experiences & Dietary Rules</span>
-          <div class="flex items-center gap-3">
-            <label class="flex items-center gap-1.5 cursor-pointer font-bold text-emerald-400">
-              <input type="checkbox" id="filterVegOnly" onchange="fetchLiveVenues()" class="accent-emerald-500" />
-              <span>🥬 Pure Veg Only</span>
-            </label>
-            <button type="button" onclick="clearExpFilters()" class="text-[11px] underline cursor-pointer" style="color: var(--text-muted);">Clear All</button>
-          </div>
-        </div>
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-          <div>
-            <span class="text-[10px] font-bold uppercase block mb-1" style="color: var(--text-muted);">Views</span>
-            <div class="flex flex-wrap gap-1.5">
-              <label class="px-2 py-1 rounded-lg border cursor-pointer" style="border-color: var(--border-subtle);"><input type="checkbox" class="exp-filter" data-group="views" value="Mountain view" onchange="fetchLiveVenues()"> Mountain</label>
-              <label class="px-2 py-1 rounded-lg border cursor-pointer" style="border-color: var(--border-subtle);"><input type="checkbox" class="exp-filter" data-group="views" value="Valley view" onchange="fetchLiveVenues()"> Valley</label>
-              <label class="px-2 py-1 rounded-lg border cursor-pointer" style="border-color: var(--border-subtle);"><input type="checkbox" class="exp-filter" data-group="views" value="River view" onchange="fetchLiveVenues()"> River</label>
-              <label class="px-2 py-1 rounded-lg border cursor-pointer" style="border-color: var(--border-subtle);"><input type="checkbox" class="exp-filter" data-group="views" value="City view" onchange="fetchLiveVenues()"> City</label>
+            <div class="pt-4 border-t border-[#E5E5E5]">
+              <h3 class="text-[16px] font-semibold text-[#111111] mb-3">Dietary options</h3>
+              <label class="flex items-center gap-3 min-h-[48px] px-4 py-2 rounded-[24px] border border-[#E5E5E5] bg-[#F5F5F5] cursor-pointer text-[16px] font-medium text-[#111111]">
+                <input type="checkbox" id="filterVegOnly" class="w-5 h-5 accent-[#111111]" />
+                <span>Pure veg only</span>
+              </label>
             </div>
           </div>
-          <div>
-            <span class="text-[10px] font-bold uppercase block mb-1" style="color: var(--text-muted);">Seating</span>
-            <div class="flex flex-wrap gap-1.5">
-              <label class="px-2 py-1 rounded-lg border cursor-pointer" style="border-color: var(--border-subtle);"><input type="checkbox" class="exp-filter" data-group="seating" value="Rooftop" onchange="fetchLiveVenues()"> Rooftop</label>
-              <label class="px-2 py-1 rounded-lg border cursor-pointer" style="border-color: var(--border-subtle);"><input type="checkbox" class="exp-filter" data-group="seating" value="Outdoor" onchange="fetchLiveVenues()"> Outdoor</label>
-              <label class="px-2 py-1 rounded-lg border cursor-pointer" style="border-color: var(--border-subtle);"><input type="checkbox" class="exp-filter" data-group="seating" value="Indoor" onchange="fetchLiveVenues()"> Indoor</label>
-              <label class="px-2 py-1 rounded-lg border cursor-pointer" style="border-color: var(--border-subtle);"><input type="checkbox" class="exp-filter" data-group="seating" value="Private seating" onchange="fetchLiveVenues()"> Private</label>
-            </div>
-          </div>
-          <div>
-            <span class="text-[10px] font-bold uppercase block mb-1" style="color: var(--text-muted);">Ambience</span>
-            <div class="flex flex-wrap gap-1.5">
-              <label class="px-2 py-1 rounded-lg border cursor-pointer" style="border-color: var(--border-subtle);"><input type="checkbox" class="exp-filter" data-group="ambience" value="Romantic" onchange="fetchLiveVenues()"> Romantic</label>
-              <label class="px-2 py-1 rounded-lg border cursor-pointer" style="border-color: var(--border-subtle);"><input type="checkbox" class="exp-filter" data-group="ambience" value="Aesthetic" onchange="fetchLiveVenues()"> Aesthetic</label>
-              <label class="px-2 py-1 rounded-lg border cursor-pointer" style="border-color: var(--border-subtle);"><input type="checkbox" class="exp-filter" data-group="ambience" value="Cozy" onchange="fetchLiveVenues()"> Cozy</label>
-              <label class="px-2 py-1 rounded-lg border cursor-pointer" style="border-color: var(--border-subtle);"><input type="checkbox" class="exp-filter" data-group="ambience" value="Peaceful" onchange="fetchLiveVenues()"> Peaceful</label>
-            </div>
-          </div>
-          <div>
-            <span class="text-[10px] font-bold uppercase block mb-1" style="color: var(--text-muted);">Occasion</span>
-            <div class="flex flex-wrap gap-1.5">
-              <label class="px-2 py-1 rounded-lg border cursor-pointer" style="border-color: var(--border-subtle);"><input type="checkbox" class="exp-filter" data-group="occasions" value="Date" onchange="fetchLiveVenues()"> Date</label>
-              <label class="px-2 py-1 rounded-lg border cursor-pointer" style="border-color: var(--border-subtle);"><input type="checkbox" class="exp-filter" data-group="occasions" value="Friends" onchange="fetchLiveVenues()"> Friends</label>
-              <label class="px-2 py-1 rounded-lg border cursor-pointer" style="border-color: var(--border-subtle);"><input type="checkbox" class="exp-filter" data-group="occasions" value="Birthday" onchange="fetchLiveVenues()"> Birthday</label>
-              <label class="px-2 py-1 rounded-lg border cursor-pointer" style="border-color: var(--border-subtle);"><input type="checkbox" class="exp-filter" data-group="occasions" value="Solo dining" onchange="fetchLiveVenues()"> Solo</label>
-            </div>
-          </div>
-        </div>
-      </div>
 
+          <div class="flex items-center justify-between gap-3 px-6 py-4 border-t border-[#E5E5E5] bg-[#FFFFFF]">
+            <button type="button" onclick="clearExpFilters()" class="min-h-[48px] px-6 rounded-[30px] border border-[#CACACB] bg-[#FFFFFF] text-[#111111] text-[16px] font-semibold hover:border-[#111111] cursor-pointer">Clear all</button>
+            <button type="button" onclick="applyExpFilters()" class="min-h-[48px] px-8 rounded-[30px] bg-[#111111] text-[#FFFFFF] text-[16px] font-semibold hover:opacity-88 cursor-pointer">Show results</button>
+          </div>
         </div>
       </div>
 
@@ -810,23 +1047,15 @@
   </section>
 
   <!-- DYNAMIC DISCOVERY & DEDICATED CAFE INTERFACE -->
-  <main class="dd-page-shell py-12">
+  <main class="dd-page-shell pt-2 pb-12">
 
     <div id="browseHeaderBar">
-    <!-- Monochrome Quick-Action Bar for All Backend Workflows -->
-    <div class="mb-8 flex flex-wrap items-center gap-3">
-      <button type="button" onclick="openGroupDiningModal(selectedVenueId || (allVenues[0] && allVenues[0].id))" class="dd-cta-btn rounded-[30px] bg-[#111111] text-[#FFFFFF] hover:opacity-85 cursor-pointer flex items-center gap-2">
-        <span>🗳️</span><span>Group 3-Venue Vote</span>
-      </button>
-      <button type="button" onclick="document.getElementById('celebrateOccasionsSection')?.scrollIntoView({ behavior: 'smooth' })" class="dd-cta-btn rounded-[30px] bg-[#F5F5F5] text-[#111111] hover:opacity-85 cursor-pointer flex items-center gap-2">
-        <span>🎉</span><span>Celebrations &amp; Events</span>
-      </button>
-      <button type="button" onclick="openCompareModal()" class="dd-cta-btn rounded-[30px] bg-[#F5F5F5] text-[#111111] hover:opacity-85 cursor-pointer flex items-center gap-2">
-        <span>⚖️</span><span>Compare Cafes</span>
-      </button>
-      <button type="button" onclick="openDiningPassport()" class="dd-cta-btn rounded-[30px] bg-[#F5F5F5] text-[#111111] hover:opacity-85 cursor-pointer flex items-center gap-2">
-        <span>🏛️</span><span>Dining Passport</span>
-      </button>
+    <!-- Quick-Action Bar (1 row on desktop, 2x2 grid on mobile, uniform light style) -->
+    <div class="mb-8 dd-quick-actions-grid">
+      <button type="button" onclick="openGroupDiningModal(selectedVenueId || (allVenues[0] && allVenues[0].id))" class="dd-quick-action-btn">Group Vote</button>
+      <button type="button" onclick="document.getElementById('celebrateOccasionsSection')?.scrollIntoView({ behavior: 'smooth' })" class="dd-quick-action-btn">Celebrations</button>
+      <button type="button" onclick="openCompareModal()" class="dd-quick-action-btn">Compare Cafes</button>
+      <button type="button" onclick="openDiningPassport()" class="dd-quick-action-btn">Dining Passport</button>
     </div>
     
     <!-- Title Bar -->
@@ -960,28 +1189,23 @@
     </div>
   </div>
 
-  <!-- LIVE TABLE BOOKING & DIGITAL PASS MODAL (Apple Glass) -->
-  <div id="bookingModal" class="fixed inset-0 z-50 bg-black/80 backdrop-blur-md hidden flex items-center justify-center p-4">
-    <div class="apple-glass rounded-3xl max-w-md w-full overflow-hidden shadow-2xl border flex flex-col" style="border-color: var(--border-subtle); background: var(--card-bg);">
+  <!-- LIVE TABLE BOOKING & DIGITAL PASS MODAL -->
+  <div id="bookingModal" class="fixed inset-0 z-50 bg-black/80 hidden flex items-center justify-center p-0 sm:p-4" onclick="if(event.target === this) closeBookingModal()">
+    <div class="w-full h-[100dvh] sm:h-auto sm:max-h-[90dvh] sm:max-w-xl bg-[#FFFFFF] sm:rounded-[30px] border border-[#E5E5E5] flex flex-col overflow-hidden">
       
       <!-- Modal Header -->
-      <div class="p-4 sm:p-5 border-b flex items-center justify-between" style="border-color: var(--border-subtle);">
-        <div class="flex items-center gap-2.5">
-          <div class="w-8 h-8 rounded-xl bg-gradient-to-tr from-emerald-500 to-emerald-600 flex items-center justify-center text-black font-black text-xs shadow-md">
-            🪑
-          </div>
-          <div>
-            <h3 id="bookingModalTitle" class="text-sm font-bold" style="color: var(--text-primary);">Live Table Reservation</h3>
-            <span class="text-[11px] text-emerald-400 font-medium">✓ Guaranteed 15-Min Counter Hold</span>
-          </div>
+      <div class="px-5 py-4 border-b border-[#E5E5E5] flex items-center justify-between shrink-0">
+        <div>
+          <h3 id="bookingModalTitle" class="text-lg font-semibold text-[#111111]">Reserve a table</h3>
+          <span class="text-sm text-[#707072]">5-minute table hold available</span>
         </div>
-        <button onclick="closeBookingModal()" class="w-8 h-8 rounded-full apple-card flex items-center justify-center text-xs font-bold hover:opacity-80 transition cursor-pointer">
-          ✕
+        <button type="button" onclick="closeBookingModal()" aria-label="Close booking dialog" class="w-11 h-11 rounded-full border border-[#E5E5E5] bg-[#FFFFFF] text-[#111111] flex items-center justify-center text-lg font-semibold hover:border-[#111111] cursor-pointer">
+          ×
         </button>
       </div>
 
       <!-- Dynamic Content Body (Form or Live Pass) -->
-      <div id="bookingModalBody" class="p-5 sm:p-6 space-y-4">
+      <div id="bookingModalBody" class="p-5 sm:p-6 space-y-4 overflow-y-auto flex-1">
         <!-- Populated via openBookingModal() -->
       </div>
     </div>
@@ -1286,23 +1510,46 @@
       container.innerHTML = availableLocations.map(loc => {
         const isSelected = currentLocality === loc.id;
         return `
-          <button onclick="setLocality('${loc.id}', '${loc.name.replace(/'/g, "\\'")}', ${loc.lat}, ${loc.lng})" class="w-full text-left px-3 py-2 rounded-xl text-xs flex items-center justify-between hover:bg-amber-500/10 transition cursor-pointer ${isSelected ? 'bg-amber-500/10 border border-amber-500/30' : ''}">
+          <button type="button" onclick="setLocality('${loc.id}', '${loc.name.replace(/'/g, "\\'")}', ${loc.lat}, ${loc.lng})" class="w-full text-left px-3 py-2.5 rounded-2xl text-[15px] flex items-center justify-between hover:bg-[#F5F5F5] transition cursor-pointer ${isSelected ? 'bg-[#F5F5F5] border border-[#111111]' : ''}">
             <div>
-              <div class="font-bold flex items-center gap-1.5" style="color: var(--text-primary);">
-                <span>📍</span>
-                <span>${loc.name}</span>
-              </div>
-              <div class="text-[10px] pl-5" style="color: var(--text-secondary);">${loc.desc}</div>
+              <div class="font-semibold text-[#111111]">${loc.name}</div>
+              <div class="text-[13px] text-[#707072]">${loc.desc}</div>
             </div>
-            ${isSelected ? '<span class="text-amber-400 font-bold text-xs">✓ Active</span>' : ''}
+            ${isSelected ? '<span class="text-[#111111] font-semibold text-[13px]">Active</span>' : ''}
           </button>
         `;
       }).join('');
     }
 
+    function closeAllFilterDropdowns() {
+      ['localityDropdown', 'budgetDropdown', 'partyDropdown'].forEach(id => {
+        document.getElementById(id)?.classList.add('hidden');
+      });
+      ['localityTriggerBtn', 'budgetTriggerBtn', 'partyTriggerBtn'].forEach(id => {
+        document.getElementById(id)?.setAttribute('aria-expanded', 'false');
+      });
+    }
+
     function toggleLocalityDropdown() {
       const dd = document.getElementById('localityDropdown');
-      if (dd) dd.classList.toggle('hidden');
+      const btn = document.getElementById('localityTriggerBtn');
+      const isHidden = dd ? dd.classList.contains('hidden') : true;
+      closeAllFilterDropdowns();
+      if (dd && isHidden) {
+        dd.classList.remove('hidden');
+        if (btn) btn.setAttribute('aria-expanded', 'true');
+      }
+    }
+
+    function toggleBudgetDropdown() {
+      const dd = document.getElementById('budgetDropdown');
+      const btn = document.getElementById('budgetTriggerBtn');
+      const isHidden = dd ? dd.classList.contains('hidden') : true;
+      closeAllFilterDropdowns();
+      if (dd && isHidden) {
+        dd.classList.remove('hidden');
+        if (btn) btn.setAttribute('aria-expanded', 'true');
+      }
     }
 
     function setLocality(id, name, lat, lng) {
@@ -1354,19 +1601,24 @@
     // ---------------------------------------------------------------------------
     function togglePartyDropdown() {
       const dd = document.getElementById('partyDropdown');
-      if (dd) dd.classList.toggle('hidden');
+      const btn = document.getElementById('partyTriggerBtn');
+      const isHidden = dd ? dd.classList.contains('hidden') : true;
+      closeAllFilterDropdowns();
+      if (dd && isHidden) {
+        dd.classList.remove('hidden');
+        if (btn) btn.setAttribute('aria-expanded', 'true');
+      }
     }
 
     function adjustPartySize(delta) {
       const newSize = Math.max(1, Math.min(25, currentPartySize + delta));
       let type = 'group';
-      let icon = '👥';
-      let label = `${newSize} Diners Group`;
-      if (newSize === 1) { type = 'solo'; icon = '👤'; label = 'Solo (1 Person)'; }
-      else if (newSize === 2) { type = 'couple'; icon = '👫'; label = 'Couple (2 People)'; }
-      else if (newSize <= 4) { type = 'boys'; icon = '🛹'; label = `Group (${newSize} Diners)`; }
-      else if (newSize <= 8) { type = 'gang'; icon = '🎉'; label = `Party Gang (${newSize} Diners)`; }
-      else { type = 'banquet'; icon = '👑'; label = `Grand Feast (${newSize} Diners)`; }
+      const label = newSize === 1 ? '1 person' : `${newSize} people`;
+      if (newSize === 1) type = 'solo';
+      else if (newSize === 2) type = 'couple';
+      else if (newSize <= 4) type = 'boys';
+      else if (newSize <= 8) type = 'gang';
+      else type = 'banquet';
 
       currentPartySize = newSize;
       currentPartyType = type;
@@ -1374,9 +1626,7 @@
 
       const numEl = document.getElementById('customPartyNum');
       if (numEl) numEl.innerText = newSize;
-      const iconEl = document.getElementById('partyIcon');
       const labelEl = document.getElementById('partyLabel');
-      if (iconEl) iconEl.innerText = icon;
       if (labelEl) labelEl.innerText = label;
 
       updateTotalGroupBudget();
@@ -1390,24 +1640,11 @@
       
       const numEl = document.getElementById('customPartyNum');
       if (numEl) numEl.innerText = size;
-      const iconEl = document.getElementById('partyIcon');
       const labelEl = document.getElementById('partyLabel');
-      if (iconEl) iconEl.innerText = icon;
       if (labelEl) labelEl.innerText = label;
 
       updateTotalGroupBudget();
-
-      const dd = document.getElementById('partyDropdown');
-      if (dd) dd.classList.add('hidden');
-
-      // Smart Vibe Suggestion for group type:
-      if (type === 'boys' && !currentVibe) {
-        setVibe('Mountain View');
-      } else if (type === 'girls' && !currentVibe) {
-        setVibe('Garden Dining');
-      } else if (type === 'solo' && !currentVibe) {
-        setVibe('Quiet Study');
-      }
+      closeAllFilterDropdowns();
 
       if (selectedVenueId) {
         openDetailPanel(selectedVenueId);
@@ -1418,21 +1655,28 @@
       const totalEl = document.getElementById('totalGroupBudget');
       if (totalEl) {
         const total = currentBudget * currentPartySize;
-        totalEl.innerText = `≈ ₹${total.toLocaleString('en-IN')} Total Table (${currentPartySize}p)`;
+        const unit = currentPartySize === 1 ? 'person' : 'people';
+        totalEl.innerText = `Table total: ₹${total.toLocaleString('en-IN')} (${currentPartySize} ${unit})`;
       }
     }
 
     // Close dropdowns when clicking outside
     document.addEventListener('click', (e) => {
-      const pdd = document.getElementById('partyDropdown');
-      if (pdd && !e.target.closest('#partyDropdown') && !e.target.closest('[onclick="togglePartyDropdown()"]')) {
-        pdd.classList.add('hidden');
-      }
-      const ldd = document.getElementById('localityDropdown');
-      if (ldd && !e.target.closest('#localityDropdown') && !e.target.closest('[onclick="toggleLocalityDropdown()"]')) {
-        ldd.classList.add('hidden');
+      if (
+        !e.target.closest('#partyDropdown') && !e.target.closest('#partyTriggerBtn') &&
+        !e.target.closest('#localityDropdown') && !e.target.closest('#localityTriggerBtn') &&
+        !e.target.closest('#budgetDropdown') && !e.target.closest('#budgetTriggerBtn')
+      ) {
+        closeAllFilterDropdowns();
       }
     });
+
+    function findCafesAction() {
+      closeAllFilterDropdowns();
+      fetchLiveVenues();
+      const target = document.getElementById('cardsGrid');
+      if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
 
     function handleSearch(val) {
       searchQuery = (val || '').trim();
@@ -1467,7 +1711,10 @@
       if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
     }
 
+    let _venuesFetchController = null;
     async function fetchLiveVenues() {
+      if (_venuesFetchController) _venuesFetchController.abort();
+      _venuesFetchController = new AbortController();
       const budgetPaise = currentBudget * 100;
       let url = `/api/venues?budget=${budgetPaise}`;
       if (currentVibe) url += `&vibe=${encodeURIComponent(currentVibe)}`;
@@ -1488,7 +1735,7 @@
       }
 
       try {
-        const res = await fetch(url);
+        const res = await fetch(url, { signal: _venuesFetchController.signal });
         const data = await res.json();
         allVenues = data.venues || [];
         document.getElementById('headerCount').innerText = `${allVenues.length} Verified Cafes`;
@@ -1513,6 +1760,7 @@
           else resetSplitView();
         }
       } catch (err) {
+        if (err && err.name === 'AbortError') return;
         console.error('Fetch error:', err);
       }
     }
@@ -2211,16 +2459,104 @@
       handleBudgetChange(val);
     }
 
+    const VIBE_DISPLAY_LABELS = {
+      'Mountain View': 'Mountain view',
+      'Quiet Study': 'Quiet/study',
+      'Sunset': 'Sunset view',
+      'Garden Dining': 'Open garden'
+    };
+
+    function syncPopupFilterButtons() {
+      document.querySelectorAll('.dd-vibe-popup-btn').forEach(btn => {
+        const active = currentVibe === btn.dataset.vibe;
+        btn.style.backgroundColor = active ? '#111111' : '#FFFFFF';
+        btn.style.color = active ? '#FFFFFF' : '#111111';
+        btn.style.borderColor = active ? '#111111' : '#CACACB';
+      });
+    }
+
+    function updateFilterCountAndChips() {
+      const chips = [];
+      if (currentVibe) {
+        chips.push({ key: 'vibe', label: VIBE_DISPLAY_LABELS[currentVibe] || currentVibe });
+      }
+      if (document.getElementById('filterVegOnly')?.checked) {
+        chips.push({ key: 'veg', label: 'Pure veg only' });
+      }
+      const badge = document.getElementById('activeFilterCountBadge');
+      if (badge) {
+        if (chips.length > 0) {
+          badge.innerText = String(chips.length);
+          badge.classList.remove('hidden');
+        } else {
+          badge.classList.add('hidden');
+        }
+      }
+      const bar = document.getElementById('activeFilterChipsBar');
+      if (bar) {
+        if (chips.length === 0) {
+          bar.innerHTML = '';
+          bar.classList.add('hidden');
+        } else {
+          bar.innerHTML = chips.map(c => `
+            <span class="dd-filter-chip">
+              <span>${c.label}</span>
+              <button type="button" onclick="removeActiveFilter('${c.key}')" aria-label="Remove ${c.label}" class="text-[#707072] hover:text-[#111111] font-bold leading-none cursor-pointer">×</button>
+            </span>
+          `).join('');
+          bar.classList.remove('hidden');
+        }
+      }
+    }
+
+    function removeActiveFilter(key) {
+      if (key === 'vibe') currentVibe = null;
+      if (key === 'veg') {
+        const veg = document.getElementById('filterVegOnly');
+        if (veg) veg.checked = false;
+      }
+      syncPopupFilterButtons();
+      updateFilterCountAndChips();
+      fetchLiveVenues();
+    }
+
     function toggleExpFilterPanel() {
-      document.getElementById('expFilterPanel')?.classList.toggle('hidden');
+      closeAllFilterDropdowns();
+      syncPopupFilterButtons();
+      document.getElementById('expFilterModal')?.classList.remove('hidden');
+    }
+
+    function closeExpFilterModal() {
+      document.getElementById('expFilterModal')?.classList.add('hidden');
+    }
+
+    function togglePopupVibe(vibe) {
+      currentVibe = (currentVibe === vibe) ? null : vibe;
+      syncPopupFilterButtons();
+    }
+
+    function applyExpFilters() {
+      updateFilterCountAndChips();
+      closeExpFilterModal();
+      fetchLiveVenues();
     }
 
     function clearExpFilters() {
+      currentVibe = null;
       document.querySelectorAll('.exp-filter').forEach(cb => cb.checked = false);
       const veg = document.getElementById('filterVegOnly');
       if (veg) veg.checked = false;
+      syncPopupFilterButtons();
+      updateFilterCountAndChips();
       fetchLiveVenues();
     }
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        closeExpFilterModal();
+        closeAllFilterDropdowns();
+      }
+    });
 
     let compareVenueIds = [];
     function toggleCompareVenue(venueId) {
@@ -2373,18 +2709,8 @@
 
     function setVibe(vibe) {
       currentVibe = vibe;
-      const btns = document.querySelectorAll('.vibe-btn');
-      btns.forEach(b => {
-        if ((!vibe && b.innerText.includes('All')) || (vibe && b.innerText.includes(vibe))) {
-          b.style.backgroundColor = 'var(--btn-primary-bg)';
-          b.style.color = 'var(--btn-primary-text)';
-          b.style.borderColor = 'transparent';
-        } else {
-          b.style.backgroundColor = 'var(--card-inner)';
-          b.style.color = 'var(--text-secondary)';
-          b.style.borderColor = 'var(--border-subtle)';
-        }
-      });
+      syncPopupFilterButtons();
+      updateFilterCountAndChips();
       fetchLiveVenues();
     }
 
@@ -2430,170 +2756,459 @@
       renderBookingFormInto(body, currentBookingVenue, true);
     }
 
+    function getKolkataDateStr(offsetDays = 0) {
+      const target = new Date(Date.now() + offsetDays * 86400000);
+      return new Intl.DateTimeFormat('en-CA', {
+        timeZone: 'Asia/Kolkata',
+        year: 'numeric',
+        month: '2-digit',
+        day: '2-digit'
+      }).format(target);
+    }
+
+    function formatKolkataDateDisplay(yyyyMmDd) {
+      if (!yyyyMmDd) return '';
+      const [y, m, d] = yyyyMmDd.split('-').map(Number);
+      if (!y || !m || !d) return yyyyMmDd;
+      const dt = new Date(Date.UTC(y, m - 1, d, 12, 0, 0));
+      return dt.toLocaleDateString('en-GB', {
+        timeZone: 'Asia/Kolkata',
+        day: '2-digit',
+        month: 'short',
+        year: 'numeric'
+      });
+    }
+
+    let bookingWizardState = {
+      step: 1,
+      date: '',
+      guests: 2,
+      duration: 60,
+      slotTime: '',
+      slotLabel: '',
+      autoPickedInitialDate: false
+    };
+
+    function formatKolkataChipLabel(yyyyMmDd, offsetIdx) {
+      const [y, m, d] = yyyyMmDd.split('-').map(Number);
+      const dt = new Date(Date.UTC(y, m - 1, d, 12, 0, 0));
+      const dayMonth = dt.toLocaleDateString('en-GB', { timeZone: 'Asia/Kolkata', day: '2-digit', month: 'short' });
+      if (offsetIdx === 0) return `Today · ${dayMonth}`;
+      if (offsetIdx === 1) return `Tomorrow · ${dayMonth}`;
+      const wk = dt.toLocaleDateString('en-GB', { timeZone: 'Asia/Kolkata', weekday: 'short' });
+      return `${wk} · ${dayMonth}`;
+    }
+
     function renderBookingFormInto(container, venue, isModal) {
       if (liveHoldTimerInterval) clearInterval(liveHoldTimerInterval);
       if (liveHoldStatusPollInterval) clearInterval(liveHoldStatusPollInterval);
 
-      const todayStr = new Date().toISOString().split('T')[0];
-      const tmrwStr = new Date(Date.now() + 86400000).toISOString().split('T')[0];
-      const effPct = (venue.effectiveDiscount && venue.effectiveDiscount.discountPercent) || (venue.discountConfig && venue.discountConfig.discountPercent) || 15;
-      const safeName = (venue.name || '').replace(/'/g, "\\'");
+      const todayStr = getKolkataDateStr(0);
+      bookingWizardState = {
+        step: 1,
+        date: todayStr,
+        guests: Math.max(1, Math.min(20, currentPartySize || 2)),
+        duration: 60,
+        slotTime: '',
+        slotLabel: '',
+        autoPickedInitialDate: false
+      };
+      selectedSlotTime = '';
+      selectedTableId = null;
+
+      const savedName = (typeof currentUser !== 'undefined' && currentUser && currentUser.name) ? currentUser.name : (localStorage.getItem('dd_guest_name') || '');
+      const rawPhone = (typeof currentUser !== 'undefined' && currentUser && currentUser.phone) ? currentUser.phone : (localStorage.getItem('dd_guest_phone') || '');
+      const savedPhone = rawPhone.replace(/^\+?91\s*/, '').replace(/\D/g, '').slice(-10);
+
+      const dateChips = Array.from({ length: 7 }, (_, i) => {
+        const dStr = getKolkataDateStr(i);
+        return `<button type="button" data-bw-date="${dStr}" onclick="setBookingDate('${dStr}')" class="dd-bw-chip ${i === 0 ? 'active' : ''}">${formatKolkataChipLabel(dStr, i)}</button>`;
+      }).join('');
 
       container.innerHTML = `
-        <div class="space-y-6">
-          <div class="rounded-2xl p-4 border flex items-center justify-between gap-3 flex-wrap" style="background: var(--card-inner); border-color: var(--border-subtle);">
-            <div class="min-w-0">
-              <span class="text-xs font-bold uppercase tracking-wider block text-amber-500">Booking at</span>
-              <h3 class="font-extrabold text-lg leading-snug break-words" style="color: var(--text-primary);">${venue.name || ''}</h3>
-              <p class="text-sm break-words" style="color: var(--text-secondary);">📍 ${venue.hubArea || 'Dehradun'} • ${venue.openTime || '09:00'}–${venue.closeTime || '23:00'}</p>
-            </div>
-            <span class="text-xs px-3 py-1 rounded-full font-bold bg-emerald-500/15 text-emerald-500 border border-emerald-500/30 shrink-0">🟢 Live</span>
+        <div class="dd-booking-wizard space-y-6">
+          <!-- Clean Header (Sentence case, no emojis, no Live pill) -->
+          <div class="space-y-1">
+            <h3 class="font-bold text-[#111111]" style="font-size: 24px; line-height: 1.2;">Book a table at ${venue.name || ''}</h3>
+            <p class="text-base text-[#707072]">${venue.hubArea || 'Dehradun'} · Open ${venue.openTime || '09:00'} to ${venue.closeTime || '23:00'}</p>
           </div>
 
-          <div class="dd-form-grid-2">
-            <div>
-              <label for="liveBookName" class="block text-sm font-bold mb-1.5" style="color: var(--text-secondary);">Guest Name *</label>
-              <input type="text" id="liveBookName" placeholder="e.g. Rohan Verma" value="${currentUser?.name || localStorage.getItem('dd_guest_name') || ''}" class="input-field dd-form-input" />
+          <!-- 3-Step Progress Bar -->
+          <div class="space-y-2" aria-label="Booking progress">
+            <div class="flex items-center justify-between text-sm font-medium">
+              <span id="bwStepLabel1" class="text-[#111111] font-semibold">1. When</span>
+              <span id="bwStepLabel2" class="text-[#707072]">2. Table</span>
+              <span id="bwStepLabel3" class="text-[#707072]">3. Details</span>
             </div>
-            <div>
-              <label for="liveBookPhone" class="block text-sm font-bold mb-1.5" style="color: var(--text-secondary);">WhatsApp / Mobile *</label>
-              <input type="tel" id="liveBookPhone" placeholder="e.g. +91 98765 43210" value="${currentUser?.phone || localStorage.getItem('dd_guest_phone') || ''}" class="input-field dd-form-input font-mono" />
+            <div class="grid grid-cols-3 gap-2">
+              <div id="bwBar1" class="h-1.5 rounded-full bg-[#111111]"></div>
+              <div id="bwBar2" class="h-1.5 rounded-full bg-[#E5E5E5]"></div>
+              <div id="bwBar3" class="h-1.5 rounded-full bg-[#E5E5E5]"></div>
             </div>
           </div>
 
-          <!-- 1. Flexible Date & Duration Selection -->
-          <div class="space-y-2.5">
-            <div class="flex items-center justify-between flex-wrap gap-2">
-              <label class="text-sm font-bold uppercase tracking-wider" style="color: var(--text-secondary);">1. Date, Duration &amp; Guests</label>
-              <div class="flex items-center gap-2">
-                <button type="button" onclick="setBookingDate('${todayStr}')" class="min-h-[40px] px-3.5 py-1.5 rounded-full text-sm font-bold border cursor-pointer" style="background: var(--card-inner); border-color: var(--border-subtle); color: var(--text-primary);">Today</button>
-                <button type="button" onclick="setBookingDate('${tmrwStr}')" class="min-h-[40px] px-3.5 py-1.5 rounded-full text-sm font-bold border cursor-pointer" style="background: var(--card-inner); border-color: var(--border-subtle); color: var(--text-primary);">Tomorrow</button>
+          <!-- STEP 1: WHEN -->
+          <div id="bwStep1" class="space-y-6">
+            <!-- Date Chips (Next 7 days, wraps onto 2 rows, no horizontal scrollbar) + Calendar -->
+            <div class="space-y-3">
+              <div class="flex items-center justify-between gap-2">
+                <label for="liveBookDate" class="text-base font-semibold text-[#111111]">Select date</label>
+                <span id="liveBookDateFormatted" class="text-base font-medium text-[#707072]">${formatKolkataDateDisplay(todayStr)}</span>
+              </div>
+              <div id="bwDateChipsRow" class="flex flex-wrap items-center gap-2">${dateChips}</div>
+              <input type="date" id="liveBookDate" value="${todayStr}" min="${todayStr}" onchange="onBookingDateInputChange(this.value)" class="dd-bw-input w-full" aria-label="Choose custom date" />
+              <div id="bwDateError" class="hidden text-sm text-[#111111] font-medium"></div>
+            </div>
+
+            <!-- Guests Stepper (- / +) -->
+            <div class="space-y-2">
+              <label for="liveBookGuests" class="block text-base font-semibold text-[#111111]">Guests</label>
+              <div class="flex items-center justify-between dd-bw-input" style="padding: 0 12px !important;">
+                <button type="button" id="bwGuestDecBtn" onclick="stepBookingGuests(-1)" aria-label="Decrease guests" class="w-11 h-11 rounded-full bg-[#F5F5F5] text-[#111111] font-bold text-lg flex items-center justify-center cursor-pointer">−</button>
+                <span id="bwGuestsDisplay" class="text-base font-semibold text-[#111111]">${bookingWizardState.guests} guests</span>
+                <button type="button" id="bwGuestIncBtn" onclick="stepBookingGuests(1)" aria-label="Increase guests" class="w-11 h-11 rounded-full bg-[#F5F5F5] text-[#111111] font-bold text-lg flex items-center justify-center cursor-pointer">+</button>
+              </div>
+              <input type="hidden" id="liveBookGuests" value="${bookingWizardState.guests}" />
+            </div>
+
+            <!-- Duration Chips -->
+            <div class="space-y-2">
+              <label class="block text-base font-semibold text-[#111111]">Duration</label>
+              <div id="bwDurationChips" class="flex flex-wrap gap-2">
+                <button type="button" data-bw-dur="60" onclick="setBookingDuration(60)" class="dd-bw-chip active">60 mins</button>
+                <button type="button" data-bw-dur="90" onclick="setBookingDuration(90)" class="dd-bw-chip">90 mins</button>
+                <button type="button" data-bw-dur="120" onclick="setBookingDuration(120)" class="dd-bw-chip">120 mins</button>
+              </div>
+              <input type="hidden" id="liveBookDuration" value="60" />
+            </div>
+
+            <!-- Time Slots Chips -->
+            <div class="space-y-2">
+              <label class="block text-base font-semibold text-[#111111]">Available times</label>
+              <div id="bookingSlotsGrid" class="flex flex-wrap gap-2">
+                <span class="text-base text-[#707072]">Loading available times...</span>
               </div>
             </div>
-            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-              <input type="date" id="liveBookDate" value="${todayStr}" min="${todayStr}" onchange="loadBookingAvailability()" class="input-field dd-form-input" aria-label="Booking date" />
-              <select id="liveBookDuration" onchange="loadBookingAvailability()" class="input-field dd-form-input cursor-pointer" aria-label="Booking duration">
-                <option value="60" selected>60 mins</option>
-                <option value="90">90 mins</option>
-                <option value="120">120 mins</option>
-              </select>
-              <input type="number" id="liveBookGuests" value="${currentPartySize}" min="1" max="20" onchange="loadBookingAvailability()" class="input-field dd-form-input" title="Number of guests" aria-label="Number of guests" />
-            </div>
           </div>
 
-          <!-- 2. Dynamic Available Time Slots -->
-          <div class="space-y-2">
-            <label class="text-sm font-bold uppercase tracking-wider block" style="color: var(--text-secondary);">2. Available Time Slots</label>
-            <div id="bookingSlotsGrid" class="dd-slots-grid p-3 rounded-2xl border" style="background: var(--card-inner); border-color: var(--border-subtle);">
-              <span class="text-base" style="color: var(--text-muted);">Loading slots...</span>
+          <!-- STEP 2: TABLE -->
+          <div id="bwStep2" class="hidden space-y-5">
+            <div class="space-y-2">
+              <div class="flex items-center justify-between gap-2 flex-wrap">
+                <label class="text-base font-semibold text-[#111111]">Seating area</label>
+                <span id="slotVsNowHint" class="text-sm font-medium text-[#707072]"></span>
+              </div>
+              <div id="bookingSeatingPills" class="flex flex-wrap gap-2"></div>
             </div>
-          </div>
 
-          <!-- 3. Seat Type Chips + Availability -->
-          <div class="space-y-2.5">
-            <div class="flex items-center justify-between flex-wrap gap-1">
-              <label class="text-sm font-bold uppercase tracking-wider block" style="color: var(--text-secondary);">3. Seat Type &amp; Availability</label>
-              <span id="slotVsNowHint" class="text-xs font-medium" style="color: var(--text-muted);"></span>
-            </div>
-            <div id="bookingSeatingPills" class="flex flex-wrap gap-2"></div>
-            <div id="bookingSeatingPreview" class="hidden rounded-2xl border p-3.5 space-y-2.5" style="background: var(--card-inner); border-color: var(--border-subtle);"></div>
-            <div class="space-y-1.5 pt-1">
-              <label for="liveBookAltSeating" class="text-sm font-bold uppercase block" style="color: var(--text-secondary);">Alternative Preference</label>
-              <select id="liveBookAltSeating" class="input-field dd-form-input font-semibold cursor-pointer">
-                <option value="">No Alternative (Notify me)</option>
+            <!-- Selected Seating Preview + Photos link -->
+            <div id="bookingSeatingPreview" class="hidden p-4 rounded-[24px] border border-[#E5E5E5] bg-[#F5F5F5] space-y-3"></div>
+
+            <!-- Alternative Preference (shown only if preferred seating has no suitable free tables) -->
+            <div id="seatingAltWrapper" class="hidden space-y-2">
+              <div id="seatingAltNotice" class="p-3 rounded-2xl bg-[#F5F5F5] border border-[#E5E5E5] text-sm text-[#111111]"></div>
+              <label for="liveBookAltSeating" class="block text-base font-semibold text-[#111111]">Alternative seating preference</label>
+              <select id="liveBookAltSeating" class="dd-bw-input w-full">
+                <option value="">Notify me if unavailable</option>
+                <option value="Any Available">Any available seating</option>
+                <option value="Window Side">Window side</option>
+                <option value="Corner Seating">Corner seating</option>
+                <option value="Centre Seating">Centre seating</option>
+                <option value="Outdoor">Outdoor</option>
               </select>
             </div>
-            <div id="seatingAltNotice" class="hidden text-sm p-3 rounded-xl border border-amber-500/40 text-amber-500"></div>
-          </div>
 
-          <!-- 4. Interactive Floor Table Map -->
-          <div class="space-y-3 pt-2">
-            <div class="flex items-center justify-between flex-wrap gap-2">
-              <label class="text-sm font-bold uppercase tracking-wider" style="color: var(--text-secondary);">4. Select Table</label>
-              <div class="flex items-center flex-wrap gap-3 text-xs font-medium" style="color: var(--text-secondary);">
-                <span>🟢 Free</span><span>🟡 Held</span><span>🔴 Booked</span>
+            <!-- Table Picker (tables that fit guests) -->
+            <div class="space-y-2">
+              <div class="flex items-center justify-between gap-2 flex-wrap">
+                <label class="text-base font-semibold text-[#111111]">Select a table (optional)</label>
+                <span id="bwTableGuestsCaption" class="text-sm text-[#707072]">Showing tables for ${bookingWizardState.guests}+ guests</span>
+              </div>
+              <div id="bookingTableMap" class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <span class="text-base text-[#707072]">Loading tables...</span>
               </div>
             </div>
-            <div id="bookingTableMap" class="dd-table-grid rounded-2xl border" style="background: var(--card-inner); border-color: var(--border-subtle);"></div>
           </div>
 
-          <div>
-            <label for="liveBookRequests" class="block text-sm font-bold mb-1.5" style="color: var(--text-secondary);">Special Requests</label>
-            <input type="text" id="liveBookRequests" placeholder="e.g. Birthday setup, quiet corner" class="input-field dd-form-input" />
+          <!-- STEP 3: DETAILS & CONFIRM -->
+          <div id="bwStep3" class="hidden space-y-5">
+            <div class="space-y-2">
+              <label for="liveBookName" class="block text-base font-semibold text-[#111111]">Your name</label>
+              <input type="text" id="liveBookName" value="${savedName.replace(/"/g, '&quot;')}" onblur="validateBookingField('name')" placeholder="Enter your full name" class="dd-bw-input w-full" />
+              <div id="bwNameError" class="hidden text-sm font-medium text-[#111111]">Please enter your name.</div>
+            </div>
+
+            <div class="space-y-2">
+              <label for="liveBookPhone" class="block text-base font-semibold text-[#111111]">Mobile number</label>
+              <div class="dd-bw-phone-wrap">
+                <span class="pl-4 pr-2 text-base font-semibold text-[#111111] border-r border-[#E5E5E5] select-none">+91</span>
+                <input type="tel" id="liveBookPhone" inputmode="numeric" maxlength="10" value="${savedPhone}" onblur="validateBookingField('phone')" placeholder="10-digit mobile number" />
+              </div>
+              <div id="bwPhoneError" class="hidden text-sm font-medium text-[#111111]">Please enter a valid 10-digit mobile number.</div>
+            </div>
+
+            <div class="space-y-2">
+              <label for="liveBookRequests" class="block text-base font-semibold text-[#111111]">Special request (optional)</label>
+              <input type="text" id="liveBookRequests" placeholder="Birthday setup, quiet corner, high chair" class="dd-bw-input w-full" />
+            </div>
+
+            <!-- Booking Summary Card -->
+            <div id="bwFinalSummary" class="p-4 rounded-[24px] border border-[#E5E5E5] bg-[#F5F5F5] space-y-1.5 text-base"></div>
+
+            <!-- Confirm & Pay Actions -->
+            <div class="space-y-3 pt-1">
+              <button type="button" onclick="openPreOrderModal('${venue.id}')" class="w-full min-h-[52px] rounded-[30px] border border-[#CACACB] bg-[#FFFFFF] text-[#111111] text-base font-semibold hover:border-[#111111] cursor-pointer">
+                Pre-order food (optional)
+              </button>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <button type="button" id="liveBookSubmitBtn" onclick="executeTableHold(5)" class="w-full min-h-[56px] rounded-[30px] bg-[#111111] text-[#FFFFFF] text-base font-semibold hover:opacity-88 cursor-pointer">
+                  Hold table (5 min)
+                </button>
+                <button type="button" onclick="openPaymentModal('${venue.id}')" class="w-full min-h-[56px] rounded-[30px] border border-[#111111] bg-[#FFFFFF] text-[#111111] text-base font-semibold hover:bg-[#F5F5F5] cursor-pointer">
+                  ${((venue.effectiveDiscount && venue.effectiveDiscount.discountPercent) || (venue.discountConfig && venue.discountConfig.discountPercent) || 0) > 0 ? `Pay now (${(venue.effectiveDiscount && venue.effectiveDiscount.discountPercent) || venue.discountConfig.discountPercent}% off)` : 'Pay now'}
+                </button>
+              </div>
+            </div>
           </div>
 
-          <!-- Consolidated Actions: Hold/Book + Pre-Order + Pay (52px tall, 16px text, full width) -->
-          <div id="bookingFoodChip" class="hidden px-4 py-2.5 rounded-[24px] bg-[#FFFFFF] border border-[#111111] text-sm font-semibold text-[#111111]"></div>
-          <div class="space-y-2.5 pt-1">
-            <button type="button" onclick="executeTableHold(5)" id="liveBookSubmitBtn" class="w-full min-h-[52px] py-3 px-4 rounded-xl font-black text-base uppercase tracking-wider transition shadow-lg cursor-pointer bg-emerald-500 hover:opacity-95 text-black flex items-center justify-center gap-2">
-              <span>🪑 Hold &amp; Book Table (5 Min Hold)</span>
-              <span>→</span>
-            </button>
-            ${!isModal ? `
-              <button type="button" onclick="openPreOrderModal('${venue.id}', true)" class="w-full min-h-[52px] py-3 px-4 rounded-xl font-black text-base uppercase tracking-wide transition shadow-sm cursor-pointer bg-gradient-to-r from-amber-500 to-orange-500 text-black hover:opacity-95 flex items-center justify-center gap-2">
-                <span>🍽️ Pre-Order Food</span>
+          <!-- Sticky Summary & Navigation Bar -->
+          <div id="bwStickyFooter" class="dd-bw-sticky-footer space-y-2">
+            <div id="bwStep1Summary" class="text-sm font-medium text-[#707072]"></div>
+            <div id="bwStep1Missing" class="text-sm font-medium text-[#111111]"></div>
+            <div class="flex items-center gap-3">
+              <button type="button" id="bwBackBtn" onclick="goToBookingStep(bookingWizardState.step - 1)" class="hidden px-6 min-h-[56px] rounded-[30px] border border-[#CACACB] bg-[#FFFFFF] text-[#111111] text-base font-semibold hover:border-[#111111] cursor-pointer">
+                Back
               </button>
-              <button type="button" onclick="openPaymentModal('${venue.id}', '${safeName}')" class="w-full min-h-[52px] py-3 px-4 rounded-xl font-bold text-base uppercase tracking-wide transition border hover:opacity-85 cursor-pointer flex items-center justify-center gap-2" style="background: var(--card-inner); border-color: var(--border-subtle); color: var(--text-primary);">
-                <span>⚡ Pay (${effPct}% OFF)</span>
+              <button type="button" id="bwContinueBtn" onclick="goToBookingStep(bookingWizardState.step + 1)" disabled class="flex-1 min-h-[56px] rounded-[30px] bg-[#111111] text-[#FFFFFF] text-base font-semibold disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer">
+                Continue
               </button>
-            ` : ''}
+            </div>
           </div>
         </div>
       `;
       loadBookingAvailability();
     }
 
+    function syncBookingDateControls(dateStr) {
+      const fmtEl = document.getElementById('liveBookDateFormatted');
+      if (fmtEl) fmtEl.innerText = formatKolkataDateDisplay(dateStr);
+      document.querySelectorAll('#bwDateChipsRow [data-bw-date]').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.bwDate === dateStr);
+      });
+      bookingWizardState.date = dateStr;
+      updateStep1ContinueState();
+    }
+
+    function stepBookingGuests(delta) {
+      const next = Math.max(1, Math.min(20, (bookingWizardState.guests || 2) + delta));
+      bookingWizardState.guests = next;
+      const hidden = document.getElementById('liveBookGuests');
+      const disp = document.getElementById('bwGuestsDisplay');
+      if (hidden) hidden.value = next;
+      if (disp) disp.innerText = `${next} ${next === 1 ? 'guest' : 'guests'}`;
+      selectedSlotTime = '';
+      bookingWizardState.slotTime = '';
+      bookingWizardState.slotLabel = '';
+      loadBookingAvailability();
+    }
+
+    function setBookingDuration(mins) {
+      bookingWizardState.duration = mins;
+      const hidden = document.getElementById('liveBookDuration');
+      if (hidden) hidden.value = mins;
+      document.querySelectorAll('#bwDurationChips [data-bw-dur]').forEach(btn => {
+        btn.classList.toggle('active', parseInt(btn.dataset.bwDur, 10) === mins);
+      });
+      selectedSlotTime = '';
+      bookingWizardState.slotTime = '';
+      bookingWizardState.slotLabel = '';
+      loadBookingAvailability();
+    }
+
+    function updateStep1ContinueState() {
+      const btn = document.getElementById('bwContinueBtn');
+      const sumEl = document.getElementById('bwStep1Summary');
+      const missEl = document.getElementById('bwStep1Missing');
+      const step = bookingWizardState.step || 1;
+      const step1Ready = Boolean(bookingWizardState.date && bookingWizardState.guests >= 1 && bookingWizardState.duration && selectedSlotTime);
+      if (sumEl) {
+        const seatPart = step >= 2 ? ` · ${selectedTableId ? `${selectedSeatingCategory} (${selectedTableId})` : selectedSeatingCategory}` : '';
+        sumEl.innerText = `${formatKolkataDateDisplay(bookingWizardState.date)} · ${bookingWizardState.guests} ${bookingWizardState.guests === 1 ? 'guest' : 'guests'} · ${bookingWizardState.duration} mins${bookingWizardState.slotLabel ? ` · ${bookingWizardState.slotLabel}` : ''}${seatPart}`;
+      }
+      if (missEl) {
+        if (step === 1) {
+          const missing = [];
+          if (!bookingWizardState.date) missing.push('date');
+          if (!bookingWizardState.guests) missing.push('guests');
+          if (!bookingWizardState.duration) missing.push('duration');
+          if (!selectedSlotTime) missing.push('an available time slot');
+          missEl.innerText = missing.length ? `Select ${missing.join(', ')} to continue` : '';
+        } else {
+          missEl.innerText = '';
+        }
+      }
+      if (btn) btn.disabled = !step1Ready;
+    }
+
+    function validateBookingField(field) {
+      if (field === 'name') {
+        const val = (document.getElementById('liveBookName')?.value || '').trim();
+        const err = document.getElementById('bwNameError');
+        if (err) err.classList.toggle('hidden', val.length > 0);
+        return val.length > 0;
+      }
+      if (field === 'phone') {
+        const raw = (document.getElementById('liveBookPhone')?.value || '').replace(/\D/g, '');
+        const err = document.getElementById('bwPhoneError');
+        const valid = raw.length === 10;
+        if (err) err.classList.toggle('hidden', valid);
+        return valid;
+      }
+      return true;
+    }
+
+    function updateFinalBookingSummary() {
+      const el = document.getElementById('bwFinalSummary');
+      if (!el || !currentBookingVenue) return;
+      const seatLabel = selectedTableId ? `${selectedSeatingCategory} (${selectedTableId})` : selectedSeatingCategory;
+      const areaObj = (currentBookingSeatingAreas || []).find(a => a.category === selectedSeatingCategory);
+      const extraFee = areaObj && areaObj.extraChargeRupees > 0 ? ` · +₹${areaObj.extraChargeRupees} seating fee` : '';
+      el.innerHTML = `
+        <div class="font-semibold text-[#111111]">${currentBookingVenue.name}</div>
+        <div class="text-[#707072]">${formatKolkataDateDisplay(bookingWizardState.date)} at ${bookingWizardState.slotLabel || selectedSlotTime} · ${bookingWizardState.duration} mins</div>
+        <div class="text-[#707072]">${bookingWizardState.guests} ${bookingWizardState.guests === 1 ? 'guest' : 'guests'} · ${seatLabel}${extraFee}</div>
+      `;
+    }
+
+    function goToBookingStep(step) {
+      if (step < 1 || step > 3) return;
+      bookingWizardState.step = step;
+      document.getElementById('bwStep1')?.classList.toggle('hidden', step !== 1);
+      document.getElementById('bwStep2')?.classList.toggle('hidden', step !== 2);
+      document.getElementById('bwStep3')?.classList.toggle('hidden', step !== 3);
+
+      [1, 2, 3].forEach(n => {
+        const lbl = document.getElementById(`bwStepLabel${n}`);
+        const bar = document.getElementById(`bwBar${n}`);
+        if (lbl) {
+          lbl.className = n === step ? 'text-[#111111] font-semibold' : 'text-[#707072]';
+        }
+        if (bar) {
+          bar.style.backgroundColor = n <= step ? '#111111' : '#E5E5E5';
+        }
+      });
+
+      const backBtn = document.getElementById('bwBackBtn');
+      const contBtn = document.getElementById('bwContinueBtn');
+      const sumEl = document.getElementById('bwStep1Summary');
+      const missEl = document.getElementById('bwStep1Missing');
+      if (backBtn) backBtn.classList.toggle('hidden', step === 1);
+      if (contBtn) contBtn.classList.toggle('hidden', step === 3);
+      if (sumEl) sumEl.classList.toggle('hidden', step === 3);
+      if (missEl) missEl.classList.toggle('hidden', step === 3);
+
+      if (step === 2) {
+        loadBookingTableMap();
+      } else if (step === 3) {
+        updateFinalBookingSummary();
+      }
+      updateStep1ContinueState();
+    }
+
+    function onBookingDateInputChange(val) {
+      const todayStr = getKolkataDateStr(0);
+      const el = document.getElementById('liveBookDate');
+      const errEl = document.getElementById('bwDateError');
+      let cleanVal = val || todayStr;
+      if (cleanVal < todayStr) {
+        cleanVal = todayStr;
+        if (el) el.value = todayStr;
+        if (errEl) {
+          errEl.innerText = 'Past dates cannot be selected.';
+          errEl.classList.remove('hidden');
+        }
+      } else if (errEl) {
+        errEl.classList.add('hidden');
+      }
+      selectedSlotTime = '';
+      bookingWizardState.slotTime = '';
+      bookingWizardState.slotLabel = '';
+      bookingWizardState.autoPickedInitialDate = true;
+      syncBookingDateControls(cleanVal);
+      loadBookingAvailability();
+    }
+
     function setBookingDate(dateStr) {
       const el = document.getElementById('liveBookDate');
-      if (el) { el.value = dateStr; loadBookingAvailability(); }
+      const errEl = document.getElementById('bwDateError');
+      if (errEl) errEl.classList.add('hidden');
+      selectedSlotTime = '';
+      bookingWizardState.slotTime = '';
+      bookingWizardState.slotLabel = '';
+      bookingWizardState.autoPickedInitialDate = true;
+      if (el) el.value = dateStr;
+      syncBookingDateControls(dateStr);
+      loadBookingAvailability();
     }
 
     async function loadBookingAvailability() {
       if (!currentBookingVenue) return;
-      const dateStr = document.getElementById('liveBookDate')?.value || new Date().toISOString().split('T')[0];
-      const guests = parseInt(document.getElementById('liveBookGuests')?.value || currentPartySize, 10) || 2;
-      const dur = parseInt(document.getElementById('liveBookDuration')?.value || '60', 10) || 60;
-
-      const res = await fetch(`/api/booking/availability?venueId=${encodeURIComponent(currentBookingVenue.id)}&date=${encodeURIComponent(dateStr)}&partySize=${guests}&durationMinutes=${dur}`);
-      const data = await res.json();
-      if (!data.success) return;
-
-      const slots = data.slots || [];
-      if (!selectedSlotTime || !slots.some(s => s.time === selectedSlotTime && s.isAvailable)) {
-        const firstAvail = slots.find(s => s.isAvailable);
-        selectedSlotTime = firstAvail ? firstAvail.time : (slots[0]?.time || '');
-      }
-
+      const todayStr = getKolkataDateStr(0);
+      const tmrwStr = getKolkataDateStr(1);
+      const el = document.getElementById('liveBookDate');
       const grid = document.getElementById('bookingSlotsGrid');
-      if (grid) {
-        grid.innerHTML = slots.length ? slots.map(s => `
-          <button type="button" ${!s.isAvailable ? 'disabled' : ''} onclick="selectBookingSlot('${s.time}')"
-            class="min-h-[44px] px-3 py-2 rounded-xl text-[0.9375rem] font-bold border transition ${!s.isAvailable ? 'opacity-35 cursor-not-allowed line-through' : 'cursor-pointer'}"
-            style="${selectedSlotTime === s.time && s.isAvailable ? 'background: var(--btn-primary-bg); color: var(--btn-primary-text); border-color: transparent;' : 'background: var(--card-bg); color: var(--text-primary); border-color: var(--border-subtle);'}">
-            ${s.label} <span class="text-xs opacity-80">(${s.availableCount})</span>
-          </button>
-        `).join('') : `<span class="text-sm col-span-full" style="color: var(--text-muted);">No slots remaining today — try Tomorrow!</span>`;
+      let dateStr = el?.value || todayStr;
+      if (dateStr < todayStr) {
+        dateStr = todayStr;
+        if (el) el.value = todayStr;
       }
+      syncBookingDateControls(dateStr);
+      if (grid) grid.innerHTML = `<span class="text-base text-[#707072]">Loading available times...</span>`;
 
-      const cats = ['Any Available', ...(data.seatingCategories || [])];
-      if (!cats.includes(selectedSeatingCategory)) selectedSeatingCategory = 'Any Available';
-      const pills = document.getElementById('bookingSeatingPills');
-      if (pills) {
-        pills.innerHTML = cats.map(c => `
-          <button type="button" onclick="selectSeatingCategory('${c}')" class="px-2.5 py-1 rounded-full text-[11px] font-bold border cursor-pointer transition"
-            style="${selectedSeatingCategory === c ? 'background: var(--btn-primary-bg); color: var(--btn-primary-text); border-color: transparent;' : 'background: var(--card-inner); color: var(--text-secondary); border-color: var(--border-subtle);'}">
-            ${c}
-          </button>
-        `).join('');
+      const guests = bookingWizardState.guests || parseInt(document.getElementById('liveBookGuests')?.value || currentPartySize, 10) || 2;
+      const dur = bookingWizardState.duration || parseInt(document.getElementById('liveBookDuration')?.value || '60', 10) || 60;
+
+      try {
+        const res = await fetch(`/api/booking/availability?venueId=${encodeURIComponent(currentBookingVenue.id)}&date=${encodeURIComponent(dateStr)}&partySize=${guests}&durationMinutes=${dur}`);
+        const data = await res.json();
+        if (!data.success) {
+          if (grid) grid.innerHTML = `<div class="text-base text-[#111111]">Could not load times. <button type="button" onclick="loadBookingAvailability()" class="underline font-semibold cursor-pointer">Retry</button></div>`;
+          return;
+        }
+
+        const slots = data.slots || [];
+        const hasAvail = slots.some(s => s.isAvailable);
+        if (!hasAvail && !bookingWizardState.autoPickedInitialDate && dateStr === todayStr) {
+          bookingWizardState.autoPickedInitialDate = true;
+          setBookingDate(tmrwStr);
+          return;
+        }
+        bookingWizardState.autoPickedInitialDate = true;
+
+        if (!selectedSlotTime || !slots.some(s => s.time === selectedSlotTime && s.isAvailable)) {
+          const firstAvail = slots.find(s => s.isAvailable);
+          selectedSlotTime = firstAvail ? firstAvail.time : '';
+          bookingWizardState.slotTime = selectedSlotTime;
+          bookingWizardState.slotLabel = firstAvail ? firstAvail.label : '';
+        }
+
+        if (grid) {
+          grid.innerHTML = slots.length ? slots.map(s => `
+            <button type="button" ${!s.isAvailable ? 'disabled' : ''} onclick="selectBookingSlot('${s.time}', '${s.label}')"
+              class="dd-bw-chip ${selectedSlotTime === s.time && s.isAvailable ? 'active' : ''}">
+              ${s.label}
+            </button>
+          `).join('') : `
+            <div class="w-full flex items-center justify-between flex-wrap gap-3 p-3 rounded-[24px] bg-[#F5F5F5]">
+              <span class="text-base text-[#707072]">${dateStr === todayStr ? 'No times available today.' : 'Sold out for this date.'}</span>
+              ${dateStr === todayStr ? `<button type="button" onclick="setBookingDate('${tmrwStr}')" class="px-4 py-2 rounded-[30px] bg-[#111111] text-[#FFFFFF] text-sm font-semibold cursor-pointer">Show tomorrow</button>` : ''}
+            </div>
+          `;
+        }
+        updateStep1ContinueState();
+      } catch (err) {
+        if (grid) grid.innerHTML = `<div class="text-base text-[#111111]">Could not load times. <button type="button" onclick="loadBookingAvailability()" class="underline font-semibold cursor-pointer">Retry</button></div>`;
       }
-      const altSel = document.getElementById('liveBookAltSeating');
-      if (altSel) {
-        const prevAlt = altSel.value;
-        altSel.innerHTML = '<option value="">No Alternative (Notify me)</option>' +
-          (data.seatingCategories || []).filter(c => c !== selectedSeatingCategory).map(c => `<option value="${c}">${c}</option>`).join('');
-        if (prevAlt && prevAlt !== selectedSeatingCategory) altSel.value = prevAlt;
-      }
-      loadBookingTableMap();
     }
 
     let currentBookingSeatingAreas = [];
@@ -2664,7 +3279,7 @@
 
       let tableStatusMap = {};
       try {
-        const dStr = document.getElementById('liveBookDate')?.value || new Date().toISOString().split('T')[0];
+        const dStr = document.getElementById('liveBookDate')?.value || getKolkataDateStr(0);
         const tStr = selectedSlotTime || '19:00';
         const r = await fetch(`/api/booking/table-map?venueId=${encodeURIComponent(venueId)}&date=${dStr}&time=${tStr}&partySize=2&seatingCategory=${encodeURIComponent(category)}`);
         const d = await r.json();
@@ -2824,12 +3439,30 @@
       `;
     }
 
-    function selectBookingSlot(t) { selectedSlotTime = t; selectedTableId = null; loadBookingAvailability(); }
-    function selectSeatingCategory(c) { selectedSeatingCategory = c; selectedTableId = null; loadBookingAvailability(); }
+    function selectBookingSlot(t, lbl) {
+      selectedSlotTime = t;
+      bookingWizardState.slotTime = t;
+      bookingWizardState.slotLabel = lbl || t;
+      selectedTableId = null;
+      document.querySelectorAll('#bookingSlotsGrid .dd-bw-chip').forEach(btn => {
+        btn.classList.toggle('active', btn.textContent.trim() === (lbl || t).trim());
+      });
+      updateStep1ContinueState();
+    }
+    function selectSeatingCategory(c) { selectedSeatingCategory = c; selectedTableId = null; loadBookingTableMap(); updateStep1ContinueState(); }
 
     async function loadBookingTableMap() {
       if (!currentBookingVenue) return;
-      const dateStr = document.getElementById('liveBookDate')?.value || '';
+      const mapEl = document.getElementById('bookingTableMap');
+      if (!selectedSlotTime) {
+        if (mapEl) {
+          mapEl.innerHTML = `<div class="col-span-full text-center text-base py-6 font-medium text-[#707072]">Select a time to see available tables</div>`;
+        }
+        const hintEl = document.getElementById('slotVsNowHint');
+        if (hintEl) hintEl.textContent = '';
+        return;
+      }
+      const dateStr = document.getElementById('liveBookDate')?.value || getKolkataDateStr(0);
       const guests = parseInt(document.getElementById('liveBookGuests')?.value || currentPartySize, 10) || 2;
       const dur = parseInt(document.getElementById('liveBookDuration')?.value || '60', 10) || 60;
       const url = `/api/booking/table-map?venueId=${encodeURIComponent(currentBookingVenue.id)}&date=${encodeURIComponent(dateStr)}&time=${encodeURIComponent(selectedSlotTime)}&partySize=${guests}&durationMinutes=${dur}&seatingCategory=${encodeURIComponent(selectedSeatingCategory)}`;
@@ -2859,8 +3492,7 @@
           }))
         ];
         pills.innerHTML = chips.map(ch => `
-          <button type="button" onclick="selectSeatingCategory('${ch.category}')" class="min-h-[40px] px-3.5 py-1.5 rounded-full text-sm font-bold border cursor-pointer transition"
-            style="${selectedSeatingCategory === ch.category ? 'background: var(--btn-primary-bg); color: var(--btn-primary-text); border-color: transparent;' : 'background: var(--card-inner); color: var(--text-secondary); border-color: var(--border-subtle);'}">
+          <button type="button" onclick="selectSeatingCategory('${ch.category}')" class="dd-bw-chip ${selectedSeatingCategory === ch.category ? 'active' : ''}">
             ${ch.label}${ch.charge > 0 ? ` +₹${ch.charge}` : ''}
           </button>
         `).join('');
@@ -2869,27 +3501,25 @@
       if (previewEl) {
         const activeArea = selectedSeatingCategory !== 'Any Available'
           ? currentBookingSeatingAreas.find(a => a.category === selectedSeatingCategory)
-          : null;
+          : (currentBookingSeatingAreas.find(a => (a.photos || []).length > 0) || null);
         if (activeArea) {
           const thumbs = (activeArea.photos || []).slice(0, 3);
           previewEl.innerHTML = `
             <div class="flex items-start gap-3">
-              ${activeArea.primaryPhotoUrl ? `<img src="${activeArea.primaryPhotoUrl}" alt="${activeArea.areaName}" class="w-[72px] h-[72px] rounded-xl object-cover shrink-0 border" style="border-color: var(--border-subtle);">` : `<div class="w-[72px] h-[72px] rounded-xl flex items-center justify-center shrink-0 text-2xl border" style="background: var(--card-bg); border-color: var(--border-subtle);">🪑</div>`}
+              ${activeArea.primaryPhotoUrl ? `<img src="${activeArea.primaryPhotoUrl}" alt="${activeArea.areaName}" class="w-[72px] h-[72px] rounded-2xl object-cover shrink-0 border border-[#E5E5E5]">` : `<div class="w-[72px] h-[72px] rounded-2xl flex items-center justify-center shrink-0 text-sm font-semibold border border-[#E5E5E5] bg-[#FFFFFF] text-[#707072]">No photo</div>`}
               <div class="flex-1 min-w-0 space-y-1">
-                <div class="flex items-center justify-between gap-1">
-                  <span class="text-[0.9375rem] font-extrabold truncate" style="color: var(--text-primary);">${activeArea.areaName}</span>
-                  ${activeArea.extraChargeRupees > 0 ? `<span class="text-xs font-bold text-amber-500">+₹${activeArea.extraChargeRupees}</span>` : `<span class="text-xs font-bold text-emerald-500">Included</span>`}
+                <div class="flex items-center justify-between gap-2">
+                  <span class="text-base font-semibold text-[#111111] truncate">${activeArea.areaName}</span>
+                  ${activeArea.extraChargeRupees > 0 ? `<span class="text-sm font-semibold text-[#111111]">+₹${activeArea.extraChargeRupees}</span>` : `<span class="text-sm font-medium text-[#707072]">Included</span>`}
                 </div>
-                <p class="text-[0.9375rem] leading-snug line-clamp-2" style="color: var(--text-secondary);">${activeArea.description}</p>
+                <p class="text-sm leading-snug text-[#707072]">${activeArea.description}</p>
                 <div class="flex items-center justify-between gap-2 pt-0.5">
-                  <span class="text-xs" style="color: var(--text-muted);">${activeArea.capacityRange} • ${activeArea.availableCount} free</span>
-                  <button type="button" onclick="openSeatingGalleryModal('${currentBookingVenue.id}', '${(currentBookingVenue.name || '').replace(/'/g, "\\'")}', '${activeArea.category}', currentBookingSeatingAreas)" class="text-xs font-bold text-amber-500 underline cursor-pointer">
-                    🖼️ View Photos (${(activeArea.photos || []).length})
-                  </button>
+                  <span class="text-sm text-[#707072]">${activeArea.capacityRange} · ${activeArea.availableCount} free</span>
+                  ${(activeArea.photos || []).length > 0 ? `<button type="button" onclick="openSeatingGalleryModal('${currentBookingVenue.id}', '${(currentBookingVenue.name || '').replace(/'/g, "\\'")}', '${activeArea.category}', currentBookingSeatingAreas)" class="text-sm font-semibold text-[#111111] underline cursor-pointer">View photos (${activeArea.photos.length})</button>` : ''}
                 </div>
               </div>
             </div>
-            ${thumbs.length > 1 ? `<div class="flex gap-2 pt-1">${thumbs.map(p => `<img src="${p.url}" class="w-12 h-9 rounded-lg object-cover border" style="border-color: var(--border-subtle);">`).join('')}</div>` : ''}
+            ${thumbs.length > 1 ? `<div class="flex gap-2 pt-1">${thumbs.map(p => `<img src="${p.url}" alt="${activeArea.areaName}" class="w-12 h-9 rounded-lg object-cover border border-[#E5E5E5]">`).join('')}</div>` : ''}
           `;
           previewEl.classList.remove('hidden');
         } else {
@@ -2897,42 +3527,48 @@
         }
       }
 
+      const altWrapper = document.getElementById('seatingAltWrapper');
+      const guestsCapEl = document.getElementById('bwTableGuestsCaption');
+      if (guestsCapEl) guestsCapEl.textContent = `Only free tables for ${guests}+ guests can be selected`;
       const notice = document.getElementById('seatingAltNotice');
-      if (notice) {
-        if (!data.preferredAvailable && data.alternatives && data.alternatives.length) {
-          notice.innerHTML = `⚠️ No <strong>${selectedSeatingCategory}</strong> tables free for this slot. Available alternatives: ${data.alternatives.map(a => `<button type="button" onclick="selectSeatingCategory('${a}')" class="underline font-bold ml-1 cursor-pointer">${a}</button>`).join(', ')}`;
-          notice.classList.remove('hidden');
+      const areaTables = selectedSeatingCategory === 'Any Available'
+        ? (data.tables || [])
+        : (data.tables || []).filter(t => t.seatingCategory === selectedSeatingCategory);
+      const hasSuitableFree = areaTables.some(t => t.status === 'available' && (t.capacity || 2) >= guests);
+
+      if (altWrapper && notice) {
+        if (!hasSuitableFree && selectedSeatingCategory !== 'Any Available') {
+          const alts = data.alternatives || [];
+          notice.innerHTML = `No <strong>${selectedSeatingCategory}</strong> tables free for ${guests} guests.${alts.length ? ` Available alternatives: ${alts.map(a => `<button type="button" onclick="selectSeatingCategory('${a}')" class="underline font-semibold ml-1 cursor-pointer">${a}</button>`).join(', ')}` : ''}`;
+          altWrapper.classList.remove('hidden');
         } else {
-          notice.classList.add('hidden');
+          altWrapper.classList.add('hidden');
         }
       }
 
-      const mapEl = document.getElementById('bookingTableMap');
       if (mapEl) {
-        const visibleTables = selectedSeatingCategory === 'Any Available'
-          ? (data.tables || [])
-          : (data.tables || []).filter(t => t.seatingCategory === selectedSeatingCategory);
-        mapEl.innerHTML = visibleTables.length ? visibleTables.map(t => {
+        mapEl.innerHTML = areaTables.length ? areaTables.map(t => {
           const isAvail = t.status === 'available';
+          const fitsGuests = (t.capacity || 2) >= guests;
+          const canSelect = isAvail && fitsGuests;
           const isSel = selectedTableId === t.tableId;
-          const badge = t.status === 'available' ? '🟢' : (t.status === 'held' ? '🟡' : (t.status === 'booked' ? '🔴' : '⬛'));
-          const statusLabel = t.status === 'available' ? 'Free' : (t.status === 'held' ? 'Held' : (t.status === 'booked' ? 'Booked' : 'Blocked'));
+          const dotColor = isAvail ? '#16A34A' : (t.status === 'held' ? '#CA8A04' : '#DC2626');
+          const statusLabel = isAvail ? (fitsGuests ? 'Free' : `Free · Too small (${t.capacity} max)`) : (t.status === 'held' ? 'Held' : (t.status === 'booked' ? 'Booked' : 'Blocked'));
           return `
-            <button type="button" ${!isAvail ? 'disabled' : ''} onclick="selectSpecificTable('${t.tableId}')"
-              class="min-h-[88px] p-4 rounded-xl border text-left transition flex flex-col justify-between gap-2 w-full ${!isAvail ? 'opacity-50 cursor-not-allowed' : 'cursor-pointer hover:border-[#111111]'} ${isSel ? 'ring-2 ring-[#111111] border-[#111111]' : ''}"
-              style="background: var(--card-bg); border-color: var(--border-subtle);">
+            <button type="button" ${!canSelect ? 'disabled' : ''} onclick="selectSpecificTable('${t.tableId}')"
+              class="min-h-[88px] p-4 rounded-2xl border text-left transition flex flex-col justify-between gap-2 w-full bg-[#FFFFFF] ${!canSelect ? 'opacity-50 cursor-not-allowed border-[#E5E5E5]' : 'cursor-pointer hover:border-[#111111]'} ${isSel ? 'border-2 border-[#111111]' : 'border-[#E5E5E5]'}">
               <div class="flex items-center justify-between gap-2 w-full">
-                <span class="text-base font-extrabold whitespace-nowrap" style="color: var(--text-primary);">${badge} ${t.tableId}</span>
-                <span class="text-sm font-mono font-semibold whitespace-nowrap" style="color: var(--text-muted);">${t.capacity}p</span>
+                <span class="text-base font-semibold text-[#111111] flex items-center gap-2 whitespace-nowrap"><span style="width:10px;height:10px;border-radius:9999px;background:${dotColor};display:inline-block;"></span>${t.tableId}</span>
+                <span class="text-sm font-mono font-medium text-[#707072] whitespace-nowrap">${t.capacity} guests</span>
               </div>
-              <div class="text-sm font-semibold whitespace-normal break-words leading-snug" style="color: var(--text-secondary);">${statusLabel} • ${t.seatingCategory}</div>
+              <div class="text-sm font-medium text-[#707072] whitespace-normal break-words leading-snug">${statusLabel} · ${t.seatingCategory}</div>
             </button>
           `;
-        }).join('') : `<div class="col-span-full text-center text-sm py-2" style="color: var(--text-muted);">No tables in ${selectedSeatingCategory}.</div>`;
+        }).join('') : `<div class="col-span-full text-center text-base py-4 text-[#707072]">No tables in ${selectedSeatingCategory}.</div>`;
       }
     }
 
-    function selectSpecificTable(tid) { selectedTableId = (selectedTableId === tid) ? null : tid; loadBookingTableMap(); }
+    function selectSpecificTable(tid) { selectedTableId = (selectedTableId === tid) ? null : tid; loadBookingTableMap(); updateStep1ContinueState(); }
 
     let _ddResizeTimer = null;
     window.addEventListener('resize', () => {
@@ -2975,23 +3611,33 @@
       const phoneInput = document.getElementById('liveBookPhone');
       const btn = document.getElementById('liveBookSubmitBtn');
 
-      const guestName = (nameInput?.value || '').trim() || `${currentPartyLabel} Guest`;
-      const phone = (phoneInput?.value || '').trim();
-      const scheduledDate = document.getElementById('liveBookDate')?.value || new Date().toISOString().split('T')[0];
-      const scheduledTime = selectedSlotTime || '19:00';
-      const guests = parseInt(document.getElementById('liveBookGuests')?.value || currentPartySize, 10) || 2;
-
-      if (!phone) {
-        alert('Please enter your mobile/WhatsApp number so the cafe can hold the table under your name.');
+      const nameOk = validateBookingField('name');
+      const phoneOk = validateBookingField('phone');
+      if (!nameOk) {
+        nameInput?.focus();
+        return;
+      }
+      if (!phoneOk) {
         phoneInput?.focus();
         return;
       }
 
+      const guestName = (nameInput?.value || '').trim();
+      const digits = (phoneInput?.value || '').replace(/\D/g, '');
+      const phone = `+91 ${digits}`;
+      const scheduledDate = document.getElementById('liveBookDate')?.value || getKolkataDateStr(0);
+      if (!selectedSlotTime) {
+        alert('Please select an available time slot first.');
+        return;
+      }
+      const scheduledTime = selectedSlotTime;
+      const guests = parseInt(document.getElementById('liveBookGuests')?.value || currentPartySize, 10) || 2;
+
       localStorage.setItem('dd_guest_name', guestName);
-      localStorage.setItem('dd_guest_phone', phone);
+      localStorage.setItem('dd_guest_phone', digits);
 
       btn.disabled = true;
-      btn.innerHTML = `<span class="animate-spin">⏳</span> <span>Holding Table...</span>`;
+      btn.textContent = 'Holding table...';
 
       try {
         const res = await fetch('/api/reserve', {
@@ -3022,13 +3668,13 @@
         } else {
           alert('Reservation Notice: ' + (data.error || 'Could not hold table.'));
           btn.disabled = false;
-          btn.innerHTML = `<span>⏳ HOLD THIS TABLE (5 Mins)</span> <span>→</span>`;
+          btn.textContent = 'Hold table (5 min)';
           loadBookingAvailability();
         }
       } catch (err) {
         alert('Network error. Please verify server is running.');
         btn.disabled = false;
-        btn.innerHTML = `<span>⏳ HOLD THIS TABLE (5 Mins)</span> <span>→</span>`;
+        btn.textContent = 'Hold table (5 min)';
       }
     }
 
@@ -4022,7 +4668,7 @@
       } else {
         slot.classList.add('hidden');
         gridInner.className = 'block';
-        searchCol.className = 'max-w-5xl mx-auto';
+        searchCol.className = 'w-full';
       }
     }
 
@@ -5747,7 +6393,7 @@
       if (!v) return;
       const modal = document.getElementById('groupDiningModal');
       const body = document.getElementById('groupDiningBody');
-      const today = new Date().toISOString().split('T')[0];
+      const today = getKolkataDateStr(0);
       body.innerHTML = `
         <div class="p-4 rounded-2xl border space-y-3" style="background: var(--card-inner); border-color: var(--border-subtle);">
           <div class="font-bold text-sm" style="color: var(--text-primary);">Start a Group Table at ${v.name}</div>
@@ -6009,7 +6655,7 @@
 
       celSelectedVenueId = venueId;
       celCompareIds = [];
-      const tmrw = new Date(Date.now() + 86400000).toISOString().split('T')[0];
+      const tmrw = getKolkataDateStr(1);
 
       const body = document.getElementById('celebrationModalBody');
       body.innerHTML = `
@@ -6044,7 +6690,7 @@
             <div class="grid grid-cols-2 gap-2.5">
               <div>
                 <label class="block text-xs font-bold mb-1" style="color: var(--text-secondary);">Event Date</label>
-                <input type="date" id="celEventDate" value="${tmrw}" min="${new Date().toISOString().split('T')[0]}" onchange="discoverCelebrationRestaurants(true)" class="input-field dd-form-input">
+                <input type="date" id="celEventDate" value="${tmrw}" min="${getKolkataDateStr(0)}" onchange="discoverCelebrationRestaurants(true)" class="input-field dd-form-input">
               </div>
               <div>
                 <label class="block text-xs font-bold mb-1" style="color: var(--text-secondary);">Start Time</label>
