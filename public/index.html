@@ -502,6 +502,193 @@
       padding-bottom: calc(12px + env(safe-area-inset-bottom));
     }
   }
+  /* Simplified Discovery Filter Bar */
+  .dd-filter-shell {
+    background: #F5F5F5;
+    border: 1px solid #E5E5E5;
+    border-radius: 30px;
+    padding: 20px;
+  }
+  .dd-filter-row {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 12px;
+    align-items: end;
+  }
+  @media (min-width: 1024px) {
+    .dd-filter-row {
+      grid-template-columns: minmax(0, 1.3fr) minmax(0, 1.15fr) minmax(0, 1.15fr) auto auto;
+    }
+  }
+  .dd-filter-label {
+    display: block;
+    font-size: 14px !important;
+    font-weight: 500;
+    color: #707072;
+    margin-bottom: 6px;
+    line-height: 1.4;
+  }
+  .dd-filter-trigger {
+    width: 100%;
+    height: 56px;
+    padding: 0 18px;
+    border-radius: 24px;
+    border: 1px solid #CACACB;
+    background: #FFFFFF;
+    color: #111111;
+    font-size: 16px;
+    font-weight: 500;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    cursor: pointer;
+    text-align: left;
+    transition: border-color 0.15s ease;
+  }
+  .dd-filter-trigger:hover,
+  .dd-filter-trigger:focus-visible,
+  .dd-filter-trigger[aria-expanded="true"] {
+    border-color: #111111;
+    outline: none;
+  }
+  .dd-filter-btn-secondary {
+    height: 56px;
+    width: 100%;
+    padding: 0 24px;
+    border-radius: 30px;
+    border: 1px solid #CACACB;
+    background: #FFFFFF;
+    color: #111111;
+    font-size: 16px;
+    font-weight: 600;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: border-color 0.15s ease, background-color 0.15s ease;
+  }
+  .dd-filter-btn-secondary:hover,
+  .dd-filter-btn-secondary:focus-visible {
+    border-color: #111111;
+    outline: none;
+  }
+  .dd-filter-btn-primary {
+    height: 56px;
+    width: 100%;
+    padding: 0 28px;
+    border-radius: 30px;
+    border: 1px solid #111111;
+    background: #111111;
+    color: #FFFFFF;
+    font-size: 16px;
+    font-weight: 600;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: opacity 0.15s ease;
+  }
+  .dd-filter-btn-primary:hover,
+  .dd-filter-btn-primary:focus-visible {
+    opacity: 0.88;
+    outline: none;
+  }
+  .dd-filter-dropdown {
+    position: absolute;
+    left: 0;
+    top: calc(100% + 8px);
+    width: 100%;
+    min-width: 280px;
+    background: #FFFFFF;
+    border: 1px solid #E5E5E5;
+    border-radius: 24px;
+    padding: 16px;
+    z-index: 50;
+  }
+  .dd-filter-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 36px;
+    padding: 6px 14px;
+    border-radius: 30px;
+    border: 1px solid #CACACB;
+    background: #FFFFFF;
+    color: #111111;
+    font-size: 14px;
+    font-weight: 500;
+  }
+  .dd-quick-actions-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
+  @media (min-width: 768px) {
+    .dd-quick-actions-grid {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 12px;
+    }
+  }
+  .dd-quick-action-btn {
+    min-height: 52px;
+    padding: 12px 24px;
+    border-radius: 30px;
+    border: 1px solid #E5E5E5;
+    background: #F5F5F5;
+    color: #111111;
+    font-size: 16px;
+    font-weight: 600;
+    text-align: center;
+    cursor: pointer;
+    transition: border-color 0.15s ease, opacity 0.15s ease;
+  }
+  .dd-quick-action-btn:hover,
+  .dd-quick-action-btn:focus-visible {
+    border-color: #111111;
+    outline: none;
+  }
+  #expFilterModal {
+    position: fixed;
+    inset: 0;
+    z-index: 90;
+    background: rgba(17, 17, 17, 0.45);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+  }
+  #expFilterModal.hidden {
+    display: none;
+  }
+  .dd-exp-modal-card {
+    background: #FFFFFF;
+    border: 1px solid #E5E5E5;
+    border-radius: 30px;
+    width: 100%;
+    max-width: 560px;
+    max-height: 90dvh;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+  @media (max-width: 767px) {
+    #expFilterModal {
+      padding: 0;
+    }
+    .dd-exp-modal-card {
+      max-width: none;
+      max-height: 100dvh;
+      height: 100dvh;
+      border-radius: 0;
+      border: none;
+    }
+  }
   /* Full-Screen Dining Passport Page */
   #passportModal {
     position: fixed;
@@ -666,194 +853,159 @@
       <p class="dd-intro text-[#707072]">Book your experience and dine together across Dehradun.</p>
     </div>
     <div id="heroGridInner" class="block">
-      <!-- LEFT / MAIN: AIRBNB SEARCH CAPSULE (Large Space) -->
+      <!-- LEFT / MAIN: SIMPLIFIED DISCOVERY FILTER BAR -->
       <div id="searchCapsuleCol" class="w-full">
-        <div class="apple-glass rounded-3xl p-5 sm:p-6 shadow-2xl h-full flex flex-col justify-between">
-      
-      <!-- Upper Pill Bar -->
-      <div class="grid grid-cols-1 sm:grid-cols-3 divide-y sm:divide-y-0 sm:divide-x pb-4 mb-4 border-b gap-4 sm:gap-0" style="border-color: var(--border-subtle); divide-color: var(--border-subtle);">
-        
-        <!-- 1. WHERE IN DEHRADUN (Interactive Hub Selector + GPS) -->
-        <div class="sm:pr-4 relative">
-          <span class="text-[11px] font-semibold uppercase tracking-wider block" style="color: var(--text-muted);">Where in Dehradun</span>
-          <div onclick="toggleLocalityDropdown()" class="text-sm font-semibold mt-1 flex items-center justify-between cursor-pointer hover:opacity-85 transition select-none" style="color: var(--text-primary);" title="Change Dehradun Locality">
-            <div class="flex items-center gap-1.5 truncate">
-              <span class="text-amber-500">📍</span>
-              <span id="localityLabel">Rajpur Road (Jakhan)</span>
-            </div>
-            <span class="text-xs text-neutral-400">▾</span>
-          </div>
+        <div class="dd-filter-shell">
+          <div class="dd-filter-row">
 
-          <!-- Locality Dropdown Menu -->
-          <div id="localityDropdown" class="hidden absolute left-0 top-full mt-2 w-72 rounded-2xl apple-glass border shadow-2xl p-2 z-50 space-y-1" style="border-color: var(--border-subtle); background: var(--card-bg);">
-            <button onclick="useLiveGPS()" class="w-full text-left px-3 py-2 rounded-xl text-xs flex items-center justify-between hover:bg-emerald-500/10 border border-emerald-500/30 transition mb-1 text-emerald-400 font-bold cursor-pointer">
-              <span class="flex items-center gap-2"><span>📡</span><span>Use My Live GPS</span></span>
-              <span class="text-[10px] font-mono px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300">Auto-Detect</span>
-            </button>
-            <div class="border-t my-1 opacity-20" style="border-color: var(--border-subtle);"></div>
-            <div id="localityOptionsContainer" class="space-y-1 max-h-56 overflow-y-auto">
-              <!-- Populated via renderLocalityOptions() -->
-            </div>
-          </div>
-        </div>
+            <!-- 1. LOCATION DROPDOWN -->
+            <div class="relative">
+              <label for="localityTriggerBtn" class="dd-filter-label">Location</label>
+              <button type="button" id="localityTriggerBtn" onclick="toggleLocalityDropdown()" aria-expanded="false" aria-haspopup="listbox" class="dd-filter-trigger">
+                <span id="localityLabel" class="truncate">Rajpur Road (Jakhan)</span>
+                <span aria-hidden="true" class="text-[#707072]">▾</span>
+              </button>
 
-        <!-- 2. BUDGET LIMIT -->
-        <div class="sm:px-4">
-          <span class="text-[11px] font-semibold uppercase tracking-wider block" style="color: var(--text-muted);">Your Budget Limit</span>
-          <div class="text-sm font-semibold mt-1 flex items-baseline gap-1.5 flex-wrap" style="color: var(--text-primary);">
-            <span style="color: var(--text-muted);">Under</span>
-            <span id="budgetDisplay" class="text-xl font-bold font-mono-num" style="color: var(--text-primary);">₹140</span>
-            <span class="text-xs" style="color: var(--text-muted);">/ person</span>
-            <span id="totalGroupBudget" class="text-[11px] font-mono-num font-semibold px-2 py-0.5 rounded-full" style="background: rgba(245, 158, 11, 0.15); color: var(--accent-amber);">≈ ₹280 Total Table</span>
-          </div>
-        </div>
-
-        <!-- 3. PARTY SIZE & CUSTOM STEPPER -->
-        <div class="sm:pl-4 relative">
-          <span class="text-[11px] font-semibold uppercase tracking-wider block" style="color: var(--text-muted);">Party & Diners</span>
-          <div onclick="togglePartyDropdown()" class="text-sm font-semibold mt-1 flex items-center justify-between cursor-pointer hover:opacity-85 transition select-none" style="color: var(--text-primary);" title="Click to adjust party size">
-            <div class="flex items-center gap-1.5 truncate">
-              <span id="partyIcon">👫</span>
-              <span id="partyLabel">Couple (2 People)</span>
-            </div>
-            <span class="text-xs text-neutral-400">▾</span>
-          </div>
-
-          <!-- Party Dropdown Menu -->
-          <div id="partyDropdown" class="hidden absolute left-0 sm:right-0 top-full mt-2 w-72 rounded-2xl apple-glass border shadow-2xl p-2 z-50 space-y-1" style="border-color: var(--border-subtle); background: var(--card-bg);">
-            <!-- Custom Diners Stepper -->
-            <div class="p-2 border-b mb-1.5 rounded-xl" style="border-color: var(--border-subtle); background: var(--card-inner);">
-              <span class="text-[10px] font-bold uppercase tracking-wider block mb-1" style="color: var(--text-muted);">Custom Diners Count</span>
-              <div class="flex items-center justify-between rounded-xl p-1 border" style="background: var(--card-bg); border-color: var(--border-subtle);">
-                <button onclick="event.stopPropagation(); adjustPartySize(-1)" class="w-8 h-8 rounded-lg apple-card flex items-center justify-center font-bold text-base hover:bg-amber-500/20 transition cursor-pointer" style="color: var(--text-primary);">-</button>
-                <div class="flex items-baseline gap-1">
-                  <span id="customPartyNum" class="text-lg font-black font-mono-num text-amber-500">2</span>
-                  <span class="text-[11px]" style="color: var(--text-secondary);">Diners</span>
+              <div id="localityDropdown" class="hidden dd-filter-dropdown" role="listbox" aria-label="Choose location">
+                <button type="button" onclick="useLiveGPS()" class="w-full text-left px-3 py-2.5 rounded-2xl text-[15px] font-semibold flex items-center justify-between border border-[#E5E5E5] hover:border-[#111111] transition mb-2 text-[#111111] bg-[#F5F5F5] cursor-pointer">
+                  <span>Use my live GPS</span>
+                  <span class="text-[13px] font-medium text-[#707072]">Auto</span>
+                </button>
+                <div id="localityOptionsContainer" class="space-y-1 max-h-56 overflow-y-auto">
+                  <!-- Populated via renderLocalityOptions() -->
                 </div>
-                <button onclick="event.stopPropagation(); adjustPartySize(1)" class="w-8 h-8 rounded-lg apple-card flex items-center justify-center font-bold text-base hover:bg-amber-500/20 transition cursor-pointer" style="color: var(--text-primary);">+</button>
               </div>
             </div>
 
-            <!-- Quick Presets -->
-            <button onclick="setParty('solo', 1, '👤', 'Solo (1 Person)')" class="w-full text-left px-3 py-1.5 rounded-xl text-xs flex items-center justify-between hover:bg-amber-500/10 transition cursor-pointer">
-              <span class="flex items-center gap-2"><span class="text-sm">👤</span><span class="font-bold" style="color: var(--text-primary);">Solo</span></span>
-              <span class="text-[10px] font-mono px-2 py-0.5 rounded" style="background: var(--card-inner); color: var(--text-secondary);">1p</span>
-            </button>
-            <button onclick="setParty('couple', 2, '👫', 'Couple (2 People)')" class="w-full text-left px-3 py-1.5 rounded-xl text-xs flex items-center justify-between hover:bg-amber-500/10 transition cursor-pointer">
-              <span class="flex items-center gap-2"><span class="text-sm">👫</span><span class="font-bold" style="color: var(--text-primary);">Couple / Date</span></span>
-              <span class="text-[10px] font-mono px-2 py-0.5 rounded" style="background: var(--card-inner); color: var(--text-secondary);">2p</span>
-            </button>
-            <button onclick="setParty('boys', 4, '🛹', 'Group (4 Diners)')" class="w-full text-left px-3 py-1.5 rounded-xl text-xs flex items-center justify-between hover:bg-amber-500/10 transition cursor-pointer">
-              <span class="flex items-center gap-2"><span class="text-sm">🛹</span><span class="font-bold" style="color: var(--text-primary);">Group (4 Friends)</span></span>
-              <span class="text-[10px] font-mono px-2 py-0.5 rounded" style="background: var(--card-inner); color: var(--text-secondary);">4p</span>
-            </button>
-            <button onclick="setParty('gang', 8, '🎉', 'Party Gang (8 Diners)')" class="w-full text-left px-3 py-1.5 rounded-xl text-xs flex items-center justify-between hover:bg-amber-500/10 transition cursor-pointer">
-              <span class="flex items-center gap-2"><span class="text-sm">🎉</span><span class="font-bold" style="color: var(--text-primary);">Party Gang</span></span>
-              <span class="text-[10px] font-mono px-2 py-0.5 rounded" style="background: var(--card-inner); color: var(--text-secondary);">8p</span>
-            </button>
-            <button onclick="setParty('banquet', 12, '👑', 'Grand Feast (12+ Diners)')" class="w-full text-left px-3 py-1.5 rounded-xl text-xs flex items-center justify-between hover:bg-amber-500/10 transition cursor-pointer">
-              <span class="flex items-center gap-2"><span class="text-sm">👑</span><span class="font-bold" style="color: var(--text-primary);">Royal Feast</span></span>
-              <span class="text-[10px] font-mono px-2 py-0.5 rounded" style="background: var(--card-inner); color: var(--text-secondary);">12+p</span>
-            </button>
+            <!-- 2. BUDGET PER PERSON DROPDOWN -->
+            <div class="relative">
+              <label for="budgetTriggerBtn" class="dd-filter-label">Budget per person</label>
+              <button type="button" id="budgetTriggerBtn" onclick="toggleBudgetDropdown()" aria-expanded="false" aria-haspopup="true" class="dd-filter-trigger">
+                <span class="truncate">Under <span id="budgetDisplay" class="font-semibold font-mono-num">₹140</span> / person</span>
+                <span aria-hidden="true" class="text-[#707072]">▾</span>
+              </button>
+
+              <div id="budgetDropdown" class="hidden dd-filter-dropdown sm:w-80" role="dialog" aria-label="Budget per person">
+                <div class="grid grid-cols-3 gap-2 mb-4">
+                  <button type="button" onclick="setBudgetPreset(100)" class="dd-budget-preset min-h-[44px] px-3 rounded-[24px] text-[15px] font-semibold border border-[#E5E5E5] bg-[#F5F5F5] text-[#111111] hover:border-[#111111] cursor-pointer">₹100</button>
+                  <button type="button" onclick="setBudgetPreset(150)" class="dd-budget-preset min-h-[44px] px-3 rounded-[24px] text-[15px] font-semibold border border-[#E5E5E5] bg-[#F5F5F5] text-[#111111] hover:border-[#111111] cursor-pointer">₹150</button>
+                  <button type="button" onclick="setBudgetPreset(200)" class="dd-budget-preset min-h-[44px] px-3 rounded-[24px] text-[15px] font-semibold border border-[#E5E5E5] bg-[#F5F5F5] text-[#111111] hover:border-[#111111] cursor-pointer">₹200</button>
+                  <button type="button" onclick="setBudgetPreset(300)" class="dd-budget-preset min-h-[44px] px-3 rounded-[24px] text-[15px] font-semibold border border-[#E5E5E5] bg-[#F5F5F5] text-[#111111] hover:border-[#111111] cursor-pointer">₹300</button>
+                  <button type="button" onclick="setBudgetPreset(500)" class="dd-budget-preset min-h-[44px] px-3 rounded-[24px] text-[15px] font-semibold border border-[#E5E5E5] bg-[#F5F5F5] text-[#111111] hover:border-[#111111] cursor-pointer">₹500</button>
+                  <button type="button" onclick="setBudgetPreset(1000)" class="dd-budget-preset min-h-[44px] px-3 rounded-[24px] text-[15px] font-semibold border border-[#E5E5E5] bg-[#F5F5F5] text-[#111111] hover:border-[#111111] cursor-pointer">₹1,000</button>
+                </div>
+                <input
+                  type="range"
+                  id="budgetSlider"
+                  min="60"
+                  max="2000"
+                  value="140"
+                  step="10"
+                  aria-label="Budget per person slider"
+                  class="w-full"
+                  oninput="handleBudgetChange(this.value)"
+                />
+                <div id="totalGroupBudget" class="mt-2.5 text-[14px] font-medium text-[#707072] font-mono-num">Table total: ₹280 (2 people)</div>
+              </div>
+            </div>
+
+            <!-- 3. NUMBER OF PEOPLE DROPDOWN -->
+            <div class="relative">
+              <label for="partyTriggerBtn" class="dd-filter-label">Number of people</label>
+              <button type="button" id="partyTriggerBtn" onclick="togglePartyDropdown()" aria-expanded="false" aria-haspopup="true" class="dd-filter-trigger">
+                <span id="partyLabel" class="truncate">2 people</span>
+                <span aria-hidden="true" class="text-[#707072]">▾</span>
+              </button>
+
+              <div id="partyDropdown" class="hidden dd-filter-dropdown">
+                <div class="pb-3 mb-3 border-b border-[#E5E5E5]">
+                  <span class="dd-filter-label mb-2">Custom count</span>
+                  <div class="flex items-center justify-between rounded-[24px] p-1.5 border border-[#E5E5E5] bg-[#F5F5F5]">
+                    <button type="button" onclick="event.stopPropagation(); adjustPartySize(-1)" aria-label="Decrease people" class="w-10 h-10 rounded-full bg-[#FFFFFF] border border-[#E5E5E5] flex items-center justify-center font-bold text-lg text-[#111111] hover:border-[#111111] cursor-pointer">-</button>
+                    <div class="flex items-baseline gap-1.5">
+                      <span id="customPartyNum" class="text-lg font-bold font-mono-num text-[#111111]">2</span>
+                      <span class="text-[14px] text-[#707072]">people</span>
+                    </div>
+                    <button type="button" onclick="event.stopPropagation(); adjustPartySize(1)" aria-label="Increase people" class="w-10 h-10 rounded-full bg-[#FFFFFF] border border-[#E5E5E5] flex items-center justify-center font-bold text-lg text-[#111111] hover:border-[#111111] cursor-pointer">+</button>
+                  </div>
+                </div>
+                <div class="space-y-1">
+                  <button type="button" onclick="setParty('solo', 1, '', '1 person')" class="w-full text-left px-3 py-2.5 rounded-2xl text-[15px] font-medium text-[#111111] flex items-center justify-between hover:bg-[#F5F5F5] cursor-pointer">
+                    <span>Solo</span>
+                    <span class="text-[14px] font-mono-num text-[#707072]">1</span>
+                  </button>
+                  <button type="button" onclick="setParty('couple', 2, '', '2 people')" class="w-full text-left px-3 py-2.5 rounded-2xl text-[15px] font-medium text-[#111111] flex items-center justify-between hover:bg-[#F5F5F5] cursor-pointer">
+                    <span>Couple / Date</span>
+                    <span class="text-[14px] font-mono-num text-[#707072]">2</span>
+                  </button>
+                  <button type="button" onclick="setParty('boys', 4, '', '4 people')" class="w-full text-left px-3 py-2.5 rounded-2xl text-[15px] font-medium text-[#111111] flex items-center justify-between hover:bg-[#F5F5F5] cursor-pointer">
+                    <span>Group of 4</span>
+                    <span class="text-[14px] font-mono-num text-[#707072]">4</span>
+                  </button>
+                  <button type="button" onclick="setParty('gang', 8, '', '8 people')" class="w-full text-left px-3 py-2.5 rounded-2xl text-[15px] font-medium text-[#111111] flex items-center justify-between hover:bg-[#F5F5F5] cursor-pointer">
+                    <span>Large group</span>
+                    <span class="text-[14px] font-mono-num text-[#707072]">8</span>
+                  </button>
+                  <button type="button" onclick="setParty('banquet', 12, '', '12 people')" class="w-full text-left px-3 py-2.5 rounded-2xl text-[15px] font-medium text-[#111111] flex items-center justify-between hover:bg-[#F5F5F5] cursor-pointer">
+                    <span>Gathering</span>
+                    <span class="text-[14px] font-mono-num text-[#707072]">12+</span>
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <!-- 4. FILTERS BUTTON -->
+            <div>
+              <button type="button" id="openFiltersBtn" onclick="toggleExpFilterPanel()" class="dd-filter-btn-secondary">
+                <span>Filters</span>
+                <span id="activeFilterCountBadge" class="hidden px-2 py-0.5 rounded-full bg-[#111111] text-[#FFFFFF] text-[13px] font-mono-num">0</span>
+              </button>
+            </div>
+
+            <!-- 5. FIND CAFES BUTTON -->
+            <div>
+              <button type="button" id="findCafesBtn" onclick="findCafesAction()" class="dd-filter-btn-primary">Find cafes</button>
+            </div>
+
           </div>
         </div>
+
+        <!-- Active Filter Chips (shown only when filters are active) -->
+        <div id="activeFilterChipsBar" class="hidden flex flex-wrap items-center gap-2 mt-3" aria-live="polite"></div>
       </div>
 
-      <!-- Budget Presets + Tactile Slider Controls -->
-      <div class="space-y-2.5">
-        <div class="flex flex-wrap items-center gap-1.5">
-          <span class="text-[11px] font-semibold mr-1" style="color: var(--text-muted);">Quick Budget:</span>
-          <button type="button" onclick="setBudgetPreset(100)" class="px-2.5 py-1 rounded-full text-[11px] font-bold border hover:border-amber-500 transition cursor-pointer" style="background: var(--card-inner); border-color: var(--border-subtle); color: var(--text-primary);">₹100</button>
-          <button type="button" onclick="setBudgetPreset(150)" class="px-2.5 py-1 rounded-full text-[11px] font-bold border hover:border-amber-500 transition cursor-pointer" style="background: var(--card-inner); border-color: var(--border-subtle); color: var(--text-primary);">₹150</button>
-          <button type="button" onclick="setBudgetPreset(200)" class="px-2.5 py-1 rounded-full text-[11px] font-bold border hover:border-amber-500 transition cursor-pointer" style="background: var(--card-inner); border-color: var(--border-subtle); color: var(--text-primary);">₹200</button>
-          <button type="button" onclick="setBudgetPreset(300)" class="px-2.5 py-1 rounded-full text-[11px] font-bold border hover:border-amber-500 transition cursor-pointer" style="background: var(--card-inner); border-color: var(--border-subtle); color: var(--text-primary);">₹300</button>
-          <button type="button" onclick="setBudgetPreset(500)" class="px-2.5 py-1 rounded-full text-[11px] font-bold border hover:border-amber-500 transition cursor-pointer" style="background: var(--card-inner); border-color: var(--border-subtle); color: var(--text-primary);">₹500</button>
-          <button type="button" onclick="setBudgetPreset(1000)" class="px-2.5 py-1 rounded-full text-[11px] font-bold border hover:border-amber-500 transition cursor-pointer" style="background: var(--card-inner); border-color: var(--border-subtle); color: var(--text-primary);">₹1,000</button>
-        </div>
-        <div class="flex items-center justify-between text-xs" style="color: var(--text-secondary);">
-          <span>Drag to filter by exact per-person bill</span>
-          <span class="font-mono-num font-medium" style="color: var(--text-primary);">Min: ₹60 • Max: ₹2,000</span>
-        </div>
-        <input 
-          type="range" 
-          id="budgetSlider" 
-          min="60" 
-          max="2000" 
-          value="140" 
-          step="10" 
-          class="w-full"
-          oninput="handleBudgetChange(this.value)"
-        />
-        <div class="flex justify-between text-[11px] font-mono" style="color: var(--text-muted);">
-          <span>₹60 (Quick Bite)</span>
-          <span class="font-medium" style="color: var(--text-primary);">₹250 (Student Cap)</span>
-          <span>₹800 (Couple/Date)</span>
-          <span>₹2,000 (Royal Feast)</span>
-        </div>
-      </div>
+      <!-- FILTERS POPUP (Scrollable, full screen on mobile) -->
+      <div id="expFilterModal" class="hidden" role="dialog" aria-modal="true" aria-label="Filters" onclick="if(event.target === this) closeExpFilterModal()">
+        <div class="dd-exp-modal-card">
+          <div class="flex items-center justify-between px-6 py-4 border-b border-[#E5E5E5]">
+            <h2 class="text-[22px] font-semibold text-[#111111]">Filters</h2>
+            <button type="button" onclick="closeExpFilterModal()" aria-label="Close filters" class="w-12 h-12 rounded-full border border-[#E5E5E5] bg-[#FFFFFF] text-[#111111] text-xl font-medium flex items-center justify-center hover:border-[#111111] cursor-pointer">×</button>
+          </div>
 
-      <!-- Vibe Filter Pills -->
-      <div class="flex flex-wrap gap-2 pt-4 mt-4 border-t" style="border-color: var(--border-subtle);">
-        <button onclick="setVibe(null)" class="vibe-btn px-3.5 py-1.5 rounded-full text-xs font-medium transition" style="background-color: var(--btn-primary-bg); color: var(--btn-primary-text);">All Vibes</button>
-        <button onclick="setVibe('Mountain View')" class="vibe-btn px-3.5 py-1.5 rounded-full text-xs font-medium border transition" style="background: var(--card-inner); border-color: var(--border-subtle); color: var(--text-secondary);">⛰️ Mountain View</button>
-        <button onclick="setVibe('Quiet Study')" class="vibe-btn px-3.5 py-1.5 rounded-full text-xs font-medium border transition" style="background: var(--card-inner); border-color: var(--border-subtle); color: var(--text-secondary);">🤫 Quiet / Study</button>
-        <button onclick="setVibe('Sunset')" class="vibe-btn px-3.5 py-1.5 rounded-full text-xs font-medium border transition" style="background: var(--card-inner); border-color: var(--border-subtle); color: var(--text-secondary);">🌅 Sunset View</button>
-        <button onclick="setVibe('Garden Dining')" class="vibe-btn px-3.5 py-1.5 rounded-full text-xs font-medium border transition" style="background: var(--card-inner); border-color: var(--border-subtle); color: var(--text-secondary);">🌿 Open Garden</button>
-        <button type="button" onclick="toggleExpFilterPanel()" class="px-3.5 py-1.5 rounded-full text-xs font-bold border border-amber-500/40 text-amber-400 hover:bg-amber-500/10 transition cursor-pointer">🎛️ Multi-Filters & Veg</button>
-      </div>
+          <div class="flex-1 overflow-y-auto p-6 space-y-6">
+            <div>
+              <h3 class="text-[16px] font-semibold text-[#111111] mb-3">Vibes</h3>
+              <div class="flex flex-wrap gap-2.5">
+                <button type="button" onclick="togglePopupVibe('Mountain View')" data-vibe="Mountain View" class="dd-vibe-popup-btn min-h-[44px] px-4 py-2 rounded-[30px] text-[15px] font-medium border border-[#CACACB] bg-[#FFFFFF] text-[#111111] cursor-pointer">Mountain view</button>
+                <button type="button" onclick="togglePopupVibe('Quiet Study')" data-vibe="Quiet Study" class="dd-vibe-popup-btn min-h-[44px] px-4 py-2 rounded-[30px] text-[15px] font-medium border border-[#CACACB] bg-[#FFFFFF] text-[#111111] cursor-pointer">Quiet/study</button>
+                <button type="button" onclick="togglePopupVibe('Sunset')" data-vibe="Sunset" class="dd-vibe-popup-btn min-h-[44px] px-4 py-2 rounded-[30px] text-[15px] font-medium border border-[#CACACB] bg-[#FFFFFF] text-[#111111] cursor-pointer">Sunset view</button>
+                <button type="button" onclick="togglePopupVibe('Garden Dining')" data-vibe="Garden Dining" class="dd-vibe-popup-btn min-h-[44px] px-4 py-2 rounded-[30px] text-[15px] font-medium border border-[#CACACB] bg-[#FFFFFF] text-[#111111] cursor-pointer">Open garden</button>
+              </div>
+            </div>
 
-      <!-- Multi-Select Experience Filters Drawer -->
-      <div id="expFilterPanel" class="hidden mt-3 p-4 rounded-2xl border space-y-3 text-xs" style="background: var(--card-inner); border-color: var(--border-subtle);">
-        <div class="flex items-center justify-between">
-          <span class="font-bold" style="color: var(--text-primary);">Combine Experiences & Dietary Rules</span>
-          <div class="flex items-center gap-3">
-            <label class="flex items-center gap-1.5 cursor-pointer font-bold text-emerald-400">
-              <input type="checkbox" id="filterVegOnly" onchange="fetchLiveVenues()" class="accent-emerald-500" />
-              <span>🥬 Pure Veg Only</span>
-            </label>
-            <button type="button" onclick="clearExpFilters()" class="text-[11px] underline cursor-pointer" style="color: var(--text-muted);">Clear All</button>
-          </div>
-        </div>
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-          <div>
-            <span class="text-[10px] font-bold uppercase block mb-1" style="color: var(--text-muted);">Views</span>
-            <div class="flex flex-wrap gap-1.5">
-              <label class="px-2 py-1 rounded-lg border cursor-pointer" style="border-color: var(--border-subtle);"><input type="checkbox" class="exp-filter" data-group="views" value="Mountain view" onchange="fetchLiveVenues()"> Mountain</label>
-              <label class="px-2 py-1 rounded-lg border cursor-pointer" style="border-color: var(--border-subtle);"><input type="checkbox" class="exp-filter" data-group="views" value="Valley view" onchange="fetchLiveVenues()"> Valley</label>
-              <label class="px-2 py-1 rounded-lg border cursor-pointer" style="border-color: var(--border-subtle);"><input type="checkbox" class="exp-filter" data-group="views" value="River view" onchange="fetchLiveVenues()"> River</label>
-              <label class="px-2 py-1 rounded-lg border cursor-pointer" style="border-color: var(--border-subtle);"><input type="checkbox" class="exp-filter" data-group="views" value="City view" onchange="fetchLiveVenues()"> City</label>
+            <div class="pt-4 border-t border-[#E5E5E5]">
+              <h3 class="text-[16px] font-semibold text-[#111111] mb-3">Dietary options</h3>
+              <label class="flex items-center gap-3 min-h-[48px] px-4 py-2 rounded-[24px] border border-[#E5E5E5] bg-[#F5F5F5] cursor-pointer text-[16px] font-medium text-[#111111]">
+                <input type="checkbox" id="filterVegOnly" class="w-5 h-5 accent-[#111111]" />
+                <span>Pure veg only</span>
+              </label>
             </div>
           </div>
-          <div>
-            <span class="text-[10px] font-bold uppercase block mb-1" style="color: var(--text-muted);">Seating</span>
-            <div class="flex flex-wrap gap-1.5">
-              <label class="px-2 py-1 rounded-lg border cursor-pointer" style="border-color: var(--border-subtle);"><input type="checkbox" class="exp-filter" data-group="seating" value="Rooftop" onchange="fetchLiveVenues()"> Rooftop</label>
-              <label class="px-2 py-1 rounded-lg border cursor-pointer" style="border-color: var(--border-subtle);"><input type="checkbox" class="exp-filter" data-group="seating" value="Outdoor" onchange="fetchLiveVenues()"> Outdoor</label>
-              <label class="px-2 py-1 rounded-lg border cursor-pointer" style="border-color: var(--border-subtle);"><input type="checkbox" class="exp-filter" data-group="seating" value="Indoor" onchange="fetchLiveVenues()"> Indoor</label>
-              <label class="px-2 py-1 rounded-lg border cursor-pointer" style="border-color: var(--border-subtle);"><input type="checkbox" class="exp-filter" data-group="seating" value="Private seating" onchange="fetchLiveVenues()"> Private</label>
-            </div>
-          </div>
-          <div>
-            <span class="text-[10px] font-bold uppercase block mb-1" style="color: var(--text-muted);">Ambience</span>
-            <div class="flex flex-wrap gap-1.5">
-              <label class="px-2 py-1 rounded-lg border cursor-pointer" style="border-color: var(--border-subtle);"><input type="checkbox" class="exp-filter" data-group="ambience" value="Romantic" onchange="fetchLiveVenues()"> Romantic</label>
-              <label class="px-2 py-1 rounded-lg border cursor-pointer" style="border-color: var(--border-subtle);"><input type="checkbox" class="exp-filter" data-group="ambience" value="Aesthetic" onchange="fetchLiveVenues()"> Aesthetic</label>
-              <label class="px-2 py-1 rounded-lg border cursor-pointer" style="border-color: var(--border-subtle);"><input type="checkbox" class="exp-filter" data-group="ambience" value="Cozy" onchange="fetchLiveVenues()"> Cozy</label>
-              <label class="px-2 py-1 rounded-lg border cursor-pointer" style="border-color: var(--border-subtle);"><input type="checkbox" class="exp-filter" data-group="ambience" value="Peaceful" onchange="fetchLiveVenues()"> Peaceful</label>
-            </div>
-          </div>
-          <div>
-            <span class="text-[10px] font-bold uppercase block mb-1" style="color: var(--text-muted);">Occasion</span>
-            <div class="flex flex-wrap gap-1.5">
-              <label class="px-2 py-1 rounded-lg border cursor-pointer" style="border-color: var(--border-subtle);"><input type="checkbox" class="exp-filter" data-group="occasions" value="Date" onchange="fetchLiveVenues()"> Date</label>
-              <label class="px-2 py-1 rounded-lg border cursor-pointer" style="border-color: var(--border-subtle);"><input type="checkbox" class="exp-filter" data-group="occasions" value="Friends" onchange="fetchLiveVenues()"> Friends</label>
-              <label class="px-2 py-1 rounded-lg border cursor-pointer" style="border-color: var(--border-subtle);"><input type="checkbox" class="exp-filter" data-group="occasions" value="Birthday" onchange="fetchLiveVenues()"> Birthday</label>
-              <label class="px-2 py-1 rounded-lg border cursor-pointer" style="border-color: var(--border-subtle);"><input type="checkbox" class="exp-filter" data-group="occasions" value="Solo dining" onchange="fetchLiveVenues()"> Solo</label>
-            </div>
-          </div>
-        </div>
-      </div>
 
+          <div class="flex items-center justify-between gap-3 px-6 py-4 border-t border-[#E5E5E5] bg-[#FFFFFF]">
+            <button type="button" onclick="clearExpFilters()" class="min-h-[48px] px-6 rounded-[30px] border border-[#CACACB] bg-[#FFFFFF] text-[#111111] text-[16px] font-semibold hover:border-[#111111] cursor-pointer">Clear all</button>
+            <button type="button" onclick="applyExpFilters()" class="min-h-[48px] px-8 rounded-[30px] bg-[#111111] text-[#FFFFFF] text-[16px] font-semibold hover:opacity-88 cursor-pointer">Show results</button>
+          </div>
         </div>
       </div>
 
@@ -869,20 +1021,12 @@
   <main class="dd-page-shell py-12">
 
     <div id="browseHeaderBar">
-    <!-- Monochrome Quick-Action Bar for All Backend Workflows -->
-    <div class="mb-8 flex flex-wrap items-center gap-3">
-      <button type="button" onclick="openGroupDiningModal(selectedVenueId || (allVenues[0] && allVenues[0].id))" class="dd-cta-btn rounded-[30px] bg-[#111111] text-[#FFFFFF] hover:opacity-85 cursor-pointer flex items-center gap-2">
-        <span>🗳️</span><span>Group 3-Venue Vote</span>
-      </button>
-      <button type="button" onclick="document.getElementById('celebrateOccasionsSection')?.scrollIntoView({ behavior: 'smooth' })" class="dd-cta-btn rounded-[30px] bg-[#F5F5F5] text-[#111111] hover:opacity-85 cursor-pointer flex items-center gap-2">
-        <span>🎉</span><span>Celebrations &amp; Events</span>
-      </button>
-      <button type="button" onclick="openCompareModal()" class="dd-cta-btn rounded-[30px] bg-[#F5F5F5] text-[#111111] hover:opacity-85 cursor-pointer flex items-center gap-2">
-        <span>⚖️</span><span>Compare Cafes</span>
-      </button>
-      <button type="button" onclick="openDiningPassport()" class="dd-cta-btn rounded-[30px] bg-[#F5F5F5] text-[#111111] hover:opacity-85 cursor-pointer flex items-center gap-2">
-        <span>🏛️</span><span>Dining Passport</span>
-      </button>
+    <!-- Quick-Action Bar (1 row on desktop, 2x2 grid on mobile, uniform light style) -->
+    <div class="mb-8 dd-quick-actions-grid">
+      <button type="button" onclick="openGroupDiningModal(selectedVenueId || (allVenues[0] && allVenues[0].id))" class="dd-quick-action-btn">Group Vote</button>
+      <button type="button" onclick="document.getElementById('celebrateOccasionsSection')?.scrollIntoView({ behavior: 'smooth' })" class="dd-quick-action-btn">Celebrations</button>
+      <button type="button" onclick="openCompareModal()" class="dd-quick-action-btn">Compare Cafes</button>
+      <button type="button" onclick="openDiningPassport()" class="dd-quick-action-btn">Dining Passport</button>
     </div>
     
     <!-- Title Bar -->
@@ -1342,23 +1486,46 @@
       container.innerHTML = availableLocations.map(loc => {
         const isSelected = currentLocality === loc.id;
         return `
-          <button onclick="setLocality('${loc.id}', '${loc.name.replace(/'/g, "\\'")}', ${loc.lat}, ${loc.lng})" class="w-full text-left px-3 py-2 rounded-xl text-xs flex items-center justify-between hover:bg-amber-500/10 transition cursor-pointer ${isSelected ? 'bg-amber-500/10 border border-amber-500/30' : ''}">
+          <button type="button" onclick="setLocality('${loc.id}', '${loc.name.replace(/'/g, "\\'")}', ${loc.lat}, ${loc.lng})" class="w-full text-left px-3 py-2.5 rounded-2xl text-[15px] flex items-center justify-between hover:bg-[#F5F5F5] transition cursor-pointer ${isSelected ? 'bg-[#F5F5F5] border border-[#111111]' : ''}">
             <div>
-              <div class="font-bold flex items-center gap-1.5" style="color: var(--text-primary);">
-                <span>📍</span>
-                <span>${loc.name}</span>
-              </div>
-              <div class="text-[10px] pl-5" style="color: var(--text-secondary);">${loc.desc}</div>
+              <div class="font-semibold text-[#111111]">${loc.name}</div>
+              <div class="text-[13px] text-[#707072]">${loc.desc}</div>
             </div>
-            ${isSelected ? '<span class="text-amber-400 font-bold text-xs">✓ Active</span>' : ''}
+            ${isSelected ? '<span class="text-[#111111] font-semibold text-[13px]">Active</span>' : ''}
           </button>
         `;
       }).join('');
     }
 
+    function closeAllFilterDropdowns() {
+      ['localityDropdown', 'budgetDropdown', 'partyDropdown'].forEach(id => {
+        document.getElementById(id)?.classList.add('hidden');
+      });
+      ['localityTriggerBtn', 'budgetTriggerBtn', 'partyTriggerBtn'].forEach(id => {
+        document.getElementById(id)?.setAttribute('aria-expanded', 'false');
+      });
+    }
+
     function toggleLocalityDropdown() {
       const dd = document.getElementById('localityDropdown');
-      if (dd) dd.classList.toggle('hidden');
+      const btn = document.getElementById('localityTriggerBtn');
+      const isHidden = dd ? dd.classList.contains('hidden') : true;
+      closeAllFilterDropdowns();
+      if (dd && isHidden) {
+        dd.classList.remove('hidden');
+        if (btn) btn.setAttribute('aria-expanded', 'true');
+      }
+    }
+
+    function toggleBudgetDropdown() {
+      const dd = document.getElementById('budgetDropdown');
+      const btn = document.getElementById('budgetTriggerBtn');
+      const isHidden = dd ? dd.classList.contains('hidden') : true;
+      closeAllFilterDropdowns();
+      if (dd && isHidden) {
+        dd.classList.remove('hidden');
+        if (btn) btn.setAttribute('aria-expanded', 'true');
+      }
     }
 
     function setLocality(id, name, lat, lng) {
@@ -1410,19 +1577,24 @@
     // ---------------------------------------------------------------------------
     function togglePartyDropdown() {
       const dd = document.getElementById('partyDropdown');
-      if (dd) dd.classList.toggle('hidden');
+      const btn = document.getElementById('partyTriggerBtn');
+      const isHidden = dd ? dd.classList.contains('hidden') : true;
+      closeAllFilterDropdowns();
+      if (dd && isHidden) {
+        dd.classList.remove('hidden');
+        if (btn) btn.setAttribute('aria-expanded', 'true');
+      }
     }
 
     function adjustPartySize(delta) {
       const newSize = Math.max(1, Math.min(25, currentPartySize + delta));
       let type = 'group';
-      let icon = '👥';
-      let label = `${newSize} Diners Group`;
-      if (newSize === 1) { type = 'solo'; icon = '👤'; label = 'Solo (1 Person)'; }
-      else if (newSize === 2) { type = 'couple'; icon = '👫'; label = 'Couple (2 People)'; }
-      else if (newSize <= 4) { type = 'boys'; icon = '🛹'; label = `Group (${newSize} Diners)`; }
-      else if (newSize <= 8) { type = 'gang'; icon = '🎉'; label = `Party Gang (${newSize} Diners)`; }
-      else { type = 'banquet'; icon = '👑'; label = `Grand Feast (${newSize} Diners)`; }
+      const label = newSize === 1 ? '1 person' : `${newSize} people`;
+      if (newSize === 1) type = 'solo';
+      else if (newSize === 2) type = 'couple';
+      else if (newSize <= 4) type = 'boys';
+      else if (newSize <= 8) type = 'gang';
+      else type = 'banquet';
 
       currentPartySize = newSize;
       currentPartyType = type;
@@ -1430,9 +1602,7 @@
 
       const numEl = document.getElementById('customPartyNum');
       if (numEl) numEl.innerText = newSize;
-      const iconEl = document.getElementById('partyIcon');
       const labelEl = document.getElementById('partyLabel');
-      if (iconEl) iconEl.innerText = icon;
       if (labelEl) labelEl.innerText = label;
 
       updateTotalGroupBudget();
@@ -1446,24 +1616,11 @@
       
       const numEl = document.getElementById('customPartyNum');
       if (numEl) numEl.innerText = size;
-      const iconEl = document.getElementById('partyIcon');
       const labelEl = document.getElementById('partyLabel');
-      if (iconEl) iconEl.innerText = icon;
       if (labelEl) labelEl.innerText = label;
 
       updateTotalGroupBudget();
-
-      const dd = document.getElementById('partyDropdown');
-      if (dd) dd.classList.add('hidden');
-
-      // Smart Vibe Suggestion for group type:
-      if (type === 'boys' && !currentVibe) {
-        setVibe('Mountain View');
-      } else if (type === 'girls' && !currentVibe) {
-        setVibe('Garden Dining');
-      } else if (type === 'solo' && !currentVibe) {
-        setVibe('Quiet Study');
-      }
+      closeAllFilterDropdowns();
 
       if (selectedVenueId) {
         openDetailPanel(selectedVenueId);
@@ -1474,21 +1631,28 @@
       const totalEl = document.getElementById('totalGroupBudget');
       if (totalEl) {
         const total = currentBudget * currentPartySize;
-        totalEl.innerText = `≈ ₹${total.toLocaleString('en-IN')} Total Table (${currentPartySize}p)`;
+        const unit = currentPartySize === 1 ? 'person' : 'people';
+        totalEl.innerText = `Table total: ₹${total.toLocaleString('en-IN')} (${currentPartySize} ${unit})`;
       }
     }
 
     // Close dropdowns when clicking outside
     document.addEventListener('click', (e) => {
-      const pdd = document.getElementById('partyDropdown');
-      if (pdd && !e.target.closest('#partyDropdown') && !e.target.closest('[onclick="togglePartyDropdown()"]')) {
-        pdd.classList.add('hidden');
-      }
-      const ldd = document.getElementById('localityDropdown');
-      if (ldd && !e.target.closest('#localityDropdown') && !e.target.closest('[onclick="toggleLocalityDropdown()"]')) {
-        ldd.classList.add('hidden');
+      if (
+        !e.target.closest('#partyDropdown') && !e.target.closest('#partyTriggerBtn') &&
+        !e.target.closest('#localityDropdown') && !e.target.closest('#localityTriggerBtn') &&
+        !e.target.closest('#budgetDropdown') && !e.target.closest('#budgetTriggerBtn')
+      ) {
+        closeAllFilterDropdowns();
       }
     });
+
+    function findCafesAction() {
+      closeAllFilterDropdowns();
+      fetchLiveVenues();
+      const target = document.getElementById('cardsGrid');
+      if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
 
     function handleSearch(val) {
       searchQuery = (val || '').trim();
@@ -2267,16 +2431,104 @@
       handleBudgetChange(val);
     }
 
+    const VIBE_DISPLAY_LABELS = {
+      'Mountain View': 'Mountain view',
+      'Quiet Study': 'Quiet/study',
+      'Sunset': 'Sunset view',
+      'Garden Dining': 'Open garden'
+    };
+
+    function syncPopupFilterButtons() {
+      document.querySelectorAll('.dd-vibe-popup-btn').forEach(btn => {
+        const active = currentVibe === btn.dataset.vibe;
+        btn.style.backgroundColor = active ? '#111111' : '#FFFFFF';
+        btn.style.color = active ? '#FFFFFF' : '#111111';
+        btn.style.borderColor = active ? '#111111' : '#CACACB';
+      });
+    }
+
+    function updateFilterCountAndChips() {
+      const chips = [];
+      if (currentVibe) {
+        chips.push({ key: 'vibe', label: VIBE_DISPLAY_LABELS[currentVibe] || currentVibe });
+      }
+      if (document.getElementById('filterVegOnly')?.checked) {
+        chips.push({ key: 'veg', label: 'Pure veg only' });
+      }
+      const badge = document.getElementById('activeFilterCountBadge');
+      if (badge) {
+        if (chips.length > 0) {
+          badge.innerText = String(chips.length);
+          badge.classList.remove('hidden');
+        } else {
+          badge.classList.add('hidden');
+        }
+      }
+      const bar = document.getElementById('activeFilterChipsBar');
+      if (bar) {
+        if (chips.length === 0) {
+          bar.innerHTML = '';
+          bar.classList.add('hidden');
+        } else {
+          bar.innerHTML = chips.map(c => `
+            <span class="dd-filter-chip">
+              <span>${c.label}</span>
+              <button type="button" onclick="removeActiveFilter('${c.key}')" aria-label="Remove ${c.label}" class="text-[#707072] hover:text-[#111111] font-bold leading-none cursor-pointer">×</button>
+            </span>
+          `).join('');
+          bar.classList.remove('hidden');
+        }
+      }
+    }
+
+    function removeActiveFilter(key) {
+      if (key === 'vibe') currentVibe = null;
+      if (key === 'veg') {
+        const veg = document.getElementById('filterVegOnly');
+        if (veg) veg.checked = false;
+      }
+      syncPopupFilterButtons();
+      updateFilterCountAndChips();
+      fetchLiveVenues();
+    }
+
     function toggleExpFilterPanel() {
-      document.getElementById('expFilterPanel')?.classList.toggle('hidden');
+      closeAllFilterDropdowns();
+      syncPopupFilterButtons();
+      document.getElementById('expFilterModal')?.classList.remove('hidden');
+    }
+
+    function closeExpFilterModal() {
+      document.getElementById('expFilterModal')?.classList.add('hidden');
+    }
+
+    function togglePopupVibe(vibe) {
+      currentVibe = (currentVibe === vibe) ? null : vibe;
+      syncPopupFilterButtons();
+    }
+
+    function applyExpFilters() {
+      updateFilterCountAndChips();
+      closeExpFilterModal();
+      fetchLiveVenues();
     }
 
     function clearExpFilters() {
+      currentVibe = null;
       document.querySelectorAll('.exp-filter').forEach(cb => cb.checked = false);
       const veg = document.getElementById('filterVegOnly');
       if (veg) veg.checked = false;
+      syncPopupFilterButtons();
+      updateFilterCountAndChips();
       fetchLiveVenues();
     }
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        closeExpFilterModal();
+        closeAllFilterDropdowns();
+      }
+    });
 
     let compareVenueIds = [];
     function toggleCompareVenue(venueId) {
@@ -2429,18 +2681,8 @@
 
     function setVibe(vibe) {
       currentVibe = vibe;
-      const btns = document.querySelectorAll('.vibe-btn');
-      btns.forEach(b => {
-        if ((!vibe && b.innerText.includes('All')) || (vibe && b.innerText.includes(vibe))) {
-          b.style.backgroundColor = 'var(--btn-primary-bg)';
-          b.style.color = 'var(--btn-primary-text)';
-          b.style.borderColor = 'transparent';
-        } else {
-          b.style.backgroundColor = 'var(--card-inner)';
-          b.style.color = 'var(--text-secondary)';
-          b.style.borderColor = 'var(--border-subtle)';
-        }
-      });
+      syncPopupFilterButtons();
+      updateFilterCountAndChips();
       fetchLiveVenues();
     }
 
