@@ -154,6 +154,9 @@
     border-radius: 24px !important;
     background-color: #F5F5F5 !important;
     color: #111111 !important;
+    padding: 12px 16px !important;
+    width: 100%;
+    box-sizing: border-box;
   }
   a, button {
     transition: color 0.15s ease, background-color 0.15s ease, opacity 0.15s ease, border-color 0.15s ease !important;
@@ -266,14 +269,22 @@
 
   .dd-slots-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(108px, 1fr));
-    gap: 10px;
+    grid-template-columns: repeat(auto-fill, minmax(124px, 1fr));
+    gap: 12px;
   }
 
   .dd-table-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(96px, 1fr));
-    gap: 10px;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+    padding: 16px;
+    max-height: 420px;
+    overflow-y: auto;
+  }
+  @media (max-width: 400px) {
+    .dd-table-grid {
+      grid-template-columns: minmax(0, 1fr);
+    }
   }
 
   @media (min-width: 1024px) {
@@ -1958,12 +1969,12 @@
       const safeName = (venue.name || '').replace(/'/g, "\\'");
 
       container.innerHTML = `
-        <div class="space-y-5">
-          <div class="rounded-2xl p-4 border flex items-center justify-between gap-2" style="background: var(--card-inner); border-color: var(--border-subtle);">
+        <div class="space-y-6">
+          <div class="rounded-2xl p-4 border flex items-center justify-between gap-3 flex-wrap" style="background: var(--card-inner); border-color: var(--border-subtle);">
             <div class="min-w-0">
               <span class="text-xs font-bold uppercase tracking-wider block text-amber-500">Booking at</span>
-              <h3 class="font-extrabold text-lg leading-snug truncate" style="color: var(--text-primary);">${venue.name || ''}</h3>
-              <p class="text-sm truncate" style="color: var(--text-secondary);">📍 ${venue.hubArea || 'Dehradun'} • ${venue.openTime || '09:00'}–${venue.closeTime || '23:00'}</p>
+              <h3 class="font-extrabold text-lg leading-snug break-words" style="color: var(--text-primary);">${venue.name || ''}</h3>
+              <p class="text-sm break-words" style="color: var(--text-secondary);">📍 ${venue.hubArea || 'Dehradun'} • ${venue.openTime || '09:00'}–${venue.closeTime || '23:00'}</p>
             </div>
             <span class="text-xs px-3 py-1 rounded-full font-bold bg-emerald-500/15 text-emerald-500 border border-emerald-500/30 shrink-0">🟢 Live</span>
           </div>
@@ -2025,14 +2036,14 @@
           </div>
 
           <!-- 4. Interactive Floor Table Map -->
-          <div class="space-y-2">
+          <div class="space-y-3 pt-2">
             <div class="flex items-center justify-between flex-wrap gap-2">
               <label class="text-sm font-bold uppercase tracking-wider" style="color: var(--text-secondary);">4. Select Table</label>
-              <div class="flex items-center gap-2 text-xs font-medium" style="color: var(--text-secondary);">
+              <div class="flex items-center flex-wrap gap-3 text-xs font-medium" style="color: var(--text-secondary);">
                 <span>🟢 Free</span><span>🟡 Held</span><span>🔴 Booked</span>
               </div>
             </div>
-            <div id="bookingTableMap" class="dd-table-grid p-3 rounded-2xl border" style="background: var(--card-inner); border-color: var(--border-subtle);"></div>
+            <div id="bookingTableMap" class="dd-table-grid rounded-2xl border" style="background: var(--card-inner); border-color: var(--border-subtle);"></div>
           </div>
 
           <div>
@@ -2389,13 +2400,13 @@
           const statusLabel = t.status === 'available' ? 'Free' : (t.status === 'held' ? 'Held' : (t.status === 'booked' ? 'Booked' : 'Blocked'));
           return `
             <button type="button" ${!isAvail ? 'disabled' : ''} onclick="selectSpecificTable('${t.tableId}')"
-              class="min-h-[64px] p-2.5 rounded-xl border text-left transition flex flex-col justify-between ${!isAvail ? 'opacity-50 cursor-not-allowed' : 'cursor-pointer hover:border-amber-500'} ${isSel ? 'ring-2 ring-amber-500 border-amber-500' : ''}"
+              class="min-h-[88px] p-4 rounded-xl border text-left transition flex flex-col justify-between gap-2 w-full ${!isAvail ? 'opacity-50 cursor-not-allowed' : 'cursor-pointer hover:border-[#111111]'} ${isSel ? 'ring-2 ring-[#111111] border-[#111111]' : ''}"
               style="background: var(--card-bg); border-color: var(--border-subtle);">
-              <div class="flex items-center justify-between gap-1">
-                <span class="text-base font-extrabold" style="color: var(--text-primary);">${badge} ${t.tableId}</span>
-                <span class="text-xs font-mono font-semibold" style="color: var(--text-muted);">${t.capacity}p</span>
+              <div class="flex items-center justify-between gap-2 w-full">
+                <span class="text-base font-extrabold whitespace-nowrap" style="color: var(--text-primary);">${badge} ${t.tableId}</span>
+                <span class="text-sm font-mono font-semibold whitespace-nowrap" style="color: var(--text-muted);">${t.capacity}p</span>
               </div>
-              <div class="text-xs font-semibold truncate mt-1" style="color: var(--text-secondary);">${statusLabel} • ${t.seatingCategory}</div>
+              <div class="text-sm font-semibold whitespace-normal break-words leading-snug" style="color: var(--text-secondary);">${statusLabel} • ${t.seatingCategory}</div>
             </button>
           `;
         }).join('') : `<div class="col-span-full text-center text-sm py-2" style="color: var(--text-muted);">No tables in ${selectedSeatingCategory}.</div>`;
