@@ -3,69 +3,122 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Legal, Privacy & Refund Policy • DineDynamic</title>
+  <title>Legal, Privacy &amp; Refund Policy • DineDynamic</title>
   <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
   <style>
     :root {
-      --page-bg: #09090b;
-      --card-bg: #141419;
-      --card-inner: #1c1c24;
-      --text-primary: #fafafa;
-      --text-secondary: #a1a1aa;
-      --border-subtle: rgba(255, 255, 255, 0.1);
-      --accent-amber: #f59e0b;
+      color-scheme: light;
+      --bg: #FFFFFF;
+      --surface-low: #F5F5F5;
+      --text-primary: #111111;
+      --text-secondary: #707072;
     }
-    body { background: var(--page-bg); color: var(--text-primary); font-family: Inter, system-ui, -apple-system, sans-serif; }
+    * { box-shadow: none !important; }
+    body {
+      background: #FFFFFF;
+      color: #111111;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      font-size: 16px;
+      line-height: 1.5;
+    }
+    .dd-shell {
+      max-width: 1920px;
+      margin-inline: auto;
+      padding-inline: 16px;
+    }
+    @media (min-width: 960px) {
+      .dd-shell { padding-inline: 48px; }
+    }
+    .dd-display {
+      font-family: 'Anton', sans-serif;
+      font-size: 40px;
+      font-weight: 500;
+      line-height: 0.9;
+      text-transform: uppercase;
+      color: #111111;
+    }
+    @media (min-width: 960px) {
+      .dd-display { font-size: 76px; }
+    }
+    .dd-section-h2 {
+      font-size: 24px;
+      font-weight: 500;
+      line-height: 1.2;
+      color: #111111;
+    }
+    .dd-link {
+      color: #707072;
+      font-size: 14px;
+      font-weight: 500;
+      transition: color 0.15s ease, opacity 0.15s ease;
+    }
+    .dd-link:hover { color: #111111; }
+    .dd-btn {
+      background: #111111;
+      color: #FFFFFF;
+      border-radius: 30px;
+      font-size: 14px;
+      font-weight: 500;
+      padding: 10px 20px;
+      transition: opacity 0.15s ease;
+    }
+    .dd-btn:hover { opacity: 0.85; }
+    @media (prefers-reduced-motion: reduce) {
+      * { transition: none !important; }
+    }
   </style>
 </head>
 <body class="min-h-screen antialiased">
-  <header class="border-b sticky top-0 z-20 backdrop-blur-md" style="background: rgba(9,9,11,0.85); border-color: var(--border-subtle);">
-    <div class="max-w-4xl mx-auto px-4 py-4 flex items-center justify-between">
-      <a href="/" class="flex items-center gap-2.5 font-extrabold text-sm">
-        <span class="w-8 h-8 rounded-xl bg-amber-500 text-black flex items-center justify-center font-black">D</span>
+  <header class="sticky top-0 z-20 border-b border-[#F5F5F5]" style="background: #FFFFFF;">
+    <div class="dd-shell py-4 flex items-center justify-between gap-4 flex-wrap">
+      <a href="/" class="flex items-center gap-2.5 font-medium text-base text-[#111111]">
+        <span class="w-9 h-9 rounded-[30px] bg-[#111111] text-[#FFFFFF] flex items-center justify-center font-bold text-sm">D</span>
         <span>DineDynamic</span>
       </a>
-      <div class="flex items-center gap-4 text-xs" style="color: var(--text-secondary);">
-        <a href="#privacy" class="hover:text-amber-400">Privacy</a>
-        <a href="#refund" class="hover:text-amber-400">Refund Policy</a>
-        <a href="#terms" class="hover:text-amber-400">Terms</a>
-        <a href="/" class="px-3 py-1.5 rounded-xl bg-amber-500 text-black font-bold">← Back to App</a>
+      <div class="flex items-center gap-6 flex-wrap">
+        <a href="#privacy" class="dd-link">Privacy</a>
+        <a href="#refund" class="dd-link">Refund Policy</a>
+        <a href="#terms" class="dd-link">Terms</a>
+        <a href="/" class="dd-btn">← Back to App</a>
       </div>
     </div>
   </header>
 
-  <main class="max-w-4xl mx-auto px-4 py-10 space-y-8">
-    <div>
-      <span class="text-xs font-bold uppercase tracking-wider text-amber-400">Public Legal Compliance</span>
-      <h1 class="text-3xl font-extrabold mt-1">DineDynamic Policies</h1>
-      <p class="text-sm mt-2" style="color: var(--text-secondary);">Transparent privacy, cancellation, no-show, and settlement terms for diners and partner cafes.</p>
-    </div>
+  <main class="dd-shell py-12 space-y-12">
+    <section class="space-y-4">
+      <span class="text-xs font-medium uppercase tracking-wider text-[#707072] block">Public Legal Compliance</span>
+      <h1 class="dd-display">DineDynamic Policies</h1>
+      <p class="text-base text-[#707072] max-w-2xl">Transparent privacy, cancellation, no-show, and settlement terms for diners and partner cafes.</p>
+    </section>
 
-    <section id="refund" class="rounded-3xl p-6 border space-y-3" style="background: var(--card-bg); border-color: var(--border-subtle);">
-      <h2 class="text-lg font-extrabold text-amber-400">1. Cancellation & No-Show Refund Policy</h2>
-      <ul class="text-sm space-y-2 list-disc pl-5" style="color: var(--text-secondary);">
-        <li><strong style="color: var(--text-primary);">Table Hold Grace Window (15 Minutes):</strong> Every confirmed table hold locks your table for 15 minutes from booking.</li>
-        <li><strong style="color: var(--text-primary);">Full Refund (100%):</strong> If you cancel your reservation <em>before</em> the 15-minute arrival window expires (or 30+ minutes before a scheduled slot) and before being marked Seated, 100% of your food deposit is eligible for an automatic refund to your original payment method within 5–7 business days.</li>
-        <li><strong style="color: var(--text-primary);">No-Show Forfeiture:</strong> If you do not check in with your 4-digit OTP within the 15-minute arrival window (or cancel after expiry), the reservation is marked as a No-Show and the deposit is forfeited to the partner cafe to cover kitchen prep and held seating.</li>
-        <li><strong style="color: var(--text-primary);">Platform Fee:</strong> The ₹20 platform convenience fee is non-refundable once a confirmed reservation or kitchen prep is initiated, unless the cafe cancels or cannot honor the table.</li>
+    <section id="refund" class="rounded-[30px] p-8 md:p-12 space-y-4" style="background: #F5F5F5;">
+      <h2 class="dd-section-h2">1. Cancellation &amp; No-Show Refund Policy</h2>
+      <ul class="text-base space-y-3 list-disc pl-5 text-[#707072]">
+        <li><strong class="text-[#111111] font-medium">Table Hold Grace Window (15 Minutes):</strong> Every confirmed table hold locks your table for 15 minutes from booking.</li>
+        <li><strong class="text-[#111111] font-medium">Full Refund (100%):</strong> If you cancel your reservation <em>before</em> the 15-minute arrival window expires (or 30+ minutes before a scheduled slot) and before being marked Seated, 100% of your food deposit is eligible for an automatic refund to your original payment method within 5–7 business days.</li>
+        <li><strong class="text-[#111111] font-medium">No-Show Forfeiture:</strong> If you do not check in with your 4-digit OTP within the 15-minute arrival window (or cancel after expiry), the reservation is marked as a No-Show and the deposit is forfeited to the partner cafe to cover kitchen prep and held seating.</li>
+        <li><strong class="text-[#111111] font-medium">Platform Fee:</strong> The ₹20 platform convenience fee is non-refundable once a confirmed reservation or kitchen prep is initiated, unless the cafe cancels or cannot honor the table.</li>
       </ul>
     </section>
 
-    <section id="privacy" class="rounded-3xl p-6 border space-y-3" style="background: var(--card-bg); border-color: var(--border-subtle);">
-      <h2 class="text-lg font-extrabold text-amber-400">2. Privacy Policy</h2>
-      <ul class="text-sm space-y-2 list-disc pl-5" style="color: var(--text-secondary);">
-        <li><strong style="color: var(--text-primary);">Data Collected:</strong> We collect your name, phone/email for OTP authentication, reservation details, and split-bill participant contacts strictly to fulfill table holds and orders.</li>
-        <li><strong style="color: var(--text-primary);">Owner KYC & Bank Data:</strong> Partner FSSAI, PAN, GSTIN, and bank/UPI payout details are stored securely and are never exposed on public diner endpoints.</li>
-        <li><strong style="color: var(--text-primary);">Venue Data Isolation:</strong> Cafe table history, guest OTPs, and pre-orders are strictly isolated so each partner owner can only view their own establishment's records.</li>
+    <section id="privacy" class="rounded-[30px] p-8 md:p-12 space-y-4" style="background: #F5F5F5;">
+      <h2 class="dd-section-h2">2. Privacy Policy</h2>
+      <ul class="text-base space-y-3 list-disc pl-5 text-[#707072]">
+        <li><strong class="text-[#111111] font-medium">Data Collected:</strong> We collect your name, phone/email for OTP authentication, reservation details, and split-bill participant contacts strictly to fulfill table holds and orders.</li>
+        <li><strong class="text-[#111111] font-medium">Owner KYC &amp; Bank Data:</strong> Partner FSSAI, PAN, GSTIN, and bank/UPI payout details are stored securely and are never exposed on public diner endpoints.</li>
+        <li><strong class="text-[#111111] font-medium">Venue Data Isolation:</strong> Cafe table history, guest OTPs, and pre-orders are strictly isolated so each partner owner can only view their own establishment's records.</li>
       </ul>
     </section>
 
-    <section id="terms" class="rounded-3xl p-6 border space-y-3" style="background: var(--card-bg); border-color: var(--border-subtle);">
-      <h2 class="text-lg font-extrabold text-amber-400">3. Terms of Service</h2>
-      <ul class="text-sm space-y-2 list-disc pl-5" style="color: var(--text-secondary);">
-        <li><strong style="color: var(--text-primary);">Verified Diner Reviews:</strong> Only guests who physically checked in at the venue via 4-digit OTP and were marked Seated may submit a Verified Diner rating & review.</li>
-        <li><strong style="color: var(--text-primary);">Off-Peak Happy Hours:</strong> Happy Hour discounts apply automatically based on the partner cafe's configured time window and minimum bill threshold.</li>
-        <li><strong style="color: var(--text-primary);">Partner Settlements:</strong> Diner payments collected via DineDynamic are settled to the verified cafe's registered bank account/UPI after deducting the ₹20 diner platform fee and applicable payment gateway charges.</li>
+    <section id="terms" class="rounded-[30px] p-8 md:p-12 space-y-4" style="background: #F5F5F5;">
+      <h2 class="dd-section-h2">3. Terms of Service</h2>
+      <ul class="text-base space-y-3 list-disc pl-5 text-[#707072]">
+        <li><strong class="text-[#111111] font-medium">Verified Diner Reviews:</strong> Only guests who physically checked in at the venue via 4-digit OTP and were marked Seated may submit a Verified Diner rating &amp; review.</li>
+        <li><strong class="text-[#111111] font-medium">Off-Peak Happy Hours:</strong> Happy Hour discounts apply automatically based on the partner cafe's configured time window and minimum bill threshold.</li>
+        <li><strong class="text-[#111111] font-medium">Partner Settlements:</strong> Diner payments collected via DineDynamic are settled to the verified cafe's registered bank account/UPI after deducting the ₹20 diner platform fee and applicable payment gateway charges.</li>
       </ul>
     </section>
   </main>
