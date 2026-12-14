@@ -869,6 +869,86 @@
   #ddRightDrawer.hidden {
     display: none;
   }
+  @media (min-width: 1024px) {
+    #ddRightDrawer.dd-drawer-preorder {
+      width: clamp(900px, 75vw, 1200px);
+    }
+  }
+  @media (max-width: 1023px) {
+    #ddRightDrawer.dd-drawer-preorder {
+      width: 100vw;
+    }
+  }
+  #ddRightDrawer.dd-drawer-preorder #ddDrawerBody {
+    overflow: hidden;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+  }
+  .dd-po-shell {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    min-height: 0;
+  }
+  @media (min-width: 1024px) {
+    .dd-po-shell {
+      display: grid;
+      grid-template-columns: 65% 35%;
+    }
+  }
+  .dd-po-dishes-col {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    min-height: 0;
+    background: #FFFFFF;
+  }
+  .dd-po-fixed-top {
+    padding: 16px;
+    border-bottom: 1px solid #E5E5E5;
+    background: #FFFFFF;
+    flex-shrink: 0;
+  }
+  .dd-po-dish-scroll {
+    flex: 1;
+    overflow-y: auto;
+    overflow-x: hidden;
+    padding: 16px;
+  }
+  .dd-po-dish-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
+  }
+  @media (min-width: 768px) {
+    .dd-po-dish-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+  .dd-po-order-col {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    min-height: 0;
+    border-left: 1px solid #E5E5E5;
+    background: #F5F5F5;
+  }
+  @media (max-width: 1023px) {
+    .dd-po-order-col {
+      border-left: none;
+    }
+  }
+  .dd-po-mobile-bar {
+    flex-shrink: 0;
+    padding: 12px 16px calc(12px + env(safe-area-inset-bottom));
+    border-top: 1px solid #E5E5E5;
+    background: #FFFFFF;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
   @media (min-width: 768px) {
     #ddRightDrawer {
       width: 480px;
@@ -3038,6 +3118,8 @@
       const body = document.getElementById('ddDrawerBody');
       if (!backdrop || !drawer || !body) return;
 
+      const isPreorderWide = view === 'preorder' && hasBookedTableForVenue(venue.id);
+      drawer.classList.toggle('dd-drawer-preorder', isPreorderWide);
       backdrop.classList.remove('hidden');
       drawer.classList.remove('hidden');
       requestAnimationFrame(() => drawer.classList.add('open'));
@@ -3072,6 +3154,7 @@
     function drawerGoBack() {
       const venue = allVenues.find(v => v.id === selectedVenueId) || currentBookingVenue;
       if (!venue) return;
+      document.getElementById('ddRightDrawer')?.classList.remove('dd-drawer-preorder');
       ddDrawerState.view = 'hub';
       ddDrawerState.renderedView = 'hub';
       updateDrawerHeader('hub', venue);
@@ -3191,26 +3274,26 @@
         }
 
         currentPreOrderVenue = venue;
-        if (opts.useSelectedFood || !Object.keys(preOrderCart || {}).length) {
+        const switchingVenue = preOrderCartVenueId !== venue.id;
+        if (switchingVenue) {
           preOrderCart = {};
+          preOrderNoteOpen = {};
+          preOrderCartVenueId = venue.id;
+        }
+        if ((opts.useSelectedFood || switchingVenue) && Object.keys(preOrderCart || {}).length === 0) {
           if (window.ddSelectedFood && window.ddSelectedFood.venueId === venue.id) {
             Object.entries(window.ddSelectedFood.items || {}).forEach(([k, item]) => {
               preOrderCart[k] = { ...item };
             });
           }
         }
+        preOrderMobileOrderOpen = false;
         preOrderCategory = 'all';
         preOrderCalculatedBill = null;
         preOrderDepositPercent = 50;
         isKitchenHeadStart = true;
 
-        const res = window.ddActiveReservation;
-        body.innerHTML = `
-          <div class="p-3.5 rounded-[20px] border border-[#E5E5E5] bg-[#F5F5F5] text-sm text-[#111111] mb-4">
-            <strong>Booked table:</strong> ${res.tableName || res.tableId || 'Assigned'} · ${res.timeSlot || `${res.scheduledDate || ''} ${res.scheduledTime || ''}`}
-          </div>
-          <div id="ddInlinePreOrderBody" class="space-y-4"></div>
-        `;
+        body.innerHTML = `<div id="ddInlinePreOrderBody" class="h-full min-h-0 flex flex-col"></div>`;
         renderPreOrderMenu();
         return;
       }
@@ -4688,6 +4771,9 @@
     // ---------------------------------------------------------------------------
     let currentPreOrderVenue = null;
     let preOrderCart = {}; // { [itemName]: { name, pricePaise, group, qty, notes } }
+    let preOrderCartVenueId = null;
+    let preOrderNoteOpen = {};
+    let preOrderMobileOrderOpen = false;
     let preOrderCategory = 'all';
     let preOrderCalculatedBill = null;
     let preOrderDepositPercent = 50; // 50% or 100%
@@ -4734,6 +4820,19 @@
       renderPreOrderMenu();
     }
 
+    function syncPreOrderToSelectedFood() {
+      if (!currentPreOrderVenue) return;
+      const totalPaise = Object.values(preOrderCart).reduce((s, it) => s + (it.pricePaise * it.qty), 0);
+      window.ddSelectedFood = {
+        venueId: currentPreOrderVenue.id,
+        mode: 'custom',
+        comboId: null,
+        label: 'Pre-order selection',
+        items: { ...preOrderCart },
+        totalPaise
+      };
+    }
+
     function updateCartItem(name, pricePaise, group, delta) {
       if (!preOrderCart[name]) {
         if (delta > 0) {
@@ -4743,14 +4842,31 @@
         preOrderCart[name].qty += delta;
         if (preOrderCart[name].qty <= 0) {
           delete preOrderCart[name];
+          delete preOrderNoteOpen[name];
         }
       }
+      syncPreOrderToSelectedFood();
+      renderPreOrderMenu();
+    }
+
+    function openPreOrderNote(name) {
+      preOrderNoteOpen[name] = true;
+      renderPreOrderMenu();
+      setTimeout(() => {
+        const inp = document.querySelector(`[data-po-note="${CSS.escape(name)}"]`);
+        if (inp) inp.focus();
+      }, 0);
+    }
+
+    function togglePreOrderMobileOrder(open) {
+      preOrderMobileOrderOpen = Boolean(open);
       renderPreOrderMenu();
     }
 
     function updateCartItemNotes(name, notes) {
       if (preOrderCart[name]) {
         preOrderCart[name].notes = notes;
+        syncPreOrderToSelectedFood();
       }
     }
 
@@ -4759,108 +4875,182 @@
       if (!body || !currentPreOrderVenue) return;
       const v = currentPreOrderVenue;
       const menu = v.menu || [];
-      const categories = ['all', 'main', 'beverage', 'snack', 'dessert'];
+      const categories = [
+        { id: 'all', label: 'All dishes' },
+        { id: 'main', label: 'Mains' },
+        { id: 'beverage', label: 'Beverages' },
+        { id: 'snack', label: 'Snacks' },
+        { id: 'dessert', label: 'Desserts' }
+      ];
 
-      const filteredItems = preOrderCategory === 'all' 
-        ? menu 
+      const filteredItems = preOrderCategory === 'all'
+        ? menu
         : menu.filter(m => (m.group || 'main').toLowerCase() === preOrderCategory);
 
       const cartItems = Object.values(preOrderCart);
       const cartCount = cartItems.reduce((acc, it) => acc + it.qty, 0);
-      const cartSubtotal = cartItems.reduce((acc, it) => acc + (it.pricePaise * it.qty), 0);
+      const cartSubtotalPaise = cartItems.reduce((acc, it) => acc + (it.pricePaise * it.qty), 0);
 
-      body.innerHTML = `
-        <div class="space-y-4">
-          <!-- Cafe Info Banner -->
-          <div class="p-3.5 rounded-2xl border flex items-center justify-between" style="background: var(--card-inner); border-color: var(--border-subtle);">
-            <div>
-              <span class="text-xs font-bold" style="color: var(--text-primary);">${v.name}</span>
-              <p class="text-[11px]" style="color: var(--text-muted);">Serving ${currentPartyLabel} • Average ₹${Math.round(v.avgSpendPaise / 100)} / one</p>
-            </div>
-            ${(v.discountConfig && v.discountConfig.enabled) ? `
-              <span class="px-2 py-1 rounded-lg text-[10px] font-black bg-amber-500/15 border border-amber-500/30 text-amber-500">
-                🏷️ ${v.discountConfig.discountPercent}% OFF
-              </span>
-            ` : ''}
-          </div>
+      const discCfg = v.effectiveDiscount || v.discountConfig || {};
+      const discPct = discCfg.enabled === false ? 0 : (Number(discCfg.discountPercent) || 0);
+      const minSpendPaise = Number(discCfg.minSpendPaise || 0);
+      const discountPaise = (discPct > 0 && cartSubtotalPaise >= minSpendPaise)
+        ? Math.floor((cartSubtotalPaise * discPct) / 100)
+        : 0;
+      const netTotalPaise = Math.max(0, cartSubtotalPaise - discountPaise);
 
-          <!-- Category Pills -->
-          <div class="flex items-center gap-1.5 overflow-x-auto pb-1 text-xs no-scrollbar">
-            ${categories.map(cat => `
-              <button onclick="setPreOrderCategory('${cat}')" class="px-3 py-1.5 rounded-full capitalize font-semibold transition whitespace-nowrap cursor-pointer ${preOrderCategory === cat ? 'bg-amber-500 text-black shadow-sm font-bold' : 'border hover:opacity-80'}" style="${preOrderCategory !== cat ? 'background: var(--card-inner); border-color: var(--border-subtle); color: var(--text-secondary);' : ''}">
-                ${cat === 'all' ? '🍽️ All Dishes' : (cat === 'main' ? '🍲 Mains' : (cat === 'beverage' ? '☕ Beverages' : (cat === 'snack' ? '🍟 Snacks' : '🍰 Desserts')))}
-              </button>
-            `).join('')}
-          </div>
+      const res = window.ddActiveReservation && window.ddActiveReservation.venueId === v.id ? window.ddActiveReservation : null;
+      const tableLabel = res ? (res.tableName || res.tableId || 'Assigned table') : 'Table booked';
+      const timeLabel = res ? (res.timeSlot || `${res.scheduledDate || ''} ${res.scheduledTime || ''}`.trim()) : '';
 
-          <!-- Menu Item Cards -->
-          <div class="space-y-2.5 max-h-[50vh] overflow-y-auto pr-1">
-            ${filteredItems.length === 0 ? `
-              <div class="p-8 text-center text-xs" style="color: var(--text-muted);">No dishes in this category.</div>
-            ` : filteredItems.map(item => {
+      const dishesHtml = filteredItems.length === 0
+        ? `<div class="p-8 text-center text-base text-[#707072]">No dishes in this category.</div>`
+        : `<div class="dd-po-dish-grid">
+            ${filteredItems.map(item => {
               const inCart = preOrderCart[item.name];
               const qty = inCart ? inCart.qty : 0;
+              const safeName = item.name.replace(/'/g, "\\'");
+              const safeAttr = item.name.replace(/"/g, '&quot;');
+              const showNoteInput = qty > 0 && (preOrderNoteOpen[item.name] || Boolean(inCart && inCart.notes));
               return `
-                <div class="p-3 rounded-2xl border transition space-y-2" style="background: var(--card-inner); border-color: ${qty > 0 ? 'rgba(245, 158, 11, 0.5)' : 'var(--border-subtle)'};">
-                  <div class="flex items-center justify-between gap-3">
-                    <div class="flex-1 truncate">
-                      <div class="flex items-center gap-2">
-                        <span class="text-xs font-bold truncate" style="color: var(--text-primary);">${item.name}</span>
-                        <span class="text-[9px] font-mono uppercase px-1.5 py-0.5 rounded border" style="background: var(--card-bg); border-color: var(--border-subtle); color: var(--text-muted);">${item.group || 'dish'}</span>
-                      </div>
-                      <div class="flex items-center gap-2 mt-0.5 text-[11px]">
-                        <span class="font-mono-num font-extrabold text-amber-500">₹${Math.round(item.pricePaise / 100)}</span>
-                        <span style="color: var(--text-muted);">★ ${item.rating || '4.5'}</span>
+                <div class="p-4 rounded-[24px] border bg-[#FFFFFF] flex flex-col justify-between gap-4" style="border-color: ${qty > 0 ? '#111111' : '#E5E5E5'}; border-width: ${qty > 0 ? '2px' : '1px'};">
+                  <div class="flex items-start justify-between gap-4">
+                    <div class="min-w-0 flex-1 space-y-1">
+                      <div class="font-semibold text-[#111111]" style="font-size: 18px; line-height: 1.3; word-break: break-word;">${item.name}</div>
+                      <div class="flex items-center gap-2 flex-wrap">
+                        <span class="font-bold font-mono-num text-[#111111]" style="font-size: 18px;">₹${Math.round(item.pricePaise / 100)}</span>
+                        <span class="text-sm text-[#707072]">★ ${item.rating || '4.5'}</span>
                       </div>
                     </div>
 
-                    <!-- Quantity Stepper -->
-                    <div class="flex items-center gap-1.5 shrink-0 rounded-xl p-1 border" style="background: var(--card-bg); border-color: var(--border-subtle);">
-                      <button onclick="updateCartItem('${item.name.replace(/'/g, "\\'")}', ${item.pricePaise}, '${item.group || 'main'}', -1)" class="w-7 h-7 rounded-lg apple-card flex items-center justify-center font-bold text-sm hover:opacity-80 transition cursor-pointer" style="color: var(--text-primary);">
-                        -
-                      </button>
-                      <span class="w-6 text-center text-xs font-black font-mono-num" style="color: ${qty > 0 ? '#f59e0b' : 'var(--text-primary)'};">${qty}</span>
-                      <button onclick="updateCartItem('${item.name.replace(/'/g, "\\'")}', ${item.pricePaise}, '${item.group || 'main'}', 1)" class="w-7 h-7 rounded-lg bg-amber-500 hover:bg-amber-400 text-black flex items-center justify-center font-bold text-sm transition cursor-pointer">
-                        +
-                      </button>
+                    <div class="flex items-center gap-2 shrink-0">
+                      <button type="button" onclick="updateCartItem('${safeName}', ${item.pricePaise}, '${item.group || 'main'}', -1)" aria-label="Decrease ${safeAttr}" class="w-12 h-12 min-w-[48px] min-h-[48px] rounded-full border border-[#E5E5E5] bg-[#F5F5F5] text-[#111111] font-bold text-xl flex items-center justify-center cursor-pointer hover:border-[#111111]">-</button>
+                      <span class="w-7 text-center text-base font-bold font-mono-num text-[#111111]">${qty}</span>
+                      <button type="button" onclick="updateCartItem('${safeName}', ${item.pricePaise}, '${item.group || 'main'}', 1)" aria-label="Increase ${safeAttr}" class="w-12 h-12 min-w-[48px] min-h-[48px] rounded-full bg-[#111111] text-[#FFFFFF] font-bold text-xl flex items-center justify-center cursor-pointer hover:opacity-88">+</button>
                     </div>
                   </div>
 
-                  ${qty > 0 ? `
-                    <div class="pt-1.5 border-t flex items-center gap-2" style="border-color: var(--border-subtle);">
-                      <span class="text-[10px] shrink-0" style="color: var(--text-muted);">📝 Note:</span>
-                      <input 
-                        type="text" 
-                        value="${inCart.notes || ''}" 
-                        onchange="updateCartItemNotes('${item.name.replace(/'/g, "\\'")}', this.value)"
-                        placeholder="e.g. less spicy, less ice, extra sauce..." 
-                        class="w-full text-[11px] px-2.5 py-1 rounded-lg border focus:outline-none focus:border-amber-500"
-                        style="background: var(--card-bg); border-color: var(--border-subtle); color: var(--text-primary);"
-                      />
-                    </div>
-                  ` : ''}
+                  ${qty > 0 ? (
+                    showNoteInput ? `
+                      <div class="pt-3 border-t border-[#E5E5E5]">
+                        <input
+                          type="text"
+                          data-po-note="${safeAttr}"
+                          value="${(inCart.notes || '').replace(/"/g, '&quot;')}"
+                          oninput="updateCartItemNotes('${safeName}', this.value)"
+                          placeholder="Add cooking note (e.g. less spicy, less ice)"
+                          class="w-full min-h-[44px] px-3 py-2 rounded-2xl border border-[#CACACB] bg-[#F5F5F5] text-sm text-[#111111] focus:border-[#111111] focus:outline-none"
+                        />
+                      </div>
+                    ` : `
+                      <div>
+                        <button type="button" onclick="openPreOrderNote('${safeName}')" class="text-sm font-semibold text-[#111111] underline cursor-pointer">
+                          Add note
+                        </button>
+                      </div>
+                    `
+                  ) : ''}
                 </div>
               `;
             }).join('')}
-          </div>
+          </div>`;
 
-          <!-- Sticky Bottom Cart Summary -->
-          <div class="pt-3 border-t flex items-center justify-between gap-3" style="border-color: var(--border-subtle);">
-            <div>
-              <span class="text-[10px] uppercase font-bold block" style="color: var(--text-muted);">${cartCount} Items Selected</span>
-              <span class="text-base font-black font-mono-num" style="color: var(--text-primary);">₹${Math.round(cartSubtotal / 100)}</span>
-              <span class="text-[10px]" style="color: var(--text-muted);"> (est. subtotal)</span>
+      const orderItemsHtml = cartItems.length === 0
+        ? `<div class="p-4 rounded-2xl border border-[#E5E5E5] bg-[#FFFFFF] text-sm text-[#707072]">Select dishes from the menu to build your pre-order.</div>`
+        : cartItems.map(it => {
+            const safeName = it.name.replace(/'/g, "\\'");
+            return `
+              <div class="p-3 rounded-2xl border border-[#E5E5E5] bg-[#FFFFFF] space-y-1.5">
+                <div class="flex items-start justify-between gap-2">
+                  <div class="min-w-0 flex-1">
+                    <div class="text-base font-semibold text-[#111111]" style="word-break: break-word;">${it.name}</div>
+                    <div class="text-sm text-[#707072]">₹${Math.round(it.pricePaise / 100)} × ${it.qty} = ₹${Math.round((it.pricePaise * it.qty) / 100)}</div>
+                  </div>
+                  <div class="flex items-center gap-1 shrink-0">
+                    <button type="button" onclick="updateCartItem('${safeName}', ${it.pricePaise}, '${it.group || 'main'}', -1)" aria-label="Remove one" class="w-9 h-9 rounded-full border border-[#E5E5E5] bg-[#F5F5F5] text-[#111111] font-bold cursor-pointer">-</button>
+                    <button type="button" onclick="updateCartItem('${safeName}', ${it.pricePaise}, '${it.group || 'main'}', 1)" aria-label="Add one" class="w-9 h-9 rounded-full bg-[#111111] text-[#FFFFFF] font-bold cursor-pointer">+</button>
+                  </div>
+                </div>
+                ${it.notes ? `<div class="text-sm text-[#707072]">Note: ${it.notes}</div>` : ''}
+              </div>
+            `;
+          }).join('');
+
+      body.className = 'h-full min-h-0 flex flex-col';
+      body.innerHTML = `
+        <div class="dd-po-shell">
+          <!-- LEFT COLUMN (65% desktop): FIXED HEADER & WRAPPING FILTERS + SCROLLABLE DISHES -->
+          <div class="dd-po-dishes-col ${preOrderMobileOrderOpen ? 'hidden lg:flex' : 'flex'}">
+            <div class="dd-po-fixed-top">
+              <div class="text-sm font-medium text-[#707072] truncate">${v.name} · ${tableLabel}${timeLabel ? ` · ${timeLabel}` : ''}</div>
+              <div class="flex flex-wrap gap-2 mt-3">
+                ${categories.map(cat => `
+                  <button type="button" onclick="setPreOrderCategory('${cat.id}')" class="min-h-[40px] px-4 py-1.5 rounded-[30px] text-sm font-semibold cursor-pointer border ${preOrderCategory === cat.id ? 'bg-[#111111] text-[#FFFFFF] border-[#111111]' : 'bg-[#F5F5F5] text-[#111111] border-[#E5E5E5] hover:border-[#111111]'}">
+                    ${cat.label}
+                  </button>
+                `).join('')}
+              </div>
             </div>
 
-            <button 
-              onclick="proceedToPreOrderInvoice()" 
-              ${cartCount === 0 ? 'disabled' : ''} 
-              class="py-3 px-5 rounded-xl font-black text-xs uppercase tracking-wider transition shadow-xl flex items-center gap-2 ${cartCount > 0 ? 'bg-gradient-to-r from-amber-500 to-orange-500 text-black hover:opacity-95 cursor-pointer' : 'border cursor-not-allowed'}"
-              style="${cartCount === 0 ? 'background: var(--card-inner); border-color: var(--border-subtle); color: var(--text-muted);' : ''}"
-            >
-              <span>Review Bill & Advance Deposit</span>
-              <span>→</span>
-            </button>
+            <div class="dd-po-dish-scroll">
+              ${dishesHtml}
+            </div>
+
+            <!-- MOBILE/TABLET BOTTOM BAR -->
+            <div class="dd-po-mobile-bar lg:hidden">
+              <div>
+                <div class="text-sm font-medium text-[#707072]">${cartCount} ${cartCount === 1 ? 'item' : 'items'}</div>
+                <div class="text-lg font-bold font-mono-num text-[#111111]">₹${Math.round(netTotalPaise / 100)}</div>
+              </div>
+              <button type="button" onclick="togglePreOrderMobileOrder(true)" class="min-h-[48px] px-6 rounded-[30px] bg-[#111111] text-[#FFFFFF] text-base font-semibold cursor-pointer">
+                View order
+              </button>
+            </div>
+          </div>
+
+          <!-- RIGHT COLUMN (35% desktop, full view on mobile when View order clicked): YOUR ORDER -->
+          <div class="dd-po-order-col ${preOrderMobileOrderOpen ? 'flex' : 'hidden lg:flex'}">
+            <div class="flex-1 overflow-y-auto p-4 space-y-4">
+              <div class="flex items-center justify-between gap-2 lg:hidden">
+                <button type="button" onclick="togglePreOrderMobileOrder(false)" class="min-h-[44px] px-4 rounded-[24px] border border-[#E5E5E5] bg-[#FFFFFF] text-[#111111] text-sm font-semibold cursor-pointer">
+                  ← Back to dishes
+                </button>
+              </div>
+              <div class="space-y-1">
+                <h4 class="text-lg font-bold text-[#111111]">Your order</h4>
+                <div class="text-sm text-[#707072]">${tableLabel}${timeLabel ? ` · ${timeLabel}` : ''}</div>
+              </div>
+              <div class="space-y-2.5">
+                ${orderItemsHtml}
+              </div>
+            </div>
+
+            <div class="shrink-0 p-4 border-t border-[#E5E5E5] bg-[#FFFFFF] space-y-3">
+              <div class="space-y-1 text-sm">
+                <div class="flex justify-between text-[#707072]">
+                  <span>Subtotal (${cartCount} ${cartCount === 1 ? 'item' : 'items'})</span>
+                  <span class="font-mono-num text-[#111111]">₹${Math.round(cartSubtotalPaise / 100)}</span>
+                </div>
+                ${discountPaise > 0 ? `
+                  <div class="flex justify-between text-[#111111] font-medium">
+                    <span>${discPct}% cafe discount</span>
+                    <span class="font-mono-num">-₹${Math.round(discountPaise / 100)}</span>
+                  </div>
+                ` : ''}
+                <div class="flex justify-between text-base font-bold text-[#111111] pt-1 border-t border-[#E5E5E5]">
+                  <span>Total</span>
+                  <span class="font-mono-num">₹${Math.round(netTotalPaise / 100)}</span>
+                </div>
+              </div>
+
+              <button
+                type="button"
+                onclick="proceedToPreOrderInvoice()"
+                ${cartCount === 0 ? 'disabled' : ''}
+                class="w-full min-h-[52px] px-5 rounded-[30px] bg-[#111111] text-[#FFFFFF] text-base font-semibold disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer">
+                Confirm &amp; pay (50% / 100%) →
+              </button>
+            </div>
           </div>
         </div>
       `;
@@ -4871,6 +5061,7 @@
       if (items.length === 0 || !currentPreOrderVenue) return;
 
       const body = getActivePreOrderContainer();
+      body.className = 'flex-1 overflow-y-auto p-5 sm:p-6 space-y-4';
       body.innerHTML = `
         <div class="py-12 text-center space-y-3">
           <div class="w-8 h-8 border-2 border-amber-500 border-t-transparent rounded-full animate-spin mx-auto"></div>
