@@ -951,7 +951,7 @@
   }
   @media (min-width: 768px) {
     #ddRightDrawer {
-      width: 480px;
+      width: clamp(640px, 55vw, 860px);
       max-width: 100vw;
     }
   }
@@ -3714,6 +3714,8 @@
         updateFinalBookingSummary();
       }
       updateStep1ContinueState();
+      const drawerBody = document.getElementById('ddDrawerBody');
+      if (drawerBody) drawerBody.scrollTop = 0;
     }
 
     function onBookingDateInputChange(val) {
@@ -4302,6 +4304,8 @@
       window.ddActiveReservation = res;
       const body = getActiveBookingContainer();
       if (!body) return;
+      const drawerBody = document.getElementById('ddDrawerBody');
+      if (drawerBody) drawerBody.scrollTop = 0;
       const expiresAt = res.expiresAt;
 
       function updateTimer() {
@@ -4408,7 +4412,7 @@
             <div class="grid grid-cols-2 gap-2 text-[11px] pt-1">
               <div>
                 <span style="color: var(--text-muted);">Guest:</span>
-                <div class="font-bold truncate" style="color: var(--text-primary);">${res.guestName}</div>
+                <div class="font-bold" style="color: var(--text-primary);">${res.guestName}</div>
               </div>
               <div>
                 <span style="color: var(--text-muted);">Party:</span>
@@ -4416,13 +4420,13 @@
               </div>
               <div>
                 <span style="color: var(--text-muted);">Arrival Slot:</span>
-                <div class="font-bold truncate" style="color: var(--text-primary);">${res.timeSlot}</div>
+                <div class="font-bold" style="color: var(--text-primary);">${res.timeSlot}</div>
               </div>
               <div>
                 <span style="color: var(--text-muted);">Seating Area:</span>
-                <div class="font-bold truncate" style="color: var(--text-primary);">
+                <div class="font-bold" style="color: var(--text-primary);">
                   ${res.seatingPref}
-                  <span class="text-[9px] ml-1 px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-500">
+                  <span class="text-[9px] ml-1 px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-500 inline-block">
                     ${res.seatingStatus === 'confirmed_table' ? 'Confirmed Table' : (res.seatingStatus === 'alternative' ? 'Alternative Seating' : 'Requested Seating')}
                   </span>
                 </div>
