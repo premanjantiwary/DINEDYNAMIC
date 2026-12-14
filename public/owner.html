@@ -210,7 +210,6 @@
       <div class="flex items-center gap-3 flex-wrap">
         <!-- OWNER SELF-SERVE DELETION & MANAGEMENT BUTTON -->
         <button onclick="openOwnerManagerModal()" class="text-sm font-medium px-4 py-2 rounded-[30px] bg-[#F5F5F5] text-[#111111] hover:opacity-80 cursor-pointer flex items-center gap-1.5">
-          <span>⚙️</span>
           <span>Manage / Delete Cafe</span>
         </button>
 
@@ -266,7 +265,7 @@
       <div class="space-y-4">
         <div class="border-b pb-2 flex items-center justify-between" style="border-color: var(--border-subtle);">
           <h3 class="text-sm font-bold uppercase tracking-wider flex items-center gap-1.5" style="color: var(--text-primary);">
-            <span>📍</span> 1. Basic Restaurant Details
+            1. Basic Restaurant Details
           </h3>
           <span class="text-[11px]" style="color: var(--text-muted);">Public Profile</span>
         </div>
@@ -310,7 +309,7 @@
       <div class="space-y-4 pt-2">
         <div class="border-b pb-2 flex items-center justify-between" style="border-color: var(--border-subtle);">
           <h3 class="text-sm font-bold uppercase tracking-wider flex items-center gap-1.5" style="color: var(--text-primary);">
-            <span>✨</span> 2. Atmosphere & Website Presence
+            2. Atmosphere & Website Presence
           </h3>
           <span class="text-[11px]" style="color: var(--text-muted);">Search Tags</span>
         </div>
@@ -320,23 +319,23 @@
           <div class="flex flex-wrap gap-2">
             <label class="apple-card px-3 py-1.5 rounded-full text-xs font-medium flex items-center gap-1.5 cursor-pointer hover:opacity-80">
               <input type="checkbox" name="vibes" value="Mountain View" checked class="rounded accent-amber-500" />
-              <span>⛰️ Mountain View</span>
+              <span> Mountain View</span>
             </label>
             <label class="apple-card px-3 py-1.5 rounded-full text-xs font-medium flex items-center gap-1.5 cursor-pointer hover:opacity-80">
               <input type="checkbox" name="vibes" value="Quiet Study" checked class="rounded accent-amber-500" />
-              <span>🤫 Quiet Study</span>
+              <span> Quiet Study</span>
             </label>
             <label class="apple-card px-3 py-1.5 rounded-full text-xs font-medium flex items-center gap-1.5 cursor-pointer hover:opacity-80">
               <input type="checkbox" name="vibes" value="Sunset" class="rounded accent-amber-500" />
-              <span>🌅 Sunset Valley</span>
+              <span> Sunset Valley</span>
             </label>
             <label class="apple-card px-3 py-1.5 rounded-full text-xs font-medium flex items-center gap-1.5 cursor-pointer hover:opacity-80">
               <input type="checkbox" name="vibes" value="Garden Dining" class="rounded accent-amber-500" />
-              <span>🌿 Open Garden</span>
+              <span> Open Garden</span>
             </label>
             <label class="apple-card px-3 py-1.5 rounded-full text-xs font-medium flex items-center gap-1.5 cursor-pointer hover:opacity-80">
               <input type="checkbox" name="vibes" value="Rooftop" class="rounded accent-amber-500" />
-              <span>🏙️ Rooftop</span>
+              <span> Rooftop</span>
             </label>
           </div>
         </div>
@@ -359,7 +358,7 @@
       <div class="space-y-4 pt-2">
         <div class="border-b pb-2 flex items-center justify-between" style="border-color: var(--border-subtle);">
           <h3 class="text-sm font-bold uppercase tracking-wider flex items-center gap-1.5" style="color: var(--text-primary);">
-            <span>🍽️</span> 3. Menu Upload & Autonomous Combo Engine
+            3. Menu Upload & Autonomous Combo Engine
           </h3>
           <span class="text-[11px] font-mono px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">OCR & Combos Active</span>
         </div>
@@ -392,7 +391,7 @@
           <div id="dropZone" class="drop-zone rounded-xl p-6 text-center cursor-pointer flex flex-col items-center justify-center gap-2" onclick="document.getElementById('menuFileInput').click()">
             <input type="file" id="menuFileInput" accept=".pdf,image/png,image/jpeg,image/webp" class="hidden" onchange="handleFileSelect(event)" />
             <div class="w-12 h-12 rounded-full flex items-center justify-center text-xl" style="background: rgba(245, 158, 11, 0.1); color: var(--accent-amber);">
-              📁
+              
             </div>
             <div class="text-xs font-semibold" style="color: var(--text-primary);">
               Click to browse or drag & drop menu PDF / Images
@@ -405,7 +404,7 @@
           <!-- UPLOADED FILE PREVIEW BADGE -->
           <div id="filePreviewContainer" class="hidden apple-card rounded-xl p-3 flex items-center justify-between border" style="border-color: var(--accent-amber);">
             <div class="flex items-center gap-3">
-              <div id="fileTypeIcon" class="w-10 h-10 rounded-lg bg-neutral-800 flex items-center justify-center text-lg">📄</div>
+              <div id="fileTypeIcon" class="w-10 h-10 rounded-lg bg-neutral-800 flex items-center justify-center text-lg"></div>
               <div>
                 <span id="fileName" class="text-xs font-bold block" style="color: var(--text-primary);">menu.pdf</span>
                 <span id="fileSize" class="text-[11px]" style="color: var(--text-muted);">1.2 MB</span>
@@ -418,7 +417,7 @@
 
           <!-- PARSING STATUS -->
           <div id="ocrStatus" class="hidden p-3 rounded-xl bg-amber-500/10 border border-amber-500/20 text-xs text-amber-400 flex items-center gap-2">
-            <span class="animate-spin text-sm">⚙️</span>
+            <span class="animate-spin text-sm"></span>
             <span>AI Menu Reader extracting dishes and calculating combos...</span>
           </div>
           <div id="ocrSuccessMsg" class="hidden p-3 rounded-xl bg-emerald-500/10 border border-emerald-500/20 text-xs text-emerald-400 flex items-center gap-2">
@@ -467,7 +466,7 @@
       <div class="space-y-4 pt-2">
         <div class="border-b pb-2 flex items-center justify-between" style="border-color: var(--border-subtle);">
           <h3 class="text-sm font-bold uppercase tracking-wider flex items-center gap-1.5" style="color: var(--text-primary);">
-            <span>⚡</span> 5. DineDynamic Pay & Off-Peak Promotions
+            5. DineDynamic Pay & Off-Peak Promotions
           </h3>
           <span class="text-[11px] text-emerald-400 font-semibold">100% Cafe Controlled</span>
         </div>
@@ -507,7 +506,7 @@
         <div class="apple-card rounded-2xl p-4 space-y-3">
           <div class="flex items-center justify-between">
             <div>
-              <span class="text-xs font-bold block" style="color: var(--text-primary);">⚡ Off-Peak Happy Hour Pricing (Optional)</span>
+              <span class="text-xs font-bold block" style="color: var(--text-primary);"> Off-Peak Happy Hour Pricing (Optional)</span>
               <p class="text-[11px]" style="color: var(--text-muted);">Auto-boost discounts during quiet hours (e.g. 2 PM – 5 PM) to fill empty seats</p>
             </div>
             <label class="relative inline-flex items-center cursor-pointer">
@@ -545,7 +544,7 @@
       <div class="space-y-4 pt-4 border-t" style="border-color: var(--border-subtle);">
         <div class="flex items-center justify-between flex-wrap gap-2">
           <h3 class="text-sm font-bold flex items-center gap-2" style="color: var(--text-primary);">
-            <span>🏛️</span> Legal & Food Safety KYC
+            Legal & Food Safety KYC
           </h3>
           <span class="text-[11px] text-amber-400 font-semibold">Mandatory for Verification</span>
         </div>
@@ -582,13 +581,13 @@
       <div class="space-y-4 pt-4 border-t" style="border-color: var(--border-subtle);">
         <div class="flex items-center justify-between flex-wrap gap-2">
           <h3 class="text-sm font-bold flex items-center gap-2" style="color: var(--text-primary);">
-            <span>🏦</span> Bank & Payout Settlement Details
+            Bank & Payout Settlement Details
           </h3>
           <span class="text-[11px] text-emerald-400 font-semibold">Receive Diner Payments</span>
         </div>
 
         <div class="p-3 rounded-xl text-[11px] border" style="background: var(--card-inner); border-color: var(--border-subtle); color: var(--text-secondary);">
-          💡 <strong>You never pay anything here.</strong> When diners book a table or pre-order food on DineDynamic, we collect their payment and transfer your cafe's earnings directly to this bank account / UPI (minus the ₹20 diner platform fee).
+           <strong>You never pay anything here.</strong> When diners book a table or pre-order food on DineDynamic, we collect their payment and transfer your cafe's earnings directly to this bank account / UPI (minus the ₹20 diner platform fee).
         </div>
 
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -615,7 +614,7 @@
       <div class="space-y-4 pt-4 border-t" style="border-color: var(--border-subtle);">
         <div class="flex items-center justify-between flex-wrap gap-2">
           <h3 class="text-sm font-bold flex items-center gap-2" style="color: var(--text-primary);">
-            <span>🪑</span> Operating Hours & Table Inventory
+            Operating Hours & Table Inventory
           </h3>
           <span id="totalTablesBadge" class="text-[11px] font-mono font-bold px-2.5 py-1 rounded-full" style="background: var(--card-inner); color: var(--accent-amber);">8 Tables • 30 Seats</span>
         </div>
@@ -665,7 +664,7 @@
       <div class="space-y-4 pt-4 border-t" style="border-color: var(--border-subtle);">
         <div class="flex items-center justify-between flex-wrap gap-2">
           <h3 class="text-sm font-bold flex items-center gap-2" style="color: var(--text-primary);">
-            <span>📜</span> Partner Terms & Conditions
+            Partner Terms & Conditions
           </h3>
           <span class="text-[11px] font-semibold px-2.5 py-0.5 rounded-full" style="background: var(--card-inner); color: var(--text-secondary);">⏱️ 1-Minute Read</span>
         </div>
@@ -696,7 +695,7 @@
       <!-- SUBMIT BUTTON -->
       <div class="pt-4 border-t" style="border-color: var(--border-subtle);">
         <button type="submit" id="submitBtn" class="w-full py-3.5 rounded-2xl font-extrabold text-xs tracking-wider uppercase transition shadow-lg flex items-center justify-center gap-2 cursor-pointer" style="background-color: var(--btn-primary-bg); color: var(--btn-primary-text);">
-          <span>🚀 Publish Restaurant & Go Live Now</span>
+          <span> Publish Restaurant & Go Live Now</span>
         </button>
         <p class="text-center text-[11px] mt-2" style="color: var(--text-muted);">
           Your restaurant will be assigned an Owner Secret Key upon launch for private management & deletion.
@@ -710,7 +709,7 @@
       <div class="flex items-center justify-between flex-wrap gap-2">
         <div class="flex items-center gap-2.5">
           <div class="w-8 h-8 rounded-xl bg-gradient-to-tr from-amber-500 to-orange-500 flex items-center justify-center text-black font-black text-sm shadow-md">
-            💰
+            
           </div>
           <div>
             <h3 class="text-base font-extrabold" style="color: var(--text-primary);">Earnings & Payouts</h3>
@@ -744,7 +743,7 @@
     <section class="apple-glass rounded-3xl p-6 space-y-4" style="border: 1px solid rgba(168, 85, 247, 0.35);">
       <div class="flex items-center justify-between flex-wrap gap-2">
         <div class="flex items-center gap-2.5">
-          <div class="w-8 h-8 rounded-xl bg-purple-500 flex items-center justify-center text-white font-black text-sm shadow-md">🗺️</div>
+          <div class="w-8 h-8 rounded-xl bg-purple-500 flex items-center justify-center text-white font-black text-sm shadow-md"></div>
           <div>
             <h3 class="text-base font-extrabold" style="color: var(--text-primary);">Table Layout, Seating Categories & Calendar</h3>
             <span class="text-[11px]" style="color: var(--text-secondary);">Configure individual tables, capacities, 8 seating areas, or temporarily block tables</span>
@@ -752,7 +751,7 @@
         </div>
         <div class="flex items-center gap-2">
           <button type="button" onclick="ownerAddTableRow()" class="px-3 py-1.5 rounded-xl text-xs font-bold border cursor-pointer" style="border-color: var(--border-subtle); color: var(--text-primary);">+ Add Table</button>
-          <button type="button" onclick="ownerSaveTables()" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-amber-500 text-black cursor-pointer">💾 Save Layout</button>
+          <button type="button" onclick="ownerSaveTables()" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-amber-500 text-black cursor-pointer"> Save Layout</button>
         </div>
       </div>
 
@@ -761,7 +760,7 @@
       </div>
 
       <div class="pt-3 border-t space-y-2" style="border-color: var(--border-subtle);">
-        <div class="text-xs font-bold" style="color: var(--text-primary);">📅 Daily / Weekly Reservation Calendar</div>
+        <div class="text-xs font-bold" style="color: var(--text-primary);"> Daily / Weekly Reservation Calendar</div>
         <div id="ownerCalendarList" class="space-y-1.5 text-xs" style="color: var(--text-secondary);">No upcoming scheduled bookings.</div>
       </div>
     </section>
@@ -770,7 +769,7 @@
     <section class="apple-glass rounded-3xl p-6 space-y-4" style="border: 1px solid rgba(16, 185, 129, 0.35);">
       <div class="flex items-center justify-between flex-wrap gap-2">
         <div class="flex items-center gap-2.5">
-          <div class="w-8 h-8 rounded-xl bg-emerald-500 flex items-center justify-center text-white font-black text-sm shadow-md">📸</div>
+          <div class="w-8 h-8 rounded-xl bg-emerald-500 flex items-center justify-center text-white font-black text-sm shadow-md"></div>
           <div>
             <h3 class="text-base font-extrabold" style="color: var(--text-primary);">Manage Seating Areas</h3>
             <span class="text-[11px]" style="color: var(--text-secondary);">Upload real photos (JPG, PNG, WebP), map table numbers, set cover photo &amp; optional premium charges</span>
@@ -831,7 +830,7 @@
             <div id="saTableCheckboxes" class="flex flex-wrap gap-1.5"></div>
           </div>
 
-          <button type="button" onclick="saveOwnerSeatingArea()" class="w-full py-2.5 rounded-xl text-xs font-black bg-emerald-500 text-black hover:opacity-90 cursor-pointer">💾 Save Seating Area Details</button>
+          <button type="button" onclick="saveOwnerSeatingArea()" class="w-full py-2.5 rounded-xl text-xs font-black bg-emerald-500 text-black hover:opacity-90 cursor-pointer"> Save Seating Area Details</button>
         </div>
 
         <div class="p-4 rounded-2xl border space-y-3" style="background: var(--card-inner); border-color: var(--border-subtle);">
@@ -857,14 +856,14 @@
     <section class="apple-glass rounded-3xl p-6 space-y-5" style="border: 1px solid rgba(245, 158, 11, 0.4);">
       <div class="flex items-center justify-between flex-wrap gap-2">
         <div class="flex items-center gap-2.5">
-          <div class="w-8 h-8 rounded-xl bg-amber-500 flex items-center justify-center text-black font-black text-sm shadow-md">🎉</div>
+          <div class="w-8 h-8 rounded-xl bg-amber-500 flex items-center justify-center text-black font-black text-sm shadow-md"></div>
           <div>
             <h3 class="text-base font-extrabold" style="color: var(--text-primary);">Celebrations &amp; Events Management</h3>
             <span class="text-[11px]" style="color: var(--text-secondary);">Configure occasions, upload decor/cake photos, send custom quotations &amp; manage event prep</span>
           </div>
         </div>
         <div class="flex items-center gap-2 flex-wrap">
-          <button type="button" onclick="publishStandard3Packages()" class="px-3 py-1.5 rounded-xl text-xs font-black bg-emerald-500 hover:bg-emerald-400 text-black cursor-pointer shadow-sm">⚡ Publish 3 Standard Packages</button>
+          <button type="button" onclick="publishStandard3Packages()" class="px-3 py-1.5 rounded-xl text-xs font-black bg-emerald-500 hover:bg-emerald-400 text-black cursor-pointer shadow-sm"> Publish 3 Standard Packages</button>
           <button type="button" onclick="fetchOwnerCelebrations()" class="px-3 py-1.5 rounded-xl text-xs font-bold border cursor-pointer" style="border-color: var(--border-subtle); color: var(--text-primary);">↻ Refresh Events</button>
         </div>
       </div>
@@ -872,7 +871,7 @@
       <!-- Free Branded Direct Booking Link (0% Platform Fee) -->
       <div class="p-3.5 rounded-2xl border flex flex-wrap items-center justify-between gap-3" style="background: rgba(16, 185, 129, 0.08); border-color: rgba(16, 185, 129, 0.35);">
         <div class="space-y-0.5">
-          <div class="text-xs font-extrabold text-emerald-400">🔗 Free Direct Booking Link (Instagram Bio / WhatsApp • ₹0 Fee)</div>
+          <div class="text-xs font-extrabold text-emerald-400"> Free Direct Booking Link (Instagram Bio / WhatsApp • ₹0 Fee)</div>
           <div class="text-[11px]" style="color: var(--text-secondary);">Share this link directly with your guests — opens straight to your cafe's table booking &amp; menu.</div>
         </div>
         <div class="flex items-center gap-2 flex-1 max-w-md">
@@ -927,7 +926,7 @@
             <label class="text-[10px] font-bold uppercase block mb-1" style="color: var(--text-muted);">Supported Occasions</label>
             <div id="celOccasionsCheckboxes" class="flex flex-wrap gap-1.5"></div>
           </div>
-          <button type="button" onclick="saveOwnerCelebrationConfig()" class="w-full py-2.5 rounded-xl text-xs font-black bg-amber-500 text-black hover:opacity-90 cursor-pointer">💾 Save Celebration Settings</button>
+          <button type="button" onclick="saveOwnerCelebrationConfig()" class="w-full py-2.5 rounded-xl text-xs font-black bg-amber-500 text-black hover:opacity-90 cursor-pointer"> Save Celebration Settings</button>
         </div>
 
         <div class="p-4 rounded-2xl border space-y-3" style="background: var(--card-inner); border-color: var(--border-subtle);">
@@ -954,7 +953,7 @@
       </div>
 
       <div class="pt-3 border-t space-y-2.5" style="border-color: var(--border-subtle);">
-        <div class="text-xs font-bold" style="color: var(--text-primary);">📋 Incoming Celebration &amp; Private Event Requests</div>
+        <div class="text-xs font-bold" style="color: var(--text-primary);"> Incoming Celebration &amp; Private Event Requests</div>
         <div id="ownerCelebrationsList" class="space-y-3 text-xs" style="color: var(--text-secondary);">No celebration requests yet.</div>
       </div>
     </section>
@@ -963,7 +962,7 @@
     <section class="apple-glass rounded-3xl p-6 space-y-4" style="border: 1px solid rgba(59, 130, 246, 0.35);">
       <div class="flex items-center justify-between flex-wrap gap-2">
         <div class="flex items-center gap-2.5">
-          <div class="w-8 h-8 rounded-xl bg-blue-500 flex items-center justify-center text-white font-black text-sm shadow-md">🍽️</div>
+          <div class="w-8 h-8 rounded-xl bg-blue-500 flex items-center justify-center text-white font-black text-sm shadow-md"></div>
           <div>
             <h3 class="text-base font-extrabold" style="color: var(--text-primary);">Menu Availability & Verified Feedback</h3>
             <span class="text-[11px]" style="color: var(--text-secondary);">Toggle dishes In/Out of Stock in real time & read Verified Diner reviews</span>
@@ -995,7 +994,7 @@
       <div class="flex items-center justify-between flex-wrap gap-2">
         <div class="flex items-center gap-2.5">
           <div class="w-8 h-8 rounded-xl bg-gradient-to-tr from-emerald-500 to-emerald-600 flex items-center justify-center text-black font-black text-sm shadow-md">
-            🪑
+            
           </div>
           <div>
             <h3 class="text-base font-extrabold flex items-center gap-2" style="color: var(--text-primary);">
@@ -1050,7 +1049,7 @@
     <div class="apple-glass rounded-3xl max-w-md w-full p-6 space-y-5 border shadow-2xl" style="border-color: var(--border-subtle);">
       <div class="flex items-center justify-between">
         <div class="flex items-center gap-2">
-          <span class="text-lg">⚙️</span>
+          <span class="text-lg"></span>
           <div>
             <h3 class="text-sm font-bold" style="color: var(--text-primary);">Owner Cafe Management</h3>
             <span class="text-[11px]" style="color: var(--text-muted);">Self-serve cafe deletion & controls</span>
@@ -1075,7 +1074,7 @@
 
       <div class="pt-2 border-t flex items-center gap-2" style="border-color: var(--border-subtle);">
         <button onclick="handleOwnerDeleteCafe()" class="flex-1 py-3 rounded-xl bg-rose-600 hover:bg-rose-500 text-white font-bold text-xs uppercase tracking-wider transition cursor-pointer shadow-lg">
-          🗑️ Permanently Delete My Cafe
+           Permanently Delete My Cafe
         </button>
       </div>
     </div>
@@ -1085,7 +1084,7 @@
   <div id="keySuccessModal" class="fixed inset-0 z-50 bg-black/85 backdrop-blur-md hidden flex items-center justify-center p-4">
     <div class="apple-glass rounded-3xl max-w-md w-full p-6 space-y-4 border shadow-2xl text-center" style="border-color: var(--accent-emerald);">
       <div class="w-14 h-14 rounded-full mx-auto flex items-center justify-center text-2xl" style="background: rgba(16, 185, 129, 0.15); color: var(--accent-emerald);">
-        🎉
+        
       </div>
       <h3 class="text-lg font-black" style="color: var(--text-primary);">Restaurant Published Live!</h3>
       <p class="text-xs" style="color: var(--text-secondary);">
@@ -1189,7 +1188,7 @@
           items: [mains[0].name, bevs[0].name],
           price: mains[0].price + bevs[0].price,
           itemCount: 2,
-          badge: "⚡ 2-Item Quick Saver"
+          badge: " 2-Item Quick Saver"
         });
       }
 
@@ -1200,7 +1199,7 @@
           items: [mains[0].name, bevs[0].name, snacks[0].name],
           price: mains[0].price + bevs[0].price + snacks[0].price,
           itemCount: 3,
-          badge: "⚡ 3-Item Balanced Feast"
+          badge: " 3-Item Balanced Feast"
         });
       }
 
@@ -1211,7 +1210,7 @@
           items: [mains[0].name, bevs[0].name, snacks[0].name, desserts[0].name],
           price: mains[0].price + bevs[0].price + snacks[0].price + desserts[0].price,
           itemCount: 4,
-          badge: "⚡ 4-Item Royal Feast"
+          badge: " 4-Item Royal Feast"
         });
       } else if (mains.length > 1 && bevs.length && snacks.length) {
         generatedCombos.push({
@@ -1219,14 +1218,14 @@
           items: [mains[0].name, mains[1].name, bevs[0].name],
           price: mains[0].price + mains[1].price + bevs[0].price,
           itemCount: 3,
-          badge: "⚡ 3-Item Hearty Duo"
+          badge: " 3-Item Hearty Duo"
         });
       }
 
       // Pre-printed combos from earlier or menu card appended AT LAST
       const allDisplayCombos = [
         ...generatedCombos.map(c => ({ ...c, isPrePrinted: false })),
-        ...printedCombos.map(p => ({ ...p, isPrePrinted: true, badge: "🏷️ Cafe House Combo (Printed on Menu)" }))
+        ...printedCombos.map(p => ({ ...p, isPrePrinted: true, badge: " Cafe House Combo (Printed on Menu)" }))
       ];
 
       if (allDisplayCombos.length === 0) {
@@ -1294,7 +1293,7 @@
 
         document.getElementById('fileName').innerText = file.name;
         document.getElementById('fileSize').innerText = `${uploadedMenuDoc.sizeKb} KB • ${isPdf ? 'PDF Document' : 'Photo'}`;
-        document.getElementById('fileTypeIcon').innerText = isPdf ? '📄' : '🖼️';
+        document.getElementById('fileTypeIcon').innerText = isPdf ? '' : '';
         document.getElementById('filePreviewContainer').classList.remove('hidden');
         document.getElementById('dropZone').classList.add('hidden');
 
@@ -1389,7 +1388,7 @@
 
       if (formattedMenu.length === 0) {
         alert('Please add at least 1 dish with a name and price before publishing.');
-        btn.innerText = '🚀 Publish Restaurant & Go Live Now';
+        btn.innerText = ' Publish Restaurant & Go Live Now';
         btn.disabled = false;
         return;
       }
@@ -1468,12 +1467,12 @@
           document.getElementById('keySuccessModal').classList.remove('hidden');
         } else {
           alert('Submission Error: ' + (data.error || 'Unknown error'));
-          btn.innerText = '🚀 Publish Restaurant & Go Live Now';
+          btn.innerText = ' Publish Restaurant & Go Live Now';
           btn.disabled = false;
         }
       } catch (err) {
-        alert('Could not connect to backend server. Make sure server is running on port 5000.');
-        btn.innerText = '🚀 Publish Restaurant & Go Live Now';
+        alert('Could not connect to backend server. Make sure server is running on port 3000.');
+        btn.innerText = ' Publish Restaurant & Go Live Now';
         btn.disabled = false;
       }
     }
@@ -1522,7 +1521,7 @@
           setTimeout(() => { window.location.href = '/'; }, 1500);
         } else {
           msg.className = 'p-3 rounded-xl text-xs font-semibold bg-rose-500/15 text-rose-400 border border-rose-500/30';
-          msg.innerText = `✗ ${data.error}`;
+          msg.innerText = ` ${data.error}`;
         }
       } catch (err) {
         alert('Failed to connect to server.');
@@ -1553,7 +1552,7 @@
           fetchLiveFloorReservations();
         } else {
           msg.className = 'text-xs font-semibold text-rose-400';
-          msg.innerText = `✗ ${data.error || 'Invalid OTP or expired reservation hold.'}`;
+          msg.innerText = ` ${data.error || 'Invalid OTP or expired reservation hold.'}`;
         }
       } catch (err) {
         alert('Failed to connect to server.');
@@ -1641,7 +1640,7 @@
       if (filtered.length === 0) {
         container.innerHTML = `
           <div class="py-10 text-center space-y-2 rounded-2xl border" style="background: var(--card-inner); border-color: var(--border-subtle); color: var(--text-muted);">
-            <span class="text-3xl">🪑</span>
+            <span class="text-3xl"></span>
             <p class="text-xs font-medium">No ${floorFilter} reservations currently.</p>
             <p class="text-[10px] text-neutral-400">When customers reserve tables or pre-order on the live student feed, they will appear here instantly.</p>
           </div>
@@ -1657,17 +1656,17 @@
 
         let statusBadge = '';
         if (r.status === 'seated') {
-          statusBadge = `<span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-blue-500/15 text-blue-400 border border-blue-500/30">🟢 Seated</span>`;
+          statusBadge = `<span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-blue-500/15 text-blue-400 border border-blue-500/30"> Seated</span>`;
         } else if (r.prepStatus === 'requested') {
-          statusBadge = `<span class="px-2.5 py-0.5 rounded-full text-[10px] font-black bg-orange-500/20 text-orange-400 border border-orange-500/40 animate-pulse">🚨 DINER ARRIVING — START COOKING!</span>`;
+          statusBadge = `<span class="px-2.5 py-0.5 rounded-full text-[10px] font-black bg-orange-500/20 text-orange-400 border border-orange-500/40 animate-pulse"> DINER ARRIVING — START COOKING!</span>`;
         } else if (r.prepStatus === 'cooking') {
-          statusBadge = `<span class="px-2.5 py-0.5 rounded-full text-[10px] font-black bg-red-500/20 text-red-400 border border-red-500/40 animate-pulse">🔥 COOKING NOW (15m Timer Active)</span>`;
+          statusBadge = `<span class="px-2.5 py-0.5 rounded-full text-[10px] font-black bg-red-500/20 text-red-400 border border-red-500/40 animate-pulse"> COOKING NOW (15m Timer Active)</span>`;
         } else if (r.prepStatus === 'ready') {
-          statusBadge = `<span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/40">✅ Food Plated & Ready</span>`;
+          statusBadge = `<span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/40"> Food Plated & Ready</span>`;
         } else if (r.prepStatus === 'pending_arrival') {
           statusBadge = `<span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-amber-500/20 text-amber-300 border border-amber-500/30">⏳ Pre-Order (Waiting Diner Ping)</span>`;
         } else if (r.status === 'paid_confirmed') {
-          statusBadge = `<span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">💳 Paid via DineDynamic</span>`;
+          statusBadge = `<span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/15 text-emerald-400 border border-emerald-500/30"> Paid via DineDynamic</span>`;
         } else if (r.status === 'held' && remaining > 0) {
           statusBadge = `<span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-amber-500/15 text-amber-400 border border-amber-500/30 font-mono">⏱️ Held (${timeStr})</span>`;
         } else {
@@ -1689,12 +1688,12 @@
                   <span class="text-[10px] text-neutral-400 font-medium">@ ${r.venueName || 'Cafe'}</span>
                 </div>
                 <div class="text-xs font-semibold flex items-center gap-2 flex-wrap" style="color: var(--text-primary);">
-                  <span>👤 ${r.guestName}</span>
-                  ${r.phone ? `<span class="text-neutral-400 font-mono text-[11px]">📞 ${r.phone}</span>` : ''}
+                  <span> ${r.guestName}</span>
+                  ${r.phone ? `<span class="text-neutral-400 font-mono text-[11px]"> ${r.phone}</span>` : ''}
                   <span class="text-neutral-400">• ${r.partyType || 'Party'} (${r.partySize || 2} Guests)</span>
                 </div>
                 <div class="text-[11px] flex items-center gap-3 flex-wrap" style="color: var(--text-muted);">
-                  <span>🕒 Slot: ${r.timeSlot || 'Immediate'}</span>
+                  <span> Slot: ${r.timeSlot || 'Immediate'}</span>
                   ${r.depositPaise ? `<span class="text-emerald-400 font-bold">Deposit Paid: ₹${Math.round(r.depositPaise / 100)}</span>` : ''}
                   ${r.balancePaise ? `<span class="text-amber-400 font-bold">Collect Balance: ₹${Math.round(r.balancePaise / 100)}</span>` : ''}
                 </div>
@@ -1709,12 +1708,12 @@
                 ` : ''}
                 ${(r.prepStatus === 'requested' || r.prepStatus === 'pending_arrival') ? `
                   <button onclick="ownerStartCooking('${r.id}')" class="px-3.5 py-2 rounded-xl text-xs font-black transition shadow-md bg-gradient-to-r from-orange-500 to-amber-500 hover:from-orange-400 hover:to-amber-400 text-black flex items-center justify-center gap-1 cursor-pointer">
-                    <span>🔥 Start Cooking (15m Timer)</span>
+                    <span> Start Cooking (15m Timer)</span>
                   </button>
                 ` : ''}
                 ${r.prepStatus === 'cooking' ? `
                   <button onclick="ownerMarkReady('${r.id}')" class="px-3.5 py-2 rounded-xl text-xs font-black transition shadow-md bg-amber-500 hover:bg-amber-400 text-black flex items-center justify-center gap-1 cursor-pointer">
-                    <span>🍳 Mark Food Ready</span>
+                    <span> Mark Food Ready</span>
                   </button>
                 ` : ''}
                 ${(r.status === 'held' || r.status === 'paid_confirmed') ? `
@@ -1739,7 +1738,7 @@
             ${(r.orderItems && r.orderItems.length > 0) ? `
               <div class="p-3 rounded-xl border bg-black/40 space-y-2 mt-1" style="border-color: ${isCooking ? 'rgba(239, 68, 68, 0.3)' : 'var(--border-subtle)'};">
                 <div class="flex items-center justify-between text-[11px] font-bold">
-                  <span class="${isCooking ? 'text-red-400' : 'text-neutral-400'} uppercase">🍽️ Kitchen Order Items (${r.orderItems.length} dishes):</span>
+                  <span class="${isCooking ? 'text-red-400' : 'text-neutral-400'} uppercase"> Kitchen Order Items (${r.orderItems.length} dishes):</span>
                   <span class="text-neutral-400 font-normal">Table Total: ₹${Math.round((r.finalTotalPaise || 0) / 100)}</span>
                 </div>
                 <div class="space-y-1 divide-y divide-neutral-800/50">
@@ -1747,7 +1746,7 @@
                     <div class="pt-1 flex items-center justify-between text-xs">
                       <div>
                         <span class="font-bold text-white">${it.qty}x ${it.name}</span>
-                        ${it.notes ? `<span class="text-[10px] text-amber-400/90 block">📝 Instruction: ${it.notes}</span>` : ''}
+                        ${it.notes ? `<span class="text-[10px] text-amber-400/90 block"> Instruction: ${it.notes}</span>` : ''}
                       </div>
                       <span class="font-mono text-[11px] text-neutral-300">₹${Math.round((it.pricePaise * it.qty) / 100)}</span>
                     </div>
@@ -1844,9 +1843,9 @@
             if (linkInput && window._ownerLinkedVenueId) {
               linkInput.value = `${window.location.origin}/?venue=${encodeURIComponent(window._ownerLinkedVenueId)}`;
             }
-            el.innerHTML = `🟢 <span class="font-bold">${data.user.name}</span> <span class="text-neutral-400 font-normal">(${data.user.linkedVenueId || 'Partner'})</span>`;
+            el.innerHTML = ` <span class="font-bold">${data.user.name}</span> <span class="text-neutral-400 font-normal">(${data.user.linkedVenueId || 'Partner'})</span>`;
           } else {
-            el.innerHTML = `👤 <span class="font-bold">${data.user.name}</span>`;
+            el.innerHTML = ` <span class="font-bold">${data.user.name}</span>`;
           }
         } else {
           el.innerHTML = `<button type="button" onclick="demoOwnerLogin()" class="font-semibold underline cursor-pointer">Demo Owner Sign-In</button>`;
@@ -2112,7 +2111,7 @@
             <span class="text-[10px] ${a.photos.length ? 'text-emerald-500' : 'text-amber-500'}">${a.photos.length} photos</span>
           </div>
           <div class="text-[10px] mt-0.5" style="color: var(--text-muted);">Tables: ${a.tableIds.join(', ') || 'None'} ${a.extraChargeRupees > 0 ? `• +₹${a.extraChargeRupees}` : ''}</div>
-          ${a.reportCount > 0 ? `<div class="text-[10px] text-rose-500 font-bold mt-0.5">⚠ ${a.reportCount} outdated photo report(s)</div>` : ''}
+          ${a.reportCount > 0 ? `<div class="text-[10px] text-rose-500 font-bold mt-0.5"> ${a.reportCount} outdated photo report(s)</div>` : ''}
         </button>
       `).join('');
     }
@@ -2236,7 +2235,7 @@
         document.getElementById('ownerCelebrationsList').innerHTML = list.length ? list.map(c => {
           const surp = c.isSurprise && c.surpriseDetails ? `
             <div class="p-2 rounded-xl border border-amber-500/40 bg-amber-500/10 text-[11px] space-y-0.5">
-              <div class="font-black text-amber-500">🤫 SURPRISE EVENT — KEEP CONFIDENTIAL FROM GUESTS</div>
+              <div class="font-black text-amber-500"> SURPRISE EVENT — KEEP CONFIDENTIAL FROM GUESTS</div>
               <div>Recipient Arrival: ${c.surpriseDetails.recipientArrivalTime || 'TBD'} • Decor Ready By: ${c.surpriseDetails.decorReadyTime || 'TBD'}</div>
               <div>Staff Instructions: ${c.surpriseDetails.staffInstructions || 'None'}</div>
             </div>
@@ -2259,10 +2258,10 @@
               ${surp}
               <div class="flex items-center gap-1.5 flex-wrap pt-1">
                 <button type="button" onclick="ownerCelDecision('${c.id}', 'approve')" class="px-2.5 py-1 rounded-lg bg-emerald-500 text-black font-bold text-[11px] cursor-pointer">✓ Approve</button>
-                <button type="button" onclick="ownerCelQuote('${c.id}')" class="px-2.5 py-1 rounded-lg bg-amber-500 text-black font-bold text-[11px] cursor-pointer">💬 Send Quote</button>
-                <button type="button" onclick="ownerCelDecision('${c.id}', 'start_prep')" class="px-2.5 py-1 rounded-lg border font-bold text-[11px] cursor-pointer" style="border-color: var(--border-subtle); color: var(--text-primary);">🎨 Start Prep</button>
-                <button type="button" onclick="ownerCelDecision('${c.id}', 'setup_ready')" class="px-2.5 py-1 rounded-lg border font-bold text-[11px] cursor-pointer" style="border-color: var(--border-subtle); color: var(--text-primary);">✨ Setup Ready</button>
-                <button type="button" onclick="ownerCelDecision('${c.id}', 'complete')" class="px-2.5 py-1 rounded-lg border font-bold text-[11px] cursor-pointer" style="border-color: var(--border-subtle); color: var(--text-primary);">🏁 Complete</button>
+                <button type="button" onclick="ownerCelQuote('${c.id}')" class="px-2.5 py-1 rounded-lg bg-amber-500 text-black font-bold text-[11px] cursor-pointer"> Send Quote</button>
+                <button type="button" onclick="ownerCelDecision('${c.id}', 'start_prep')" class="px-2.5 py-1 rounded-lg border font-bold text-[11px] cursor-pointer" style="border-color: var(--border-subtle); color: var(--text-primary);"> Start Prep</button>
+                <button type="button" onclick="ownerCelDecision('${c.id}', 'setup_ready')" class="px-2.5 py-1 rounded-lg border font-bold text-[11px] cursor-pointer" style="border-color: var(--border-subtle); color: var(--text-primary);"> Setup Ready</button>
+                <button type="button" onclick="ownerCelDecision('${c.id}', 'complete')" class="px-2.5 py-1 rounded-lg border font-bold text-[11px] cursor-pointer" style="border-color: var(--border-subtle); color: var(--text-primary);"> Complete</button>
                 <button type="button" onclick="ownerCelDecision('${c.id}', 'reject')" class="px-2.5 py-1 rounded-lg bg-rose-500/20 text-rose-500 font-bold text-[11px] cursor-pointer">✕ Reject</button>
               </div>
             </div>
@@ -2324,7 +2323,7 @@
       };
       const data = await ownerPost('/api/owner/celebrations/config', payload);
       if (data.success) {
-        alert('⚡ 3 Standard Celebration Packages published!');
+        alert(' 3 Standard Celebration Packages published!');
         fetchOwnerCelebrations();
       } else {
         alert(data.error || 'Could not publish standard packages.');

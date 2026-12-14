@@ -724,7 +724,7 @@
       border: none;
     }
   }
-  /* Cafe Tabs Split Window (Top Row -> 260px Left Menu + Scrollable Window) */
+  /* Cafe Tabs Split Window (Top Row ->260px Left Menu + Scrollable Window) */
   .dd-cafe-split-window {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
@@ -1108,7 +1108,6 @@
 
         <!-- DEV MASTER CONSOLE BUTTON (visible only to Dev role) -->
         <a id="navDevConsoleBtn" href="/dev.html" style="display: none;" class="hidden lg:flex text-sm px-3 py-1.5 rounded-[30px] apple-card border items-center gap-1 font-medium text-[#707072] hover:text-[#111111]">
-          <span>⚡</span>
           <span>Dev Console</span>
         </a>
 
@@ -1120,7 +1119,6 @@
         <!-- AUTH STATUS & LOGIN PILL -->
         <div id="navAuthContainer" class="relative">
           <button onclick="openAuthModal()" id="navLoginBtn" class="text-xs font-bold px-3.5 py-1.5 rounded-full border transition hover:opacity-85 flex items-center gap-1.5 cursor-pointer shadow-sm" style="background: var(--card-inner); border-color: var(--border-subtle); color: var(--text-primary);">
-            <span>👤</span>
             <span>Login</span>
           </button>
 
@@ -1320,7 +1318,7 @@
     <div class="flex items-center justify-between mb-4 flex-wrap gap-2">
       <div>
         <h2 class="text-xl font-bold tracking-tight" style="color: var(--text-primary);">Verified Dehradun Spots</h2>
-        <p class="text-xs mt-0.5" style="color: var(--text-secondary);">Showing places guaranteed ≤ <span id="budgetHeading" class="font-semibold" style="color: var(--text-primary);">₹140</span> per person</p>
+        <p class="text-xs mt-0.5" style="color: var(--text-secondary);">Showing places guaranteed ≤ <span id="budgetHeading" class="font-semibold" style="color: var(--text-primary);">₹140</span>per person</p>
       </div>
       <div class="flex items-center gap-2">
         <span id="closeSplitBtn" onclick="resetSplitView()" class="hidden xl:hidden text-xs px-3.5 py-1.5 rounded-full border cursor-pointer transition hover:opacity-80" style="background: var(--card-inner); border-color: var(--border-subtle); color: var(--text-primary);">
@@ -1396,11 +1394,11 @@
       <div class="flex items-center justify-between flex-wrap gap-3">
         <div>
           <span class="text-xs font-extrabold uppercase tracking-widest text-amber-500">Celebrate With DineDynamic</span>
-          <h2 class="text-2xl font-black tracking-tight mt-0.5" style="color: var(--text-primary);">🎉 Make Every Occasion Special</h2>
+          <h2 class="text-2xl font-black tracking-tight mt-0.5" style="color: var(--text-primary);">Make Every Occasion Special</h2>
           <p class="text-sm mt-1" style="color: var(--text-secondary);">Book decorated tables, reserve private sections, or book an entire cafe with surprise mode &amp; advance deposits.</p>
         </div>
         <button type="button" onclick="openCelebrationBuilder(null, 'Birthday Celebration', 'entire_venue')" class="min-h-[48px] px-5 py-2.5 rounded-2xl font-black text-sm uppercase tracking-wider bg-gradient-to-r from-amber-500 to-orange-500 text-black shadow-lg hover:opacity-95 cursor-pointer">
-          🏛️ Book Entire Cafe / Restaurant
+           Book Entire Cafe / Restaurant
         </button>
       </div>
       <div id="occasionsCardsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
@@ -1415,7 +1413,7 @@
     <div class="apple-glass rounded-3xl max-w-4xl w-full max-h-[90vh] flex flex-col overflow-hidden shadow-2xl border" style="border-color: var(--border-subtle);">
       <div class="p-4 border-b flex items-center justify-between" style="border-color: var(--border-subtle);">
         <div class="flex items-center gap-2">
-          <span class="text-lg">📄</span>
+          <span class="text-lg"></span>
           <div>
             <h3 id="modalMenuTitle" class="text-sm font-bold" style="color: var(--text-primary);">Original Menu Card</h3>
             <span id="modalMenuSub" class="text-[11px]" style="color: var(--text-muted);">Verified Physical Cafe Menu</span>
@@ -1440,7 +1438,7 @@
       <div class="p-4 sm:p-5 border-b flex items-center justify-between" style="border-color: var(--border-subtle);">
         <div class="flex items-center gap-2.5">
           <div class="w-8 h-8 rounded-xl bg-gradient-to-tr from-amber-500 to-amber-600 flex items-center justify-center text-black font-black text-xs shadow-md">
-            ⚡
+            
           </div>
           <div>
             <h3 class="text-sm font-bold" style="color: var(--text-primary);">DineDynamic Pay</h3>
@@ -1489,7 +1487,7 @@
       <div class="p-4 sm:p-5 border-b flex items-center justify-between shrink-0" style="border-color: var(--border-subtle);">
         <div class="flex items-center gap-2.5">
           <div class="w-8 h-8 rounded-[30px] bg-[#111111] text-[#FFFFFF] flex items-center justify-center font-bold text-sm">
-            🍽️
+            
           </div>
           <div>
             <h3 id="preOrderModalTitle" class="text-sm font-bold" style="color: var(--text-primary);">Pre-Order Food</h3>
@@ -1534,13 +1532,13 @@
         <!-- Role Tabs (Diner vs Owner vs Developer) -->
         <div class="max-w-sm mx-auto grid grid-cols-3 p-1 rounded-2xl border text-xs font-bold" style="background: var(--card-inner); border-color: var(--border-subtle);">
           <button onclick="setAuthRole('user')" id="authTabUser" class="py-2 rounded-xl transition cursor-pointer" style="background-color: var(--btn-primary-bg); color: var(--btn-primary-text);">
-            👤 Diner
+             Diner
           </button>
           <button onclick="setAuthRole('owner')" id="authTabOwner" class="py-2 rounded-xl transition cursor-pointer" style="color: var(--text-secondary);">
-            🏢 Owner
+             Owner
           </button>
           <button onclick="setAuthRole('dev')" id="authTabDev" class="py-2 rounded-xl transition cursor-pointer" style="color: var(--text-secondary);">
-            ⚡ Dev
+             Dev
           </button>
         </div>
 
@@ -1565,7 +1563,6 @@
         <div id="devAuthSection" class="hidden max-w-sm mx-auto space-y-3 p-4 rounded-2xl border" style="background: rgba(245, 158, 11, 0.08); border-color: rgba(245, 158, 11, 0.35);">
           <div class="space-y-1">
             <div class="flex items-center gap-1.5 text-xs font-bold" style="color: var(--accent-amber);">
-              <span>⚡</span>
               <span>Lead Developer Access</span>
             </div>
             <p class="text-[11px] leading-relaxed" style="color: var(--text-secondary);">
@@ -1579,14 +1576,14 @@
           </div>
 
           <button onclick="loginAsDeveloper()" id="devLoginBtn" class="w-full py-3 rounded-xl font-black text-xs uppercase tracking-wider transition shadow-md cursor-pointer flex items-center justify-center gap-2" style="background: var(--btn-primary-bg); color: var(--btn-primary-text);">
-            <span>🚀 Enter Developer Mode</span>
+            <span>Enter Developer Mode</span>
           </button>
 
           <!-- Optional Real Gmail SMTP Settings in Developer Tab -->
           <div class="pt-2 border-t" style="border-color: var(--border-subtle);">
             <div class="flex items-center justify-between cursor-pointer" onclick="toggleSmtpDevPanel()">
               <span class="text-[11px] font-bold flex items-center gap-1.5" style="color: var(--text-primary);">
-                <span>⚙️</span> <span>Real Gmail SMTP Delivery</span>
+                <span>Real Gmail SMTP Delivery</span>
               </span>
               <span id="smtpStatusBadge" class="text-[9px] px-2 py-0.5 rounded-full font-mono bg-neutral-800 text-neutral-400">Checking...</span>
             </div>
@@ -1626,10 +1623,10 @@
         <div id="authChannelContainer" class="max-w-sm mx-auto space-y-4">
           <div class="grid grid-cols-2 p-1 rounded-2xl border text-xs font-bold" style="background: var(--card-inner); border-color: var(--border-subtle);">
             <button onclick="setAuthChannel('email')" id="authChannelEmailBtn" class="py-2 rounded-xl transition cursor-pointer flex items-center justify-center gap-1.5" style="background-color: var(--btn-primary-bg); color: var(--btn-primary-text);">
-              <span>📧</span> <span>Gmail / Email</span>
+              <span>Gmail / Email</span>
             </button>
             <button onclick="setAuthChannel('phone')" id="authChannelPhoneBtn" class="py-2 rounded-xl transition cursor-pointer flex items-center justify-center gap-1.5" style="color: var(--text-secondary);">
-              <span>📱</span> <span>Mobile Number</span>
+              <span>Mobile Number</span>
             </button>
           </div>
 
@@ -1639,7 +1636,7 @@
             <!-- Step 1: Single Spacious Email Input + Continue -->
             <div id="emailStepInput" class="space-y-3.5">
               <div class="flex items-center rounded-2xl border px-4 py-3.5 gap-2.5 focus-within:ring-2 focus-within:ring-amber-500/30 focus-within:border-amber-500 transition" style="background: var(--card-bg); border-color: var(--border-subtle);">
-                <span class="text-sm font-semibold select-none" style="color: var(--text-muted);">✉️</span>
+                <span class="text-sm font-semibold select-none" style="color: var(--text-muted);"></span>
                 <input type="email" id="authEmailInput" placeholder="Enter Gmail or email address" class="w-full text-sm font-medium bg-transparent focus:outline-none" style="color: var(--text-primary);" />
               </div>
 
@@ -1652,7 +1649,7 @@
             <div id="emailStepCode" class="hidden space-y-3.5">
               <div id="emailDeliveryBanner" class="p-3.5 rounded-2xl border space-y-1 text-center" style="background: rgba(245, 158, 11, 0.08); border-color: rgba(245, 158, 11, 0.3);">
                 <span id="emailDeliveryBadge" class="text-xs font-bold block" style="color: var(--accent-amber);">
-                  📧 Verification Code Sent
+                   Verification Code Sent
                 </span>
                 <p id="emailDeliveryDetail" class="text-xs leading-relaxed" style="color: var(--text-secondary);">
                   Enter the 6-digit code sent to <strong id="emailDeliveryTarget" class="font-mono" style="color: var(--text-primary);"></strong>
@@ -1694,7 +1691,7 @@
             <!-- Step 2: Verify Phone OTP -->
             <div id="otpStepCode" class="hidden space-y-3.5">
               <div class="p-3.5 rounded-2xl border space-y-1 text-center" style="background: rgba(245, 158, 11, 0.08); border-color: rgba(245, 158, 11, 0.3);">
-                <span class="text-xs font-bold block" style="color: var(--accent-amber);">📱 SMS Verification Code Sent</span>
+                <span class="text-xs font-bold block" style="color: var(--accent-amber);">SMS Verification Code Sent</span>
                 <p class="text-xs" style="color: var(--text-secondary);">
                   Enter the 6-digit code sent to <strong id="phoneDeliveryTarget" class="font-mono" style="color: var(--text-primary);"></strong>
                 </p>
@@ -1735,7 +1732,7 @@
       <div class="p-5 sm:p-6 border-b flex items-center justify-between shrink-0" style="border-color: var(--border-subtle);">
         <div class="flex items-center gap-3.5">
           <div class="w-11 h-11 rounded-2xl bg-gradient-to-tr from-amber-500 to-orange-500 flex items-center justify-center text-black font-black text-xl shadow-md">
-            💸
+            
           </div>
           <div>
             <h3 id="splitModalTitle" class="text-base sm:text-lg font-extrabold tracking-tight" style="color: var(--text-primary);">Split Bill with Friends</h3>
@@ -2042,7 +2039,7 @@
         }
 
         if (selectedVenueId) {
-          const match = allVenues.find(v => v.id === selectedVenueId);
+          const match = allVenues.find(v =>v.id === selectedVenueId);
           if (match) openDetailPanel(match.id, false);
           else resetSplitView();
         }
@@ -2059,8 +2056,8 @@
         if (!searchQuery) return true;
         const q = searchQuery.toLowerCase();
         const nameMatch = (v.name || '').toLowerCase().includes(q);
-        const tagMatch = (v.vibeTags || []).some(t => t.toLowerCase().includes(q));
-        const menuMatch = (v.menu || []).some(m => m.name.toLowerCase().includes(q));
+        const tagMatch = (v.vibeTags || []).some(t =>t.toLowerCase().includes(q));
+        const menuMatch = (v.menu || []).some(m =>m.name.toLowerCase().includes(q));
         const areaMatch = (v.hubArea || '').toLowerCase().includes(q);
         return nameMatch || tagMatch || menuMatch || areaMatch;
       });
@@ -2068,7 +2065,7 @@
       if (filtered.length === 0) {
         grid.innerHTML = `
           <div class="col-span-full py-16 text-center space-y-3" style="color: var(--text-muted);">
-            <span class="text-4xl">🔍</span>
+            <span class="text-4xl"></span>
             <p class="text-sm font-medium">No cafes matching "${searchQuery}" under ₹${currentBudget}.</p>
             <button onclick="clearSearch()" class="text-xs px-4 py-2 rounded-full border transition hover:opacity-80" style="background: var(--card-inner); border-color: var(--border-subtle); color: var(--text-primary);">
               Clear Search Filter
@@ -2084,14 +2081,14 @@
           <div class="rounded-xl p-3 space-y-1.5 transition" style="background: var(--card-inner); border: 1px solid var(--card-inner-border);">
             <div class="flex items-center justify-between text-[11px]">
               <span class="font-bold flex items-center gap-1" style="color: var(--accent-amber);">
-                <span>${combo.badge || '⚡ AI Combo'}</span>
+                <span>${combo.badge || ' AI Combo'}</span>
               </span>
               <span class="font-mono-num font-bold px-2 py-0.5 rounded text-[11px]" style="background: rgba(245, 158, 11, 0.15); color: var(--accent-amber);">
                 ₹${Math.round((combo.finalTaxInclusivePaise || combo.totalCostPaise) / 100)} total
               </span>
             </div>
             <p class="text-xs leading-relaxed font-semibold" style="color: var(--text-primary);">
-              ${combo.items.map(it => it.name).join(' + ')}
+              ${combo.items.map(it =>it.name).join(' + ')}
             </p>
             <div class="text-[10px] text-emerald-500 font-semibold flex items-center justify-between pt-0.5">
               <span>✓ ${combo.itemCount || combo.items.length} Items • ₹${Math.round((v.remainingBudgetPaise || 0) / 100)} left</span>
@@ -2146,7 +2143,7 @@
 
     let savedBrowseScrollY = 0;
 
-    // TWO-MODE DISCOVERY WORKSPACE (Browse Mode <-> Selected Mode)
+    // TWO-MODE DISCOVERY WORKSPACE (Browse Mode <->Selected Mode)
     function openDetailPanel(venueId, scrollCard = true) {
       const wasInBrowseMode = !selectedVenueId;
       const venueChanged = selectedVenueId !== venueId;
@@ -2159,7 +2156,7 @@
         ddDrawerState.view = 'hub';
         ddDrawerState.renderedView = null;
       }
-      const venue = allVenues.find(v => v.id === venueId);
+      const venue = allVenues.find(v =>v.id === venueId);
       if (!venue) return;
 
       const wrapper = document.getElementById('splitWrapper');
@@ -2189,7 +2186,7 @@
       }
       if (closeBtn) closeBtn.classList.remove('hidden');
 
-      const rawCombos = venue.combos && venue.combos.length > 0
+      const rawCombos = venue.combos && venue.combos.length >0
         ? venue.combos
         : computeMultipleCombos(venue.menu || [], currentBudget * 100);
 
@@ -2198,13 +2195,13 @@
 
       const actionButtonsHtml = `
         <button type="button" onclick="openPreOrderModal('${venue.id}')" class="flex-1 min-h-[44px] py-2 px-2 sm:px-3 rounded-xl font-black text-[11px] sm:text-xs tracking-wide uppercase transition shadow-md cursor-pointer flex items-center justify-center gap-1 bg-gradient-to-r from-amber-500 to-orange-500 text-black hover:opacity-95 whitespace-nowrap">
-          <span>🍽️ Pre-Order</span>
+          <span>Pre-Order</span>
         </button>
         <button type="button" onclick="openPaymentModal('${venue.id}', '${safeName}')" class="min-h-[44px] py-2 px-2 sm:px-3 rounded-xl font-bold text-[11px] sm:text-xs tracking-wide uppercase transition border hover:opacity-85 flex items-center justify-center gap-1 cursor-pointer whitespace-nowrap" style="background: var(--card-inner); border-color: var(--border-subtle); color: var(--text-primary);">
-          <span>⚡ Pay (${effPct}%)</span>
+          <span>Pay (${effPct}%)</span>
         </button>
         <button type="button" onclick="openBookingModal('${venue.id}', '${safeName}')" class="min-h-[44px] py-2 px-2.5 sm:px-3 rounded-xl font-bold text-[11px] sm:text-xs tracking-wide uppercase transition border border-emerald-500/30 bg-emerald-500/15 text-emerald-500 hover:opacity-85 flex items-center justify-center gap-1 cursor-pointer whitespace-nowrap">
-          <span>🪑 Book</span>
+          <span>Book</span>
         </button>
       `;
 
@@ -2217,7 +2214,6 @@
       const menuDoc = venue.menuDocument;
       const physicalMenuBtn = menuDoc ? `
         <button type="button" onclick="viewPhysicalMenu('${venue.id}')" class="px-3 py-1.5 rounded-full text-xs font-semibold flex items-center gap-1.5 border transition cursor-pointer hover:opacity-80" style="background: rgba(245, 158, 11, 0.1); border-color: rgba(245, 158, 11, 0.3); color: var(--accent-amber);">
-          <span>📄</span>
           <span>View Menu Card (${menuDoc.type === 'pdf' ? 'PDF' : 'Photo'})</span>
         </button>
       ` : '';
@@ -2243,7 +2239,7 @@
             <img src="${venue.coverImage}" alt="${venue.name}" class="w-full h-full object-cover" />
             <div class="absolute inset-0 bg-gradient-to-t pointer-events-none"></div>
             <button type="button" onclick="switchCafeDetailTab('seating'); document.getElementById('rightPanel')?.scrollIntoView({ behavior: 'smooth', block: 'start' });" class="absolute bottom-4 right-4 px-4 py-2 rounded-[30px] bg-[#FFFFFF] text-[#111111] text-sm font-semibold cursor-pointer hover:opacity-90">
-              📷 See all photos
+               See all photos
             </button>
           </div>
           <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-6 pb-4 border-b" style="border-color: var(--border-subtle);">
@@ -2253,14 +2249,14 @@
                 ★ ${venue.verifiedRating || '4.8'} • ₹${Math.round(venue.avgSpendPaise / 100)} avg • Open ${venue.openTime || '09:00'}–${venue.closeTime || '23:00'} • ${availSummary}
               </p>
               <p class="text-base text-[#707072]">
-                📍 ${venue.address || venue.hubArea || 'Dehradun'} • ${venue.distanceKm || '3.5'} km away • ✓ 100% Bill Accuracy • 🏷️ ${effPct}% OFF via Pay
+                 ${venue.address || venue.hubArea || 'Dehradun'} • ${venue.distanceKm || '3.5'} km away • ✓ 100% Bill Accuracy •  ${effPct}% OFF via Pay
               </p>
             </div>
             <div class="flex items-center gap-2 flex-wrap">
-              <a href="${mapsUrl}" target="_blank" rel="noopener noreferrer" class="px-4 py-2.5 rounded-[30px] bg-[#F5F5F5] text-[#111111] text-sm font-semibold hover:opacity-85">🧭 Directions</a>
-              <button type="button" onclick="navigator.clipboard?.writeText('${shareUrl}'); alert('Cafe link copied!');" class="px-4 py-2.5 rounded-[30px] bg-[#F5F5F5] text-[#111111] text-sm font-semibold cursor-pointer hover:opacity-85">🔗 Share</button>
-              ${venue.websiteUrl ? `<a href="${venue.websiteUrl}" target="_blank" rel="noopener noreferrer" class="px-4 py-2.5 rounded-[30px] bg-[#F5F5F5] text-[#111111] text-sm font-semibold hover:opacity-85">🌐 Website ↗</a>` : ''}
-              <button type="button" onclick="openCompareModal()" class="px-4 py-2.5 rounded-[30px] bg-[#F5F5F5] text-[#111111] text-sm font-semibold cursor-pointer hover:opacity-85">⚖️ Compare</button>
+              <a href="${mapsUrl}" target="_blank" rel="noopener noreferrer" class="px-4 py-2.5 rounded-[30px] bg-[#F5F5F5] text-[#111111] text-sm font-semibold hover:opacity-85">Directions</a>
+              <button type="button" onclick="navigator.clipboard?.writeText('${shareUrl}'); alert('Cafe link copied!');" class="px-4 py-2.5 rounded-[30px] bg-[#F5F5F5] text-[#111111] text-sm font-semibold cursor-pointer hover:opacity-85">Share</button>
+              ${venue.websiteUrl ? `<a href="${venue.websiteUrl}" target="_blank" rel="noopener noreferrer" class="px-4 py-2.5 rounded-[30px] bg-[#F5F5F5] text-[#111111] text-sm font-semibold hover:opacity-85">Website ↗</a>` : ''}
+              <button type="button" onclick="openCompareModal()" class="px-4 py-2.5 rounded-[30px] bg-[#F5F5F5] text-[#111111] text-sm font-semibold cursor-pointer hover:opacity-85">Compare</button>
             </div>
           </div>
         `;
@@ -2268,7 +2264,7 @@
 
       const menuGroups = ['main', 'beverage', 'snack', 'dessert'];
       const customMealHtml = menuGroups.map(grp => {
-        const grpItems = (venue.menu || []).filter(m => m.group === grp);
+        const grpItems = (venue.menu || []).filter(m =>m.group === grp);
         if (!grpItems.length) return '';
         return `
           <div class="space-y-2">
@@ -2278,7 +2274,7 @@
                 const qty = (window.ddSelectedFood?.items?.[m.name]?.qty) || 0;
                 const safeItem = m.name.replace(/'/g, "\\'");
                 return `
-                  <div class="flex items-center justify-between gap-3 p-3.5 rounded-[24px] border" style="background: #FFFFFF; border-color: ${qty > 0 ? '#111111' : '#E5E5E5'};">
+                  <div class="flex items-center justify-between gap-3 p-3.5 rounded-[24px] border" style="background: #FFFFFF; border-color: ${qty >0 ? '#111111' : '#E5E5E5'};">
                     <div class="min-w-0">
                       <div class="font-semibold text-base text-[#111111]">${m.name}</div>
                       <div class="text-sm text-[#707072]">₹${Math.round(m.pricePaise / 100)} • ★ ${m.rating || '4.5'}</div>
@@ -2361,7 +2357,7 @@
                   const badgeText = isPrePrinted ? "House Combo" : (c.badge || `Option ${i + 1}`);
                   const itemsText = (c.items || []).join(' + ');
                   const rawTitle = (c.title || c.name || '').trim();
-                  const normComboStr = s => s.toLowerCase().replace(/\s*[+&]\s*/g, ' ').replace(/\s+/g, ' ').trim();
+                  const normComboStr = s =>s.toLowerCase().replace(/\s*[+&]\s*/g, ' ').replace(/\s+/g, ' ').trim();
                   const showTitle = rawTitle && normComboStr(rawTitle) !== normComboStr(itemsText) && !normComboStr(itemsText).includes(normComboStr(rawTitle));
                   const comboId = `combo_${i}`;
                   const isComboSel = window.ddSelectedFood?.mode === 'combo' && window.ddSelectedFood?.comboId === comboId;
@@ -2490,23 +2486,23 @@
       const chip = document.getElementById('bookingFoodChip');
       if (!chip || !window.ddSelectedFood) return;
       const sel = window.ddSelectedFood;
-      const count = Object.values(sel.items || {}).reduce((s, it) => s + (it.qty || 0), 0);
+      const count = Object.values(sel.items || {}).reduce((s, it) =>s + (it.qty || 0), 0);
       if (count === 0) {
         chip.classList.add('hidden');
         return;
       }
       chip.classList.remove('hidden');
-      chip.innerText = `${sel.mode === 'combo' ? '⚡ Combo' : '🛠️ Custom Meal'}: ${sel.label || `${count} items`} • ₹${Math.round(sel.totalPaise / 100)}`;
+      chip.innerText = `${sel.mode === 'combo' ? ' Combo' : ' Custom Meal'}: ${sel.label || `${count} items`} • ₹${Math.round(sel.totalPaise / 100)}`;
     }
 
     function selectFoodCombo(venueId, comboIdx) {
-      const venue = allVenues.find(v => v.id === venueId);
+      const venue = allVenues.find(v =>v.id === venueId);
       const combo = (window._activeDetailCombos || [])[comboIdx];
       if (!venue || !combo) return;
       const itemsObj = {};
       let total = 0;
       (combo.items || []).forEach(name => {
-        const m = (venue.menu || []).find(x => x.name === name);
+        const m = (venue.menu || []).find(x =>x.name === name);
         const p = m ? m.pricePaise : Math.round((combo.totalCostPaise || 0) / Math.max(1, (combo.items || []).length));
         itemsObj[name] = { name, pricePaise: p, group: m ? m.group : 'main', qty: 1, notes: '' };
         total += p;
@@ -2541,8 +2537,8 @@
     }
 
     function updateCustomMealItem(venueId, itemName, delta) {
-      const venue = allVenues.find(v => v.id === venueId);
-      const m = venue && (venue.menu || []).find(x => x.name === itemName);
+      const venue = allVenues.find(v =>v.id === venueId);
+      const m = venue && (venue.menu || []).find(x =>x.name === itemName);
       if (!venue || !m) return;
       if (!window.ddSelectedFood || window.ddSelectedFood.venueId !== venueId || window.ddSelectedFood.mode !== 'custom') {
         window.ddSelectedFood = { venueId, mode: 'custom', comboId: null, label: 'Custom Meal', items: {}, totalPaise: 0 };
@@ -2553,7 +2549,7 @@
       if (next === 0) delete items[itemName];
       else items[itemName] = { name: m.name, pricePaise: m.pricePaise, group: m.group, qty: next, notes: '' };
 
-      const totalPaise = Object.values(items).reduce((s, it) => s + it.pricePaise * it.qty, 0);
+      const totalPaise = Object.values(items).reduce((s, it) =>s + it.pricePaise * it.qty, 0);
       window.ddSelectedFood.totalPaise = totalPaise;
 
       const qtyEl = document.getElementById(`customQty_${venueId}_${itemName.replace(/[^a-zA-Z0-9]/g, '_')}`);
@@ -2576,7 +2572,7 @@
     function renderSuggestedCafes(currentVenue) {
       const container = document.getElementById('suggestedCafesSection');
       if (!container) return;
-      const others = (allVenues || []).filter(v => v.id !== currentVenue.id).slice(0, 3);
+      const others = (allVenues || []).filter(v =>v.id !== currentVenue.id).slice(0, 3);
       if (!others.length) {
         container.innerHTML = '';
         return;
@@ -2588,13 +2584,13 @@
             <p class="dd-intro text-[#707072] mt-1">Switch to another Dehradun spot or compare side-by-side with ${currentVenue.name}.</p>
           </div>
           <button type="button" onclick="openCompareModal()" class="dd-cta-btn rounded-[30px] bg-[#111111] text-[#FFFFFF] hover:opacity-85 cursor-pointer flex items-center gap-2">
-            <span>⚖️</span><span>Compare Cafes</span>
+            <span>Compare Cafes</span>
           </button>
         </div>
         <div class="flex overflow-x-auto gap-6 pb-4 snap-x">
           ${others.map(o => {
             const comboText = o.optimalCombo
-              ? `${o.optimalCombo.items.map(it => it.name).join(' + ')} (₹${Math.round((o.optimalCombo.finalTaxInclusivePaise || o.optimalCombo.totalCostPaise) / 100)})`
+              ? `${o.optimalCombo.items.map(it =>it.name).join(' + ')} (₹${Math.round((o.optimalCombo.finalTaxInclusivePaise || o.optimalCombo.totalCostPaise) / 100)})`
               : `Avg ₹${Math.round((o.avgSpendPaise || 0) / 100)} / person`;
             return `
               <article class="apple-card p-5 flex flex-col justify-between gap-4 min-w-[300px] sm:min-w-[340px] max-w-[380px] snap-start shrink-0">
@@ -2614,7 +2610,7 @@
                     View &amp; Book →
                   </button>
                   <button type="button" onclick="compareSelectedWith('${currentVenue.id}', '${o.id}')" class="min-h-[48px] px-4 py-2 rounded-[30px] bg-[#F5F5F5] text-[#111111] text-base font-medium hover:opacity-85 cursor-pointer">
-                    ⚖️ Compare
+                     Compare
                   </button>
                 </div>
               </article>
@@ -2649,17 +2645,17 @@
       document.getElementById('closeSplitBtn').classList.add('hidden');
       renderCards();
       if (wasSelected) {
-        requestAnimationFrame(() => window.scrollTo({ top: savedBrowseScrollY, behavior: 'instant' }));
+        requestAnimationFrame(() =>window.scrollTo({ top: savedBrowseScrollY, behavior: 'instant' }));
       }
     }
 
     // MULTI-COMBO GENERATOR (Budget-Adaptive 2, 3, 4 Item Solver)
     function computeMultipleCombos(menu, budgetPaise) {
       const budgetRupees = Math.floor(budgetPaise / 100);
-      const mains = menu.filter(it => it.group === 'main');
-      const bevs = menu.filter(it => it.group === 'beverage');
-      const snacks = menu.filter(it => it.group === 'snack');
-      const desserts = menu.filter(it => it.group === 'dessert');
+      const mains = menu.filter(it =>it.group === 'main');
+      const bevs = menu.filter(it =>it.group === 'beverage');
+      const snacks = menu.filter(it =>it.group === 'snack');
+      const desserts = menu.filter(it =>it.group === 'dessert');
       const combos = [];
 
       // 1. 2-Item Saver (Main + Beverage)
@@ -2672,7 +2668,7 @@
               items: [m.name, b.name],
               cost: cost,
               itemCount: 2,
-              badge: "⚡ 2-Item Quick Saver"
+              badge: " 2-Item Quick Saver"
             });
           }
         }
@@ -2690,7 +2686,7 @@
                   items: [m.name, b.name, s.name],
                   cost: cost,
                   itemCount: 3,
-                  badge: "⚡ 3-Item Balanced Feast"
+                  badge: " 3-Item Balanced Feast"
                 });
               }
             }
@@ -2711,7 +2707,7 @@
                     items: [m.name, b.name, s.name, d.name],
                     cost: cost,
                     itemCount: 4,
-                    badge: "⚡ 4-Item Royal Feast"
+                    badge: " 4-Item Royal Feast"
                   });
                 }
               }
@@ -2779,7 +2775,7 @@
 
     // PHYSICAL MENU MODAL VIEWER
     function viewPhysicalMenu(venueId) {
-      const venue = allVenues.find(v => v.id === venueId);
+      const venue = allVenues.find(v =>v.id === venueId);
       if (!venue || !venue.menuDocument) return;
 
       const doc = venue.menuDocument;
@@ -2796,7 +2792,7 @@
         body.innerHTML = `
           <div class="w-full h-[70vh] flex flex-col items-center justify-center p-6 text-center space-y-4">
             <div class="w-16 h-16 rounded-2xl bg-rose-500/10 text-rose-500 flex items-center justify-center text-3xl">
-              📄
+              
             </div>
             <div>
               <h4 class="text-base font-bold" style="color: var(--text-primary);">${doc.name}</h4>
@@ -2854,7 +2850,7 @@
       }
       const badge = document.getElementById('activeFilterCountBadge');
       if (badge) {
-        if (chips.length > 0) {
+        if (chips.length >0) {
           badge.innerText = String(chips.length);
           badge.classList.remove('hidden');
         } else {
@@ -2912,7 +2908,7 @@
 
     function clearExpFilters() {
       currentVibe = null;
-      document.querySelectorAll('.exp-filter').forEach(cb => cb.checked = false);
+      document.querySelectorAll('.exp-filter').forEach(cb =>cb.checked = false);
       const veg = document.getElementById('filterVegOnly');
       if (veg) veg.checked = false;
       syncPopupFilterButtons();
@@ -2958,7 +2954,7 @@
       backdrop.innerHTML = `
         <div id="ddDateTimePopover" onclick="event.stopPropagation()" class="w-full max-w-[330px] rounded-[24px] border border-[#E5E5E5] bg-[#FFFFFF] p-4 space-y-3 sm:fixed" style="box-shadow: none;"></div>
       `;
-      backdrop.addEventListener('click', () => closeDdDateTimePopover());
+      backdrop.addEventListener('click', () =>closeDdDateTimePopover());
       document.body.appendChild(backdrop);
       return backdrop;
     }
@@ -2984,9 +2980,9 @@
       const popW = 330;
       const popH = 380;
       let left = rect.left;
-      if (left + popW > window.innerWidth - 16) left = Math.max(16, window.innerWidth - popW - 16);
+      if (left + popW >window.innerWidth - 16) left = Math.max(16, window.innerWidth - popW - 16);
       let top = rect.bottom + 8;
-      if (top + popH > window.innerHeight - 16) {
+      if (top + popH >window.innerHeight - 16) {
         top = Math.max(16, rect.top - popH - 8);
       }
       pop.style.left = `${left}px`;
@@ -3021,7 +3017,7 @@
       let m = _ddPickerState.viewMonth + delta;
       let y = _ddPickerState.viewYear;
       if (m < 0) { m = 11; y -= 1; }
-      if (m > 11) { m = 0; y += 1; }
+      if (m >11) { m = 0; y += 1; }
       _ddPickerState.viewMonth = m;
       _ddPickerState.viewYear = y;
       renderDdDatePopover();
@@ -3088,7 +3084,7 @@
       ensureDdDateTimePopover();
       const inputEl = document.getElementById(inputId);
       const currentVal = inputEl?.value || '';
-      const [hRaw, mRaw] = (currentVal || '19:00').split(':').map(x => parseInt(x, 10));
+      const [hRaw, mRaw] = (currentVal || '19:00').split(':').map(x =>parseInt(x, 10));
       const h24 = isNaN(hRaw) ? 19 : hRaw;
       const mins = isNaN(mRaw) ? 0 : mRaw;
       _ddPickerState = {
@@ -3177,14 +3173,14 @@
       const bar = document.getElementById('compareFloatingBar');
       const count = document.getElementById('compareCountLabel');
       if (bar && count) {
-        count.innerText = `${compareVenueIds.length} cafe${compareVenueIds.length > 1 ? 's' : ''} selected`;
+        count.innerText = `${compareVenueIds.length} cafe${compareVenueIds.length >1 ? 's' : ''} selected`;
         bar.classList.toggle('hidden', compareVenueIds.length < 2);
       }
     }
 
     function toggleCompareVenue(venueId, rerenderModal = false) {
       if (compareVenueIds.includes(venueId)) {
-        compareVenueIds = compareVenueIds.filter(id => id !== venueId);
+        compareVenueIds = compareVenueIds.filter(id =>id !== venueId);
       } else {
         if (compareVenueIds.length >= 4) compareVenueIds.shift();
         compareVenueIds.push(venueId);
@@ -3195,7 +3191,7 @@
     }
 
     function removeCompareVenue(venueId) {
-      compareVenueIds = compareVenueIds.filter(id => id !== venueId);
+      compareVenueIds = compareVenueIds.filter(id =>id !== venueId);
       renderCards();
       syncCompareFloatingBar();
       openCompareModal(true);
@@ -3212,13 +3208,13 @@
       const modal = document.getElementById('compareModal');
       const body = document.getElementById('compareModalBody');
       if (!modal || !body) return;
-      let items = compareVenueIds.map(id => allVenues.find(v => v.id === id)).filter(Boolean);
+      let items = compareVenueIds.map(id =>allVenues.find(v =>v.id === id)).filter(Boolean);
       if (!preserveEmpty && items.length < 2 && allVenues.length >= 2) {
         const fallback = selectedVenueId
-          ? [allVenues.find(v => v.id === selectedVenueId), ...allVenues.filter(v => v.id !== selectedVenueId)].filter(Boolean)
+          ? [allVenues.find(v =>v.id === selectedVenueId), ...allVenues.filter(v =>v.id !== selectedVenueId)].filter(Boolean)
           : allVenues;
         items = fallback.slice(0, Math.min(3, fallback.length));
-        compareVenueIds = items.map(v => v.id);
+        compareVenueIds = items.map(v =>v.id);
         syncCompareFloatingBar();
       }
 
@@ -3226,7 +3222,7 @@
         <div class="mb-4 p-4 rounded-[20px] bg-[#F5F5F5] border border-[#E5E5E5] space-y-2.5 shrink-0">
           <div class="flex items-center justify-between gap-2 flex-wrap">
             <span class="text-sm font-semibold text-[#111111]">Choose cafes to compare (${items.length}/4 selected)</span>
-            ${items.length > 0 ? `<button type="button" onclick="clearCompareVenues()" class="text-sm font-medium text-[#707072] underline hover:text-[#111111] cursor-pointer">Clear all</button>` : ''}
+            ${items.length >0 ? `<button type="button" onclick="clearCompareVenues()" class="text-sm font-medium text-[#707072] underline hover:text-[#111111] cursor-pointer">Clear all</button>` : ''}
           </div>
           <div class="flex flex-wrap gap-2">
             ${allVenues.map(v => {
@@ -3266,12 +3262,12 @@
         return { v, rating, comboRupees, leftRupees, dist, free, total, seating };
       });
 
-      const maxRating = Math.max(...enriched.map(x => x.rating));
-      const priced = enriched.filter(x => x.comboRupees !== null).map(x => x.comboRupees);
+      const maxRating = Math.max(...enriched.map(x =>x.rating));
+      const priced = enriched.filter(x =>x.comboRupees !== null).map(x =>x.comboRupees);
       const minPrice = priced.length ? Math.min(...priced) : null;
-      const dists = enriched.filter(x => x.dist !== null).map(x => x.dist);
+      const dists = enriched.filter(x =>x.dist !== null).map(x =>x.dist);
       const minDist = dists.length ? Math.min(...dists) : null;
-      const maxFree = Math.max(...enriched.map(x => x.free));
+      const maxFree = Math.max(...enriched.map(x =>x.free));
 
       body.innerHTML = `
         ${selectorBarHtml}
@@ -3330,7 +3326,7 @@
                 ${enriched.map(x => `
                   <td>
                     <span style="color: #111111;">${x.free === 0 ? 'Fully booked' : `${x.free} / ${x.total}`}</span>
-                    ${maxFree > 0 && x.free === maxFree ? `<span class="dd-cmp-best-tag">Most free tables</span>` : ''}
+                    ${maxFree >0 && x.free === maxFree ? `<span class="dd-cmp-best-tag">Most free tables</span>` : ''}
                   </td>
                 `).join('')}
               </tr>
@@ -3381,7 +3377,7 @@
       fetchLiveVenues();
     }
 
-    // LIVE TABLE BOOKING, VISUAL TABLE MAP & HOLD -> CONFIRM ENGINE
+    // LIVE TABLE BOOKING, VISUAL TABLE MAP & HOLD ->CONFIRM ENGINE
     let currentBookingVenue = null;
     let liveHoldTimerInterval = null;
     let liveHoldStatusPollInterval = null;
@@ -3437,7 +3433,7 @@
     }
 
     function openRightDrawer(view = 'hub', opts = {}) {
-      const venue = allVenues.find(v => v.id === selectedVenueId) || currentBookingVenue;
+      const venue = allVenues.find(v =>v.id === selectedVenueId) || currentBookingVenue;
       if (!venue) return;
       currentBookingVenue = venue;
 
@@ -3450,7 +3446,7 @@
       drawer.classList.toggle('dd-drawer-preorder', isPreorderWide);
       backdrop.classList.remove('hidden');
       drawer.classList.remove('hidden');
-      requestAnimationFrame(() => drawer.classList.add('open'));
+      requestAnimationFrame(() =>drawer.classList.add('open'));
       document.body.style.overflow = 'hidden';
 
       const sameVenue = ddDrawerState.venueId === venue.id;
@@ -3459,7 +3455,7 @@
       ddDrawerState.view = view;
       updateDrawerHeader(view, venue);
 
-      if (canReuse && body.children.length > 0) {
+      if (canReuse && body.children.length >0) {
         return;
       }
 
@@ -3480,7 +3476,7 @@
     }
 
     function drawerGoBack() {
-      const venue = allVenues.find(v => v.id === selectedVenueId) || currentBookingVenue;
+      const venue = allVenues.find(v =>v.id === selectedVenueId) || currentBookingVenue;
       if (!venue) return;
       document.getElementById('ddRightDrawer')?.classList.remove('dd-drawer-preorder');
       ddDrawerState.view = 'hub';
@@ -3512,7 +3508,7 @@
         ? (venue.liveAvailability.freeTables === 0 ? 'Fully booked right now' : `${venue.liveAvailability.freeTables} of ${venue.liveAvailability.totalTables} tables free now`)
         : 'Live table inventory';
       const selFood = window.ddSelectedFood && window.ddSelectedFood.venueId === venue.id ? window.ddSelectedFood : null;
-      const selCount = selFood ? Object.values(selFood.items || {}).reduce((s, x) => s + (x.qty || 0), 0) : 0;
+      const selCount = selFood ? Object.values(selFood.items || {}).reduce((s, x) =>s + (x.qty || 0), 0) : 0;
       const selTotal = selFood && selFood.totalPaise ? Math.round(selFood.totalPaise / 100) : 0;
 
       const hasTable = hasBookedTableForVenue(venue.id);
@@ -3523,14 +3519,14 @@
           <div class="p-5 rounded-[24px] border-2 border-[#111111] bg-[#FFFFFF] space-y-3">
             <div class="flex items-center justify-between gap-2">
               <span class="text-sm font-semibold text-[#707072]">${hasTable ? 'Table booked · Pre-order ready' : 'Requires booked table'}</span>
-              ${selCount > 0 ? `<span class="text-sm font-semibold text-[#111111]">${selCount} items · ₹${selTotal}</span>` : ''}
+              ${selCount >0 ? `<span class="text-sm font-semibold text-[#111111]">${selCount} items · ₹${selTotal}</span>` : ''}
             </div>
             <div class="space-y-1">
               <h4 class="font-bold text-[#111111]" style="font-size: 20px; line-height: 1.25;">Pre-order food &amp; head-start</h4>
               <p class="text-base text-[#707072]">${hasTable ? 'Pay 50% advance or 100% full to start kitchen prep before arrival.' : 'Book or hold a table first, then pay 50% or 100% to pre-order.'}</p>
             </div>
             <button type="button" id="ddHubPreOrderBtn" onclick="openRightDrawer('preorder', { force: true })" class="w-full min-h-[52px] px-5 rounded-[30px] bg-[#111111] text-[#FFFFFF] text-base font-semibold flex items-center justify-between hover:opacity-88 cursor-pointer">
-              <span>${hasTable ? (selCount > 0 ? 'Continue pre-order (50% / 100%)' : 'Pre-order food') : 'Book table to pre-order'}</span>
+              <span>${hasTable ? (selCount >0 ? 'Continue pre-order (50% / 100%)' : 'Pre-order food') : 'Book table to pre-order'}</span>
               <span aria-hidden="true">→</span>
             </button>
           </div>
@@ -3546,7 +3542,7 @@
 
             <button type="button" id="ddHubPayBtn" onclick="openRightDrawer('pay', { force: true })" class="w-full min-h-[56px] px-5 py-3 rounded-[24px] border border-[#E5E5E5] bg-[#FFFFFF] text-[#111111] text-left flex items-center justify-between gap-3 hover:border-[#111111] cursor-pointer">
               <div>
-                <div class="text-base font-semibold text-[#111111]">${effPct > 0 ? `Pay at cafe (${effPct}% off)` : 'Pay at cafe'}</div>
+                <div class="text-base font-semibold text-[#111111]">${effPct >0 ? `Pay at cafe (${effPct}% off)` : 'Pay at cafe'}</div>
                 <div class="text-sm text-[#707072]">Direct cafe payment with verified bill accuracy</div>
               </div>
               <span aria-hidden="true" class="text-base font-semibold">→</span>
@@ -3585,13 +3581,13 @@
       if (view === 'preorder') {
         if (!hasBookedTableForVenue(venue.id)) {
           const selFood = window.ddSelectedFood && window.ddSelectedFood.venueId === venue.id ? window.ddSelectedFood : null;
-          const selCount = selFood ? Object.values(selFood.items || {}).reduce((s, x) => s + (x.qty || 0), 0) : 0;
+          const selCount = selFood ? Object.values(selFood.items || {}).reduce((s, x) =>s + (x.qty || 0), 0) : 0;
           body.innerHTML = `
             <div class="p-5 rounded-[24px] border border-[#E5E5E5] bg-[#F5F5F5] space-y-4">
               <div class="space-y-1.5">
                 <h4 class="font-bold text-[#111111]" style="font-size: 20px; line-height: 1.25;">Book a table first</h4>
-                <p class="text-base text-[#707072]">Pre-order is available only after you hold or book a table at <strong class="text-[#111111]">${venue.name}</strong> and pay 50% or 100%.</p>
-                ${selCount > 0 ? `<p class="text-sm font-semibold text-[#111111]">Your ${selCount} selected dish${selCount > 1 ? 'es' : ''} will stay saved while you pick a table.</p>` : ''}
+                <p class="text-base text-[#707072]">Pre-order is available only after you hold or book a table at <strong class="text-[#111111]">${venue.name}</strong>and pay 50% or 100%.</p>
+                ${selCount >0 ? `<p class="text-sm font-semibold text-[#111111]">Your ${selCount} selected dish${selCount >1 ? 'es' : ''} will stay saved while you pick a table.</p>` : ''}
               </div>
               <button type="button" onclick="openRightDrawer('book', { force: true })" class="w-full min-h-[52px] px-5 rounded-[30px] bg-[#111111] text-[#FFFFFF] text-base font-semibold cursor-pointer">
                 Book a table →
@@ -3673,7 +3669,7 @@
     }
 
     function openBookingModal(venueId, venueName) {
-      const v = allVenues.find(item => item.id === venueId);
+      const v = allVenues.find(item =>item.id === venueId);
       currentBookingVenue = v || { id: venueId, name: venueName };
       selectedSlotTime = '';
       selectedTableId = null;
@@ -3788,7 +3784,7 @@
               </div>
               <div id="bwDateChipsRow" class="flex flex-wrap items-center gap-2">${dateChips}</div>
               <input type="hidden" id="liveBookDate" value="${todayStr}" />
-              <button type="button" id="liveBookDateBtn" onclick="openDdDatePicker(this, 'liveBookDate', '${todayStr}', (v) => onBookingDateInputChange(v))" class="dd-bw-input w-full flex items-center justify-between cursor-pointer text-left" aria-label="Choose custom date">
+              <button type="button" id="liveBookDateBtn" onclick="openDdDatePicker(this, 'liveBookDate', '${todayStr}', (v) =>onBookingDateInputChange(v))" class="dd-bw-input w-full flex items-center justify-between cursor-pointer text-left" aria-label="Choose custom date">
                 <span id="liveBookDateDisplay" class="text-base text-[#111111]">${formatKolkataDateDisplay(todayStr)}</span>
                 <span class="text-sm text-[#707072]">Change</span>
               </button>
@@ -3897,7 +3893,7 @@
                   Hold table (5 min)
                 </button>
                 <button type="button" onclick="openPaymentModal('${venue.id}')" class="w-full min-h-[56px] rounded-[30px] border border-[#111111] bg-[#FFFFFF] text-[#111111] text-base font-semibold hover:bg-[#F5F5F5] cursor-pointer">
-                  ${((venue.effectiveDiscount && venue.effectiveDiscount.discountPercent) || (venue.discountConfig && venue.discountConfig.discountPercent) || 0) > 0 ? `Pay now (${(venue.effectiveDiscount && venue.effectiveDiscount.discountPercent) || venue.discountConfig.discountPercent}% off)` : 'Pay now'}
+                  ${((venue.effectiveDiscount && venue.effectiveDiscount.discountPercent) || (venue.discountConfig && venue.discountConfig.discountPercent) || 0) >0 ? `Pay now (${(venue.effectiveDiscount && venue.effectiveDiscount.discountPercent) || venue.discountConfig.discountPercent}% off)` : 'Pay now'}
                 </button>
               </div>
               <p class="text-sm text-[#707072]">After holding or booking your table, you can pre-order food with 50% or 100% payment.</p>
@@ -3989,8 +3985,8 @@
       if (field === 'name') {
         const val = (document.getElementById('liveBookName')?.value || '').trim();
         const err = document.getElementById('bwNameError');
-        if (err) err.classList.toggle('hidden', val.length > 0);
-        return val.length > 0;
+        if (err) err.classList.toggle('hidden', val.length >0);
+        return val.length >0;
       }
       if (field === 'phone') {
         const raw = (document.getElementById('liveBookPhone')?.value || '').replace(/\D/g, '');
@@ -4006,8 +4002,8 @@
       const el = document.getElementById('bwFinalSummary');
       if (!el || !currentBookingVenue) return;
       const seatLabel = selectedTableId ? `${selectedSeatingCategory} (${selectedTableId})` : selectedSeatingCategory;
-      const areaObj = (currentBookingSeatingAreas || []).find(a => a.category === selectedSeatingCategory);
-      const extraFee = areaObj && areaObj.extraChargeRupees > 0 ? ` · +₹${areaObj.extraChargeRupees} seating fee` : '';
+      const areaObj = (currentBookingSeatingAreas || []).find(a =>a.category === selectedSeatingCategory);
+      const extraFee = areaObj && areaObj.extraChargeRupees >0 ? ` · +₹${areaObj.extraChargeRupees} seating fee` : '';
       el.innerHTML = `
         <div class="font-semibold text-[#111111]">${currentBookingVenue.name}</div>
         <div class="text-[#707072]">${formatKolkataDateDisplay(bookingWizardState.date)} at ${bookingWizardState.slotLabel || selectedSlotTime} · ${bookingWizardState.duration} mins</div>
@@ -4016,7 +4012,7 @@
     }
 
     function goToBookingStep(step) {
-      if (step < 1 || step > 3) return;
+      if (step < 1 || step >3) return;
       bookingWizardState.step = step;
       document.getElementById('bwStep1')?.classList.toggle('hidden', step !== 1);
       document.getElementById('bwStep2')?.classList.toggle('hidden', step !== 2);
@@ -4114,7 +4110,7 @@
         }
 
         const slots = data.slots || [];
-        const hasAvail = slots.some(s => s.isAvailable);
+        const hasAvail = slots.some(s =>s.isAvailable);
         if (!hasAvail && !bookingWizardState.autoPickedInitialDate && dateStr === todayStr) {
           bookingWizardState.autoPickedInitialDate = true;
           setBookingDate(tmrwStr);
@@ -4122,8 +4118,8 @@
         }
         bookingWizardState.autoPickedInitialDate = true;
 
-        if (!selectedSlotTime || !slots.some(s => s.time === selectedSlotTime && s.isAvailable)) {
-          const firstAvail = slots.find(s => s.isAvailable);
+        if (!selectedSlotTime || !slots.some(s =>s.time === selectedSlotTime && s.isAvailable)) {
+          const firstAvail = slots.find(s =>s.isAvailable);
           selectedSlotTime = firstAvail ? firstAvail.time : '';
           bookingWizardState.slotTime = selectedSlotTime;
           bookingWizardState.slotLabel = firstAvail ? firstAvail.label : '';
@@ -4168,9 +4164,9 @@
           return;
         }
         grid.innerHTML = currentProfileSeatingAreas.map(a => {
-          const dot = a.hasOpenTables ? '🟢' : '🔴';
+          const dot = a.hasOpenTables ? '<span class="inline-block w-2.5 h-2.5 rounded-full bg-emerald-500"></span>' : '<span class="inline-block w-2.5 h-2.5 rounded-full bg-rose-500"></span>';
           const availText = `${a.availableCount} of ${a.totalTables} tables free`;
-          const feeHtml = a.extraChargeRupees > 0
+          const feeHtml = a.extraChargeRupees >0
             ? `<div class="font-medium text-[#111111]" style="font-size: 18px;">+₹${a.extraChargeRupees} extra fee</div>`
             : '';
           const safeVName = (venueName || '').replace(/'/g, "\\'");
@@ -4203,7 +4199,7 @@
     }
 
     async function openSeatingInfoPopup(venueId, venueName, category) {
-      const a = currentProfileSeatingAreas.find(item => item.category === category);
+      const a = currentProfileSeatingAreas.find(item =>item.category === category);
       if (!a) return;
       let popup = document.getElementById('seatingInfoPopup');
       if (!popup) {
@@ -4228,11 +4224,11 @@
       const tablesList = (a.tableIds || []).map(tid => {
         const st = tableStatusMap[tid] || ((a.availableTableIds || []).includes(tid) ? 'available' : 'booked');
         const label = st === 'available' ? 'Free' : (st === 'held' ? 'Held' : 'Booked');
-        const dot = st === 'available' ? '🟢' : (st === 'held' ? '🟡' : '🔴');
+        const dot = st === 'available' ? '<span class="inline-block w-2.5 h-2.5 rounded-full bg-emerald-500"></span>' : (st === 'held' ? '<span class="inline-block w-2.5 h-2.5 rounded-full bg-amber-500"></span>' : '<span class="inline-block w-2.5 h-2.5 rounded-full bg-rose-500"></span>');
         return `<span class="px-3 py-1.5 rounded-[30px] bg-[#F5F5F5] text-[#111111] text-sm font-medium">${dot} ${tid} — ${label}</span>`;
       }).join('') || '<span class="text-sm text-[#707072]">Assigned at check-in</span>';
 
-      const photosHtml = (a.photos && a.photos.length > 0) ? `
+      const photosHtml = (a.photos && a.photos.length >0) ? `
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
           ${a.photos.map(ph => `<img src="${ph.url}" alt="${a.areaName}" class="w-full h-44 object-cover rounded-[24px] bg-[#F5F5F5]" loading="lazy" />`).join('')}
         </div>
@@ -4250,7 +4246,7 @@
           </div>
           <div class="space-y-4 text-base">
             <div><strong class="text-[#111111]">Guest capacity:</strong> <span class="text-[#707072]">${a.capacityRange}</span></div>
-            <div><strong class="text-[#111111]">Fee:</strong> <span class="text-[#707072]">${a.extraChargeRupees > 0 ? `+₹${a.extraChargeRupees}` : 'No extra fee'}</span></div>
+            <div><strong class="text-[#111111]">Fee:</strong> <span class="text-[#707072]">${a.extraChargeRupees >0 ? `+₹${a.extraChargeRupees}` : 'No extra fee'}</span></div>
             <div class="space-y-2">
               <strong class="text-[#111111] block">Tables</strong>
               <div class="flex flex-wrap gap-2">${tablesList}</div>
@@ -4258,7 +4254,7 @@
             <div class="space-y-2">
               <strong class="text-[#111111] block">Photos</strong>
               ${photosHtml}
-              <div class="text-sm text-[#707072] pt-1">📸 Restaurant Uploaded Photos</div>
+              <div class="text-sm text-[#707072] pt-1">Restaurant Uploaded Photos</div>
             </div>
           </div>
           <button type="button" onclick="closeSeatingInfoPopup(); openRightDrawer('book', { seatingCategory: '${a.category}', force: true })" class="w-full min-h-[56px] rounded-[30px] bg-[#111111] text-[#FFFFFF] text-base font-semibold cursor-pointer">
@@ -4281,7 +4277,7 @@
     function openSeatingGalleryModal(venueId, venueName, category, sourceAreas = null) {
       ensureSeatingGalleryModal();
       const areas = sourceAreas || currentProfileSeatingAreas;
-      const area = areas.find(a => a.category === category);
+      const area = areas.find(a =>a.category === category);
       if (!area) return;
       galleryModalState = { venueId, venueName, area, index: 0, zoomed: false };
       renderSeatingGalleryModal();
@@ -4333,7 +4329,7 @@
           <div>
             <div class="flex items-center gap-2 flex-wrap">
               <h3 class="text-sm font-black" style="color: var(--text-primary);">${area.areaName} — ${venueName}</h3>
-              <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/15 text-emerald-500">📸 Restaurant Uploaded Photos</span>
+              <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/15 text-emerald-500">Restaurant Uploaded Photos</span>
               ${area.verified ? '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500 text-black">✓ Admin Verified</span>' : ''}
             </div>
             <p class="text-[11px] mt-0.5" style="color: var(--text-secondary);">${area.description}</p>
@@ -4343,18 +4339,18 @@
         <div class="relative bg-black flex items-center justify-center overflow-auto" style="min-height: 280px; max-height: 55vh;">
           ${cur ? `
             <img src="${cur.url}" alt="${cur.caption || area.areaName}" onclick="toggleGalleryZoom()" class="transition-transform duration-300 cursor-zoom-in ${zoomed ? 'scale-150 cursor-zoom-out' : 'max-h-[52vh] w-auto object-contain'}">
-            ${photos.length > 1 ? `
+            ${photos.length >1 ? `
               <button type="button" onclick="navigateSeatingGallery(-1)" class="absolute left-3 top-1/2 -translate-y-1/2 w-9 h-9 rounded-full bg-black/70 text-white font-black cursor-pointer">‹</button>
               <button type="button" onclick="navigateSeatingGallery(1)" class="absolute right-3 top-1/2 -translate-y-1/2 w-9 h-9 rounded-full bg-black/70 text-white font-black cursor-pointer">›</button>
             ` : ''}
             <div class="absolute bottom-2 left-3 right-3 flex items-center justify-between text-[11px] text-white bg-black/65 px-3 py-1.5 rounded-xl">
               <span>${cur.caption || area.displayLabel} (${index + 1}/${photos.length})</span>
-              <button type="button" onclick="toggleGalleryZoom()" class="underline font-bold cursor-pointer">${zoomed ? '🔍 Reset Zoom' : '🔍 Zoom'}</button>
+              <button type="button" onclick="toggleGalleryZoom()" class="underline font-bold cursor-pointer">${zoomed ? ' Reset Zoom' : ' Zoom'}</button>
             </div>
           ` : `<div class="text-xs text-neutral-400 py-16">No photos uploaded for ${area.displayLabel} yet.</div>`}
         </div>
         <div class="p-4 space-y-3 overflow-y-auto">
-          ${photos.length > 1 ? `
+          ${photos.length >1 ? `
             <div class="flex items-center gap-2 overflow-x-auto pb-1">
               ${photos.map((p, i) => `
                 <button type="button" onclick="galleryModalState.index=${i}; galleryModalState.zoomed=false; renderSeatingGalleryModal();" class="w-16 h-12 rounded-lg overflow-hidden border-2 shrink-0 cursor-pointer ${i === index ? 'border-amber-500' : 'border-transparent opacity-60'}">
@@ -4365,10 +4361,10 @@
           ` : ''}
           <div class="flex items-center justify-between flex-wrap gap-2 text-xs">
             <div style="color: var(--text-secondary);">
-              <strong>Capacity:</strong> ${area.capacityRange} • <strong>Available Tables:</strong> ${area.availableTableIds.join(', ') || 'None right now'} ${area.extraChargeRupees > 0 ? `• <strong class="text-amber-500">+₹${area.extraChargeRupees}</strong>` : ''}
+              <strong>Capacity:</strong> ${area.capacityRange} • <strong>Available Tables:</strong> ${area.availableTableIds.join(', ') || 'None right now'} ${area.extraChargeRupees >0 ? `• <strong class="text-amber-500">+₹${area.extraChargeRupees}</strong>` : ''}
             </div>
             <div class="flex items-center gap-2">
-              <button type="button" onclick="reportOutdatedSeatingPhoto()" class="px-2.5 py-1.5 rounded-xl border text-[11px] font-semibold text-rose-500 border-rose-500/30 cursor-pointer">⚠ Report Outdated Photo</button>
+              <button type="button" onclick="reportOutdatedSeatingPhoto()" class="px-2.5 py-1.5 rounded-xl border text-[11px] font-semibold text-rose-500 border-rose-500/30 cursor-pointer">Report Outdated Photo</button>
               <button type="button" onclick="closeSeatingGalleryModal(); selectedSeatingCategory='${area.category}'; openBookingModal('${venueId}', '${venueName.replace(/'/g, "\\'")}');" class="px-3.5 py-1.5 rounded-xl text-xs font-black bg-emerald-500 text-black cursor-pointer">Book This Seating →</button>
             </div>
           </div>
@@ -4409,7 +4405,7 @@
 
       currentBookingSeatingAreas = data.seatingAreas || [];
       const pills = document.getElementById('bookingSeatingPills');
-      const allFreeCount = (data.tables || []).filter(t => t.status === 'available').length;
+      const allFreeCount = (data.tables || []).filter(t =>t.status === 'available').length;
       const hintEl = document.getElementById('slotVsNowHint');
       if (hintEl) {
         const nowFree = currentBookingVenue.liveAvailability ? currentBookingVenue.liveAvailability.freeTables : null;
@@ -4430,15 +4426,15 @@
         ];
         pills.innerHTML = chips.map(ch => `
           <button type="button" onclick="selectSeatingCategory('${ch.category}')" class="dd-bw-chip ${selectedSeatingCategory === ch.category ? 'active' : ''}">
-            ${ch.label}${ch.charge > 0 ? ` +₹${ch.charge}` : ''}
+            ${ch.label}${ch.charge >0 ? ` +₹${ch.charge}` : ''}
           </button>
         `).join('');
       }
       const previewEl = document.getElementById('bookingSeatingPreview');
       if (previewEl) {
         const activeArea = selectedSeatingCategory !== 'Any Available'
-          ? currentBookingSeatingAreas.find(a => a.category === selectedSeatingCategory)
-          : (currentBookingSeatingAreas.find(a => (a.photos || []).length > 0) || null);
+          ? currentBookingSeatingAreas.find(a =>a.category === selectedSeatingCategory)
+          : (currentBookingSeatingAreas.find(a => (a.photos || []).length >0) || null);
         if (activeArea) {
           const thumbs = (activeArea.photos || []).slice(0, 3);
           previewEl.innerHTML = `
@@ -4447,16 +4443,16 @@
               <div class="flex-1 min-w-0 space-y-1">
                 <div class="flex items-center justify-between gap-2">
                   <span class="text-base font-semibold text-[#111111] truncate">${activeArea.areaName}</span>
-                  ${activeArea.extraChargeRupees > 0 ? `<span class="text-sm font-semibold text-[#111111]">+₹${activeArea.extraChargeRupees}</span>` : `<span class="text-sm font-medium text-[#707072]">Included</span>`}
+                  ${activeArea.extraChargeRupees >0 ? `<span class="text-sm font-semibold text-[#111111]">+₹${activeArea.extraChargeRupees}</span>` : `<span class="text-sm font-medium text-[#707072]">Included</span>`}
                 </div>
                 <p class="text-sm leading-snug text-[#707072]">${activeArea.description}</p>
                 <div class="flex items-center justify-between gap-2 pt-0.5">
                   <span class="text-sm text-[#707072]">${activeArea.capacityRange} · ${activeArea.availableCount} free</span>
-                  ${(activeArea.photos || []).length > 0 ? `<button type="button" onclick="openSeatingGalleryModal('${currentBookingVenue.id}', '${(currentBookingVenue.name || '').replace(/'/g, "\\'")}', '${activeArea.category}', currentBookingSeatingAreas)" class="text-sm font-semibold text-[#111111] underline cursor-pointer">View photos (${activeArea.photos.length})</button>` : ''}
+                  ${(activeArea.photos || []).length >0 ? `<button type="button" onclick="openSeatingGalleryModal('${currentBookingVenue.id}', '${(currentBookingVenue.name || '').replace(/'/g, "\\'")}', '${activeArea.category}', currentBookingSeatingAreas)" class="text-sm font-semibold text-[#111111] underline cursor-pointer">View photos (${activeArea.photos.length})</button>` : ''}
                 </div>
               </div>
             </div>
-            ${thumbs.length > 1 ? `<div class="flex gap-2 pt-1">${thumbs.map(p => `<img src="${p.url}" alt="${activeArea.areaName}" class="w-12 h-9 rounded-lg object-cover border border-[#E5E5E5]">`).join('')}</div>` : ''}
+            ${thumbs.length >1 ? `<div class="flex gap-2 pt-1">${thumbs.map(p => `<img src="${p.url}" alt="${activeArea.areaName}" class="w-12 h-9 rounded-lg object-cover border border-[#E5E5E5]">`).join('')}</div>` : ''}
           `;
           previewEl.classList.remove('hidden');
         } else {
@@ -4470,13 +4466,13 @@
       const notice = document.getElementById('seatingAltNotice');
       const areaTables = selectedSeatingCategory === 'Any Available'
         ? (data.tables || [])
-        : (data.tables || []).filter(t => t.seatingCategory === selectedSeatingCategory);
-      const hasSuitableFree = areaTables.some(t => t.status === 'available' && (t.capacity || 2) >= guests);
+        : (data.tables || []).filter(t =>t.seatingCategory === selectedSeatingCategory);
+      const hasSuitableFree = areaTables.some(t =>t.status === 'available' && (t.capacity || 2) >= guests);
 
       if (altWrapper && notice) {
         if (!hasSuitableFree && selectedSeatingCategory !== 'Any Available') {
           const alts = data.alternatives || [];
-          notice.innerHTML = `No <strong>${selectedSeatingCategory}</strong> tables free for ${guests} guests.${alts.length ? ` Available alternatives: ${alts.map(a => `<button type="button" onclick="selectSeatingCategory('${a}')" class="underline font-semibold ml-1 cursor-pointer">${a}</button>`).join(', ')}` : ''}`;
+          notice.innerHTML = `No <strong>${selectedSeatingCategory}</strong>tables free for ${guests} guests.${alts.length ? ` Available alternatives: ${alts.map(a => `<button type="button" onclick="selectSeatingCategory('${a}')" class="underline font-semibold ml-1 cursor-pointer">${a}</button>`).join(', ')}` : ''}`;
           altWrapper.classList.remove('hidden');
         } else {
           altWrapper.classList.add('hidden');
@@ -4677,7 +4673,7 @@
             const statusBadge = document.getElementById('passStatusBadge');
             if (statusBadge) {
               statusBadge.className = 'inline-block px-3 py-1 rounded-full text-xs font-black bg-emerald-500 text-black animate-bounce';
-              statusBadge.innerText = '🎉 SEATED BY CAFE COUNTER!';
+              statusBadge.innerText = ' SEATED BY CAFE COUNTER!';
             }
           }
         } catch (e) {
@@ -4689,13 +4685,13 @@
       const mapsUrl = `https://www.google.com/maps/search/?api=1&query=${mapsQuery}`;
       
       const whatsappText = encodeURIComponent(
-        `🍽️ *DineDynamic Table Reservation*\n\n` +
-        `📍 *Cafe:* ${res.venueName}\n` +
-        `🪑 *Assigned Table:* ${res.tableName}\n` +
-        `🔑 *Check-In OTP:* ${res.checkInOtp}\n` +
-        `👤 *Guest:* ${res.guestName} (${res.partyType})\n` +
-        `🕒 *Slot:* ${res.timeSlot}\n` +
-        `✨ *Area:* ${res.seatingPref}\n\n` +
+        ` *DineDynamic Table Reservation*\n\n` +
+        ` *Cafe:* ${res.venueName}\n` +
+        ` *Assigned Table:* ${res.tableName}\n` +
+        ` *Check-In OTP:* ${res.checkInOtp}\n` +
+        ` *Guest:* ${res.guestName} (${res.partyType})\n` +
+        ` *Slot:* ${res.timeSlot}\n` +
+        ` *Area:* ${res.seatingPref}\n\n` +
         `Show this OTP code at the counter for instant seating!`
       );
       const whatsappUrl = `https://api.whatsapp.com/send?text=${whatsappText}`;
@@ -4769,7 +4765,7 @@
                     ${res.seatingStatus === 'confirmed_table' ? 'Confirmed Table' : (res.seatingStatus === 'alternative' ? 'Alternative Seating' : 'Requested Seating')}
                   </span>
                 </div>
-                ${res.seatingChargeRupees > 0 ? `<div class="text-[10px] text-amber-500 font-semibold">+₹${res.seatingChargeRupees} seating fee</div>` : ''}
+                ${res.seatingChargeRupees >0 ? `<div class="text-[10px] text-amber-500 font-semibold">+₹${res.seatingChargeRupees} seating fee</div>` : ''}
               </div>
             </div>
             <div class="pt-2 border-t flex items-center justify-between text-[11px]" style="border-color: var(--border-subtle);">
@@ -4785,7 +4781,7 @@
             <!-- Primary Manual Pre-Arrival Trigger (Hills/Low-GPS Friendly) -->
             <div class="p-3 rounded-xl border space-y-2" style="background: rgba(245, 158, 11, 0.08); border-color: rgba(245, 158, 11, 0.3);">
               <div class="flex items-center justify-between">
-                <span class="text-[11px] font-bold" style="color: var(--accent-amber);">🚗 Leaving for the cafe?</span>
+                <span class="text-[11px] font-bold" style="color: var(--accent-amber);">Leaving for the cafe?</span>
                 <span id="manualEtaStatus_${res.id}" class="text-[10px] font-mono" style="color: var(--text-muted);">Manual ETA (no GPS needed)</span>
               </div>
               <div class="grid grid-cols-3 gap-1.5">
@@ -4796,12 +4792,12 @@
             </div>
 
             <a href="${whatsappUrl}" target="_blank" class="w-full py-3 rounded-xl font-bold text-xs uppercase tracking-wider transition shadow-md bg-emerald-600 hover:bg-emerald-500 text-white flex items-center justify-center gap-2">
-              <span>📲 Send Pass to WhatsApp</span>
+              <span>Send Pass to WhatsApp</span>
             </a>
 
             <div class="grid grid-cols-2 gap-2">
               <a href="${mapsUrl}" target="_blank" class="py-2.5 px-3 rounded-xl border text-xs font-bold text-center transition hover:opacity-80 flex items-center justify-center gap-1.5" style="background: var(--card-inner); border-color: var(--border-subtle); color: var(--text-primary);">
-                <span>🗺️</span> <span>Directions</span>
+                <span>Directions</span>
               </a>
               <button onclick="cancelCurrentHold('${res.id}')" class="py-2.5 px-3 rounded-xl border text-xs font-bold text-center transition hover:opacity-80 flex items-center justify-center gap-1.5 text-rose-400 hover:bg-rose-500/10 cursor-pointer" style="border-color: rgba(244, 63, 94, 0.3);">
                 <span>✕</span> <span>Cancel Hold</span>
@@ -4925,7 +4921,7 @@
             </div>
             <div class="flex justify-between text-xs text-emerald-400 font-semibold">
               <span class="flex items-center gap-1">
-                <span>🏷️ Cafe Direct Discount (${o.discountPercent}% OFF):</span>
+                <span>Cafe Direct Discount (${o.discountPercent}% OFF):</span>
               </span>
               <span class="font-mono-num">-₹${Math.round(o.discountPaise / 100)}</span>
             </div>
@@ -4938,7 +4934,7 @@
               <span class="font-mono-num text-amber-400 text-base">₹${Math.round(o.payablePaise / 100)}</span>
             </div>
             <div class="pt-1 flex items-center justify-between text-[11px] text-emerald-400 font-bold">
-              <span>🎉 Net Saved via DineDynamic Pay:</span>
+              <span>Net Saved via DineDynamic Pay:</span>
               <span class="font-mono-num">₹${Math.round(o.netSavingsPaise / 100)}</span>
             </div>
           </div>
@@ -4948,17 +4944,17 @@
             <span class="text-[11px] font-semibold uppercase tracking-wider block" style="color: var(--text-muted);">Select Payment Method</span>
             <div class="grid grid-cols-3 gap-2">
               <button onclick="setPaymentMethod('upi_gpay')" class="p-2.5 rounded-xl border text-center transition cursor-pointer flex flex-col items-center gap-1 ${selectedPaymentMethod === 'upi_gpay' ? 'border-amber-500 bg-amber-500/10' : 'border-neutral-800 bg-neutral-900/60'}">
-                <span class="text-base">📱</span>
+                <span class="text-base"></span>
                 <span class="text-[10px] font-bold" style="color: var(--text-primary);">UPI Apps</span>
                 <span class="text-[9px] text-neutral-400">GPay/PhonePe</span>
               </button>
               <button onclick="setPaymentMethod('upi_qr')" class="p-2.5 rounded-xl border text-center transition cursor-pointer flex flex-col items-center gap-1 ${selectedPaymentMethod === 'upi_qr' ? 'border-amber-500 bg-amber-500/10' : 'border-neutral-800 bg-neutral-900/60'}">
-                <span class="text-base">📷</span>
+                <span class="text-base"></span>
                 <span class="text-[10px] font-bold" style="color: var(--text-primary);">UPI QR Code</span>
                 <span class="text-[9px] text-neutral-400">Scan & Pay</span>
               </button>
               <button onclick="setPaymentMethod('card')" class="p-2.5 rounded-xl border text-center transition cursor-pointer flex flex-col items-center gap-1 ${selectedPaymentMethod === 'card' ? 'border-amber-500 bg-amber-500/10' : 'border-neutral-800 bg-neutral-900/60'}">
-                <span class="text-base">💳</span>
+                <span class="text-base"></span>
                 <span class="text-[10px] font-bold" style="color: var(--text-primary);">Cards</span>
                 <span class="text-[9px] text-neutral-400">Visa/Mastercard</span>
               </button>
@@ -4979,12 +4975,12 @@
 
           <!-- Pay Button -->
           <button onclick="executePaymentVerification()" class="w-full py-3.5 rounded-xl font-black text-xs uppercase tracking-wider transition shadow-xl cursor-pointer bg-gradient-to-r from-emerald-500 to-emerald-600 hover:from-emerald-400 hover:to-emerald-500 text-black flex items-center justify-center gap-2">
-            <span>🔒 Complete Payment of ₹${Math.round(o.payablePaise / 100)}</span>
+            <span>Complete Payment of ₹${Math.round(o.payablePaise / 100)}</span>
             <span>→</span>
           </button>
 
           <p class="text-[10px] text-center text-neutral-400 flex items-center justify-center gap-1">
-            <span>🛡️</span> 256-Bit SSL Encrypted • Zero Counter Waiting Guarantee
+            256-Bit SSL Encrypted • Zero Counter Waiting Guarantee
           </p>
         </div>
       `;
@@ -5088,7 +5084,7 @@
           </div>
 
           <button onclick="openSplitFromStandardReceipt()" class="w-full py-3 rounded-xl font-black text-xs uppercase tracking-wider bg-gradient-to-r from-emerald-500 to-teal-500 hover:opacity-95 text-black transition cursor-pointer shadow-lg flex items-center justify-center gap-2">
-            <span>💸 Split Bill with Friends</span>
+            <span>Split Bill with Friends</span>
           </button>
 
           <button onclick="closePaymentModal()" class="w-full py-2.5 rounded-xl font-bold text-xs uppercase tracking-wider border transition cursor-pointer hover:opacity-80" style="background: var(--card-inner); border-color: var(--border-subtle); color: var(--text-primary);">
@@ -5129,7 +5125,7 @@
         openRightDrawer('preorder', { useSelectedFood, force: true });
         return;
       }
-      const venue = allVenues.find(v => v.id === venueId);
+      const venue = allVenues.find(v =>v.id === venueId);
       if (!venue) return;
       currentPreOrderVenue = venue;
       preOrderCart = {};
@@ -5165,7 +5161,7 @@
 
     function syncPreOrderToSelectedFood() {
       if (!currentPreOrderVenue) return;
-      const totalPaise = Object.values(preOrderCart).reduce((s, it) => s + (it.pricePaise * it.qty), 0);
+      const totalPaise = Object.values(preOrderCart).reduce((s, it) =>s + (it.pricePaise * it.qty), 0);
       window.ddSelectedFood = {
         venueId: currentPreOrderVenue.id,
         mode: 'custom',
@@ -5178,7 +5174,7 @@
 
     function updateCartItem(name, pricePaise, group, delta) {
       if (!preOrderCart[name]) {
-        if (delta > 0) {
+        if (delta >0) {
           preOrderCart[name] = { name, pricePaise, group, qty: delta, notes: '' };
         }
       } else {
@@ -5231,13 +5227,13 @@
         : menu.filter(m => (m.group || 'main').toLowerCase() === preOrderCategory);
 
       const cartItems = Object.values(preOrderCart);
-      const cartCount = cartItems.reduce((acc, it) => acc + it.qty, 0);
-      const cartSubtotalPaise = cartItems.reduce((acc, it) => acc + (it.pricePaise * it.qty), 0);
+      const cartCount = cartItems.reduce((acc, it) =>acc + it.qty, 0);
+      const cartSubtotalPaise = cartItems.reduce((acc, it) =>acc + (it.pricePaise * it.qty), 0);
 
       const discCfg = v.effectiveDiscount || v.discountConfig || {};
       const discPct = discCfg.enabled === false ? 0 : (Number(discCfg.discountPercent) || 0);
       const minSpendPaise = Number(discCfg.minSpendPaise || 0);
-      const discountPaise = (discPct > 0 && cartSubtotalPaise >= minSpendPaise)
+      const discountPaise = (discPct >0 && cartSubtotalPaise >= minSpendPaise)
         ? Math.floor((cartSubtotalPaise * discPct) / 100)
         : 0;
       const netTotalPaise = Math.max(0, cartSubtotalPaise - discountPaise);
@@ -5254,9 +5250,9 @@
               const qty = inCart ? inCart.qty : 0;
               const safeName = item.name.replace(/'/g, "\\'");
               const safeAttr = item.name.replace(/"/g, '&quot;');
-              const showNoteInput = qty > 0 && (preOrderNoteOpen[item.name] || Boolean(inCart && inCart.notes));
+              const showNoteInput = qty >0 && (preOrderNoteOpen[item.name] || Boolean(inCart && inCart.notes));
               return `
-                <div class="p-4 rounded-[24px] border bg-[#FFFFFF] flex flex-col justify-between gap-4" style="border-color: ${qty > 0 ? '#111111' : '#E5E5E5'}; border-width: ${qty > 0 ? '2px' : '1px'};">
+                <div class="p-4 rounded-[24px] border bg-[#FFFFFF] flex flex-col justify-between gap-4" style="border-color: ${qty >0 ? '#111111' : '#E5E5E5'}; border-width: ${qty >0 ? '2px' : '1px'};">
                   <div class="flex items-start justify-between gap-4">
                     <div class="min-w-0 flex-1 space-y-1">
                       <div class="font-semibold text-[#111111]" style="font-size: 18px; line-height: 1.3; word-break: break-word;">${item.name}</div>
@@ -5273,7 +5269,7 @@
                     </div>
                   </div>
 
-                  ${qty > 0 ? (
+                  ${qty >0 ? (
                     showNoteInput ? `
                       <div class="pt-3 border-t border-[#E5E5E5]">
                         <input
@@ -5374,7 +5370,7 @@
                   <span>Subtotal (${cartCount} ${cartCount === 1 ? 'item' : 'items'})</span>
                   <span class="font-mono-num text-[#111111]">₹${Math.round(cartSubtotalPaise / 100)}</span>
                 </div>
-                ${discountPaise > 0 ? `
+                ${discountPaise >0 ? `
                   <div class="flex justify-between text-[#111111] font-medium">
                     <span>${discPct}% cafe discount</span>
                     <span class="font-mono-num">-₹${Math.round(discountPaise / 100)}</span>
@@ -5494,7 +5490,7 @@
                 <div class="py-1.5 flex items-center justify-between text-xs" style="border-color: var(--border-subtle);">
                   <div>
                     <span class="font-bold" style="color: var(--text-primary);">${it.qty}x ${it.name}</span>
-                    ${it.notes ? `<p class="text-[10px] text-amber-500">📝 ${it.notes}</p>` : ''}
+                    ${it.notes ? `<p class="text-[10px] text-amber-500"> ${it.notes}</p>` : ''}
                   </div>
                   <span class="font-mono-num font-semibold" style="color: var(--text-secondary);">₹${Math.round(it.lineTotalPaise / 100)}</span>
                 </div>
@@ -5506,9 +5502,9 @@
                 <span>Items Subtotal:</span>
                 <span class="font-mono font-medium" style="color: var(--text-primary);">₹${Math.round(b.itemSubtotalPaise / 100)}</span>
               </div>
-              ${b.discountPercent > 0 ? `
+              ${b.discountPercent >0 ? `
                 <div class="flex justify-between text-emerald-500 font-semibold">
-                  <span>🏷️ Cafe Direct Discount (${b.discountPercent}% OFF):</span>
+                  <span>Cafe Direct Discount (${b.discountPercent}% OFF):</span>
                   <span class="font-mono">-₹${Math.round(b.discountPaise / 100)}</span>
                 </div>
               ` : `
@@ -5537,7 +5533,7 @@
             <div class="flex items-start justify-between gap-3">
               <div class="space-y-0.5">
                 <div class="flex items-center gap-1.5">
-                  <span class="text-sm">🔥</span>
+                  <span class="text-sm"></span>
                   <span class="text-xs font-black text-amber-500 uppercase tracking-wide">Kitchen Head-Start</span>
                 </div>
                 <p class="text-[11px]" style="color: var(--text-secondary);">Start cooking 10–15 mins before you arrive so food is piping hot when you sit down!</p>
@@ -5589,17 +5585,17 @@
             <span class="text-[10px] font-bold uppercase tracking-wider block" style="color: var(--text-muted);">Payment Method</span>
             <div class="grid grid-cols-3 gap-2">
               <button onclick="setPreOrderPaymentMethod('upi_gpay')" class="p-2 rounded-xl border text-center transition cursor-pointer flex flex-col items-center gap-0.5 ${preOrderPaymentMethod === 'upi_gpay' ? 'border-amber-500 bg-amber-500/10' : ''}" style="${preOrderPaymentMethod !== 'upi_gpay' ? 'background: var(--card-inner); border-color: var(--border-subtle);' : ''}">
-                <span class="text-sm">📱</span>
+                <span class="text-sm"></span>
                 <span class="text-[10px] font-bold" style="color: var(--text-primary);">UPI Apps</span>
                 <span class="text-[9px]" style="color: var(--text-muted);">GPay / PhonePe</span>
               </button>
               <button onclick="setPreOrderPaymentMethod('upi_qr')" class="p-2 rounded-xl border text-center transition cursor-pointer flex flex-col items-center gap-0.5 ${preOrderPaymentMethod === 'upi_qr' ? 'border-amber-500 bg-amber-500/10' : ''}" style="${preOrderPaymentMethod !== 'upi_qr' ? 'background: var(--card-inner); border-color: var(--border-subtle);' : ''}">
-                <span class="text-sm">📷</span>
+                <span class="text-sm"></span>
                 <span class="text-[10px] font-bold" style="color: var(--text-primary);">UPI QR</span>
                 <span class="text-[9px]" style="color: var(--text-muted);">Scan & Pay</span>
               </button>
               <button onclick="setPreOrderPaymentMethod('card')" class="p-2 rounded-xl border text-center transition cursor-pointer flex flex-col items-center gap-0.5 ${preOrderPaymentMethod === 'card' ? 'border-amber-500 bg-amber-500/10' : ''}" style="${preOrderPaymentMethod !== 'card' ? 'background: var(--card-inner); border-color: var(--border-subtle);' : ''}">
-                <span class="text-sm">💳</span>
+                <span class="text-sm"></span>
                 <span class="text-[10px] font-bold" style="color: var(--text-primary);">Cards</span>
                 <span class="text-[9px]" style="color: var(--text-muted);">Debit / Credit</span>
               </button>
@@ -5608,12 +5604,12 @@
 
           <!-- Pay & Confirm Button -->
           <button onclick="executePreOrderPayment()" class="w-full py-3.5 rounded-xl font-black text-xs uppercase tracking-wider transition shadow-xl cursor-pointer bg-gradient-to-r from-emerald-500 to-emerald-600 hover:from-emerald-400 hover:to-emerald-500 text-black flex items-center justify-center gap-2">
-            <span>🔒 Pay Deposit ₹${Math.round(b.depositPaise / 100)} & Confirm Pre-Order</span>
+            <span>Pay Deposit ₹${Math.round(b.depositPaise / 100)} & Confirm Pre-Order</span>
             <span>→</span>
           </button>
 
           <p class="text-[10px] text-center" style="color: var(--text-muted);">
-            🛡️ 100% refundable prior to clicking "Start Cooking". Once cooking starts, deposit covers food prep costs.
+             100% refundable prior to clicking "Start Cooking". Once cooking starts, deposit covers food prep costs.
           </p>
         </div>
       `;
@@ -5700,7 +5696,7 @@
                 <p class="text-[11px]" style="color: var(--text-secondary);">Deposit Paid: <strong>₹${(b.depositPaise / 100).toFixed(2)}</strong> • Balance at Cafe: ₹${(b.balancePaise / 100).toFixed(2)}</p>
               </div>
               <button onclick="closePreOrderModal(); openSplitBillModal(lastCompletedPaymentContext);" class="w-full py-3 rounded-xl font-black text-xs uppercase tracking-wider bg-gradient-to-r from-emerald-500 to-teal-500 hover:opacity-95 text-black transition cursor-pointer shadow-lg flex items-center justify-center gap-2">
-                <span>💸 Split ₹${(b.depositPaise / 100).toFixed(2)} with Friends</span>
+                <span>Split ₹${(b.depositPaise / 100).toFixed(2)} with Friends</span>
               </button>
               <button onclick="closePreOrderModal()" class="w-full py-2.5 rounded-xl font-bold text-xs uppercase tracking-wider border transition cursor-pointer hover:opacity-80" style="background: var(--card-inner); border-color: var(--border-subtle); color: var(--text-primary);">
                 Done / Back to Cafes
@@ -5769,7 +5765,7 @@
           <div class="apple-glass rounded-3xl p-5 border shadow-2xl space-y-3.5 h-full flex flex-col justify-between" style="background: var(--card-bg); border-color: rgba(245, 158, 11, 0.45);">
             <div class="flex items-start justify-between gap-2 border-b pb-3" style="border-color: var(--border-subtle);">
               <div class="flex items-start gap-2.5">
-                <span class="text-xl mt-0.5">🔥</span>
+                <span class="text-xl mt-0.5"></span>
                 <div>
                   <h4 class="text-sm font-extrabold leading-snug" style="color: var(--text-primary);">Kitchen Head-Start: ${booking.venueName}</h4>
                   <p class="text-xs font-semibold mt-0.5" style="color: var(--accent-amber);">
@@ -5789,11 +5785,11 @@
 
             <div class="space-y-2 pt-1">
               <button onclick="triggerKitchenPrep()" class="w-full py-3 px-4 rounded-xl font-black text-xs uppercase tracking-wider bg-gradient-to-r from-orange-500 to-amber-500 hover:from-orange-400 hover:to-amber-400 text-black shadow-lg transition cursor-pointer flex items-center justify-center gap-2">
-                <span>🚗 I'M 10–15 MINS AWAY — START COOKING!</span>
+                <span>I'M 10–15 MINS AWAY — START COOKING!</span>
               </button>
               <div class="flex items-center gap-2">
                 <button onclick="openSplitFromActiveBooking()" class="flex-1 py-2 px-3 rounded-xl font-bold text-xs border transition cursor-pointer hover:opacity-85" style="background: var(--btn-primary-bg); color: var(--btn-primary-text); border-color: var(--border-subtle);">
-                  💸 Split Bill
+                   Split Bill
                 </button>
                 <button onclick="dismissActiveBooking()" class="py-2 px-3 rounded-xl text-xs font-semibold border hover:opacity-80 cursor-pointer transition" style="background: var(--card-inner); border-color: var(--border-subtle); color: var(--text-secondary);">
                   Dismiss
@@ -5830,7 +5826,7 @@
 
             <div class="flex items-center justify-between gap-2">
               <button onclick="openSplitFromActiveBooking()" class="flex-1 py-2 px-3 rounded-xl font-bold text-xs transition cursor-pointer hover:opacity-90" style="background: var(--btn-primary-bg); color: var(--btn-primary-text);">
-                💸 Split Bill
+                 Split Bill
               </button>
               <button onclick="dismissActiveBooking()" class="py-2 px-3 rounded-xl text-xs font-semibold border hover:opacity-80 cursor-pointer transition" style="background: var(--card-inner); border-color: var(--border-subtle); color: var(--text-secondary);">
                 Dismiss
@@ -5841,7 +5837,7 @@
         startBookingStatusSync();
       } else if (booking.prepStatus === 'cooking') {
         const rawStart = booking.prepStartedAt || Date.now();
-        const startedAtMs = rawStart > 1e12 ? rawStart : rawStart * 1000;
+        const startedAtMs = rawStart >1e12 ? rawStart : rawStart * 1000;
         const elapsedSec = Math.floor((Date.now() - startedAtMs) / 1000);
         const remainingSec = Math.max(0, (15 * 60) - elapsedSec);
         const mins = Math.floor(remainingSec / 60);
@@ -5852,7 +5848,7 @@
           <div class="apple-glass rounded-3xl p-5 border shadow-2xl space-y-3.5 h-full flex flex-col justify-between" style="background: var(--card-bg); border-color: rgba(16, 185, 129, 0.45);">
             <div class="flex items-start justify-between gap-2 border-b pb-3" style="border-color: var(--border-subtle);">
               <div class="flex items-center gap-2.5">
-                <span class="text-2xl animate-bounce">🍳</span>
+                <span class="text-2xl animate-bounce"></span>
                 <div>
                   <h4 class="text-sm font-extrabold" style="color: var(--text-primary);">Chef is Cooking Your Food!</h4>
                   <p class="text-xs font-semibold" style="color: var(--accent-emerald);">${booking.venueName} • ${booking.tableName}</p>
@@ -5875,7 +5871,7 @@
 
             <div class="flex items-center justify-between gap-2">
               <button onclick="openSplitFromActiveBooking()" class="flex-1 py-2 px-3 rounded-xl font-bold text-xs transition cursor-pointer hover:opacity-90" style="background: var(--btn-primary-bg); color: var(--btn-primary-text);">
-                💸 Split Bill
+                 Split Bill
               </button>
               <button onclick="dismissActiveBooking()" class="py-2 px-3 rounded-xl text-xs font-semibold border hover:opacity-80 cursor-pointer transition" style="background: var(--card-inner); border-color: var(--border-subtle); color: var(--text-secondary);">
                 Dismiss
@@ -5895,7 +5891,7 @@
           <div class="apple-glass rounded-3xl p-5 border shadow-2xl space-y-3.5 h-full flex flex-col justify-between" style="background: var(--card-bg); border-color: rgba(16, 185, 129, 0.55);">
             <div class="flex items-center justify-between gap-2 border-b pb-3" style="border-color: var(--border-subtle);">
               <div class="flex items-center gap-2.5">
-                <span class="text-2xl">✅</span>
+                <span class="text-2xl"></span>
                 <div>
                   <h4 class="text-sm font-extrabold" style="color: var(--text-primary);">Food is Ready & Plated!</h4>
                   <p class="text-xs font-semibold" style="color: var(--accent-emerald);">${booking.venueName} • ${booking.tableName}</p>
@@ -5905,7 +5901,7 @@
             </div>
             <div class="flex items-center justify-between gap-2">
               <button onclick="openSplitFromActiveBooking()" class="flex-1 py-2 px-3 rounded-xl font-bold text-xs transition cursor-pointer hover:opacity-90" style="background: var(--btn-primary-bg); color: var(--btn-primary-text);">
-                💸 Split Bill
+                 Split Bill
               </button>
               <button onclick="dismissActiveBooking()" class="py-2 px-3 rounded-xl text-xs font-semibold border hover:opacity-80 cursor-pointer transition" style="background: var(--card-inner); border-color: var(--border-subtle); color: var(--text-secondary);">
                 Dismiss
@@ -6048,7 +6044,6 @@
       if (!currentUser) {
         container.innerHTML = `
           <button onclick="openAuthModal()" id="navLoginBtn" class="text-xs font-bold px-3.5 py-1.5 rounded-full border transition hover:opacity-85 flex items-center gap-1.5 cursor-pointer shadow-sm" style="background: var(--card-inner); border-color: var(--border-subtle); color: var(--text-primary);">
-            <span>👤</span>
             <span>Login</span>
           </button>
           <div id="navUserDropdown" class="hidden absolute right-0 top-full mt-2 w-64 rounded-2xl apple-glass border shadow-2xl p-2 z-50 space-y-1" style="border-color: var(--border-subtle); background: var(--card-bg);"></div>
@@ -6057,13 +6052,13 @@
       }
 
       if (currentUser && typeof resumePendingGroupInvite === 'function') {
-        setTimeout(() => resumePendingGroupInvite(), 50);
+        setTimeout(() =>resumePendingGroupInvite(), 50);
       }
 
       const initial = (currentUser.name || 'User')[0].toUpperCase();
       const isDev = currentUser.role === 'dev';
       const isOwner = currentUser.role === 'owner';
-      const roleBadge = isDev ? '⚡ Lead Developer' : (isOwner ? '🏢 Cafe Partner' : '🟢 Verified Diner');
+      const roleBadge = isDev ? ' Lead Developer' : (isOwner ? ' Cafe Partner' : ' Verified Diner');
       const badgeStyle = isDev 
         ? 'bg-amber-500/15 text-amber-400 border border-amber-500/30' 
         : 'bg-emerald-500/15 text-emerald-400 border border-emerald-500/30';
@@ -6093,34 +6088,28 @@
           <div class="space-y-0.5">
             ${isDev ? `
               <a href="/dev.html" class="w-full text-left px-2.5 py-1.5 rounded-xl text-xs font-bold flex items-center gap-2 hover:bg-neutral-800/40 transition text-amber-400">
-                <span>⚡</span>
                 <span>Open Master Dev Console</span>
               </a>
               <a href="/owner.html" class="w-full text-left px-2.5 py-1.5 rounded-xl text-xs font-bold flex items-center gap-2 hover:bg-neutral-800/40 transition" style="color: var(--accent-amber);">
-                <span>🏢</span>
                 <span>Open Cafe Floor Desk</span>
               </a>
             ` : ''}
 
             ${isOwner && !isDev ? `
               <a href="/owner.html" class="w-full text-left px-2.5 py-1.5 rounded-xl text-xs font-bold flex items-center gap-2 hover:bg-neutral-800/40 transition" style="color: var(--accent-amber);">
-                <span>🏢</span>
                 <span>Open Cafe Floor Desk</span>
               </a>
             ` : ''}
 
             <button onclick="openDiningPassport(); toggleUserDropdown();" class="w-full text-left px-2.5 py-1.5 rounded-xl text-xs font-bold flex items-center gap-2 hover:bg-neutral-800/40 transition text-emerald-400 cursor-pointer">
-              <span>🪪</span>
               <span>Loyalty Points &amp; Order History</span>
             </button>
 
             <button onclick="openBookingModal(allVenues[0]?.id, allVenues[0]?.name); toggleUserDropdown();" class="w-full text-left px-2.5 py-1.5 rounded-xl text-xs flex items-center gap-2 hover:bg-neutral-800/40 transition cursor-pointer" style="color: var(--text-primary);">
-              <span>🪑</span>
               <span>Reserve a Table</span>
             </button>
 
             <button onclick="logout();" class="w-full text-left px-2.5 py-1.5 rounded-xl text-xs flex items-center gap-2 hover:bg-rose-500/15 text-rose-400 transition cursor-pointer">
-              <span>🚪</span>
               <span>Sign Out</span>
             </button>
           </div>
@@ -6320,7 +6309,7 @@
           const badgeEl = document.getElementById('emailDeliveryBadge');
           const detailEl = document.getElementById('emailDeliveryDetail');
 
-          if (badgeEl) badgeEl.innerHTML = `<span>✅</span> <span>Live Code Sent to Gmail Inbox</span>`;
+          if (badgeEl) badgeEl.innerHTML = `<span>Live Code Sent to Gmail Inbox</span>`;
           if (detailEl) detailEl.innerHTML = `A 6-digit verification code has been sent to <strong>${email}</strong>. Please check your Gmail inbox or spam folder.`;
 
           startEmailOtpTimer(30);
@@ -6577,7 +6566,7 @@
           sessionStorage.setItem('dd_dev_key', devKey);
           renderAuthNav();
           closeAuthModal();
-          alert('🚀 Developer Mode Activated! Master privileges enabled across DineDynamic.');
+          alert(' Developer Mode Activated! Master privileges enabled across DineDynamic.');
         } else {
           if (err) {
             err.textContent = `Dev Error: ${data.error || 'Invalid Master Key'}`;
@@ -6601,7 +6590,7 @@
         const badge = document.getElementById('smtpStatusBadge');
         if (badge) {
           if (data.configured) {
-            badge.innerText = `✅ Live (${data.user})`;
+            badge.innerText = ` Live (${data.user})`;
             badge.className = 'text-[9px] px-2 py-0.5 rounded-full font-mono bg-emerald-500/20 text-emerald-400 border border-emerald-500/30';
           } else {
             badge.innerText = 'Not Configured (.env)';
@@ -6634,11 +6623,11 @@
         });
         const data = await res.json();
         if (data.success) {
-          alert('✅ ' + data.message);
+          alert(' ' + data.message);
           checkSmtpStatus();
           toggleSmtpDevPanel();
         } else {
-          alert('❌ ' + (data.error || 'Connection failed'));
+          alert(' ' + (data.error || 'Connection failed'));
         }
       } catch (e) {
         alert('Could not connect to server.');
@@ -6792,14 +6781,14 @@
         let payerPaise = 0;
         let offset = 0;
         if (splitIncludePayer) {
-          payerPaise = base + (rem > 0 ? 1 : 0);
+          payerPaise = base + (rem >0 ? 1 : 0);
           offset = 1;
         }
-        const friendPaiseList = splitFriends.map((_, i) => base + ((i + offset) < rem ? 1 : 0));
+        const friendPaiseList = splitFriends.map((_, i) =>base + ((i + offset) < rem ? 1 : 0));
         return { payerPaise, friendPaiseList };
       } else {
-        const friendPaiseList = splitFriends.map(f => Math.round((parseFloat(f.shareRupees) || 0) * 100));
-        const friendsSum = friendPaiseList.reduce((a, b) => a + b, 0);
+        const friendPaiseList = splitFriends.map(f =>Math.round((parseFloat(f.shareRupees) || 0) * 100));
+        const friendsSum = friendPaiseList.reduce((a, b) =>a + b, 0);
         const payerPaise = splitIncludePayer ? Math.max(0, total - friendsSum) : 0;
         return { payerPaise, friendPaiseList };
       }
@@ -6807,7 +6796,7 @@
 
     function updateSplitSummaryOnly() {
       const { payerPaise, friendPaiseList } = computeSplitShares();
-      const friendsSum = friendPaiseList.reduce((a, b) => a + b, 0);
+      const friendsSum = friendPaiseList.reduce((a, b) =>a + b, 0);
       const payerEl = document.getElementById('splitPayerShareVal');
       const friendsEl = document.getElementById('splitFriendsSumVal');
       const ctaEl = document.getElementById('splitCtaTotalVal');
@@ -6820,7 +6809,7 @@
       if (!splitContext) return;
       const body = document.getElementById('splitBillModalBody');
       const { payerPaise, friendPaiseList } = computeSplitShares();
-      const friendsSum = friendPaiseList.reduce((a, b) => a + b, 0);
+      const friendsSum = friendPaiseList.reduce((a, b) =>a + b, 0);
 
       body.innerHTML = `
         <div class="space-y-5">
@@ -6828,7 +6817,7 @@
           <div class="p-4 sm:p-5 rounded-2xl border flex items-center justify-between gap-4" style="background: var(--card-inner); border-color: var(--border-subtle);">
             <div class="flex items-center gap-3.5">
               <div class="w-12 h-12 rounded-2xl flex items-center justify-center text-2xl border shrink-0" style="background: var(--card-bg); border-color: var(--border-subtle);">
-                🧾
+                
               </div>
               <div>
                 <span class="text-xs font-bold uppercase tracking-wider block" style="color: var(--text-muted);">Total Paid at ${splitContext.venueName}</span>
@@ -6844,13 +6833,13 @@
           <!-- Spacious 3-Mode Switcher (Apple Monochrome) -->
           <div class="grid grid-cols-3 p-1.5 rounded-2xl border text-xs sm:text-sm font-extrabold gap-1" style="background: var(--card-inner); border-color: var(--border-subtle);">
             <button onclick="setSplitMode('equal')" class="py-3 rounded-xl transition cursor-pointer shadow-sm" style="${splitMode === 'equal' ? 'background: var(--btn-primary-bg); color: var(--btn-primary-text);' : 'color: var(--text-secondary); box-shadow: none;'}">
-              ⚖️ Equal Split
+               Equal Split
             </button>
             <button onclick="setSplitMode('item_wise')" class="py-3 rounded-xl transition cursor-pointer shadow-sm" style="${splitMode === 'item_wise' ? 'background: var(--btn-primary-bg); color: var(--btn-primary-text);' : 'color: var(--text-secondary); box-shadow: none;'}">
-              🍽️ Item-Wise
+               Item-Wise
             </button>
             <button onclick="setSplitMode('custom')" class="py-3 rounded-xl transition cursor-pointer shadow-sm" style="${splitMode === 'custom' ? 'background: var(--btn-primary-bg); color: var(--btn-primary-text);' : 'color: var(--text-secondary); box-shadow: none;'}">
-              ✏️ Custom ₹xx
+               Custom ₹xx
             </button>
           </div>
 
@@ -6871,7 +6860,7 @@
                         <span class="text-xs" style="color: var(--text-muted);">Receives payment alert</span>
                       </div>
                     </div>
-                    ${splitFriends.length > 1 ? `
+                    ${splitFriends.length >1 ? `
                       <button onclick="removeSplitFriendRow(${idx})" class="px-3 py-1.5 rounded-xl text-xs font-bold text-rose-500 bg-rose-500/10 hover:bg-rose-500/20 transition cursor-pointer">
                         Remove
                       </button>
@@ -6928,7 +6917,7 @@
               </div>
             </div>
             <div class="px-4 py-2.5 flex items-center justify-between text-xs font-bold" style="background: rgba(245, 158, 11, 0.1); color: var(--accent-amber);">
-              <span>🔔 Instant SMS & In-App Alerts</span>
+              <span>Instant SMS & In-App Alerts</span>
               <span>Exact ₹xx.xx Precision</span>
             </div>
           </div>
@@ -6942,7 +6931,7 @@
               <span class="text-[11px] uppercase tracking-wider font-bold opacity-75">FRIENDS OWE</span>
             </div>
             <div class="flex items-center gap-2 text-base font-extrabold">
-              <span>⚡ Notify Friends Now</span>
+              <span>Notify Friends Now</span>
               <span class="text-xl leading-none">›</span>
             </div>
           </button>
@@ -7009,7 +6998,7 @@
       } finally {
         if (btn) {
           btn.disabled = false;
-          btn.innerHTML = `<span>⚡ Notify Friends Now</span>`;
+          btn.innerHTML = `<span>Notify Friends Now</span>`;
         }
       }
     }
@@ -7028,7 +7017,7 @@
           <div class="flex items-center gap-2 p-3 rounded-2xl border" style="background: var(--card-inner); border-color: var(--border-subtle);">
             <input type="text" readonly value="${link}" class="text-xs font-mono bg-transparent flex-1 focus:outline-none px-1" style="color: var(--text-primary);" />
             <button onclick="navigator.clipboard?.writeText('${link}'); alert('Split link copied!');" class="px-4 py-2 rounded-xl text-xs font-extrabold cursor-pointer shrink-0 hover:opacity-90" style="background: var(--btn-primary-bg); color: var(--btn-primary-text);">
-              📋 Copy Link
+               Copy Link
             </button>
           </div>
 
@@ -7050,13 +7039,13 @@
                     <div class="text-right">
                       <span class="text-lg font-black font-mono-num block" style="color: var(--accent-amber);">₹${p.shareFormatted}</span>
                       <span class="text-xs font-bold ${p.status === 'paid' ? 'text-emerald-500' : ''}" style="${p.status !== 'paid' ? 'color: var(--text-secondary);' : ''}">
-                        ${p.status === 'paid' ? '✓ PAID' : (p.smsDelivered ? '✓ SMS Sent' : '🔔 In-App Alert Active')}
+                        ${p.status === 'paid' ? '✓ PAID' : (p.smsDelivered ? '✓ SMS Sent' : ' In-App Alert Active')}
                       </span>
                     </div>
                   </div>
                   <div class="flex items-center gap-2.5 pt-1">
                     <a href="${p.whatsappUrl}" target="_blank" class="flex-1 py-2.5 px-4 rounded-xl text-xs font-extrabold text-center transition hover:opacity-90" style="background: var(--btn-primary-bg); color: var(--btn-primary-text);">
-                      💬 Send ₹${p.shareFormatted} on WhatsApp
+                       Send ₹${p.shareFormatted} on WhatsApp
                     </a>
                     ${p.status !== 'paid' ? `
                       <button onclick="markSplitParticipantPaid('${split.splitId}', '${p.id}', true)" class="py-2.5 px-4 rounded-xl border text-xs font-extrabold cursor-pointer hover:opacity-80" style="background: var(--card-bg); border-color: var(--border-subtle); color: var(--text-primary);">
@@ -7106,14 +7095,14 @@
           const data = await res.json();
           if (data.success && data.split) {
             const s = data.split;
-            const pending = s.participants.filter(p => p.status === 'pending');
-            if (pending.length > 0) {
+            const pending = s.participants.filter(p =>p.status === 'pending');
+            if (pending.length >0) {
               banner.classList.remove('hidden');
               banner.innerHTML = `
                 <div class="apple-glass rounded-3xl p-4 sm:p-5 border shadow-2xl space-y-3" style="background: rgba(16, 185, 129, 0.08); border-color: rgba(16, 185, 129, 0.4);">
                   <div class="flex items-center justify-between">
                     <div class="flex items-center gap-2">
-                      <span class="text-xl">💸</span>
+                      <span class="text-xl"></span>
                       <div>
                         <h4 class="text-sm font-extrabold" style="color: var(--text-primary);">Split Payment Request from ${s.payerName}</h4>
                         <p class="text-[11px]" style="color: var(--text-secondary);">${s.venueName} • Total Bill: ₹${(s.totalPaise / 100).toFixed(2)}</p>
@@ -7161,7 +7150,7 @@
         banner.innerHTML = reqs.map(r => `
           <div class="apple-glass rounded-3xl p-4 border shadow-xl flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-2" style="background: var(--card-bg); border-color: rgba(245, 158, 11, 0.4);">
             <div class="flex items-center gap-2.5">
-              <span class="text-xl">💸</span>
+              <span class="text-xl"></span>
               <div>
                 <h4 class="text-xs font-extrabold" style="color: var(--text-primary);">Payment Request: Pay ₹${r.participant.shareFormatted} to ${r.payerName}</h4>
                 <p class="text-[11px]" style="color: var(--text-secondary);">For ${r.venueName} • Total ₹${(r.totalPaise / 100).toFixed(2)}</p>
@@ -7182,14 +7171,14 @@
     initTheme();
     loadLocations();
     handleBudgetChange(140);
-    checkAuthStatus().then(() => checkFriendSplitNotifications());
+    checkAuthStatus().then(() =>checkFriendSplitNotifications());
     renderActiveBookingBanner();
   </script>
 
   <!-- FLOATING COMPARE BAR & MODAL -->
   <div id="compareFloatingBar" class="hidden fixed bottom-5 left-1/2 -translate-x-1/2 z-40 px-5 py-3 rounded-full shadow-2xl border flex items-center gap-4 text-xs" style="background: var(--card-bg); border-color: rgba(245,158,11,0.5);">
     <span id="compareCountLabel" class="font-bold" style="color: var(--text-primary);">2 cafes selected</span>
-    <button onclick="openCompareModal()" class="px-4 py-1.5 rounded-full font-extrabold bg-amber-500 text-black cursor-pointer">⚖️ Compare Side-by-Side</button>
+    <button onclick="openCompareModal()" class="px-4 py-1.5 rounded-full font-extrabold bg-amber-500 text-black cursor-pointer">Compare Side-by-Side</button>
   </div>
 
   <div id="compareModal" class="hidden fixed inset-0 z-50 bg-black/75 flex items-center justify-center p-4">
@@ -7292,7 +7281,7 @@
       const cornerEl = document.getElementById('passportMapCrownCorner');
       if (cornerEl) cornerEl.classList.add('hidden');
 
-      const allCoords = (airports || []).filter(a => a.latitude != null && a.longitude != null).map(a => [a.latitude, a.longitude]);
+      const allCoords = (airports || []).filter(a =>a.latitude != null && a.longitude != null).map(a => [a.latitude, a.longitude]);
       if (allCoords.length >= 2) {
         _passportMap.fitBounds(L.latLngBounds(allCoords), { padding: [36, 36], maxZoom: 14 });
       }
@@ -7383,8 +7372,8 @@
     }
 
     function reorderFromStamp(venueId, orderIdx) {
-      const stamp = ((_passportDataCache && _passportDataCache.stamps) || []).find(s => s.venueId === venueId);
-      const venue = allVenues.find(v => v.id === venueId);
+      const stamp = ((_passportDataCache && _passportDataCache.stamps) || []).find(s =>s.venueId === venueId);
+      const venue = allVenues.find(v =>v.id === venueId);
       const order = stamp && (stamp.orders || [])[orderIdx];
       if (!venue || !order) {
         closeDiningPassport();
@@ -7396,7 +7385,7 @@
       (order.items || []).forEach(it => {
         const name = typeof it === 'string' ? it : (it.name || '');
         const qty = typeof it === 'string' ? 1 : (it.qty || 1);
-        const m = (venue.menu || []).find(x => x.name === name);
+        const m = (venue.menu || []).find(x =>x.name === name);
         const p = (typeof it === 'object' && it.pricePaise) ? it.pricePaise : (m ? m.pricePaise : 0);
         if (name) {
           itemsObj[name] = { name, pricePaise: p, group: m ? m.group : 'main', qty, notes: '' };
@@ -7435,7 +7424,7 @@
           p.progressPercent = p.rewardPoints < 100 ? Math.min(100, p.rewardPoints) : Math.min(100, Math.round(((p.rewardPoints - 100) / 200) * 100));
         }
         if (!p.airports || !p.airports.length) {
-          p.airports = (allVenues || []).filter(v => v.latitude != null && v.longitude != null).map(v => ({
+          p.airports = (allVenues || []).filter(v =>v.latitude != null && v.longitude != null).map(v => ({
             id: v.id, name: v.name, latitude: v.latitude, longitude: v.longitude, hubArea: v.hubArea || 'Dehradun',
             rating: v.verifiedRating || 4.8,
             freeTables: v.liveAvailability ? v.liveAvailability.freeTables : 8,
@@ -7450,8 +7439,8 @@
           <div class="rounded-[24px] border p-4 space-y-3" style="border-color: #E5E5E5; background: #FFFFFF;">
             <button type="button" onclick="togglePassportStamp(${idx})" class="w-full text-left flex items-center justify-between gap-3 cursor-pointer">
               <div>
-                <div class="font-bold text-base text-[#111111]">🛂 ${st.venueName}</div>
-                <div class="text-sm text-[#707072]">First visit: ${st.firstVisitAt} • ${st.visitCount} visit${st.visitCount > 1 ? 's' : ''}</div>
+                <div class="font-bold text-base text-[#111111]"> ${st.venueName}</div>
+                <div class="text-sm text-[#707072]">First visit: ${st.firstVisitAt} • ${st.visitCount} visit${st.visitCount >1 ? 's' : ''}</div>
               </div>
               <span class="px-3 py-1 rounded-[30px] bg-[#F5F5F5] text-[#111111] text-sm font-semibold">Details ▾</span>
             </button>
@@ -7466,7 +7455,7 @@
                   <div class="mt-1.5 p-3 rounded-[18px] bg-[#F5F5F5] flex items-center justify-between gap-2">
                     <div>
                       <div class="font-medium text-[#111111]">${ord.date} • ₹${Math.round((ord.totalPaise || 0) / 100)}</div>
-                      <div class="text-[#707072]">${(ord.items || []).map(it => typeof it === 'string' ? it : `${it.qty || 1}x ${it.name}`).join(', ') || 'Table visit'}</div>
+                      <div class="text-[#707072]">${(ord.items || []).map(it =>typeof it === 'string' ? it : `${it.qty || 1}x ${it.name}`).join(', ') || 'Table visit'}</div>
                     </div>
                     <button type="button" onclick="reorderFromStamp('${st.venueId}', ${oIdx})" class="px-3 py-1.5 rounded-[30px] bg-[#111111] text-[#FFFFFF] text-sm font-semibold cursor-pointer shrink-0">Reorder</button>
                   </div>
@@ -7819,14 +7808,14 @@
 
     function enforceMax3GroupVenues(cb) {
       const checked = Array.from(document.querySelectorAll('.grp-venue-cb:checked'));
-      if (checked.length > 3) {
+      if (checked.length >3) {
         cb.checked = false;
         alert('You can pick up to 3 cafes for voting.');
       }
     }
 
     async function createGroupSession() {
-      const venueIds = Array.from(document.querySelectorAll('.grp-venue-cb:checked')).map(c => c.value);
+      const venueIds = Array.from(document.querySelectorAll('.grp-venue-cb:checked')).map(c =>c.value);
       const res = await fetch('/api/group/create', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -8005,7 +7994,7 @@
         const isSys = m.senderId === 'system';
         let extraBtn = '';
         if (m.type === 'split_share' && split && m.payload?.targetParticipantId) {
-          const sh = (split.shares || []).find(s => s.participantId === m.payload.targetParticipantId);
+          const sh = (split.shares || []).find(s =>s.participantId === m.payload.targetParticipantId);
           if (sh && sh.status !== 'paid' && (sh.userId === myUid || g.organiserUserId === myUid)) {
             extraBtn = `<button type="button" onclick="payMyGroupShare('${sh.participantId}')" class="mt-2 px-4 py-1.5 rounded-[30px] bg-[#111111] text-[#FFFFFF] text-xs font-semibold cursor-pointer">Pay ₹${(sh.sharePaise / 100).toFixed(2).replace(/\.00$/, '')}</button>`;
           }
@@ -8086,7 +8075,7 @@
                 <div class="p-3.5 rounded-2xl border ${isWinner ? 'border-2 border-[#111111]' : 'border-[#E5E5E5]'} bg-[#F5F5F5] flex items-center justify-between gap-3">
                   <button type="button" onclick="focusGroupVoteMarker('${sv.venueId}')" class="min-w-0 flex-1 text-left cursor-pointer">
                     <div class="text-base font-semibold text-[#111111]">${sv.name} ${isWinner ? '· Winner' : ''}</div>
-                    <div class="text-sm text-[#707072]">${votes.length} ${votes.length === 1 ? 'vote' : 'votes'}${comboPrice > 0 ? ` · Best combo ₹${comboPrice}` : ''}</div>
+                    <div class="text-sm text-[#707072]">${votes.length} ${votes.length === 1 ? 'vote' : 'votes'}${comboPrice >0 ? ` · Best combo ₹${comboPrice}` : ''}</div>
                   </button>
                   <div class="flex items-center gap-2 shrink-0">
                     <button type="button" onclick="openGroupVenueInfoPopup('${sv.venueId}')" aria-label="More info about ${safeName}" class="w-11 h-11 rounded-full border border-[#E5E5E5] bg-[#FFFFFF] text-[#111111] font-bold text-base flex items-center justify-center hover:border-[#111111] cursor-pointer">
@@ -8168,8 +8157,8 @@
             <div class="space-y-1">
               <span class="block text-sm font-semibold text-[#111111]">Mode</span>
               <div class="flex gap-2">
-                <label class="flex items-center gap-1.5 text-sm font-medium text-[#111111] cursor-pointer"><input type="radio" name="grpSplitMode" value="equal" ${!split || split.mode === 'equal' ? 'checked' : ''} class="accent-[#111111]" /> Equal</label>
-                <label class="flex items-center gap-1.5 text-sm font-medium text-[#111111] cursor-pointer"><input type="radio" name="grpSplitMode" value="item_wise" ${split && split.mode === 'item_wise' ? 'checked' : ''} class="accent-[#111111]" /> By items</label>
+                <label class="flex items-center gap-1.5 text-sm font-medium text-[#111111] cursor-pointer"><input type="radio" name="grpSplitMode" value="equal" ${!split || split.mode === 'equal' ? 'checked' : ''} class="accent-[#111111]" />Equal</label>
+                <label class="flex items-center gap-1.5 text-sm font-medium text-[#111111] cursor-pointer"><input type="radio" name="grpSplitMode" value="item_wise" ${split && split.mode === 'item_wise' ? 'checked' : ''} class="accent-[#111111]" />By items</label>
               </div>
             </div>
             <button type="button" onclick="createGroupSplit()" class="min-h-[56px] px-5 rounded-[30px] bg-[#111111] text-[#FFFFFF] text-sm font-semibold cursor-pointer">
@@ -8269,7 +8258,7 @@
 
       renderGroupChatMessages();
       startGroupChatPolling();
-      setTimeout(() => initGroupVoteMap(shortlisted), 40);
+      setTimeout(() =>initGroupVoteMap(shortlisted), 40);
     }
 
     let _grpVoteMap = null;
@@ -8294,7 +8283,7 @@
       const g = activeGroupSession;
       const bounds = [];
       (shortlisted || []).forEach((sv, idx) => {
-        const venueObj = (allVenues || []).find(v => v.id === sv.venueId) || {};
+        const venueObj = (allVenues || []).find(v =>v.id === sv.venueId) || {};
         const lat = Number(venueObj.lat) || (30.335 + (idx - 1) * 0.009);
         const lng = Number(venueObj.lng) || (78.045 + (idx - 1) * 0.009);
         const votes = (sv.votes || []).length;
@@ -8326,7 +8315,7 @@
 
       if (bounds.length === 1) {
         _grpVoteMap.setView(bounds[0], 14);
-      } else if (bounds.length > 1) {
+      } else if (bounds.length >1) {
         _grpVoteMap.fitBounds(bounds, { padding: [56, 56], maxZoom: 13 });
       }
       setTimeout(() => { try { _grpVoteMap?.invalidateSize(); } catch (e) {} }, 80);
@@ -8346,8 +8335,8 @@
 
     async function openGroupVenueInfoPopup(venueId) {
       const g = activeGroupSession;
-      const sv = g && (g.shortlistedVenues || []).find(x => x.venueId === venueId);
-      const venue = (allVenues || []).find(v => v.id === venueId) || sv;
+      const sv = g && (g.shortlistedVenues || []).find(x =>x.venueId === venueId);
+      const venue = (allVenues || []).find(v =>v.id === venueId) || sv;
       if (!venue) return;
 
       let popup = document.getElementById('grpVenueInfoPopup');
@@ -8367,7 +8356,7 @@
         if (data.success && data.seatingAreas) {
           seatingSummary = data.seatingAreas.map(a => `${a.areaName} (${a.availableCount}/${a.totalTables} free)`).join(' · ');
           data.seatingAreas.forEach(a => {
-            (a.photos || []).forEach(p => seatingPhotos.push({ url: p.url, label: a.areaName }));
+            (a.photos || []).forEach(p =>seatingPhotos.push({ url: p.url, label: a.areaName }));
           });
         }
       } catch (e) {}
@@ -8582,7 +8571,7 @@
 
     function toggleCelArrayItem(key, val) {
       const arr = celState[key] || [];
-      if (arr.includes(val)) celState[key] = arr.filter(x => x !== val);
+      if (arr.includes(val)) celState[key] = arr.filter(x =>x !== val);
       else celState[key] = [...arr, val];
       if (celCurrentStep === 2) discoverCelebrationRestaurants(true);
       if (celCurrentStep === 3 || celCurrentStep === 4) recalcCelebrationPrice();
@@ -8740,8 +8729,8 @@
           </div>
         `;
       } else if (celCurrentStep === 3) {
-        const venueObj = celDiscoveredRestaurants.find(r => r.id === celSelectedVenueId);
-        const renderChipGroup = (items, stateKey) => items.map(item => {
+        const venueObj = celDiscoveredRestaurants.find(r =>r.id === celSelectedVenueId);
+        const renderChipGroup = (items, stateKey) =>items.map(item => {
           const checked = (celState[stateKey] || []).includes(item.id);
           return `
             <button type="button" onclick="toggleCelArrayItem('${stateKey}', '${item.id}'); renderCelActiveStep();"
@@ -8829,7 +8818,7 @@
           </div>
         `;
       } else if (celCurrentStep === 4) {
-        const venueObj = celDiscoveredRestaurants.find(r => r.id === celSelectedVenueId);
+        const venueObj = celDiscoveredRestaurants.find(r =>r.id === celSelectedVenueId);
         body.innerHTML = `
           <div class="flex-1 overflow-y-auto p-5 sm:p-8 space-y-6">
             <div>
@@ -8933,7 +8922,7 @@
       const step1MatchEl = document.getElementById('celStep1MatchCount');
       if (step1MatchEl) step1MatchEl.textContent = `${celDiscoveredRestaurants.length} cafes match so far`;
 
-      if (celDiscoveredRestaurants.length && (!celSelectedVenueId || !celDiscoveredRestaurants.some(r => r.id === celSelectedVenueId))) {
+      if (celDiscoveredRestaurants.length && (!celSelectedVenueId || !celDiscoveredRestaurants.some(r =>r.id === celSelectedVenueId))) {
         celSelectedVenueId = celDiscoveredRestaurants[0].id;
       }
       renderCelStepper();
@@ -8969,7 +8958,7 @@
         return;
       }
 
-      if (!celSelectedVenueId || !celDiscoveredRestaurants.some(r => r.id === celSelectedVenueId)) {
+      if (!celSelectedVenueId || !celDiscoveredRestaurants.some(r =>r.id === celSelectedVenueId)) {
         celSelectedVenueId = celDiscoveredRestaurants[0].id;
       }
 
@@ -9002,7 +8991,7 @@
               </div>
               <div class="flex items-center justify-between gap-3 pt-1">
                 <label class="inline-flex items-center gap-2 cursor-pointer text-sm font-medium text-[#707072]">
-                  <input type="checkbox" ${isCmp ? 'checked' : ''} onchange="toggleCelCompareVenue('${r.id}')" class="w-4 h-4"> Compare
+                  <input type="checkbox" ${isCmp ? 'checked' : ''} onchange="toggleCelCompareVenue('${r.id}')" class="w-4 h-4">Compare
                 </label>
                 <button type="button" onclick="selectDiscoveredCelebrationVenue('${r.id}')" class="min-h-[44px] px-5 rounded-[30px] text-sm font-medium cursor-pointer transition-colors duration-150 ${isSel ? 'bg-[#111111] text-[#FFFFFF]' : 'bg-[#F5F5F5] text-[#111111] hover:bg-[#E5E5E5]'}">
                   ${isSel ? 'Selected' : 'Select Cafe'}
@@ -9017,7 +9006,7 @@
     }
 
     function toggleCelCompareVenue(vid) {
-      if (celCompareIds.includes(vid)) celCompareIds = celCompareIds.filter(id => id !== vid);
+      if (celCompareIds.includes(vid)) celCompareIds = celCompareIds.filter(id =>id !== vid);
       else {
         if (celCompareIds.length >= 3) celCompareIds.shift();
         celCompareIds.push(vid);
@@ -9033,7 +9022,7 @@
     function renderCelComparison() {
       const box = document.getElementById('celCompareBox');
       if (!box) return;
-      const items = celDiscoveredRestaurants.filter(r => celCompareIds.includes(r.id));
+      const items = celDiscoveredRestaurants.filter(r =>celCompareIds.includes(r.id));
       if (items.length < 2) return;
       box.classList.remove('hidden');
       box.innerHTML = `
@@ -9128,7 +9117,7 @@
 
       let venuePaise = 0, minSpend = 0;
       if (bookingType === 'private_section') {
-        const sec = (celActiveConfig.privateSections || []).find(s => s.id === celState.sectionId) || (celActiveConfig.privateSections || [])[0];
+        const sec = (celActiveConfig.privateSections || []).find(s =>s.id === celState.sectionId) || (celActiveConfig.privateSections || [])[0];
         if (sec) { venuePaise = sec.rentalChargePaise || 0; minSpend = sec.minSpendPaise || 0; }
       } else if (bookingType === 'entire_venue') {
         venuePaise = celActiveConfig.entireVenue.exclusiveChargePaise || 0;
@@ -9137,14 +9126,14 @@
 
       const sumByIds = (selectedIds, list) => {
         const map = new Map((list || []).map(x => [x.id, x.pricePaise || 0]));
-        return (selectedIds || []).reduce((acc, id) => acc + (map.get(id) || 0), 0);
+        return (selectedIds || []).reduce((acc, id) =>acc + (map.get(id) || 0), 0);
       };
       const addonsPaise = sumByIds(celState.decorationIds, celActiveConfig.decorations)
         + sumByIds(celState.cakeIds, celActiveConfig.cakes)
         + sumByIds(celState.flowerIds, celActiveConfig.flowers)
         + sumByIds(celState.serviceIds, celActiveConfig.services);
 
-      const foodPkg = (celActiveConfig.foodPackages || []).find(p => p.id === celState.foodPackageId);
+      const foodPkg = (celActiveConfig.foodPackages || []).find(p =>p.id === celState.foodPackageId);
       const foodPerGuest = foodPkg ? (foodPkg.pricePerGuestPaise || 0) : 0;
       const foodPaise = Math.max(foodPerGuest * guests, minSpend);
 
@@ -9247,7 +9236,7 @@
           </div>
           ${qHtml}
           <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-            ${c.balancePaise > 0 && c.status !== 'cancelled' && c.status !== 'refunded' ? `
+            ${c.balancePaise >0 && c.status !== 'cancelled' && c.status !== 'refunded' ? `
               <button type="button" onclick="payCelebrationAdvance('advance')" class="min-h-[52px] px-4 py-3 rounded-[30px] font-medium text-sm bg-[#111111] text-[#FFFFFF] cursor-pointer">Pay Advance (₹${Math.round(c.advanceRequiredPaise / 100)})</button>
               <button type="button" onclick="payCelebrationAdvance('full')" class="min-h-[52px] px-4 py-3 rounded-[30px] font-medium text-sm border border-[#E5E5E5] bg-[#FFFFFF] text-[#111111] cursor-pointer">Pay Full (₹${Math.round(c.balancePaise / 100)})</button>
             ` : ''}
@@ -9312,7 +9301,7 @@
       });
       const data = await res.json();
       if (data.success) {
-        alert(`Invited ${friendName}! ${data.expenseSplit.perGuestFoodPaise > 0 ? `Food share: ₹${Math.round(data.expenseSplit.perGuestFoodPaise / 100)}/person.` : ''}`);
+        alert(`Invited ${friendName}! ${data.expenseSplit.perGuestFoodPaise >0 ? `Food share: ₹${Math.round(data.expenseSplit.perGuestFoodPaise / 100)}/person.` : ''}`);
       }
     }
 

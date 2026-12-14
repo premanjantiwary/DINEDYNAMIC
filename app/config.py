@@ -29,7 +29,7 @@ def load_env_file(env_path=None):
 
 load_env_file()
 
-PORT = int(os.environ.get("PORT", 5000))
+PORT = int(os.environ.get("PORT", 3000))
 LIVE_AUTH_MODE = os.environ.get("LIVE_AUTH_MODE", "true").lower() == "true"
 DEV_ADMIN_KEY = os.environ.get("DINEDYNAMIC_DEV_KEY") or secrets.token_urlsafe(24)
 SESSION_SECRET = os.environ.get("DINEDYNAMIC_SESSION_SECRET") or secrets.token_urlsafe(32)
