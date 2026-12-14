@@ -724,6 +724,122 @@
       border: none;
     }
   }
+  /* Cafe Tabs Split Window (Top Row -> 260px Left Menu + Scrollable Window) */
+  .dd-cafe-split-window {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 24px;
+    align-items: start;
+  }
+  @media (min-width: 1024px) {
+    .dd-cafe-split-window {
+      grid-template-columns: 260px minmax(0, 1fr);
+    }
+    .dd-left-tabs-menu {
+      position: sticky;
+      top: 96px;
+      background: #F5F5F5;
+      border: 1px solid #E5E5E5;
+      border-radius: 24px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .dd-tabs-content-window {
+      min-width: 0;
+      max-width: 100%;
+      max-height: calc(100dvh - 140px);
+      overflow-y: auto;
+      overflow-x: hidden;
+      background: #FFFFFF;
+      border: 1px solid #E5E5E5;
+      border-radius: 24px;
+      padding: 24px;
+    }
+    .dd-custom-sticky-header {
+      position: sticky;
+      top: -24px;
+      z-index: 10;
+      background: #FFFFFF;
+      padding: 16px 0;
+      border-bottom: 1px solid #E5E5E5;
+      margin-bottom: 16px;
+    }
+  }
+  @media (max-width: 1023px) {
+    .dd-cafe-split-window.dd-open {
+      position: fixed;
+      inset: 0;
+      margin-top: 0 !important;
+      z-index: 71;
+      background: #FFFFFF;
+      display: flex;
+      flex-direction: column;
+      height: 100dvh;
+      gap: 0;
+      overflow: hidden;
+    }
+    .dd-left-tabs-menu {
+      display: flex;
+      flex-direction: row;
+      align-items: center;
+      gap: 8px;
+      overflow-x: auto;
+      padding: 12px 16px;
+      border-bottom: 1px solid #E5E5E5;
+      background: #FFFFFF;
+      flex-shrink: 0;
+    }
+    .dd-left-tabs-menu .dd-menu-divider-desktop {
+      margin-top: 0;
+      padding-top: 0;
+      border-top: none;
+      display: flex;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+    .dd-left-tabs-menu button {
+      width: auto !important;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .dd-tabs-content-window {
+      flex: 1;
+      min-width: 0;
+      overflow-y: auto;
+      overflow-x: hidden;
+      padding: 16px;
+    }
+    .dd-custom-sticky-header {
+      position: sticky;
+      top: -16px;
+      z-index: 10;
+      background: #FFFFFF;
+      padding: 12px 0;
+      border-bottom: 1px solid #E5E5E5;
+      margin-bottom: 12px;
+    }
+  }
+  .dd-cafe-menu-btn {
+    width: 100%;
+    min-height: 44px;
+    padding: 10px 16px;
+    border-radius: 30px;
+    font-size: 15px;
+    font-weight: 600;
+    text-align: left;
+    background: #FFFFFF;
+    color: #111111;
+    border: 1px solid #E5E5E5;
+    cursor: pointer;
+    transition: background-color 0.15s ease, color 0.15s ease, opacity 0.15s ease;
+  }
+  .dd-cafe-menu-btn.active {
+    background: #111111;
+    color: #FFFFFF;
+    border-color: #111111;
+  }
   /* Right Slide-Over Options Drawer (480px desktop, full screen mobile, 0.15s slide) */
   #ddRightDrawerBackdrop {
     position: fixed;
@@ -2071,111 +2187,137 @@
       }).join('');
 
       right.innerHTML = `
-        <!-- INNER INTERFACE TABS: Food Combos vs Build Custom Meal vs Seating vs Reviews + All Options -->
-        <div class="flex items-center justify-between gap-3 flex-wrap border-b pb-4" style="border-color: var(--border-subtle);">
+        <!-- STATE 1 (BEFORE CLICKING): ONE ROW ACROSS THE TOP -->
+        <div id="ddTopTabsRow" class="flex items-center justify-between gap-3 flex-wrap">
           <div class="flex items-center gap-2 flex-wrap" role="tablist" aria-label="Cafe detail sections">
-            <button type="button" id="ddTabBtnCombos" onclick="switchCafeDetailTab('combos')" role="tab" aria-selected="true" class="px-5 py-2.5 rounded-[30px] bg-[#111111] text-[#FFFFFF] text-base font-semibold cursor-pointer">
-              ⚡ Food Combos (${rawCombos.length})
+            <button type="button" onclick="switchCafeDetailTab('combos')" class="px-5 py-2.5 rounded-[30px] bg-[#F5F5F5] text-[#111111] text-base font-semibold hover:bg-[#E5E5E5] transition-colors duration-150 cursor-pointer">
+              Food combos (${rawCombos.length})
             </button>
-            <button type="button" id="ddTabBtnCustom" onclick="switchCafeDetailTab('custom')" role="tab" aria-selected="false" class="px-5 py-2.5 rounded-[30px] bg-[#F5F5F5] text-[#111111] text-base font-semibold cursor-pointer">
-              🛠️ Build Custom Meal
+            <button type="button" onclick="switchCafeDetailTab('custom')" class="px-5 py-2.5 rounded-[30px] bg-[#F5F5F5] text-[#111111] text-base font-semibold hover:bg-[#E5E5E5] transition-colors duration-150 cursor-pointer">
+              Build custom meal
             </button>
-            <button type="button" id="ddTabBtnSeating" onclick="switchCafeDetailTab('seating')" role="tab" aria-selected="false" class="px-5 py-2.5 rounded-[30px] bg-[#F5F5F5] text-[#111111] text-base font-semibold cursor-pointer">
-              🪑 Seating Areas
+            <button type="button" onclick="switchCafeDetailTab('seating')" class="px-5 py-2.5 rounded-[30px] bg-[#F5F5F5] text-[#111111] text-base font-semibold hover:bg-[#E5E5E5] transition-colors duration-150 cursor-pointer">
+              Seating areas
             </button>
-            <button type="button" id="ddTabBtnReviews" onclick="switchCafeDetailTab('reviews')" role="tab" aria-selected="false" class="px-5 py-2.5 rounded-[30px] bg-[#F5F5F5] text-[#111111] text-base font-semibold cursor-pointer">
-              ⭐ Reviews &amp; About
+            <button type="button" onclick="switchCafeDetailTab('reviews')" class="px-5 py-2.5 rounded-[30px] bg-[#F5F5F5] text-[#111111] text-base font-semibold hover:bg-[#E5E5E5] transition-colors duration-150 cursor-pointer">
+              Reviews &amp; about
             </button>
           </div>
-          <button type="button" id="ddTabBtnAllOptions" onclick="openRightDrawer('hub')" class="px-5 py-2.5 rounded-[30px] border border-[#111111] bg-[#FFFFFF] text-[#111111] text-base font-semibold hover:bg-[#111111] hover:text-[#FFFFFF] transition-colors cursor-pointer">
+          <button type="button" id="ddTabBtnAllOptions" onclick="openRightDrawer('hub')" class="px-5 py-2.5 rounded-[30px] border border-[#111111] bg-[#FFFFFF] text-[#111111] text-base font-semibold hover:bg-[#111111] hover:text-[#FFFFFF] transition-colors duration-150 cursor-pointer">
             All options
           </button>
         </div>
 
-        <!-- TAB 1: SELECTABLE FOOD COMBOS -->
-        <div id="ddTabCombos" class="space-y-4">
-          <div class="flex items-center justify-between flex-wrap gap-2">
-            <span class="text-sm font-bold uppercase tracking-wider flex items-center gap-1.5" style="color: var(--text-secondary);">
-              <span>⚡</span> Choose a Budget Combo (${rawCombos.length})
-            </span>
-            ${physicalMenuBtn}
-          </div>
+        <!-- STATE 2 (AFTER CLICKING): 260PX LEFT MENU + SCROLLABLE WINDOW -->
+        <div id="ddSplitWindow" class="hidden dd-cafe-split-window">
+          <nav id="ddLeftTabsMenu" class="dd-left-tabs-menu" aria-label="Cafe detail menu">
+            <button type="button" id="ddTabsCloseBtn" onclick="closeCafeDetailWindow()" class="dd-cafe-menu-btn" style="background: #FFFFFF; color: #111111;">
+              × Close
+            </button>
+            <button type="button" id="ddTabBtnCombos" onclick="switchCafeDetailTab('combos')" role="tab" aria-selected="false" class="dd-cafe-menu-btn">
+              Food combos (${rawCombos.length})
+            </button>
+            <button type="button" id="ddTabBtnCustom" onclick="switchCafeDetailTab('custom')" role="tab" aria-selected="false" class="dd-cafe-menu-btn">
+              Build custom meal
+            </button>
+            <button type="button" id="ddTabBtnSeating" onclick="switchCafeDetailTab('seating')" role="tab" aria-selected="false" class="dd-cafe-menu-btn">
+              Seating areas
+            </button>
+            <button type="button" id="ddTabBtnReviews" onclick="switchCafeDetailTab('reviews')" role="tab" aria-selected="false" class="dd-cafe-menu-btn">
+              Reviews &amp; about
+            </button>
+            <div class="dd-menu-divider-desktop mt-auto pt-2 border-t border-[#E5E5E5]">
+              <button type="button" onclick="openRightDrawer('hub')" class="dd-cafe-menu-btn" style="border-color: #111111;">
+                All options
+              </button>
+            </div>
+          </nav>
 
-          <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            ${rawCombos.map((c, i) => {
-              const costRupees = c.totalCostPaise ? Math.round(c.totalCostPaise / 100) : c.cost;
-              const isPrePrinted = c.isPrePrinted;
-              const badgeText = isPrePrinted ? "🏷️ House Combo" : (c.badge || `⚡ Option ${i + 1}`);
-              const itemsText = (c.items || []).join(' + ');
-              const rawTitle = (c.title || c.name || '').trim();
-              const normComboStr = s => s.toLowerCase().replace(/\s*[+&]\s*/g, ' ').replace(/\s+/g, ' ').trim();
-              const showTitle = rawTitle && normComboStr(rawTitle) !== normComboStr(itemsText) && !normComboStr(itemsText).includes(normComboStr(rawTitle));
-              const comboId = `combo_${i}`;
-              const isComboSel = window.ddSelectedFood?.mode === 'combo' && window.ddSelectedFood?.comboId === comboId;
-              return `
-                <div id="ddComboCard_${comboId}" class="rounded-[24px] p-4 space-y-2 border" style="background: #F5F5F5; border-color: ${isComboSel ? '#111111' : '#E5E5E5'}; border-width: ${isComboSel ? '2px' : '1px'};">
-                  <div class="flex items-center justify-between text-base gap-2">
-                    <span class="font-semibold text-sm px-3 py-1 rounded-[30px] bg-[#FFFFFF] text-[#111111]">${badgeText}</span>
-                    <span class="font-mono-num font-bold text-base text-[#111111]">₹${costRupees}</span>
-                  </div>
-                  ${showTitle ? `<h4 class="text-base font-bold text-[#111111]">${rawTitle}</h4>` : ''}
-                  <p class="text-base leading-relaxed font-medium text-[#111111]">${itemsText}</p>
-                  <div class="flex items-center justify-between flex-wrap gap-2 pt-1">
-                    <span class="text-sm font-medium text-[#707072]">
-                      ${costRupees <= currentBudget ? `✓ Under ₹${currentBudget} budget` : `Requires ₹${costRupees} budget`} • ${venue.taxInclusive !== false ? 'Incl. GST' : `+${venue.gstPercent || 5}% GST incl.`}
-                    </span>
-                    <button type="button" onclick="selectFoodCombo('${venue.id}', ${i})" class="px-4 py-2 rounded-[30px] text-sm font-semibold cursor-pointer ${isComboSel ? 'bg-[#111111] text-[#FFFFFF]' : 'bg-[#FFFFFF] text-[#111111] border border-[#111111]'}">
-                      ${isComboSel ? '✓ Selected' : 'Select Combo'}
-                    </button>
-                  </div>
+          <div id="ddTabsContentWindow" class="dd-tabs-content-window">
+            <!-- TAB 1: SELECTABLE FOOD COMBOS -->
+            <div id="ddTabCombos" class="hidden space-y-4">
+              <div class="flex items-center justify-between flex-wrap gap-2">
+                <span class="text-sm font-semibold text-[#707072]">Choose a budget combo (${rawCombos.length})</span>
+                ${physicalMenuBtn}
+              </div>
+
+              <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
+                ${rawCombos.map((c, i) => {
+                  const costRupees = c.totalCostPaise ? Math.round(c.totalCostPaise / 100) : c.cost;
+                  const isPrePrinted = c.isPrePrinted;
+                  const badgeText = isPrePrinted ? "House Combo" : (c.badge || `Option ${i + 1}`);
+                  const itemsText = (c.items || []).join(' + ');
+                  const rawTitle = (c.title || c.name || '').trim();
+                  const normComboStr = s => s.toLowerCase().replace(/\s*[+&]\s*/g, ' ').replace(/\s+/g, ' ').trim();
+                  const showTitle = rawTitle && normComboStr(rawTitle) !== normComboStr(itemsText) && !normComboStr(itemsText).includes(normComboStr(rawTitle));
+                  const comboId = `combo_${i}`;
+                  const isComboSel = window.ddSelectedFood?.mode === 'combo' && window.ddSelectedFood?.comboId === comboId;
+                  return `
+                    <div id="ddComboCard_${comboId}" class="rounded-[24px] p-4 space-y-2 border" style="background: #F5F5F5; border-color: ${isComboSel ? '#111111' : '#E5E5E5'}; border-width: ${isComboSel ? '2px' : '1px'};">
+                      <div class="flex items-center justify-between text-base gap-2">
+                        <span class="font-semibold text-sm px-3 py-1 rounded-[30px] bg-[#FFFFFF] text-[#111111]">${badgeText}</span>
+                        <span class="font-mono-num font-bold text-base text-[#111111]">₹${costRupees}</span>
+                      </div>
+                      ${showTitle ? `<h4 class="text-base font-bold text-[#111111]">${rawTitle}</h4>` : ''}
+                      <p class="text-base leading-relaxed font-medium text-[#111111]">${itemsText}</p>
+                      <div class="flex items-center justify-between flex-wrap gap-2 pt-1">
+                        <span class="text-sm font-medium text-[#707072]">
+                          ${costRupees <= currentBudget ? `Under ₹${currentBudget} budget` : `Requires ₹${costRupees} budget`} · ${venue.taxInclusive !== false ? 'Incl. GST' : `+${venue.gstPercent || 5}% GST`}
+                        </span>
+                        <button type="button" onclick="selectFoodCombo('${venue.id}', ${i})" class="px-4 py-2 rounded-[30px] text-sm font-semibold cursor-pointer ${isComboSel ? 'bg-[#111111] text-[#FFFFFF]' : 'bg-[#FFFFFF] text-[#111111] border border-[#111111]'}">
+                          ${isComboSel ? 'Selected' : 'Select combo'}
+                        </button>
+                      </div>
+                    </div>
+                  `;
+                }).join('')}
+              </div>
+              <div id="ddSelectedComboCta" class="${window.ddSelectedFood?.mode === 'combo' ? '' : 'hidden'} pt-2">
+                <button type="button" onclick="openRightDrawer('preorder', { useSelectedFood: true, force: true })" class="w-full min-h-[52px] rounded-[30px] bg-[#111111] text-[#FFFFFF] font-semibold text-base cursor-pointer">
+                  Pre-order selected combo →
+                </button>
+              </div>
+            </div>
+
+            <!-- TAB 2: BUILD CUSTOM MEAL (Sticky budget total + Pre-order button at top) -->
+            <div id="ddTabCustom" class="hidden">
+              <div class="dd-custom-sticky-header flex items-center justify-between flex-wrap gap-3">
+                <div>
+                  <div class="text-sm font-semibold text-[#707072]">Your custom meal budget</div>
+                  <div id="customBudgetSummary" class="text-base font-semibold text-[#111111]">₹${Math.round((window.ddSelectedFood?.totalPaise || 0) / 100)} / ₹${currentBudget} per person · Incl. GST</div>
                 </div>
-              `;
-            }).join('')}
-          </div>
-          <div id="ddSelectedComboCta" class="${window.ddSelectedFood?.mode === 'combo' ? '' : 'hidden'} pt-2">
-            <button type="button" onclick="openPreOrderModal('${venue.id}', true)" class="w-full min-h-[52px] rounded-[30px] bg-[#111111] text-[#FFFFFF] font-semibold text-base cursor-pointer">
-              🍽️ Pre-Order Selected Combo →
-            </button>
-          </div>
-        </div>
-
-        <!-- TAB 2: BUILD CUSTOM MEAL OF THEIR OWN -->
-        <div id="ddTabCustom" class="hidden space-y-4">
-          <div class="p-4 rounded-[24px] bg-[#F5F5F5] flex items-center justify-between flex-wrap gap-3">
-            <div>
-              <div class="text-sm font-semibold uppercase tracking-wider text-[#707072]">Your Custom Meal Budget</div>
-              <div id="customBudgetSummary" class="text-base font-semibold text-[#111111]">₹0 / ₹${currentBudget} per person • Incl. GST</div>
+                <button type="button" onclick="openRightDrawer('preorder', { useSelectedFood: true, force: true })" class="px-5 py-2.5 rounded-[30px] bg-[#111111] text-[#FFFFFF] text-sm font-semibold cursor-pointer">
+                  Pre-order custom meal →
+                </button>
+              </div>
+              <div class="space-y-5">${customMealHtml}</div>
             </div>
-            <button type="button" onclick="openPreOrderModal('${venue.id}', true)" class="px-5 py-2.5 rounded-[30px] bg-[#111111] text-[#FFFFFF] text-sm font-semibold cursor-pointer">
-              🍽️ Pre-Order Custom Meal →
-            </button>
-          </div>
-          <div class="space-y-4">${customMealHtml}</div>
-        </div>
 
-        <!-- TAB 2: EXPLORE SEATING AREAS (SIMPLIFIED CARDS + ⓘ POPUP) -->
-        <div id="ddTabSeating" class="hidden space-y-6 pt-2">
-          <div>
-            <h3 class="font-bold text-[#111111]">Explore seating areas</h3>
-          </div>
-          <div id="profileSeatingAreasGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            <div class="col-span-full text-base py-4 text-center text-[#707072]">Loading seating areas...</div>
-          </div>
-        </div>
-
-        <!-- TAB 4: REVIEWS & ABOUT (DISTRICT-INSPIRED SUMMARY) -->
-        <div id="ddTabReviews" class="hidden space-y-4 pt-2 pb-4">
-          <div class="p-6 rounded-[24px] bg-[#F5F5F5] text-center space-y-2">
-            <div class="text-4xl font-bold text-[#111111]">${venue.verifiedRating || '4.8'} ★</div>
-            <div class="text-sm font-medium text-[#707072]">Based on ${venue.reviewsCount || 24} verified diner check-ins</div>
-            <div class="flex flex-wrap justify-center gap-2 pt-2">
-              ${(venue.vibeTags || ['Cozy', 'Verified Menu']).map(tag => `<span class="px-3 py-1 rounded-[30px] bg-[#FFFFFF] text-[#111111] text-sm font-medium">${tag}</span>`).join('')}
+            <!-- TAB 3: EXPLORE SEATING AREAS -->
+            <div id="ddTabSeating" class="hidden space-y-6">
+              <div>
+                <h3 class="font-bold text-[#111111]">Explore seating areas</h3>
+              </div>
+              <div id="profileSeatingAreasGrid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
+                <div class="col-span-full text-base py-4 text-center text-[#707072]">Loading seating areas...</div>
+              </div>
             </div>
-          </div>
-          <div class="p-4 rounded-[24px] border space-y-2" style="border-color: #E5E5E5;">
-            <h4 class="font-semibold text-base text-[#111111]">About ${venue.name}</h4>
-            <p class="text-base text-[#707072]">Average spend ₹${Math.round(venue.avgSpendPaise / 100)} per person • Open ${venue.openTime || '09:00'}–${venue.closeTime || '23:00'} • Located at ${venue.address || venue.hubArea}, Dehradun.</p>
-            <a href="${mapsUrl}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 text-sm font-semibold text-[#111111] underline">Get Directions ↗</a>
+
+            <!-- TAB 4: REVIEWS & ABOUT -->
+            <div id="ddTabReviews" class="hidden space-y-4 pb-4">
+              <div class="p-6 rounded-[24px] bg-[#F5F5F5] text-center space-y-2">
+                <div class="text-4xl font-bold text-[#111111]">${venue.verifiedRating || '4.8'} ★</div>
+                <div class="text-sm font-medium text-[#707072]">Based on ${venue.reviewsCount || 24} verified diner check-ins</div>
+                <div class="flex flex-wrap justify-center gap-2 pt-2">
+                  ${(venue.vibeTags || ['Cozy', 'Verified Menu']).map(tag => `<span class="px-3 py-1 rounded-[30px] bg-[#FFFFFF] text-[#111111] text-sm font-medium">${tag}</span>`).join('')}
+                </div>
+              </div>
+              <div class="p-4 rounded-[24px] border space-y-2" style="border-color: #E5E5E5;">
+                <h4 class="font-semibold text-base text-[#111111]">About ${venue.name}</h4>
+                <p class="text-base text-[#707072]">Average spend ₹${Math.round(venue.avgSpendPaise / 100)} per person · Open ${venue.openTime || '09:00'}–${venue.closeTime || '23:00'} · Located at ${venue.address || venue.hubArea}, Dehradun.</p>
+                <a href="${mapsUrl}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 text-sm font-semibold text-[#111111] underline">Get Directions ↗</a>
+              </div>
+            </div>
           </div>
         </div>
       `;
@@ -2184,9 +2326,35 @@
       loadProfileSeatingAreas(venue.id, venue.name);
       renderRightBookingPanel(venue);
       renderSuggestedCafes(venue);
+      if (window._ddActiveDetailTab && !venueChanged && !wasInBrowseMode) {
+        switchCafeDetailTab(window._ddActiveDetailTab);
+      } else {
+        window._ddActiveDetailTab = null;
+      }
+    }
+
+    function closeCafeDetailWindow() {
+      window._ddActiveDetailTab = null;
+      document.getElementById('ddSplitWindow')?.classList.add('hidden');
+      document.getElementById('ddSplitWindow')?.classList.remove('dd-open');
+      document.getElementById('ddTopTabsRow')?.classList.remove('hidden');
+      if (window.innerWidth < 1024) {
+        document.body.style.overflow = '';
+      }
     }
 
     function switchCafeDetailTab(tab) {
+      window._ddActiveDetailTab = tab;
+      document.getElementById('ddTopTabsRow')?.classList.add('hidden');
+      const win = document.getElementById('ddSplitWindow');
+      if (win) {
+        win.classList.remove('hidden');
+        win.classList.add('dd-open');
+      }
+      if (window.innerWidth < 1024) {
+        document.body.style.overflow = 'hidden';
+      }
+
       const map = {
         combos: { btn: 'ddTabBtnCombos', panel: 'ddTabCombos' },
         custom: { btn: 'ddTabBtnCustom', panel: 'ddTabCustom' },
@@ -2200,8 +2368,7 @@
         if (panel) panel.classList.toggle('hidden', !active);
         if (btn) {
           btn.setAttribute('aria-selected', active ? 'true' : 'false');
-          btn.style.backgroundColor = active ? '#111111' : '#F5F5F5';
-          btn.style.color = active ? '#FFFFFF' : '#111111';
+          btn.classList.toggle('active', active);
         }
       });
     }
@@ -2332,6 +2499,8 @@
     function resetSplitView() {
       const wasSelected = Boolean(selectedVenueId);
       selectedVenueId = null;
+      window._ddActiveDetailTab = null;
+      document.body.style.overflow = '';
       const wrapper = document.getElementById('splitWrapper');
       if (wrapper) wrapper.classList.remove('has-selection');
       document.getElementById('heroWorkspaceGrid')?.classList.remove('hidden');
