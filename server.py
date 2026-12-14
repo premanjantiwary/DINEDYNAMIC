@@ -1470,6 +1470,7 @@ class DineDynamicHandler(http.server.SimpleHTTPRequestHandler):
             "/api/auth/login-password": self.handle_auth_login_password,
             "/api/auth/register-password": self.handle_auth_register_password,
             "/api/auth/logout": self.handle_auth_logout,
+            "/api/auth/demo-login": self.handle_auth_demo_login,
             "/api/auth/dev-login": self.handle_auth_dev_login,
             "/api/auth/configure-smtp": self.handle_auth_configure_smtp,
         }
@@ -5405,6 +5406,142 @@ class DineDynamicHandler(http.server.SimpleHTTPRequestHandler):
 
         cookie = "session_token=; Path=/; Max-Age=0; SameSite=Lax; HttpOnly"
         self.send_json_response({"success": True, "message": "Logged out successfully."}, set_cookie=cookie)
+
+    def handle_auth_demo_login(self):
+        """One-click demo sign-in for Student (all cafes visited, flights connected, full passport) or Owner."""
+        body = self.read_json()
+        role = (body.get("role") or "student").strip().lower()
+        requested_venue_id = (body.get("venueId") or "").strip()
+
+        now = time.time()
+        data = load_data()
+        users = data.setdefault("users", [])
+        venues = [v for v in data.get("venues", []) if v.get("isApproved", True) is not False]
+
+        if role == "owner":
+            linked_vid = requested_venue_id or (venues[0]["id"] if venues else "venue-1")
+            linked_v = next((v for v in venues if v.get("id") == linked_vid), venues[0] if venues else {})
+            user = next((u for u in users if u.get("id") == "usr-demo-owner"), None)
+            if not user:
+                user = {
+                    "id": "usr-demo-owner",
+                    "name": f"{linked_v.get('name', 'Cafe')} Partner (Demo)",
+                    "email": "owner.demo@dinedynamic.in",
+                    "phone": "9811002233",
+                    "role": "owner",
+                    "linkedVenueId": linked_vid,
+                    "provider": "demo",
+                    "createdAt": now,
+                    "lastLoginAt": now
+                }
+                users.append(user)
+            else:
+                user["linkedVenueId"] = linked_vid
+                user["name"] = f"{linked_v.get('name', 'Cafe')} Partner (Demo)"
+                user["lastLoginAt"] = now
+        else:
+            demo_uid = "usr-demo-student"
+            demo_name = "Aarav Sharma (Demo Student)"
+            demo_phone = "9876543210"
+            user = next((u for u in users if u.get("id") == demo_uid), None)
+            if not user:
+                user = {
+                    "id": demo_uid,
+                    "name": demo_name,
+                    "email": "student.demo@dinedynamic.in",
+                    "phone": demo_phone,
+                    "role": "user",
+                    "linkedVenueId": None,
+                    "provider": "demo",
+                    "createdAt": now,
+                    "lastLoginAt": now
+                }
+                users.append(user)
+            else:
+                user["lastLoginAt"] = now
+
+            reservations = data.setdefault("reservations", [])
+            payments = data.setdefault("payments", [])
+            existing_res_ids = {r.get("id") for r in reservations}
+
+            for idx, v in enumerate(venues):
+                vid = v.get("id")
+                if not vid:
+                    continue
+                res_id = f"res-demo-flight-{vid}"
+                if res_id not in existing_res_ids:
+                    menu = v.get("menu") or []
+                    picked = []
+                    for m in menu[:2]:
+                        picked.append({
+                            "id": m.get("id", f"item-{len(picked)+1}"),
+                            "name": m.get("name", "Cafe Special"),
+                            "qty": 1,
+                            "pricePaise": int(m.get("pricePaise") or 12000)
+                        })
+                    if not picked:
+                        picked = [{"id": "demo-item-1", "name": "House Signature Combo", "qty": 1, "pricePaise": 14000}]
+                    total_paise = sum(it["pricePaise"] * it["qty"] for it in picked)
+                    visit_ts = now - ((len(venues) - idx) * 4 * 86400)
+                    hold_id = f"hold-demo-{vid}"
+                    reservations.append({
+                        "id": res_id,
+                        "holdId": hold_id,
+                        "userId": demo_uid,
+                        "venueId": vid,
+                        "venueName": v.get("name", "Cafe"),
+                        "guestName": demo_name,
+                        "phone": demo_phone,
+                        "partySize": 2,
+                        "tableId": f"T-0{(idx % 4) + 1}",
+                        "seatingPreference": "Window Side",
+                        "status": "seated",
+                        "scheduledAt": visit_ts,
+                        "seatedAt": visit_ts,
+                        "createdAt": visit_ts - 3600,
+                        "orderItems": picked,
+                        "paidPaise": total_paise
+                    })
+                    payments.append({
+                        "id": f"pay-demo-{vid}",
+                        "holdId": hold_id,
+                        "reservationId": res_id,
+                        "venueId": vid,
+                        "items": picked,
+                        "totalPaidPaise": total_paise,
+                        "status": "paid",
+                        "createdAt": visit_ts
+                    })
+
+                reviews = v.setdefault("reviews", [])
+                if not any(rv.get("guestName", "").strip().lower() == demo_name.lower() for rv in reviews):
+                    reviews.append({
+                        "id": f"rev-demo-{vid}",
+                        "guestName": demo_name,
+                        "rating": 5,
+                        "comment": f"Loved the vibe and budget combo at {v.get('name', 'this cafe')}!",
+                        "ownerReply": "Thank you for visiting! See you on your next flight.",
+                        "verifiedDiner": True,
+                        "createdAt": now - ((len(venues) - idx) * 3 * 86400)
+                    })
+
+        token = generate_session_token(user["id"], user["role"])
+        sessions = data.setdefault("sessions", {})
+        sessions[token] = {
+            "userId": user["id"],
+            "role": user["role"],
+            "linkedVenueId": user.get("linkedVenueId"),
+            "expiresAt": now + 86400 * 30
+        }
+        save_data(data)
+
+        cookie = f"session_token={token}; Path=/; Max-Age=2592000; SameSite=Lax; HttpOnly"
+        self.send_json_response({
+            "success": True,
+            "token": token,
+            "user": sanitize_user(user),
+            "message": f"Signed in as {user['name']}."
+        }, set_cookie=cookie)
 
     def handle_auth_dev_login(self):
         """Developer Master Quick Login with full super-admin system privileges."""

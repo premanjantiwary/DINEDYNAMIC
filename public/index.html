@@ -1531,6 +1531,23 @@
           </button>
         </div>
 
+        <!-- Quick Demo Sign-In (Student & Owner) -->
+        <div class="max-w-sm mx-auto p-3.5 rounded-2xl border border-[#E5E5E5] bg-[#F5F5F5] space-y-2.5">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-semibold uppercase tracking-wider text-[#707072]">Quick Demo Sign-In</span>
+            <span class="text-xs text-[#707072]">1-click preview</span>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+            <button type="button" id="demoStudentLoginBtn" onclick="loginDemoAccount('student')" class="min-h-[44px] px-3 py-2 rounded-[30px] bg-[#111111] text-[#FFFFFF] text-xs font-semibold cursor-pointer hover:opacity-85 transition">
+              Demo Student
+            </button>
+            <button type="button" id="demoOwnerLoginBtn" onclick="loginDemoAccount('owner')" class="min-h-[44px] px-3 py-2 rounded-[30px] border border-[#111111] bg-[#FFFFFF] text-[#111111] text-xs font-semibold cursor-pointer hover:bg-[#E5E5E5] transition">
+              Demo Owner
+            </button>
+          </div>
+          <p class="text-[11px] text-[#707072]">Demo Student includes all cafes visited, connected flights, stamps, order history &amp; loyalty points.</p>
+        </div>
+
         <!-- Developer Super-Admin Section (revealed if Dev role selected) -->
         <div id="devAuthSection" class="hidden max-w-sm mx-auto space-y-3 p-4 rounded-2xl border" style="background: rgba(245, 158, 11, 0.08); border-color: rgba(245, 158, 11, 0.35);">
           <div class="space-y-1">
@@ -6120,6 +6137,45 @@
       if (emailCountdownTimer) clearInterval(emailCountdownTimer);
     }
 
+    async function loginDemoAccount(role) {
+      const err = document.getElementById('authErrorMsg');
+      if (err) err.classList.add('hidden');
+      const venueId = role === 'owner' ? (document.getElementById('ownerVenueSelect')?.value || '') : '';
+      try {
+        const res = await fetch('/api/auth/demo-login', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          credentials: 'include',
+          body: JSON.stringify({ role, venueId })
+        });
+        const data = await res.json();
+        if (!data.success) {
+          if (err) {
+            err.innerText = data.error || 'Demo sign-in failed.';
+            err.classList.remove('hidden');
+          }
+          return;
+        }
+        currentUser = data.user;
+        closeAuthModal();
+        await checkAuthStatus();
+        if (role === 'owner') {
+          window.location.href = '/owner.html';
+          return;
+        }
+        if (typeof checkFriendSplitNotifications === 'function') checkFriendSplitNotifications();
+        const passportModal = document.getElementById('passportModal');
+        if (passportModal && !passportModal.classList.contains('hidden')) {
+          openDiningPassport();
+        }
+      } catch (e) {
+        if (err) {
+          err.innerText = 'Could not connect to server for demo sign-in.';
+          err.classList.remove('hidden');
+        }
+      }
+    }
+
     function setAuthRole(role) {
       authRole = role;
       const tabUser = document.getElementById('authTabUser');
@@ -7187,7 +7243,7 @@
       return (2 * R * Math.asin(Math.sqrt(a))).toFixed(2);
     }
 
-    function initPassportMap(airports) {
+    function initPassportMap(airports, stamps = []) {
       if (typeof L === 'undefined') return;
       const el = document.getElementById('passportMapEl');
       if (!el) return;
@@ -7201,6 +7257,22 @@
         attribution: '&copy; OpenStreetMap contributors',
         maxZoom: 19
       }).addTo(_passportMap);
+
+      const airportById = {};
+      (airports || []).forEach(a => { airportById[a.id] = a; });
+      const orderedVisited = (stamps || []).map(s => airportById[s.venueId]).filter(a => a && a.latitude != null && a.longitude != null);
+      const visitedFallback = (airports || []).filter(a => a.visited && a.latitude != null && a.longitude != null);
+      const flightPath = orderedVisited.length >= 2 ? orderedVisited : visitedFallback;
+      if (flightPath.length >= 2) {
+        const coords = flightPath.map(a => [a.latitude, a.longitude]);
+        L.polyline(coords, {
+          color: '#111111',
+          weight: 2.5,
+          dashArray: '6, 8',
+          opacity: 0.75
+        }).addTo(_passportMap);
+        _passportMap.fitBounds(L.latLngBounds(coords), { padding: [36, 36], maxZoom: 14 });
+      }
 
       (airports || []).forEach(a => {
         const icon = L.divIcon({
@@ -7335,9 +7407,8 @@
           }));
         }
         _passportDataCache = p;
-        initPassportMap(p.airports || []);
-
         const stamps = p.stamps || [];
+        initPassportMap(p.airports || [], stamps);
         const stampsHtml = stamps.length ? stamps.map((st, idx) => `
           <div class="rounded-[24px] border p-4 space-y-3" style="border-color: #E5E5E5; background: #FFFFFF;">
             <button type="button" onclick="togglePassportStamp(${idx})" class="w-full text-left flex items-center justify-between gap-3 cursor-pointer">
