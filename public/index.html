@@ -1103,13 +1103,13 @@
           <span id="headerCount">Verified Dehradun Cafes Live</span>
         </div>
 
-        <!-- DEV MASTER CONSOLE BUTTON -->
-        <a href="/dev.html" class="hidden lg:flex text-sm px-3 py-1.5 rounded-[30px] apple-card border items-center gap-1 font-medium text-[#707072] hover:text-[#111111]">
+        <!-- DEV MASTER CONSOLE BUTTON (visible only to Dev role) -->
+        <a id="navDevConsoleBtn" href="/dev.html" style="display: none;" class="hidden lg:flex text-sm px-3 py-1.5 rounded-[30px] apple-card border items-center gap-1 font-medium text-[#707072] hover:text-[#111111]">
           <span>⚡</span>
           <span>Dev Console</span>
         </a>
 
-        <a href="/owner.html" class="text-sm font-medium px-4 py-2 rounded-[30px] bg-[#111111] text-[#FFFFFF] hover:opacity-85 whitespace-nowrap">
+        <a id="navOwnerPortalBtn" href="/owner.html" class="text-sm font-medium px-4 py-2 rounded-[30px] bg-[#111111] text-[#FFFFFF] hover:opacity-85 whitespace-nowrap">
           <span class="lg:hidden">Owners</span>
           <span class="hidden lg:inline">For Cafe Owners</span>
         </a>
@@ -6024,7 +6024,21 @@
       }
     }
 
+    function updateRoleBasedNavVisibility() {
+      const devBtn = document.getElementById('navDevConsoleBtn');
+      const ownerBtn = document.getElementById('navOwnerPortalBtn');
+      const role = currentUser?.role || null;
+      if (devBtn) {
+        devBtn.style.display = role === 'dev' ? '' : 'none';
+      }
+      if (ownerBtn) {
+        // Hide owner portal button when signed in as a student/diner; show for guest, owner, or dev
+        ownerBtn.style.display = role === 'user' ? 'none' : '';
+      }
+    }
+
     function renderAuthNav() {
+      updateRoleBasedNavVisibility();
       const container = document.getElementById('navAuthContainer');
       if (!container) return;
 
