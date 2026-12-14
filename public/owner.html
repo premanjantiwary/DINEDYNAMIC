@@ -519,11 +519,11 @@
           <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-1">
             <div>
               <label class="block text-xs font-medium mb-1" style="color: var(--text-secondary);">Start Time</label>
-              <input type="time" id="happyHourStart" value="14:00" class="input-field text-xs" />
+              <select id="happyHourStart" data-default-time="14:00" class="input-field text-xs dd-owner-time-select"></select>
             </div>
             <div>
               <label class="block text-xs font-medium mb-1" style="color: var(--text-secondary);">End Time</label>
-              <input type="time" id="happyHourEnd" value="17:00" class="input-field text-xs" />
+              <select id="happyHourEnd" data-default-time="17:00" class="input-field text-xs dd-owner-time-select"></select>
             </div>
             <div>
               <label class="block text-xs font-medium mb-1" style="color: var(--text-secondary);">Happy Hour Discount</label>
@@ -623,12 +623,29 @@
         <div class="grid grid-cols-2 sm:grid-cols-5 gap-3">
           <div>
             <label class="block text-xs font-medium mb-1" style="color: var(--text-secondary);">Opens At</label>
-            <input type="time" id="openTime" value="09:00" class="input-field text-xs" />
+            <select id="openTime" data-default-time="09:00" class="input-field text-xs dd-owner-time-select"></select>
           </div>
           <div>
             <label class="block text-xs font-medium mb-1" style="color: var(--text-secondary);">Closes At</label>
-            <input type="time" id="closeTime" value="23:00" class="input-field text-xs" />
+            <select id="closeTime" data-default-time="23:00" class="input-field text-xs dd-owner-time-select"></select>
           </div>
+          <script>
+            document.querySelectorAll('.dd-owner-time-select').forEach(sel => {
+              if (sel.options.length) return;
+              for (let h = 6; h <= 23; h++) {
+                for (const m of [0, 30]) {
+                  const val = `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}`;
+                  const ampm = h >= 12 ? 'PM' : 'AM';
+                  const h12 = (h % 12) || 12;
+                  const opt = document.createElement('option');
+                  opt.value = val;
+                  opt.textContent = `${String(h12).padStart(2, '0')}:${String(m).padStart(2, '0')} ${ampm}`;
+                  sel.appendChild(opt);
+                }
+              }
+              sel.value = sel.dataset.defaultTime || '09:00';
+            });
+          </script>
           <div>
             <label class="block text-xs font-medium mb-1" style="color: var(--text-secondary);">2-Seater Tables</label>
             <input type="number" id="tablesTwo" value="3" min="0" max="50" oninput="updateTableSummary()" class="input-field text-xs" />

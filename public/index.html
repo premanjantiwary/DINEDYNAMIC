@@ -2894,8 +2894,253 @@
       if (e.key === 'Escape') {
         closeExpFilterModal();
         closeAllFilterDropdowns();
+        closeDdDateTimePopover();
       }
     });
+
+    // UNIVERSAL MONOCHROME DATE & TIME PICKER (replaces native browser date/time popups)
+    let _ddPickerState = null;
+
+    function formatDdTime12h(hhmm) {
+      if (!hhmm || !/^\d{2}:\d{2}$/.test(hhmm)) return '';
+      const [hStr, mStr] = hhmm.split(':');
+      const h24 = parseInt(hStr, 10);
+      const ampm = h24 >= 12 ? 'PM' : 'AM';
+      const h12 = (h24 % 12) || 12;
+      return `${String(h12).padStart(2, '0')}:${mStr} ${ampm}`;
+    }
+
+    function formatDdDateDisplay(yyyyMmDd) {
+      if (!yyyyMmDd || !/^\d{4}-\d{2}-\d{2}$/.test(yyyyMmDd)) return 'Select date';
+      if (typeof formatKolkataDateDisplay === 'function') return formatKolkataDateDisplay(yyyyMmDd);
+      const [y, m, d] = yyyyMmDd.split('-').map(Number);
+      const months = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+      return `${d} ${months[(m - 1) % 12]} ${y}`;
+    }
+
+    function ensureDdDateTimePopover() {
+      let backdrop = document.getElementById('ddDateTimePopoverBackdrop');
+      if (backdrop) return backdrop;
+      backdrop = document.createElement('div');
+      backdrop.id = 'ddDateTimePopoverBackdrop';
+      backdrop.className = 'hidden fixed inset-0 z-[130] bg-black/25 flex items-center justify-center p-4 sm:bg-transparent';
+      backdrop.style.display = 'none';
+      backdrop.innerHTML = `
+        <div id="ddDateTimePopover" onclick="event.stopPropagation()" class="w-full max-w-[330px] rounded-[24px] border border-[#E5E5E5] bg-[#FFFFFF] p-4 space-y-3 sm:fixed" style="box-shadow: none;"></div>
+      `;
+      backdrop.addEventListener('click', () => closeDdDateTimePopover());
+      document.body.appendChild(backdrop);
+      return backdrop;
+    }
+
+    function closeDdDateTimePopover() {
+      const backdrop = document.getElementById('ddDateTimePopoverBackdrop');
+      if (backdrop) {
+        backdrop.classList.add('hidden');
+        backdrop.style.display = 'none';
+      }
+      _ddPickerState = null;
+    }
+
+    function positionDdPopover(triggerEl) {
+      const pop = document.getElementById('ddDateTimePopover');
+      if (!pop || !triggerEl) return;
+      if (window.innerWidth < 640) {
+        pop.style.top = '';
+        pop.style.left = '';
+        return;
+      }
+      const rect = triggerEl.getBoundingClientRect();
+      const popW = 330;
+      const popH = 380;
+      let left = rect.left;
+      if (left + popW > window.innerWidth - 16) left = Math.max(16, window.innerWidth - popW - 16);
+      let top = rect.bottom + 8;
+      if (top + popH > window.innerHeight - 16) {
+        top = Math.max(16, rect.top - popH - 8);
+      }
+      pop.style.left = `${left}px`;
+      pop.style.top = `${top}px`;
+    }
+
+    function openDdDatePicker(triggerEl, inputId, minDate, onSelectFn) {
+      ensureDdDateTimePopover();
+      const inputEl = document.getElementById(inputId);
+      const currentVal = (inputEl?.value || getKolkataDateStr(0));
+      const parts = currentVal.split('-').map(Number);
+      const viewYear = parts[0] || new Date().getFullYear();
+      const viewMonth = (parts[1] || (new Date().getMonth() + 1)) - 1;
+      _ddPickerState = {
+        mode: 'date',
+        inputId,
+        value: currentVal,
+        minDate: minDate || getKolkataDateStr(0),
+        viewYear,
+        viewMonth,
+        onSelectFn
+      };
+      renderDdDatePopover();
+      const backdrop = document.getElementById('ddDateTimePopoverBackdrop');
+      backdrop.classList.remove('hidden');
+      backdrop.style.display = window.innerWidth >= 640 ? 'block' : 'flex';
+      positionDdPopover(triggerEl);
+    }
+
+    function shiftDdCalendarMonth(delta) {
+      if (!_ddPickerState || _ddPickerState.mode !== 'date') return;
+      let m = _ddPickerState.viewMonth + delta;
+      let y = _ddPickerState.viewYear;
+      if (m < 0) { m = 11; y -= 1; }
+      if (m > 11) { m = 0; y += 1; }
+      _ddPickerState.viewMonth = m;
+      _ddPickerState.viewYear = y;
+      renderDdDatePopover();
+    }
+
+    function pickDdDateValue(dateStr) {
+      if (!_ddPickerState) return;
+      if (_ddPickerState.minDate && dateStr < _ddPickerState.minDate) return;
+      const inputEl = document.getElementById(_ddPickerState.inputId);
+      const dispEl = document.getElementById(`${_ddPickerState.inputId}Display`);
+      if (inputEl) inputEl.value = dateStr;
+      if (dispEl) dispEl.textContent = formatDdDateDisplay(dateStr);
+      const cb = _ddPickerState.onSelectFn;
+      closeDdDateTimePopover();
+      if (typeof cb === 'function') cb(dateStr);
+    }
+
+    function renderDdDatePopover() {
+      const pop = document.getElementById('ddDateTimePopover');
+      if (!pop || !_ddPickerState) return;
+      const { viewYear, viewMonth, value, minDate } = _ddPickerState;
+      const monthNames = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+      const firstDay = new Date(viewYear, viewMonth, 1).getDay();
+      const daysInMonth = new Date(viewYear, viewMonth + 1, 0).getDate();
+      const todayStr = getKolkataDateStr(0);
+      const tmrwStr = getKolkataDateStr(1);
+
+      let cells = '';
+      for (let i = 0; i < firstDay; i++) cells += '<div></div>';
+      for (let d = 1; d <= daysInMonth; d++) {
+        const ds = `${viewYear}-${String(viewMonth + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+        const isDisabled = minDate && ds < minDate;
+        const isSel = ds === value;
+        const isToday = ds === todayStr;
+        cells += `
+          <button type="button" ${isDisabled ? 'disabled' : `onclick="pickDdDateValue('${ds}')"`}
+            class="h-9 w-9 mx-auto rounded-full text-sm font-medium flex items-center justify-center transition-colors duration-150 ${isSel ? 'bg-[#111111] text-[#FFFFFF]' : (isDisabled ? 'text-[#CACACB] cursor-not-allowed' : 'text-[#111111] hover:bg-[#F5F5F5] cursor-pointer')} ${isToday && !isSel ? 'border border-[#111111]' : ''}">
+            ${d}
+          </button>
+        `;
+      }
+
+      pop.innerHTML = `
+        <div class="flex items-center justify-between gap-2">
+          <button type="button" onclick="shiftDdCalendarMonth(-1)" aria-label="Previous month" class="w-9 h-9 rounded-full bg-[#F5F5F5] text-[#111111] text-base font-medium cursor-pointer hover:bg-[#E5E5E5]">‹</button>
+          <span class="text-base font-semibold text-[#111111]">${monthNames[viewMonth]} ${viewYear}</span>
+          <button type="button" onclick="shiftDdCalendarMonth(1)" aria-label="Next month" class="w-9 h-9 rounded-full bg-[#F5F5F5] text-[#111111] text-base font-medium cursor-pointer hover:bg-[#E5E5E5]">›</button>
+        </div>
+        <div class="flex items-center gap-2">
+          <button type="button" onclick="pickDdDateValue('${todayStr}')" class="flex-1 min-h-[36px] rounded-[30px] text-xs font-medium cursor-pointer ${value === todayStr ? 'bg-[#111111] text-[#FFFFFF]' : 'bg-[#F5F5F5] text-[#111111]'}">Today</button>
+          <button type="button" onclick="pickDdDateValue('${tmrwStr}')" class="flex-1 min-h-[36px] rounded-[30px] text-xs font-medium cursor-pointer ${value === tmrwStr ? 'bg-[#111111] text-[#FFFFFF]' : 'bg-[#F5F5F5] text-[#111111]'}">Tomorrow</button>
+        </div>
+        <div class="grid grid-cols-7 text-center text-xs font-medium text-[#707072]">
+          <span>Su</span><span>Mo</span><span>Tu</span><span>We</span><span>Th</span><span>Fr</span><span>Sa</span>
+        </div>
+        <div class="grid grid-cols-7 gap-y-1">${cells}</div>
+        <div class="pt-1 flex justify-end">
+          <button type="button" onclick="closeDdDateTimePopover()" class="min-h-[36px] px-4 rounded-[30px] bg-[#F5F5F5] text-[#111111] text-xs font-medium cursor-pointer">Close</button>
+        </div>
+      `;
+    }
+
+    function openDdTimePicker(triggerEl, inputId, allowClear, onSelectFn) {
+      ensureDdDateTimePopover();
+      const inputEl = document.getElementById(inputId);
+      const currentVal = inputEl?.value || '';
+      const [hRaw, mRaw] = (currentVal || '19:00').split(':').map(x => parseInt(x, 10));
+      const h24 = isNaN(hRaw) ? 19 : hRaw;
+      const mins = isNaN(mRaw) ? 0 : mRaw;
+      _ddPickerState = {
+        mode: 'time',
+        inputId,
+        value: currentVal,
+        allowClear: Boolean(allowClear),
+        ampm: h24 >= 12 ? 'PM' : 'AM',
+        hour12: (h24 % 12) || 12,
+        minute: mins,
+        onSelectFn
+      };
+      renderDdTimePopover();
+      const backdrop = document.getElementById('ddDateTimePopoverBackdrop');
+      backdrop.classList.remove('hidden');
+      backdrop.style.display = window.innerWidth >= 640 ? 'block' : 'flex';
+      positionDdPopover(triggerEl);
+    }
+
+    function pickDdTimeValue(hhmm) {
+      if (!_ddPickerState) return;
+      const inputEl = document.getElementById(_ddPickerState.inputId);
+      const dispEl = document.getElementById(`${_ddPickerState.inputId}Display`);
+      if (inputEl) inputEl.value = hhmm;
+      if (dispEl) dispEl.textContent = hhmm ? formatDdTime12h(hhmm) : (dispEl.dataset.placeholder || 'Select time');
+      const cb = _ddPickerState.onSelectFn;
+      closeDdDateTimePopover();
+      if (typeof cb === 'function') cb(hhmm);
+    }
+
+    function applyDdCustomTime() {
+      if (!_ddPickerState) return;
+      let h24 = _ddPickerState.hour12 % 12;
+      if (_ddPickerState.ampm === 'PM') h24 += 12;
+      const hhmm = `${String(h24).padStart(2, '0')}:${String(_ddPickerState.minute).padStart(2, '0')}`;
+      pickDdTimeValue(hhmm);
+    }
+
+    function renderDdTimePopover() {
+      const pop = document.getElementById('ddDateTimePopover');
+      if (!pop || !_ddPickerState) return;
+      const quickSlots = [
+        '09:00','10:00','11:00','12:00','13:00','14:00',
+        '15:00','16:00','17:00','18:00','18:30','19:00',
+        '19:30','20:00','20:30','21:00','21:30','22:00'
+      ];
+      const hours = [12, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11];
+      const mins = [0, 5, 10, 15, 20, 25, 30, 35, 40, 45, 50, 55];
+
+      pop.innerHTML = `
+        <div class="flex items-center justify-between gap-2">
+          <span class="text-base font-semibold text-[#111111]">Select time</span>
+          ${_ddPickerState.allowClear ? `<button type="button" onclick="pickDdTimeValue('')" class="text-xs font-medium text-[#707072] underline cursor-pointer">Clear</button>` : ''}
+        </div>
+        <div class="grid grid-cols-3 gap-1.5">
+          ${quickSlots.map(t => {
+            const sel = _ddPickerState.value === t;
+            return `<button type="button" onclick="pickDdTimeValue('${t}')" class="min-h-[36px] px-2 rounded-[30px] text-xs font-medium cursor-pointer transition-colors duration-150 ${sel ? 'bg-[#111111] text-[#FFFFFF]' : 'bg-[#F5F5F5] text-[#111111] hover:bg-[#E5E5E5]'}">${formatDdTime12h(t)}</button>`;
+          }).join('')}
+        </div>
+        <div class="pt-2 border-t border-[#E5E5E5] space-y-2">
+          <div class="text-xs font-medium text-[#707072]">Custom exact time</div>
+          <div class="flex items-center gap-2">
+            <select onchange="_ddPickerState.hour12 = parseInt(this.value, 10)" class="flex-1 min-h-[40px] px-2 rounded-[12px] border border-[#E5E5E5] bg-[#FFFFFF] text-sm text-[#111111]">
+              ${hours.map(h => `<option value="${h}" ${_ddPickerState.hour12 === h ? 'selected' : ''}>${String(h).padStart(2, '0')}</option>`).join('')}
+            </select>
+            <span class="text-sm font-semibold text-[#111111]">:</span>
+            <select onchange="_ddPickerState.minute = parseInt(this.value, 10)" class="flex-1 min-h-[40px] px-2 rounded-[12px] border border-[#E5E5E5] bg-[#FFFFFF] text-sm text-[#111111]">
+              ${mins.map(m => `<option value="${m}" ${_ddPickerState.minute === m ? 'selected' : ''}>${String(m).padStart(2, '0')}</option>`).join('')}
+            </select>
+            <div class="flex rounded-[12px] border border-[#E5E5E5] overflow-hidden shrink-0">
+              <button type="button" onclick="_ddPickerState.ampm='AM'; renderDdTimePopover();" class="px-2.5 min-h-[40px] text-xs font-medium cursor-pointer ${_ddPickerState.ampm === 'AM' ? 'bg-[#111111] text-[#FFFFFF]' : 'bg-[#FFFFFF] text-[#111111]'}">AM</button>
+              <button type="button" onclick="_ddPickerState.ampm='PM'; renderDdTimePopover();" class="px-2.5 min-h-[40px] text-xs font-medium cursor-pointer ${_ddPickerState.ampm === 'PM' ? 'bg-[#111111] text-[#FFFFFF]' : 'bg-[#FFFFFF] text-[#111111]'}">PM</button>
+            </div>
+          </div>
+          <div class="flex items-center justify-end gap-2 pt-1">
+            <button type="button" onclick="closeDdDateTimePopover()" class="min-h-[38px] px-4 rounded-[30px] bg-[#F5F5F5] text-[#111111] text-xs font-medium cursor-pointer">Cancel</button>
+            <button type="button" onclick="applyDdCustomTime()" class="min-h-[38px] px-4 rounded-[30px] bg-[#111111] text-[#FFFFFF] text-xs font-medium cursor-pointer">Apply</button>
+          </div>
+        </div>
+      `;
+    }
 
     let compareVenueIds = [];
     function syncCompareFloatingBar() {
@@ -3512,7 +3757,11 @@
                 <span id="liveBookDateFormatted" class="text-base font-medium text-[#707072]">${formatKolkataDateDisplay(todayStr)}</span>
               </div>
               <div id="bwDateChipsRow" class="flex flex-wrap items-center gap-2">${dateChips}</div>
-              <input type="date" id="liveBookDate" value="${todayStr}" min="${todayStr}" onchange="onBookingDateInputChange(this.value)" class="dd-bw-input w-full" aria-label="Choose custom date" />
+              <input type="hidden" id="liveBookDate" value="${todayStr}" />
+              <button type="button" id="liveBookDateBtn" onclick="openDdDatePicker(this, 'liveBookDate', '${todayStr}', (v) => onBookingDateInputChange(v))" class="dd-bw-input w-full flex items-center justify-between cursor-pointer text-left" aria-label="Choose custom date">
+                <span id="liveBookDateDisplay" class="text-base text-[#111111]">${formatKolkataDateDisplay(todayStr)}</span>
+                <span class="text-sm text-[#707072]">Change</span>
+              </button>
               <div id="bwDateError" class="hidden text-sm text-[#111111] font-medium"></div>
             </div>
 
@@ -3646,6 +3895,8 @@
     function syncBookingDateControls(dateStr) {
       const fmtEl = document.getElementById('liveBookDateFormatted');
       if (fmtEl) fmtEl.innerText = formatKolkataDateDisplay(dateStr);
+      const dispEl = document.getElementById('liveBookDateDisplay');
+      if (dispEl) dispEl.textContent = formatKolkataDateDisplay(dateStr);
       document.querySelectorAll('#bwDateChipsRow [data-bw-date]').forEach(btn => {
         btn.classList.toggle('active', btn.dataset.bwDate === dateStr);
       });
@@ -7367,12 +7618,20 @@
                 <input type="text" id="grpName" placeholder="e.g. Saturday Cafe Hangout" class="dd-bw-input w-full" />
               </div>
               <div class="space-y-1.5">
-                <label for="grpDate" class="block text-sm font-semibold text-[#111111]">Date</label>
-                <input type="date" id="grpDate" value="${today}" min="${today}" class="dd-bw-input w-full" />
+                <label for="grpDateBtn" class="block text-sm font-semibold text-[#111111]">Date</label>
+                <input type="hidden" id="grpDate" value="${today}" />
+                <button type="button" id="grpDateBtn" onclick="openDdDatePicker(this, 'grpDate', '${today}')" class="dd-bw-input w-full flex items-center justify-between cursor-pointer text-left">
+                  <span id="grpDateDisplay" class="text-base text-[#111111]">${formatDdDateDisplay(today)}</span>
+                  <span class="text-sm text-[#707072]">Select</span>
+                </button>
               </div>
               <div class="space-y-1.5">
-                <label for="grpTime" class="block text-sm font-semibold text-[#111111]">Time</label>
-                <input type="time" id="grpTime" value="19:30" class="dd-bw-input w-full" />
+                <label for="grpTimeBtn" class="block text-sm font-semibold text-[#111111]">Time</label>
+                <input type="hidden" id="grpTime" value="19:30" />
+                <button type="button" id="grpTimeBtn" onclick="openDdTimePicker(this, 'grpTime', false)" class="dd-bw-input w-full flex items-center justify-between cursor-pointer text-left">
+                  <span id="grpTimeDisplay" class="text-base text-[#111111]">07:30 PM</span>
+                  <span class="text-sm text-[#707072]">Select</span>
+                </button>
               </div>
               <div class="space-y-1.5">
                 <label for="grpBudget" class="block text-sm font-semibold text-[#111111]">Budget per person (₹)</label>
@@ -8310,11 +8569,19 @@
             <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
               <div>
                 <label class="block text-sm font-medium text-[#111111] mb-1.5">Event date</label>
-                <input type="date" value="${celState.eventDate}" min="${getKolkataDateStr(0)}" onchange="celState.eventDate = this.value; discoverCelebrationRestaurants(true);" class="w-full min-h-[52px] px-4 rounded-[16px] border border-[#E5E5E5] bg-[#FFFFFF] text-base text-[#111111] focus:outline-none focus:border-[#111111]">
+                <input type="hidden" id="celEventDateInput" value="${celState.eventDate}" />
+                <button type="button" onclick="openDdDatePicker(this, 'celEventDateInput', '${getKolkataDateStr(0)}', (v) => { celState.eventDate = v; discoverCelebrationRestaurants(true); })" class="w-full min-h-[52px] px-4 rounded-[16px] border border-[#E5E5E5] bg-[#FFFFFF] text-base text-[#111111] flex items-center justify-between cursor-pointer hover:border-[#111111]">
+                  <span id="celEventDateInputDisplay">${formatDdDateDisplay(celState.eventDate)}</span>
+                  <span class="text-sm text-[#707072]">Select</span>
+                </button>
               </div>
               <div>
                 <label class="block text-sm font-medium text-[#111111] mb-1.5">Start time</label>
-                <input type="time" value="${celState.startTime}" onchange="celState.startTime = this.value; discoverCelebrationRestaurants();" class="w-full min-h-[52px] px-4 rounded-[16px] border border-[#E5E5E5] bg-[#FFFFFF] text-base text-[#111111] focus:outline-none focus:border-[#111111]">
+                <input type="hidden" id="celStartTimeInput" value="${celState.startTime}" />
+                <button type="button" onclick="openDdTimePicker(this, 'celStartTimeInput', false, (v) => { celState.startTime = v; discoverCelebrationRestaurants(true); })" class="w-full min-h-[52px] px-4 rounded-[16px] border border-[#E5E5E5] bg-[#FFFFFF] text-base text-[#111111] flex items-center justify-between cursor-pointer hover:border-[#111111]">
+                  <span id="celStartTimeInputDisplay">${formatDdTime12h(celState.startTime) || 'Select time'}</span>
+                  <span class="text-sm text-[#707072]">Select</span>
+                </button>
               </div>
               <div>
                 <label class="block text-sm font-medium text-[#111111] mb-1.5">Duration (hours)</label>
@@ -8426,11 +8693,19 @@
               <div id="celSurpriseFields" class="${celState.isSurprise ? '' : 'hidden'} grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
                 <div>
                   <label class="block text-xs font-medium text-[#707072] mb-1">Recipient arrival time</label>
-                  <input type="time" value="${celState.recipientArrivalTime}" onchange="celState.recipientArrivalTime = this.value" class="w-full min-h-[48px] px-3 rounded-[14px] border border-[#E5E5E5] bg-[#FFFFFF] text-sm text-[#111111]">
+                  <input type="hidden" id="celRecipientArrivalInput" value="${celState.recipientArrivalTime}" />
+                  <button type="button" onclick="openDdTimePicker(this, 'celRecipientArrivalInput', true, (v) => { celState.recipientArrivalTime = v; })" class="w-full min-h-[48px] px-3 rounded-[14px] border border-[#E5E5E5] bg-[#FFFFFF] text-sm text-[#111111] flex items-center justify-between cursor-pointer hover:border-[#111111]">
+                    <span id="celRecipientArrivalInputDisplay" data-placeholder="Optional">${formatDdTime12h(celState.recipientArrivalTime) || 'Optional'}</span>
+                    <span class="text-xs text-[#707072]">Select</span>
+                  </button>
                 </div>
                 <div>
                   <label class="block text-xs font-medium text-[#707072] mb-1">Decorations ready by</label>
-                  <input type="time" value="${celState.decorReadyTime}" onchange="celState.decorReadyTime = this.value" class="w-full min-h-[48px] px-3 rounded-[14px] border border-[#E5E5E5] bg-[#FFFFFF] text-sm text-[#111111]">
+                  <input type="hidden" id="celDecorReadyTimeInput" value="${celState.decorReadyTime}" />
+                  <button type="button" onclick="openDdTimePicker(this, 'celDecorReadyTimeInput', true, (v) => { celState.decorReadyTime = v; })" class="w-full min-h-[48px] px-3 rounded-[14px] border border-[#E5E5E5] bg-[#FFFFFF] text-sm text-[#111111] flex items-center justify-between cursor-pointer hover:border-[#111111]">
+                    <span id="celDecorReadyTimeInputDisplay" data-placeholder="Optional">${formatDdTime12h(celState.decorReadyTime) || 'Optional'}</span>
+                    <span class="text-xs text-[#707072]">Select</span>
+                  </button>
                 </div>
                 <input type="text" value="${celState.staffInstructions}" oninput="celState.staffInstructions = this.value" placeholder="Confidential staff instructions..." class="w-full min-h-[48px] px-3 rounded-[14px] border border-[#E5E5E5] bg-[#FFFFFF] text-sm text-[#111111]">
                 <input type="text" value="${celState.personalMessage}" oninput="celState.personalMessage = this.value" placeholder="Personal surprise message..." class="w-full min-h-[48px] px-3 rounded-[14px] border border-[#E5E5E5] bg-[#FFFFFF] text-sm text-[#111111]">
