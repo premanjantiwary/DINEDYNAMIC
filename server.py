@@ -37,6 +37,8 @@ import ml_engine
 from app.config import DATA_FILE, DEV_ADMIN_KEY, LIVE_AUTH_MODE, PORT, PUBLIC_DIR, SESSION_SECRET, load_env_file
 from app.security import generate_session_token, hash_password, sanitize_user, verify_password, verify_session_token
 
+LOCAL_HOST = os.environ.get("DINEDYNAMIC_HOST", "dinedynamic.localhost").strip() or "dinedynamic.localhost"
+
 # ---------------------------------------------------------------------------
 # REAL GMAIL SMTP EMAIL DISPATCHER (Zero-Cost Email Delivery)
 # ---------------------------------------------------------------------------
@@ -4768,7 +4770,7 @@ class DineDynamicHandler(http.server.SimpleHTTPRequestHandler):
             share_str = f"{cf['sharePaise'] / 100:.2f}"
             msg_text = (
                 f"Hi {cf['name']}, {payer_name} paid ₹{total_paise / 100:.2f} at {venue_name}. "
-                f"Your share is ₹{share_str}. View & settle: http://localhost:{PORT}/?split={split_id}"
+                f"Your share is ₹{share_str}. View & settle: http://{LOCAL_HOST}:{PORT}/?split={split_id}"
             )
             sms_res = send_split_notification_sms(cf["phone"], msg_text)
             wa_digits = re.sub(r"\D", "", cf["phone"])
@@ -4812,7 +4814,7 @@ class DineDynamicHandler(http.server.SimpleHTTPRequestHandler):
         self.send_json_response({
             "success": True,
             "split": split_record,
-            "splitLink": f"http://localhost:{PORT}/?split={split_id}",
+            "splitLink": f"http://{LOCAL_HOST}:{PORT}/?split={split_id}",
             "message": f"Bill split created! {len(participants)} friend(s) notified."
         })
 
@@ -6528,7 +6530,7 @@ def kill_process_on_port(port):
     except Exception:
         pass
 
-def open_in_chrome(url=f"http://localhost:{PORT}"):
+def open_in_chrome(url=f"http://{LOCAL_HOST}:{PORT}"):
     """Directly launches Google Chrome on Windows to the given URL (skipped on cloud/headless hosts)."""
     if os.environ.get("RENDER") or os.environ.get("RAILWAY_ENVIRONMENT") or os.environ.get("NO_BROWSER") or os.name != "nt":
         return
@@ -6563,23 +6565,23 @@ def open_in_chrome(url=f"http://localhost:{PORT}"):
 
 def run_server():
     load_data()
-    open_in_chrome(f"http://localhost:{PORT}")
+    open_in_chrome(f"http://{LOCAL_HOST}:{PORT}")
     ReusableTCPServer.allow_reuse_address = True
     try:
         with ReusableTCPServer(("", PORT), DineDynamicHandler) as httpd:
-            print(f"🚀 DineDynamic Server running live at http://localhost:{PORT}")
-            print(f"🌐 Direct Google Chrome launcher active: http://localhost:{PORT}")
+            print(f"DineDynamic Server running live at http://{LOCAL_HOST}:{PORT} (fallback: http://localhost:{PORT})")
+            print(f"Direct Google Chrome launcher active: http://{LOCAL_HOST}:{PORT}")
             httpd.serve_forever()
     except OSError as e:
         if "10048" in str(e):
-            print(f"⚠️ Port {PORT} is currently held. Automatically releasing old instance and starting fresh...")
+            print(f"Port {PORT} is currently held. Automatically releasing old instance and starting fresh...")
             kill_process_on_port(PORT)
             try:
                 with ReusableTCPServer(("", PORT), DineDynamicHandler) as httpd:
-                    print(f"🚀 DineDynamic Server successfully started at http://localhost:{PORT}")
+                    print(f"DineDynamic Server successfully started at http://{LOCAL_HOST}:{PORT}")
                     httpd.serve_forever()
             except Exception as e2:
-                print(f"ℹ️ DineDynamic is ALREADY running and active at http://localhost:{PORT}")
+                print(f"DineDynamic is ALREADY running and active at http://{LOCAL_HOST}:{PORT}")
         else:
             raise
 
