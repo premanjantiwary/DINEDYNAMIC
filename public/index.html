@@ -1300,7 +1300,7 @@
       <button type="button" onclick="openGroupDiningModal(selectedVenueId || (allVenues[0] && allVenues[0].id))" class="dd-quick-action-btn">Group Vote</button>
       <button type="button" onclick="document.getElementById('celebrateOccasionsSection')?.scrollIntoView({ behavior: 'smooth' })" class="dd-quick-action-btn">Celebrations</button>
       <button type="button" onclick="openCompareModal()" class="dd-quick-action-btn">Compare Cafes</button>
-      <button type="button" onclick="openDiningPassport()" class="dd-quick-action-btn">Dining Passport</button>
+      <button type="button" onclick="openDiningPassport()" class="dd-quick-action-btn">Loyalty Points &amp; Order History</button>
     </div>
     
     <!-- Title Bar -->
@@ -5763,7 +5763,7 @@
 
             <button onclick="openDiningPassport(); toggleUserDropdown();" class="w-full text-left px-2.5 py-1.5 rounded-xl text-xs font-bold flex items-center gap-2 hover:bg-neutral-800/40 transition text-emerald-400 cursor-pointer">
               <span>🪪</span>
-              <span>My Dining Passport</span>
+              <span>Loyalty Points &amp; Order History</span>
             </button>
 
             <button onclick="openBookingModal(allVenues[0]?.id, allVenues[0]?.name); toggleUserDropdown();" class="w-full text-left px-2.5 py-1.5 rounded-xl text-xs flex items-center gap-2 hover:bg-neutral-800/40 transition cursor-pointer" style="color: var(--text-primary);">
@@ -6816,15 +6816,15 @@
   </div>
 
   <!-- FULL-SCREEN DINING PASSPORT & LOYALTY PAGE -->
-  <div id="passportModal" class="hidden" role="dialog" aria-label="Dining Passport and Loyalty">
+  <div id="passportModal" class="hidden" role="dialog" aria-label="Loyalty Points and Order History">
     <div class="px-4 md:px-8 py-4 border-b flex items-center justify-between gap-4 shrink-0" style="border-color: #E5E5E5; background: #FFFFFF;">
       <div class="flex items-center gap-3">
         <button type="button" onclick="closeDiningPassport()" class="px-4 py-2 min-h-[44px] rounded-[30px] bg-[#F5F5F5] text-[#111111] text-base font-semibold cursor-pointer">← Back</button>
-        <h2 style="font-size: 24px !important;">Dining Passport &amp; Loyalty</h2>
+        <h2 style="font-size: 24px !important;">Loyalty Points &amp; Order History</h2>
       </div>
       <div class="flex items-center gap-2 md:hidden">
         <button type="button" id="passportTabMapBtn" onclick="switchPassportMobileTab('map')" class="px-4 py-2 rounded-[30px] bg-[#111111] text-[#FFFFFF] text-sm font-semibold cursor-pointer">Map</button>
-        <button type="button" id="passportTabPanelBtn" onclick="switchPassportMobileTab('passport')" class="px-4 py-2 rounded-[30px] bg-[#F5F5F5] text-[#111111] text-sm font-semibold cursor-pointer">Passport</button>
+        <button type="button" id="passportTabPanelBtn" onclick="switchPassportMobileTab('passport')" class="px-4 py-2 rounded-[30px] bg-[#F5F5F5] text-[#111111] text-sm font-semibold cursor-pointer">Points &amp; History</button>
       </div>
     </div>
 
@@ -7008,7 +7008,7 @@
         if (!data.success) {
           body.innerHTML = `
             <div class="p-6 rounded-[24px] bg-[#F5F5F5] text-center space-y-3">
-              <p class="text-base font-medium text-[#111111]">Please log in to view your Dining Passport, verified stamps, and reward points.</p>
+              <p class="text-base font-medium text-[#111111]">Please log in to view your loyalty points and order history.</p>
               <button type="button" onclick="closeDiningPassport(); openAuthModal();" class="px-5 py-2.5 rounded-[30px] bg-[#111111] text-[#FFFFFF] text-base font-semibold cursor-pointer">Login</button>
             </div>
           `;
@@ -7071,7 +7071,7 @@
           </div>
         `).join('') : `
           <div class="p-6 rounded-[24px] bg-[#F5F5F5] text-center text-base font-medium text-[#111111]">
-            Visit a cafe to get your first stamp
+            Visit a cafe to earn loyalty points and build your order history
           </div>
         `;
 
@@ -7099,14 +7099,14 @@
           </div>
 
           <div class="space-y-3">
-            <h3 class="font-semibold text-[#111111]">Passport Stamps (${stamps.length})</h3>
+            <h3 class="font-semibold text-[#111111]">Order History (${stamps.length})</h3>
             ${stampsHtml}
           </div>
 
-          <p class="text-sm text-[#707072]">✓ Stamps and points are awarded only for OTP-verified seated visits. Cancelled or no-show bookings earn 0 points.</p>
+          <p class="text-sm text-[#707072]">✓ Loyalty points and order history are awarded only for OTP-verified seated visits. Cancelled or no-show bookings earn 0 points.</p>
         `;
       } catch (e) {
-        body.innerHTML = `<div class="p-4 text-base text-[#111111]">Could not load Dining Passport.</div>`;
+        body.innerHTML = `<div class="p-4 text-base text-[#111111]">Could not load Loyalty Points &amp; Order History.</div>`;
       }
     }
   </script>
