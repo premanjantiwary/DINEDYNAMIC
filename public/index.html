@@ -315,7 +315,7 @@
 
   @media (min-width: 1024px) {
     .dd-workspace-cols {
-      grid-template-columns: minmax(0, 1.15fr) minmax(420px, 0.85fr);
+      grid-template-columns: minmax(0, 1fr);
       gap: 24px;
     }
   }
@@ -724,90 +724,47 @@
       border: none;
     }
   }
-  /* Active Option Workspace (Left Options Rail + Scrollable Active Option) */
-  .dd-active-option-grid {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr);
-    gap: 20px;
-    align-items: start;
+  /* Right Slide-Over Options Drawer (480px desktop, full screen mobile, 0.15s slide) */
+  #ddRightDrawerBackdrop {
+    position: fixed;
+    inset: 0;
+    margin-top: 0 !important;
+    z-index: 73;
+    background: rgba(17, 17, 17, 0.45);
   }
-  .dd-active-option-grid > * {
-    min-width: 0;
-    max-width: 100%;
+  #ddRightDrawerBackdrop.hidden {
+    display: none;
   }
-  @media (min-width: 1024px) {
-    .dd-active-option-grid {
-      grid-template-columns: 300px minmax(0, 1fr);
-      gap: 24px;
-    }
-  }
-  .dd-options-rail {
-    background: #F5F5F5;
-    border: 1px solid #E5E5E5;
-    border-radius: 30px;
-    padding: 16px;
-  }
-  @media (min-width: 1024px) {
-    .dd-options-rail {
-      position: sticky;
-      top: 96px;
-      max-height: calc(100dvh - 120px);
-      overflow-y: auto;
-    }
-  }
-  .dd-active-option-pane {
+  #ddRightDrawer {
+    position: fixed;
+    top: 0;
+    right: 0;
+    margin-top: 0 !important;
+    z-index: 74;
+    width: 100vw;
+    height: 100dvh;
     background: #FFFFFF;
-    border: 1px solid #E5E5E5;
-    border-radius: 30px;
-    padding: 24px;
-  }
-  @media (min-width: 1024px) {
-    .dd-active-option-pane {
-      max-height: calc(100dvh - 120px);
-      overflow-y: auto;
-    }
-  }
-  @media (max-width: 1023px) {
-    .dd-active-option-pane {
-      padding: 16px;
-    }
-  }
-  .dd-rail-btn {
-    width: 100%;
-    min-height: 48px;
-    padding: 10px 16px;
-    border-radius: 24px;
-    border: 1px solid #E5E5E5;
-    background: #FFFFFF;
-    color: #111111;
-    font-size: 15px;
-    font-weight: 600;
-    text-align: left;
+    border-left: 1px solid #E5E5E5;
     display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 8px;
-    cursor: pointer;
-    transition: border-color 0.15s ease, background-color 0.15s ease;
+    flex-direction: column;
+    transform: translateX(100%);
+    transition: transform 0.15s ease;
   }
-  .dd-rail-btn:hover {
-    border-color: #111111;
+  #ddRightDrawer.hidden {
+    display: none;
   }
-  .dd-rail-btn.active {
-    background: #111111;
-    color: #FFFFFF;
-    border-color: #111111;
+  @media (min-width: 768px) {
+    #ddRightDrawer {
+      width: 480px;
+      max-width: 100vw;
+    }
   }
-  @keyframes ddSlideInLeft {
-    from { opacity: 0; transform: translateX(-14px); }
-    to { opacity: 1; transform: translateX(0); }
-  }
-  .dd-slide-in-left {
-    animation: ddSlideInLeft 0.18s ease-out;
+  #ddRightDrawer.open {
+    transform: translateX(0);
   }
   @media (prefers-reduced-motion: reduce) {
-    .dd-slide-in-left {
-      animation: none;
+    #ddRightDrawer {
+      transition: none;
     }
   }
   /* Full-Screen Dining Passport Page */
@@ -1193,22 +1150,28 @@
         <div id="cafePageHeader" class="space-y-6"></div>
 
         <div id="ddWorkspaceCols" class="dd-workspace-cols">
-          <!-- DETAILS COLUMN -->
-          <aside id="rightPanel" aria-label="Cafe details" class="apple-glass rounded-3xl p-6 border shadow-2xl space-y-5" style="border-color: var(--border-subtle);">
+          <!-- FULL-WIDTH CAFE TABS & CONTENT -->
+          <aside id="rightPanel" aria-label="Cafe details" class="apple-glass rounded-3xl p-6 border space-y-5" style="border-color: var(--border-subtle);">
             <!-- Populated via openDetailPanel() -->
           </aside>
-
-          <!-- OPTIONS HUB COLUMN -->
-          <aside id="bookingPanel" aria-label="Cafe options hub" class="apple-glass rounded-3xl p-6 border shadow-2xl space-y-5" style="border-color: var(--border-subtle);">
-            <!-- Populated via renderRightBookingPanel() / renderRightOptionsHub() -->
-          </aside>
         </div>
 
-        <!-- ACTIVE OPTION WORKSPACE (Slides in when an option is clicked) -->
-        <div id="ddActiveOptionWorkspace" class="hidden dd-active-option-grid dd-slide-in-left">
-          <aside id="ddOptionsRail" class="dd-options-rail space-y-3" aria-label="All cafe options"></aside>
-          <div id="ddActiveOptionPane" class="dd-active-option-pane"></div>
-        </div>
+        <!-- RIGHT SLIDE-OVER OPTIONS DRAWER -->
+        <div id="ddRightDrawerBackdrop" class="hidden" onclick="closeRightDrawer()"></div>
+        <aside id="ddRightDrawer" role="dialog" aria-modal="true" aria-labelledby="ddDrawerTitle" class="hidden">
+          <div class="px-5 py-4 border-b border-[#E5E5E5] flex items-center justify-between gap-3 shrink-0 bg-[#FFFFFF]">
+            <div class="flex items-center gap-2 min-w-0">
+              <button type="button" id="ddDrawerBackBtn" onclick="drawerGoBack()" class="hidden min-h-[44px] px-3 rounded-[24px] border border-[#E5E5E5] bg-[#F5F5F5] text-[#111111] text-sm font-semibold hover:border-[#111111] cursor-pointer shrink-0">
+                ← Back
+              </button>
+              <h3 id="ddDrawerTitle" class="text-lg font-bold text-[#111111] truncate">All options</h3>
+            </div>
+            <button type="button" id="ddDrawerCloseBtn" onclick="closeRightDrawer()" aria-label="Close options panel" class="w-11 h-11 rounded-full border border-[#E5E5E5] bg-[#FFFFFF] text-[#111111] text-lg font-semibold flex items-center justify-center hover:border-[#111111] cursor-pointer shrink-0">
+              ×
+            </button>
+          </div>
+          <div id="ddDrawerBody" class="flex-1 overflow-y-auto p-5 sm:p-6"></div>
+        </aside>
 
         <!-- SUGGESTED OTHER CAFES & COMPARE SECTION -->
         <section id="suggestedCafesSection" aria-label="More Dehradun cafes and comparison" class="pt-12 mt-8 border-t space-y-6" style="border-color: var(--border-subtle);"></section>
@@ -1965,10 +1928,10 @@
         savedBrowseScrollY = window.scrollY;
       }
       selectedVenueId = venueId;
-      if (wasInBrowseMode || venueChanged) {
-        activeCafeOptionKey = null;
-        document.getElementById('ddWorkspaceCols')?.classList.remove('hidden');
-        document.getElementById('ddActiveOptionWorkspace')?.classList.add('hidden');
+      if (venueChanged && typeof ddDrawerState !== 'undefined') {
+        ddDrawerState.venueId = venueId;
+        ddDrawerState.view = 'hub';
+        ddDrawerState.renderedView = null;
       }
       const venue = allVenues.find(v => v.id === venueId);
       if (!venue) return;
@@ -2071,9 +2034,7 @@
               <a href="${mapsUrl}" target="_blank" rel="noopener noreferrer" class="px-4 py-2.5 rounded-[30px] bg-[#F5F5F5] text-[#111111] text-sm font-semibold hover:opacity-85">🧭 Directions</a>
               <button type="button" onclick="navigator.clipboard?.writeText('${shareUrl}'); alert('Cafe link copied!');" class="px-4 py-2.5 rounded-[30px] bg-[#F5F5F5] text-[#111111] text-sm font-semibold cursor-pointer hover:opacity-85">🔗 Share</button>
               ${venue.websiteUrl ? `<a href="${venue.websiteUrl}" target="_blank" rel="noopener noreferrer" class="px-4 py-2.5 rounded-[30px] bg-[#F5F5F5] text-[#111111] text-sm font-semibold hover:opacity-85">🌐 Website ↗</a>` : ''}
-              <button type="button" onclick="openGroupDiningModal('${venue.id}')" class="px-4 py-2.5 rounded-[30px] bg-[#F5F5F5] text-[#111111] text-sm font-semibold cursor-pointer hover:opacity-85">👥 Group</button>
               <button type="button" onclick="openCompareModal()" class="px-4 py-2.5 rounded-[30px] bg-[#F5F5F5] text-[#111111] text-sm font-semibold cursor-pointer hover:opacity-85">⚖️ Compare</button>
-              <button type="button" onclick="openCelebrationBuilder('${venue.id}', 'Birthday Celebration', 'special_table')" class="px-4 py-2.5 rounded-[30px] bg-[#111111] text-[#FFFFFF] text-sm font-semibold cursor-pointer hover:opacity-85">🎉 Plan Celebration</button>
             </div>
           </div>
         `;
@@ -2086,7 +2047,7 @@
         return `
           <div class="space-y-2">
             <h4 class="text-sm font-semibold uppercase tracking-wider text-[#707072]">${grp}</h4>
-            <div class="space-y-2">
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
               ${grpItems.map(m => {
                 const qty = (window.ddSelectedFood?.items?.[m.name]?.qty) || 0;
                 const safeItem = m.name.replace(/'/g, "\\'");
@@ -2110,19 +2071,24 @@
       }).join('');
 
       right.innerHTML = `
-        <!-- INNER INTERFACE TABS: Food Combos vs Build Custom Meal vs Seating vs Reviews -->
-        <div class="flex items-center gap-2 flex-wrap border-b pb-4" style="border-color: var(--border-subtle);" role="tablist" aria-label="Cafe detail sections">
-          <button type="button" id="ddTabBtnCombos" onclick="switchCafeDetailTab('combos')" role="tab" aria-selected="true" class="px-5 py-2.5 rounded-[30px] bg-[#111111] text-[#FFFFFF] text-base font-semibold cursor-pointer">
-            ⚡ Food Combos (${rawCombos.length})
-          </button>
-          <button type="button" id="ddTabBtnCustom" onclick="switchCafeDetailTab('custom')" role="tab" aria-selected="false" class="px-5 py-2.5 rounded-[30px] bg-[#F5F5F5] text-[#111111] text-base font-semibold cursor-pointer">
-            🛠️ Build Custom Meal
-          </button>
-          <button type="button" id="ddTabBtnSeating" onclick="switchCafeDetailTab('seating')" role="tab" aria-selected="false" class="px-5 py-2.5 rounded-[30px] bg-[#F5F5F5] text-[#111111] text-base font-semibold cursor-pointer">
-            🪑 Seating Areas
-          </button>
-          <button type="button" id="ddTabBtnReviews" onclick="switchCafeDetailTab('reviews')" role="tab" aria-selected="false" class="px-5 py-2.5 rounded-[30px] bg-[#F5F5F5] text-[#111111] text-base font-semibold cursor-pointer">
-            ⭐ Reviews &amp; About
+        <!-- INNER INTERFACE TABS: Food Combos vs Build Custom Meal vs Seating vs Reviews + All Options -->
+        <div class="flex items-center justify-between gap-3 flex-wrap border-b pb-4" style="border-color: var(--border-subtle);">
+          <div class="flex items-center gap-2 flex-wrap" role="tablist" aria-label="Cafe detail sections">
+            <button type="button" id="ddTabBtnCombos" onclick="switchCafeDetailTab('combos')" role="tab" aria-selected="true" class="px-5 py-2.5 rounded-[30px] bg-[#111111] text-[#FFFFFF] text-base font-semibold cursor-pointer">
+              ⚡ Food Combos (${rawCombos.length})
+            </button>
+            <button type="button" id="ddTabBtnCustom" onclick="switchCafeDetailTab('custom')" role="tab" aria-selected="false" class="px-5 py-2.5 rounded-[30px] bg-[#F5F5F5] text-[#111111] text-base font-semibold cursor-pointer">
+              🛠️ Build Custom Meal
+            </button>
+            <button type="button" id="ddTabBtnSeating" onclick="switchCafeDetailTab('seating')" role="tab" aria-selected="false" class="px-5 py-2.5 rounded-[30px] bg-[#F5F5F5] text-[#111111] text-base font-semibold cursor-pointer">
+              🪑 Seating Areas
+            </button>
+            <button type="button" id="ddTabBtnReviews" onclick="switchCafeDetailTab('reviews')" role="tab" aria-selected="false" class="px-5 py-2.5 rounded-[30px] bg-[#F5F5F5] text-[#111111] text-base font-semibold cursor-pointer">
+              ⭐ Reviews &amp; About
+            </button>
+          </div>
+          <button type="button" id="ddTabBtnAllOptions" onclick="openRightDrawer('hub')" class="px-5 py-2.5 rounded-[30px] border border-[#111111] bg-[#FFFFFF] text-[#111111] text-base font-semibold hover:bg-[#111111] hover:text-[#FFFFFF] transition-colors cursor-pointer">
+            All options
           </button>
         </div>
 
@@ -2135,7 +2101,7 @@
             ${physicalMenuBtn}
           </div>
 
-          <div class="grid grid-cols-1 gap-3">
+          <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
             ${rawCombos.map((c, i) => {
               const costRupees = c.totalCostPaise ? Math.round(c.totalCostPaise / 100) : c.cost;
               const isPrePrinted = c.isPrePrinted;
@@ -2192,7 +2158,7 @@
           <div>
             <h3 class="font-bold text-[#111111]">Explore seating areas</h3>
           </div>
-          <div id="profileSeatingAreasGrid" class="grid grid-cols-1 md:grid-cols-3 gap-6">
+          <div id="profileSeatingAreasGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
             <div class="col-span-full text-base py-4 text-center text-[#707072]">Loading seating areas...</div>
           </div>
         </div>
@@ -2275,6 +2241,7 @@
       };
       openDetailPanel(venueId, false);
       syncSelectedFoodChip();
+      openRightDrawer('preorder', { useSelectedFood: true, force: true });
     }
 
     function updateCustomMealItem(venueId, itemName, delta) {
@@ -2826,54 +2793,121 @@
     let selectedSeatingCategory = 'Any Available';
     let selectedTableId = null;
 
-    let activeCafeOptionKey = null;
+    let ddDrawerState = { venueId: null, view: 'hub', renderedView: null };
 
     function getActiveBookingContainer() {
       const inline = document.getElementById('ddInlineBookBody');
-      const ws = document.getElementById('ddActiveOptionWorkspace');
-      if (inline && ws && !ws.classList.contains('hidden')) {
+      const drawer = document.getElementById('ddRightDrawer');
+      if (inline && drawer && !drawer.classList.contains('hidden')) {
         return inline;
       }
       const modal = document.getElementById('bookingModal');
       if (modal && !modal.classList.contains('hidden')) {
         return document.getElementById('bookingModalBody');
       }
-      return document.getElementById('bookingPanel');
+      return document.getElementById('ddInlineBookBody');
     }
 
     function getActivePreOrderContainer() {
       const inline = document.getElementById('ddInlinePreOrderBody');
-      const ws = document.getElementById('ddActiveOptionWorkspace');
-      if (inline && ws && !ws.classList.contains('hidden')) {
+      const drawer = document.getElementById('ddRightDrawer');
+      if (inline && drawer && !drawer.classList.contains('hidden')) {
         return inline;
       }
       return document.getElementById('preOrderModalBody');
     }
 
-    function renderRightBookingPanel(venue) {
-      const panel = document.getElementById('bookingPanel');
-      if (!panel || !venue) return;
-      const modalBody = document.getElementById('bookingModalBody');
-      if (modalBody) modalBody.innerHTML = '';
-      currentBookingVenue = venue;
-      selectedSlotTime = '';
-      selectedTableId = null;
-      if (activeCafeOptionKey === 'book') {
-        renderLeftOptionsRail(venue, 'book');
-        const inlineBook = document.getElementById('ddInlineBookBody');
-        if (inlineBook) renderBookingFormInto(inlineBook, venue, false);
-        return;
+    function getActivePaymentContainer() {
+      const inline = document.getElementById('ddInlinePayBody');
+      const drawer = document.getElementById('ddRightDrawer');
+      if (inline && drawer && !drawer.classList.contains('hidden')) {
+        return inline;
       }
-      if (activeCafeOptionKey === 'preorder') {
-        renderLeftOptionsRail(venue, 'preorder');
-        return;
-      }
-      renderRightOptionsHub(venue);
+      return document.getElementById('paymentModalBody');
     }
 
-    function renderRightOptionsHub(venue) {
-      const panel = document.getElementById('bookingPanel');
-      if (!panel || !venue) return;
+    function getActiveGroupContainer() {
+      const inline = document.getElementById('ddInlineGroupBody');
+      const drawer = document.getElementById('ddRightDrawer');
+      if (inline && drawer && !drawer.classList.contains('hidden')) {
+        return inline;
+      }
+      return document.getElementById('groupDiningBody');
+    }
+
+    function renderRightBookingPanel(venue) {
+      if (!venue) return;
+      currentBookingVenue = venue;
+    }
+
+    function openRightDrawer(view = 'hub', opts = {}) {
+      const venue = allVenues.find(v => v.id === selectedVenueId) || currentBookingVenue;
+      if (!venue) return;
+      currentBookingVenue = venue;
+
+      const backdrop = document.getElementById('ddRightDrawerBackdrop');
+      const drawer = document.getElementById('ddRightDrawer');
+      const body = document.getElementById('ddDrawerBody');
+      if (!backdrop || !drawer || !body) return;
+
+      backdrop.classList.remove('hidden');
+      drawer.classList.remove('hidden');
+      requestAnimationFrame(() => drawer.classList.add('open'));
+      document.body.style.overflow = 'hidden';
+
+      const sameVenue = ddDrawerState.venueId === venue.id;
+      const canReuse = sameVenue && ddDrawerState.renderedView === view && !opts.force;
+      ddDrawerState.venueId = venue.id;
+      ddDrawerState.view = view;
+      updateDrawerHeader(view, venue);
+
+      if (canReuse && body.children.length > 0) {
+        return;
+      }
+
+      renderDrawerView(view, venue, opts);
+    }
+
+    function closeRightDrawer() {
+      const backdrop = document.getElementById('ddRightDrawerBackdrop');
+      const drawer = document.getElementById('ddRightDrawer');
+      if (drawer) drawer.classList.remove('open');
+      setTimeout(() => {
+        if (drawer && !drawer.classList.contains('open')) {
+          drawer.classList.add('hidden');
+        }
+      }, 150);
+      if (backdrop) backdrop.classList.add('hidden');
+      document.body.style.overflow = '';
+    }
+
+    function drawerGoBack() {
+      const venue = allVenues.find(v => v.id === selectedVenueId) || currentBookingVenue;
+      if (!venue) return;
+      ddDrawerState.view = 'hub';
+      ddDrawerState.renderedView = 'hub';
+      updateDrawerHeader('hub', venue);
+      renderDrawerHub(venue);
+    }
+
+    function updateDrawerHeader(view, venue) {
+      const backBtn = document.getElementById('ddDrawerBackBtn');
+      const titleEl = document.getElementById('ddDrawerTitle');
+      const titles = {
+        hub: `Options · ${venue.name}`,
+        preorder: 'Pre-order food',
+        book: 'Book a table',
+        pay: 'Pay at cafe',
+        group: 'Group dining & split bill',
+        celebration: 'Plan celebration'
+      };
+      if (backBtn) backBtn.classList.toggle('hidden', view === 'hub');
+      if (titleEl) titleEl.textContent = titles[view] || 'All options';
+    }
+
+    function renderDrawerHub(venue) {
+      const body = document.getElementById('ddDrawerBody');
+      if (!body || !venue) return;
       const effPct = (venue.effectiveDiscount && venue.effectiveDiscount.discountPercent) || (venue.discountConfig && venue.discountConfig.discountPercent) || 0;
       const freeText = venue.liveAvailability
         ? (venue.liveAvailability.freeTables === 0 ? 'Fully booked right now' : `${venue.liveAvailability.freeTables} of ${venue.liveAvailability.totalTables} tables free now`)
@@ -2882,29 +2916,26 @@
       const selCount = selFood ? Object.values(selFood.items || {}).reduce((s, x) => s + (x.qty || 0), 0) : 0;
       const selTotal = selFood && selFood.totalPaise ? Math.round(selFood.totalPaise / 100) : 0;
 
-      panel.innerHTML = `
+      body.innerHTML = `
         <div class="space-y-5">
-          <!-- PRIMARY SHOWCASE: PRE-ORDER FOOD -->
-          <div class="p-6 rounded-[30px] border-2 border-[#111111] bg-[#FFFFFF] space-y-4">
+          <!-- MAIN FEATURE: PRE-ORDER FOOD -->
+          <div class="p-5 rounded-[24px] border-2 border-[#111111] bg-[#FFFFFF] space-y-3">
             <div class="flex items-center justify-between gap-2">
               <span class="text-sm font-semibold text-[#707072]">Main feature</span>
               ${selCount > 0 ? `<span class="text-sm font-semibold text-[#111111]">${selCount} items · ₹${selTotal}</span>` : ''}
             </div>
-            <div class="space-y-1.5">
-              <h3 class="font-bold text-[#111111]" style="font-size: 24px; line-height: 1.2;">Pre-order food &amp; head-start</h3>
-              <p class="text-base text-[#707072]">Order ahead so the kitchen prepares your food for your arrival — zero wait at the table.</p>
+            <div class="space-y-1">
+              <h4 class="font-bold text-[#111111]" style="font-size: 20px; line-height: 1.25;">Pre-order food &amp; head-start</h4>
+              <p class="text-base text-[#707072]">Order ahead so the kitchen prepares your meal for your arrival.</p>
             </div>
-            <button type="button" id="ddHubPreOrderBtn" onclick="activateCafeOption('preorder')" class="w-full min-h-[56px] px-6 rounded-[30px] bg-[#111111] text-[#FFFFFF] text-base font-semibold flex items-center justify-between hover:opacity-88 cursor-pointer">
+            <button type="button" id="ddHubPreOrderBtn" onclick="openRightDrawer('preorder', { force: true })" class="w-full min-h-[52px] px-5 rounded-[30px] bg-[#111111] text-[#FFFFFF] text-base font-semibold flex items-center justify-between hover:opacity-88 cursor-pointer">
               <span>${selCount > 0 ? 'Continue pre-order' : 'Pre-order food'}</span>
               <span aria-hidden="true">→</span>
             </button>
           </div>
 
-          <!-- ALL OTHER OPTIONS -->
           <div class="space-y-2.5">
-            <div class="text-sm font-semibold text-[#707072] px-1">More options at ${venue.name}</div>
-
-            <button type="button" id="ddHubBookBtn" onclick="activateCafeOption('book')" class="w-full min-h-[56px] px-5 py-3 rounded-[24px] border border-[#E5E5E5] bg-[#FFFFFF] text-[#111111] text-left flex items-center justify-between gap-3 hover:border-[#111111] cursor-pointer">
+            <button type="button" id="ddHubBookBtn" onclick="openRightDrawer('book', { force: true })" class="w-full min-h-[56px] px-5 py-3 rounded-[24px] border border-[#E5E5E5] bg-[#FFFFFF] text-[#111111] text-left flex items-center justify-between gap-3 hover:border-[#111111] cursor-pointer">
               <div>
                 <div class="text-base font-semibold text-[#111111]">Book a table</div>
                 <div class="text-sm text-[#707072]">${freeText}</div>
@@ -2912,7 +2943,7 @@
               <span aria-hidden="true" class="text-base font-semibold">→</span>
             </button>
 
-            <button type="button" id="ddHubPayBtn" onclick="activateCafeOption('pay')" class="w-full min-h-[56px] px-5 py-3 rounded-[24px] border border-[#E5E5E5] bg-[#FFFFFF] text-[#111111] text-left flex items-center justify-between gap-3 hover:border-[#111111] cursor-pointer">
+            <button type="button" id="ddHubPayBtn" onclick="openRightDrawer('pay', { force: true })" class="w-full min-h-[56px] px-5 py-3 rounded-[24px] border border-[#E5E5E5] bg-[#FFFFFF] text-[#111111] text-left flex items-center justify-between gap-3 hover:border-[#111111] cursor-pointer">
               <div>
                 <div class="text-base font-semibold text-[#111111]">${effPct > 0 ? `Pay at cafe (${effPct}% off)` : 'Pay at cafe'}</div>
                 <div class="text-sm text-[#707072]">Direct cafe payment with verified bill accuracy</div>
@@ -2920,157 +2951,99 @@
               <span aria-hidden="true" class="text-base font-semibold">→</span>
             </button>
 
-            <button type="button" id="ddHubGroupBtn" onclick="activateCafeOption('group')" class="w-full min-h-[56px] px-5 py-3 rounded-[24px] border border-[#E5E5E5] bg-[#FFFFFF] text-[#111111] text-left flex items-center justify-between gap-3 hover:border-[#111111] cursor-pointer">
+            <button type="button" id="ddHubGroupBtn" onclick="openRightDrawer('group', { force: true })" class="w-full min-h-[56px] px-5 py-3 rounded-[24px] border border-[#E5E5E5] bg-[#FFFFFF] text-[#111111] text-left flex items-center justify-between gap-3 hover:border-[#111111] cursor-pointer">
               <div>
                 <div class="text-base font-semibold text-[#111111]">Group dining &amp; split bill</div>
-                <div class="text-sm text-[#707072]">Invite friends, let everyone pick food, split equally or by item</div>
+                <div class="text-sm text-[#707072]">Invite friends, pick food together, split equally or by item</div>
               </div>
               <span aria-hidden="true" class="text-base font-semibold">→</span>
             </button>
 
-            <button type="button" id="ddHubCelebrateBtn" onclick="activateCafeOption('celebration')" class="w-full min-h-[56px] px-5 py-3 rounded-[24px] border border-[#E5E5E5] bg-[#FFFFFF] text-[#111111] text-left flex items-center justify-between gap-3 hover:border-[#111111] cursor-pointer">
+            <button type="button" id="ddHubCelebrateBtn" onclick="openRightDrawer('celebration', { force: true })" class="w-full min-h-[56px] px-5 py-3 rounded-[24px] border border-[#E5E5E5] bg-[#FFFFFF] text-[#111111] text-left flex items-center justify-between gap-3 hover:border-[#111111] cursor-pointer">
               <div>
                 <div class="text-base font-semibold text-[#111111]">Plan celebration</div>
                 <div class="text-sm text-[#707072]">Birthday, anniversary, or private gathering setup</div>
               </div>
               <span aria-hidden="true" class="text-base font-semibold">→</span>
             </button>
-
-            <button type="button" id="ddHubCompareBtn" onclick="activateCafeOption('compare')" class="w-full min-h-[56px] px-5 py-3 rounded-[24px] border border-[#E5E5E5] bg-[#FFFFFF] text-[#111111] text-left flex items-center justify-between gap-3 hover:border-[#111111] cursor-pointer">
-              <div>
-                <div class="text-base font-semibold text-[#111111]">Compare cafes</div>
-                <div class="text-sm text-[#707072]">Side-by-side prices, combos, distance, and free tables</div>
-              </div>
-              <span aria-hidden="true" class="text-base font-semibold">→</span>
-            </button>
-
-            ${venue.menuDocument ? `
-              <button type="button" onclick="viewPhysicalMenu('${venue.id}')" class="w-full min-h-[56px] px-5 py-3 rounded-[24px] border border-[#E5E5E5] bg-[#FFFFFF] text-[#111111] text-left flex items-center justify-between gap-3 hover:border-[#111111] cursor-pointer">
-                <div>
-                  <div class="text-base font-semibold text-[#111111]">View menu card (${venue.menuDocument.type === 'pdf' ? 'PDF' : 'Photo'})</div>
-                  <div class="text-sm text-[#707072]">Original uploaded cafe menu</div>
-                </div>
-                <span aria-hidden="true" class="text-base font-semibold">→</span>
-              </button>
-            ` : ''}
           </div>
         </div>
       `;
     }
 
-    function renderLeftOptionsRail(venue, activeKey) {
-      const rail = document.getElementById('ddOptionsRail');
-      if (!rail || !venue) return;
-      const effPct = (venue.effectiveDiscount && venue.effectiveDiscount.discountPercent) || (venue.discountConfig && venue.discountConfig.discountPercent) || 0;
-      const options = [
-        { key: 'preorder', label: 'Pre-order food' },
-        { key: 'book', label: 'Book a table' },
-        { key: 'pay', label: effPct > 0 ? `Pay at cafe (${effPct}% off)` : 'Pay at cafe' },
-        { key: 'group', label: 'Group dining' },
-        { key: 'celebration', label: 'Plan celebration' },
-        { key: 'compare', label: 'Compare cafes' }
-      ];
-      rail.innerHTML = `
-        <button type="button" onclick="closeActiveCafeOption()" class="w-full min-h-[48px] px-4 py-2 rounded-[24px] border border-[#CACACB] bg-[#FFFFFF] text-[#111111] text-base font-semibold flex items-center gap-2 hover:border-[#111111] cursor-pointer">
-          <span aria-hidden="true">←</span>
-          <span>Back to cafe overview</span>
-        </button>
-        <div class="pt-2 border-t border-[#E5E5E5] space-y-2">
-          <div class="text-sm font-semibold text-[#707072] px-1">All options</div>
-          ${options.map(o => `
-            <button type="button" onclick="activateCafeOption('${o.key}')" class="dd-rail-btn ${activeKey === o.key ? 'active' : ''}">
-              <span>${o.label}</span>
-              <span aria-hidden="true">→</span>
-            </button>
-          `).join('')}
-          ${venue.menuDocument ? `
-            <button type="button" onclick="viewPhysicalMenu('${venue.id}')" class="dd-rail-btn">
-              <span>View menu card</span>
-              <span aria-hidden="true">→</span>
-            </button>
-          ` : ''}
-        </div>
-      `;
-    }
+    function renderDrawerView(view, venue, opts = {}) {
+      const body = document.getElementById('ddDrawerBody');
+      if (!body || !venue) return;
+      ddDrawerState.renderedView = view;
 
-    function activateCafeOption(optionKey) {
-      const venue = allVenues.find(v => v.id === selectedVenueId) || currentBookingVenue;
-      if (!venue) return;
-
-      if (optionKey === 'pay') {
-        openPaymentModal(venue.id);
-        return;
-      }
-      if (optionKey === 'group') {
-        openGroupDiningModal(venue.id);
-        return;
-      }
-      if (optionKey === 'celebration') {
-        openCelebrationBuilder(venue.id, 'Birthday Celebration', 'special_table');
-        return;
-      }
-      if (optionKey === 'compare') {
-        openCompareModal();
+      if (view === 'hub') {
+        renderDrawerHub(venue);
         return;
       }
 
-      activeCafeOptionKey = optionKey;
-      document.getElementById('ddWorkspaceCols')?.classList.add('hidden');
-      const activeWs = document.getElementById('ddActiveOptionWorkspace');
-      if (activeWs) {
-        activeWs.classList.remove('hidden');
-        activeWs.classList.remove('dd-slide-in-left');
-        void activeWs.offsetWidth;
-        activeWs.classList.add('dd-slide-in-left');
-      }
-
-      renderLeftOptionsRail(venue, optionKey);
-      const pane = document.getElementById('ddActiveOptionPane');
-      if (!pane) return;
-
-      if (optionKey === 'preorder') {
+      if (view === 'preorder') {
         currentPreOrderVenue = venue;
-        preOrderCart = {};
-        if (window.ddSelectedFood && window.ddSelectedFood.venueId === venue.id) {
-          Object.entries(window.ddSelectedFood.items || {}).forEach(([k, item]) => {
-            preOrderCart[k] = { ...item };
-          });
+        if (opts.useSelectedFood || !Object.keys(preOrderCart || {}).length) {
+          preOrderCart = {};
+          if (window.ddSelectedFood && window.ddSelectedFood.venueId === venue.id) {
+            Object.entries(window.ddSelectedFood.items || {}).forEach(([k, item]) => {
+              preOrderCart[k] = { ...item };
+            });
+          }
         }
         preOrderCategory = 'all';
         preOrderCalculatedBill = null;
         preOrderDepositPercent = 25;
         isKitchenHeadStart = true;
 
-        pane.innerHTML = `
-          <div class="space-y-4">
-            <div class="space-y-1 pb-3 border-b border-[#E5E5E5]">
-              <h3 class="font-bold text-[#111111]" style="font-size: 24px; line-height: 1.2;">Pre-order food at ${venue.name}</h3>
-              <p class="text-base text-[#707072]">Fresh and ready on arrival with kitchen head-start.</p>
-            </div>
-            <div id="ddInlinePreOrderBody"></div>
-          </div>
-        `;
+        body.innerHTML = `<div id="ddInlinePreOrderBody" class="space-y-4"></div>`;
         renderPreOrderMenu();
-      } else if (optionKey === 'book') {
+        return;
+      }
+
+      if (view === 'book') {
+        if (opts.seatingCategory) {
+          selectedSeatingCategory = opts.seatingCategory;
+        }
         currentBookingVenue = venue;
         selectedSlotTime = '';
         selectedTableId = null;
-        pane.innerHTML = `<div id="ddInlineBookBody"></div>`;
+        body.innerHTML = `<div id="ddInlineBookBody"></div>`;
         renderBookingFormInto(document.getElementById('ddInlineBookBody'), venue, false);
+        return;
       }
 
-      activeWs?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    }
+      if (view === 'pay') {
+        body.innerHTML = `<div id="ddInlinePayBody" class="space-y-4"></div>`;
+        openPaymentModal(venue.id, venue.name);
+        return;
+      }
 
-    function closeActiveCafeOption() {
-      activeCafeOptionKey = null;
-      document.getElementById('ddActiveOptionWorkspace')?.classList.add('hidden');
-      document.getElementById('ddWorkspaceCols')?.classList.remove('hidden');
-      const pane = document.getElementById('ddActiveOptionPane');
-      if (pane) pane.innerHTML = '';
-      if (selectedVenueId) {
-        const venue = allVenues.find(v => v.id === selectedVenueId);
-        if (venue) renderRightOptionsHub(venue);
+      if (view === 'group') {
+        body.innerHTML = `<div id="ddInlineGroupBody" class="space-y-4 text-sm"></div>`;
+        openGroupDiningModal(venue.id);
+        return;
+      }
+
+      if (view === 'celebration') {
+        const occasions = ['Birthday Celebration', 'Anniversary', 'Friends Party', 'Private Dinner', 'Family Celebration'];
+        body.innerHTML = `
+          <div class="space-y-4">
+            <p class="text-base text-[#707072]">Choose an occasion to customize your celebration at <strong class="text-[#111111]">${venue.name}</strong>.</p>
+            <div class="space-y-2.5">
+              ${occasions.map(occ => `
+                <button type="button" onclick="closeRightDrawer(); openCelebrationBuilder('${venue.id}', '${occ}', 'special_table')" class="w-full min-h-[52px] px-5 py-3 rounded-[24px] border border-[#E5E5E5] bg-[#FFFFFF] text-[#111111] text-base font-semibold flex items-center justify-between hover:border-[#111111] cursor-pointer">
+                  <span>${occ}</span>
+                  <span aria-hidden="true">→</span>
+                </button>
+              `).join('')}
+              <button type="button" onclick="closeRightDrawer(); openCelebrationBuilder('${venue.id}', 'Custom Occasion', 'entire_venue')" class="w-full min-h-[52px] px-5 py-3 rounded-[24px] bg-[#111111] text-[#FFFFFF] text-base font-semibold flex items-center justify-between hover:opacity-88 cursor-pointer">
+                <span>Book entire venue</span>
+                <span aria-hidden="true">→</span>
+              </button>
+            </div>
+          </div>
+        `;
       }
     }
 
@@ -3583,7 +3556,7 @@
                 <div class="font-medium text-[#111111]" style="font-size: 18px;">${dot} ${availText}</div>
                 ${feeHtml}
               </div>
-              <button type="button" onclick="selectedSeatingCategory='${a.category}'; openBookingModal('${venueId}', '${safeVName}')" class="w-full min-h-[56px] rounded-[30px] bg-[#111111] text-[#FFFFFF] text-base font-semibold cursor-pointer hover:opacity-85">
+              <button type="button" onclick="openRightDrawer('book', { seatingCategory: '${a.category}', force: true })" class="w-full min-h-[56px] rounded-[30px] bg-[#111111] text-[#FFFFFF] text-base font-semibold cursor-pointer hover:opacity-85">
                 Book
               </button>
             </div>
@@ -3657,7 +3630,7 @@
               <div class="text-sm text-[#707072] pt-1">📸 Restaurant Uploaded Photos</div>
             </div>
           </div>
-          <button type="button" onclick="closeSeatingInfoPopup(); selectedSeatingCategory='${a.category}'; openBookingModal('${venueId}', '${safeVName}')" class="w-full min-h-[56px] rounded-[30px] bg-[#111111] text-[#FFFFFF] text-base font-semibold cursor-pointer">
+          <button type="button" onclick="closeSeatingInfoPopup(); openRightDrawer('book', { seatingCategory: '${a.category}', force: true })" class="w-full min-h-[56px] rounded-[30px] bg-[#111111] text-[#FFFFFF] text-base font-semibold cursor-pointer">
             Book
           </button>
         </div>
@@ -3918,6 +3891,11 @@
       const seatingPopup = document.getElementById('seatingInfoPopup');
       if (seatingPopup && !seatingPopup.classList.contains('hidden')) {
         closeSeatingInfoPopup();
+        return;
+      }
+      const drawer = document.getElementById('ddRightDrawer');
+      if (drawer && !drawer.classList.contains('hidden')) {
+        closeRightDrawer();
         return;
       }
       const openModal = ['menuModal', 'bookingModal', 'paymentModal', 'preOrderModal', 'compareModal', 'groupModal', 'seatingGalleryModal', 'celebrationModal', 'passportModal']
@@ -4240,8 +4218,10 @@
 
     async function openPaymentModal(venueId, venueName) {
       const modal = document.getElementById('paymentModal');
-      const body = document.getElementById('paymentModalBody');
-      modal.classList.remove('hidden');
+      const body = getActivePaymentContainer();
+      if (body.id === 'paymentModalBody') {
+        modal.classList.remove('hidden');
+      }
 
       const billRupees = currentBudget * currentPartySize;
       const billPaise = billRupees * 100;
@@ -4280,7 +4260,7 @@
     function renderPaymentCheckout() {
       if (!currentPaymentOrder) return;
       const o = currentPaymentOrder;
-      const body = document.getElementById('paymentModalBody');
+      const body = getActivePaymentContainer();
 
       body.innerHTML = `
         <div class="space-y-4">
@@ -4374,7 +4354,7 @@
     async function executePaymentVerification() {
       if (!currentPaymentOrder) return;
       const o = currentPaymentOrder;
-      const body = document.getElementById('paymentModalBody');
+      const body = getActivePaymentContainer();
 
       body.innerHTML = `
         <div class="py-12 text-center space-y-3">
@@ -4415,7 +4395,7 @@
 
     function renderPaymentReceipt(data) {
       const o = currentPaymentOrder;
-      const body = document.getElementById('paymentModalBody');
+      const body = getActivePaymentContainer();
       lastCompletedPaymentContext = {
         orderId: o.orderId,
         txnId: data.txnId,
@@ -6725,12 +6705,12 @@
       const v = allVenues.find(x => x.id === venueId) || allVenues[0];
       if (!v) return;
       const modal = document.getElementById('groupDiningModal');
-      const body = document.getElementById('groupDiningBody');
+      const body = getActiveGroupContainer();
       const today = getKolkataDateStr(0);
       body.innerHTML = `
         <div class="p-4 rounded-2xl border space-y-3" style="background: var(--card-inner); border-color: var(--border-subtle);">
           <div class="font-bold text-sm" style="color: var(--text-primary);">Start a Group Table at ${v.name}</div>
-          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
             <input type="text" id="grpHostName" placeholder="Your Name" value="${localStorage.getItem('dd_guest_name') || ''}" class="input-field text-xs" />
             <input type="date" id="grpDate" value="${today}" class="input-field text-xs" />
             <input type="time" id="grpTime" value="19:30" class="input-field text-xs" />
@@ -6743,7 +6723,9 @@
           </div>
         </div>
       `;
-      modal.classList.remove('hidden');
+      if (body.id === 'groupDiningBody') {
+        modal.classList.remove('hidden');
+      }
     }
 
     async function createGroupVotePlan() {
@@ -6841,7 +6823,7 @@
         </div>
       ` : '';
 
-      document.getElementById('groupDiningBody').innerHTML = `
+      getActiveGroupContainer().innerHTML = `
         <div class="p-3.5 rounded-2xl border flex flex-wrap items-center justify-between gap-2" style="background: var(--card-inner); border-color: rgba(245,158,11,0.4);">
           <div>
             <div class="font-extrabold text-sm" style="color: var(--text-primary);">${g.venueName} • ${g.groupId}</div>

@@ -3930,8 +3930,12 @@ class DineDynamicHandler(http.server.SimpleHTTPRequestHandler):
             discount_paise = (bill_paise * discount_percent) // 100
 
         platform_fee_paise = 2000 # Flat ₹20 platform convenience fee earned by you!
-        payable_paise = bill_paise - discount_paise + platform_fee_paise
-        cafe_payout_paise = bill_paise - discount_paise
+        tax_inclusive = venue.get("taxInclusive", True)
+        gst_pct = int(venue.get("gstPercent", 5))
+        net_after_discount = max(0, bill_paise - discount_paise)
+        gst_paise = 0 if tax_inclusive else (net_after_discount * gst_pct) // 100
+        payable_paise = net_after_discount + gst_paise + platform_fee_paise
+        cafe_payout_paise = net_after_discount + gst_paise
         net_savings_paise = max(0, discount_paise - platform_fee_paise)
 
         order_id = f"ORDER-{str(uuid.uuid4())[:8].upper()}"
