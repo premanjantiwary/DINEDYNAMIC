@@ -4190,6 +4190,11 @@
         closeSeatingInfoPopup();
         return;
       }
+      const grpInfoPopup = document.getElementById('grpVenueInfoPopup');
+      if (grpInfoPopup && !grpInfoPopup.classList.contains('hidden')) {
+        closeGroupVenueInfoPopup();
+        return;
+      }
       const drawer = document.getElementById('ddRightDrawer');
       if (drawer && !drawer.classList.contains('hidden')) {
         closeRightDrawer();
@@ -7647,24 +7652,32 @@
         <div class="p-5 rounded-[24px] border border-[#E5E5E5] bg-[#FFFFFF] space-y-3">
           <div class="flex items-center justify-between gap-2 flex-wrap">
             <h4 class="text-lg font-bold text-[#111111]">Vote for cafe</h4>
-            <span class="text-sm font-medium text-[#707072]">${g.votingOpen ? 'Voting open' : 'Voting closed'}</span>
+            <span class="text-sm font-medium text-[#707072]">${g.votingOpen ? 'Tap a pin on the map or card to inspect & vote' : 'Voting closed'}</span>
           </div>
+          <div id="grpVoteMap" class="w-full h-[260px] rounded-[20px] border border-[#E5E5E5] overflow-hidden bg-[#F5F5F5]" style="z-index: 1;"></div>
           <div class="space-y-2.5">
             ${shortlisted.map(sv => {
               const votes = sv.votes || [];
               const votedByMe = votes.includes(activeGroupParticipantId);
               const isWinner = g.winningVenueId === sv.venueId;
+              const safeName = (sv.name || '').replace(/"/g, '&quot;');
+              const comboPrice = sv.bestCombo ? Math.round((sv.bestCombo.finalTaxInclusivePaise || sv.bestCombo.totalCostPaise || 0) / 100) : 0;
               return `
                 <div class="p-3.5 rounded-2xl border ${isWinner ? 'border-2 border-[#111111]' : 'border-[#E5E5E5]'} bg-[#F5F5F5] flex items-center justify-between gap-3">
-                  <div class="min-w-0">
+                  <button type="button" onclick="focusGroupVoteMarker('${sv.venueId}')" class="min-w-0 flex-1 text-left cursor-pointer">
                     <div class="text-base font-semibold text-[#111111]">${sv.name} ${isWinner ? '· Winner' : ''}</div>
-                    <div class="text-sm text-[#707072]">${votes.length} ${votes.length === 1 ? 'vote' : 'votes'}</div>
-                  </div>
-                  ${g.votingOpen ? `
-                    <button type="button" onclick="voteForGroupVenue('${sv.venueId}')" class="min-h-[40px] px-4 rounded-[30px] text-sm font-semibold cursor-pointer ${votedByMe ? 'bg-[#111111] text-[#FFFFFF]' : 'bg-[#FFFFFF] text-[#111111] border border-[#111111]'}">
-                      ${votedByMe ? 'Voted' : 'Vote'}
+                    <div class="text-sm text-[#707072]">${votes.length} ${votes.length === 1 ? 'vote' : 'votes'}${comboPrice > 0 ? ` · Best combo ₹${comboPrice}` : ''}</div>
+                  </button>
+                  <div class="flex items-center gap-2 shrink-0">
+                    <button type="button" onclick="openGroupVenueInfoPopup('${sv.venueId}')" aria-label="More info about ${safeName}" class="w-11 h-11 rounded-full border border-[#E5E5E5] bg-[#FFFFFF] text-[#111111] font-bold text-base flex items-center justify-center hover:border-[#111111] cursor-pointer">
+                      ⓘ
                     </button>
-                  ` : ''}
+                    ${g.votingOpen ? `
+                      <button type="button" onclick="voteForGroupVenue('${sv.venueId}')" class="min-h-[44px] px-4 rounded-[30px] text-sm font-semibold cursor-pointer ${votedByMe ? 'bg-[#111111] text-[#FFFFFF]' : 'bg-[#FFFFFF] text-[#111111] border border-[#111111]'}">
+                        ${votedByMe ? 'Voted' : 'Vote'}
+                      </button>
+                    ` : ''}
+                  </div>
                 </div>
               `;
             }).join('')}
@@ -7836,6 +7849,148 @@
 
       renderGroupChatMessages();
       startGroupChatPolling();
+      setTimeout(() => initGroupVoteMap(shortlisted), 40);
+    }
+
+    let _grpVoteMap = null;
+    let _grpVoteMarkers = {};
+
+    function initGroupVoteMap(shortlisted) {
+      const el = document.getElementById('grpVoteMap');
+      if (!el || typeof L === 'undefined' || !activeGroupSession) return;
+      if (el.offsetParent === null) return;
+      if (_grpVoteMap) {
+        try { _grpVoteMap.remove(); } catch (e) {}
+        _grpVoteMap = null;
+      }
+      _grpVoteMarkers = {};
+
+      _grpVoteMap = L.map('grpVoteMap', { zoomControl: true }).setView([30.335, 78.045], 12);
+      L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        attribution: '&copy; OpenStreetMap contributors',
+        maxZoom: 19
+      }).addTo(_grpVoteMap);
+
+      const g = activeGroupSession;
+      const bounds = [];
+      (shortlisted || []).forEach((sv, idx) => {
+        const venueObj = (allVenues || []).find(v => v.id === sv.venueId) || {};
+        const lat = Number(venueObj.lat) || (30.335 + (idx - 1) * 0.009);
+        const lng = Number(venueObj.lng) || (78.045 + (idx - 1) * 0.009);
+        const votes = (sv.votes || []).length;
+        const votedByMe = (sv.votes || []).includes(activeGroupParticipantId);
+        const isWinner = g.winningVenueId === sv.venueId;
+        const dark = votedByMe || isWinner;
+
+        const icon = L.divIcon({
+          className: '',
+          html: `<div style="background:${dark ? '#111111' : '#FFFFFF'};color:${dark ? '#FFFFFF' : '#111111'};border:2px solid #111111;border-radius:999px;padding:4px 10px;font-family:Inter,sans-serif;font-size:12px;font-weight:700;white-space:nowrap;">${sv.name} · ${votes}</div>`,
+          iconSize: null
+        });
+
+        const marker = L.marker([lat, lng], { icon }).addTo(_grpVoteMap);
+        const popupHtml = `
+          <div style="font-family:Inter,sans-serif;min-width:190px;space-y:8px;">
+            <div style="font-weight:700;font-size:15px;color:#111111;">${sv.name}</div>
+            <div style="font-size:13px;color:#707072;margin-bottom:8px;">${sv.hubArea || 'Dehradun'} · ${votes} ${votes === 1 ? 'vote' : 'votes'}</div>
+            <div style="display:flex;gap:8px;">
+              <button type="button" onclick="openGroupVenueInfoPopup('${sv.venueId}')" style="flex:1;min-height:38px;border-radius:999px;border:1px solid #111111;background:#FFFFFF;color:#111111;font-weight:600;font-size:13px;cursor:pointer;">ⓘ Info</button>
+              ${g.votingOpen ? `<button type="button" onclick="voteForGroupVenue('${sv.venueId}')" style="flex:1;min-height:38px;border-radius:999px;border:none;background:#111111;color:#FFFFFF;font-weight:600;font-size:13px;cursor:pointer;">${votedByMe ? 'Voted' : 'Vote'}</button>` : ''}
+            </div>
+          </div>
+        `;
+        marker.bindPopup(popupHtml);
+        _grpVoteMarkers[sv.venueId] = marker;
+        bounds.push([lat, lng]);
+      });
+
+      if (bounds.length === 1) {
+        _grpVoteMap.setView(bounds[0], 14);
+      } else if (bounds.length > 1) {
+        _grpVoteMap.fitBounds(bounds, { padding: [56, 56], maxZoom: 13 });
+      }
+      setTimeout(() => { try { _grpVoteMap?.invalidateSize(); } catch (e) {} }, 80);
+    }
+
+    function focusGroupVoteMarker(venueId) {
+      const m = _grpVoteMarkers[venueId];
+      if (m && _grpVoteMap) {
+        _grpVoteMap.setView(m.getLatLng(), 14);
+        m.openPopup();
+      }
+    }
+
+    function closeGroupVenueInfoPopup() {
+      document.getElementById('grpVenueInfoPopup')?.classList.add('hidden');
+    }
+
+    async function openGroupVenueInfoPopup(venueId) {
+      const g = activeGroupSession;
+      const sv = g && (g.shortlistedVenues || []).find(x => x.venueId === venueId);
+      const venue = (allVenues || []).find(v => v.id === venueId) || sv;
+      if (!venue) return;
+
+      let popup = document.getElementById('grpVenueInfoPopup');
+      if (!popup) {
+        popup = document.createElement('div');
+        popup.id = 'grpVenueInfoPopup';
+        popup.className = 'hidden fixed inset-0 z-[86] bg-black/70 flex items-center justify-center md:p-4';
+        popup.onclick = (e) => { if (e.target === popup) closeGroupVenueInfoPopup(); };
+        document.body.appendChild(popup);
+      }
+
+      let seatingPhotos = [];
+      let seatingSummary = '';
+      try {
+        const res = await fetch(`/api/seating-areas?venueId=${encodeURIComponent(venueId)}`);
+        const data = await res.json();
+        if (data.success && data.seatingAreas) {
+          seatingSummary = data.seatingAreas.map(a => `${a.areaName} (${a.availableCount}/${a.totalTables} free)`).join(' · ');
+          data.seatingAreas.forEach(a => {
+            (a.photos || []).forEach(p => seatingPhotos.push({ url: p.url, label: a.areaName }));
+          });
+        }
+      } catch (e) {}
+
+      const votedByMe = sv && (sv.votes || []).includes(activeGroupParticipantId);
+      const votesCount = sv ? (sv.votes || []).length : 0;
+      const combo = sv && sv.bestCombo;
+      const cover = venue.coverImage ? `<img src="${venue.coverImage}" alt="${venue.name}" class="w-full h-48 object-cover rounded-[24px] bg-[#F5F5F5]" />` : '';
+      const galleryHtml = seatingPhotos.length ? `
+        <div class="grid grid-cols-2 gap-2.5">
+          ${seatingPhotos.slice(0, 4).map(ph => `<img src="${ph.url}" alt="${ph.label}" class="w-full h-32 object-cover rounded-2xl bg-[#F5F5F5]" loading="lazy" />`).join('')}
+        </div>
+      ` : '';
+
+      const comboItemsText = combo
+        ? (combo.items || []).map(it => (typeof it === 'string' ? it : (it && it.name) || '')).filter(Boolean).join(' + ')
+        : '';
+      const comboPrice = combo ? Math.round((combo.finalTaxInclusivePaise || combo.totalCostPaise || 0) / 100) : 0;
+
+      popup.innerHTML = `
+        <div class="w-full h-full md:h-auto md:max-w-xl md:max-h-[90vh] overflow-y-auto bg-[#FFFFFF] md:rounded-[30px] p-6 md:p-8 space-y-5">
+          <div class="flex items-start justify-between gap-4">
+            <div class="space-y-1">
+              <h3 class="text-2xl font-bold text-[#111111]">${venue.name}</h3>
+              <p class="text-sm text-[#707072]">${venue.hubArea || 'Dehradun'} · ${venue.verifiedRating || '4.6'} ★ · Avg ₹${Math.round((venue.avgSpendPaise || 0) / 100)}/person · ${votesCount} ${votesCount === 1 ? 'vote' : 'votes'}</p>
+            </div>
+            <button type="button" onclick="closeGroupVenueInfoPopup()" class="min-h-[44px] px-4 rounded-[30px] bg-[#F5F5F5] text-[#111111] text-sm font-semibold cursor-pointer shrink-0">× Close</button>
+          </div>
+          ${cover}
+          ${galleryHtml}
+          <div class="space-y-2 text-base">
+            <div><strong class="text-[#111111]">Hours:</strong> <span class="text-[#707072]">${venue.openTime || '09:00'} – ${venue.closeTime || '23:00'}</span></div>
+            ${seatingSummary ? `<div><strong class="text-[#111111]">Seating:</strong> <span class="text-[#707072]">${seatingSummary}</span></div>` : ''}
+            ${comboItemsText ? `<div><strong class="text-[#111111]">Best budget combo:</strong> <span class="text-[#707072]">${comboItemsText} (₹${comboPrice})</span></div>` : ''}
+          </div>
+          ${g && g.votingOpen ? `
+            <button type="button" onclick="voteForGroupVenue('${venueId}'); closeGroupVenueInfoPopup();" class="w-full min-h-[52px] rounded-[30px] bg-[#111111] text-[#FFFFFF] text-base font-semibold cursor-pointer">
+              ${votedByMe ? 'Voted for this cafe' : 'Vote for this cafe'}
+            </button>
+          ` : ''}
+        </div>
+      `;
+      popup.classList.remove('hidden');
     }
 
     document.addEventListener('DOMContentLoaded', () => {
