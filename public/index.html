@@ -1000,6 +1000,7 @@
     height: 100%;
   }
   .dd-airport-pin {
+    position: relative;
     width: 32px;
     height: 32px;
     border-radius: 50%;
@@ -1008,6 +1009,15 @@
     justify-content: center;
     font-size: 14px;
     font-weight: 700;
+  }
+  .dd-airport-crown {
+    position: absolute;
+    top: -13px;
+    left: 50%;
+    transform: translateX(-50%);
+    font-size: 14px;
+    line-height: 1;
+    pointer-events: none;
   }
   .dd-airport-pin.visited {
     background: #111111;
@@ -7191,6 +7201,10 @@
     <div class="dd-passport-split">
       <div id="passportMapCol" class="dd-passport-map-col">
         <div id="passportGeoNotice" class="hidden absolute top-4 left-4 right-4 z-[500] px-4 py-2.5 rounded-[24px] bg-[#FFFFFF] border border-[#111111] text-sm font-medium text-[#111111]"></div>
+        <div id="passportMapCrownCorner" class="hidden absolute top-3 left-14 z-[500] px-3.5 py-1.5 rounded-[30px] bg-[#111111] text-[#FFFFFF] text-sm font-semibold flex items-center gap-1.5">
+          <span>👑</span>
+          <span id="passportMapCrownName"></span>
+        </div>
         <div id="passportMapEl"></div>
       </div>
       <div id="passportPanelCol" class="dd-passport-panel-col dd-passport-col-hidden">
@@ -7258,36 +7272,41 @@
         maxZoom: 19
       }).addTo(_passportMap);
 
-      const airportById = {};
-      (airports || []).forEach(a => { airportById[a.id] = a; });
-      const orderedVisited = (stamps || []).map(s => airportById[s.venueId]).filter(a => a && a.latitude != null && a.longitude != null);
-      const visitedFallback = (airports || []).filter(a => a.visited && a.latitude != null && a.longitude != null);
-      const flightPath = orderedVisited.length >= 2 ? orderedVisited : visitedFallback;
-      if (flightPath.length >= 2) {
-        const coords = flightPath.map(a => [a.latitude, a.longitude]);
-        L.polyline(coords, {
-          color: '#111111',
-          weight: 2.5,
-          dashArray: '6, 8',
-          opacity: 0.75
-        }).addTo(_passportMap);
-        _passportMap.fitBounds(L.latLngBounds(coords), { padding: [36, 36], maxZoom: 14 });
+      const cornerEl = document.getElementById('passportMapCrownCorner');
+      if (cornerEl) cornerEl.classList.add('hidden');
+
+      const allCoords = (airports || []).filter(a => a.latitude != null && a.longitude != null).map(a => [a.latitude, a.longitude]);
+      if (allCoords.length >= 2) {
+        _passportMap.fitBounds(L.latLngBounds(allCoords), { padding: [36, 36], maxZoom: 14 });
       }
 
       (airports || []).forEach(a => {
         const icon = L.divIcon({
           className: '',
-          html: `<div class="dd-airport-pin ${a.visited ? 'visited' : 'unvisited'}" title="${a.name}">✈</div>`,
+          html: `<div class="dd-airport-pin ${a.visited ? 'visited' : 'unvisited'}" title="${a.name}">${a.visited ? '<span class="dd-airport-crown" aria-label="Visited">👑</span>' : ''}✈</div>`,
           iconSize: [32, 32],
           iconAnchor: [16, 16]
         });
         const m = L.marker([a.latitude, a.longitude], { icon }).addTo(_passportMap);
+        m.on('click', () => {
+          const cEl = document.getElementById('passportMapCrownCorner');
+          const nEl = document.getElementById('passportMapCrownName');
+          if (cEl && nEl) {
+            if (a.visited) {
+              nEl.textContent = a.name;
+              cEl.classList.remove('hidden');
+            } else {
+              cEl.classList.add('hidden');
+            }
+          }
+        });
         m.bindPopup(() => {
           const distText = _passportUserPos
             ? `${passportDistKm(_passportUserPos.lat, _passportUserPos.lng, a.latitude, a.longitude)} km away`
             : a.hubArea;
           return `
             <div style="min-width: 190px; font-family: Inter, sans-serif; color: #111111;">
+              ${a.visited ? `<div style="display: inline-flex; align-items: center; gap: 4px; font-size: 12px; font-weight: 700; color: #111111; margin-bottom: 4px;"><span>👑</span><span>Visited</span></div>` : ''}
               <div style="font-weight: 700; font-size: 15px; margin-bottom: 4px;">${a.name}</div>
               <div style="font-size: 13px; color: #707072; margin-bottom: 4px;">${distText} • ★ ${a.rating}</div>
               <div style="font-size: 13px; font-weight: 600; margin-bottom: 10px;">${a.freeTables === 0 ? 'Fully booked' : `${a.freeTables} / ${a.totalTables} free tables`}</div>
