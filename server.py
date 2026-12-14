@@ -1381,6 +1381,10 @@ class DineDynamicHandler(http.server.SimpleHTTPRequestHandler):
             "/api/reservation/status": lambda: self.handle_get_reservation_status(parsed),
             "/api/reservation/waitlist": lambda: self.handle_get_waitlist(parsed),
             "/api/group/status": lambda: self.handle_get_group_status(parsed),
+            "/api/group/invite-preview": lambda: self.handle_group_invite_preview(parsed),
+            "/api/group/list": self.handle_group_list,
+            "/api/group/chat": lambda: self.handle_group_chat_get(parsed),
+            "/api/group/notifications": self.handle_group_notifications,
             "/api/split/status": lambda: self.handle_get_split_status(parsed),
             "/api/auth/me": self.handle_auth_me,
             "/api/auth/smtp-status": self.handle_auth_smtp_status,
@@ -1453,6 +1457,12 @@ class DineDynamicHandler(http.server.SimpleHTTPRequestHandler):
             "/api/group/finalize-vote": self.handle_finalize_group_vote,
             "/api/group/join": self.handle_join_group,
             "/api/group/leave": self.handle_leave_group,
+            "/api/group/remove-member": self.handle_group_remove_member,
+            "/api/group/chat": self.handle_group_chat_post,
+            "/api/group/keep": self.handle_group_keep,
+            "/api/group/split/create": self.handle_group_split_create,
+            "/api/group/split/verify-payment": self.handle_group_split_verify_payment,
+            "/api/group/split/confirm-cash": self.handle_group_split_confirm_cash,
             "/api/group/cart": self.handle_update_group_cart,
             "/api/auth/send-otp": self.handle_auth_send_otp,
             "/api/auth/verify-otp": self.handle_auth_verify_otp,
@@ -1706,6 +1716,7 @@ class DineDynamicHandler(http.server.SimpleHTTPRequestHandler):
         is_dev, linked_venue_id = auth
 
         data = load_data()
+        organiser_name = self._get_session_user_name(data, session, organiser_name)
         venues = data.get("venues", [])
         target_venue = next((v for v in venues if v.get("id") == linked_venue_id), None)
 
@@ -3261,10 +3272,88 @@ class DineDynamicHandler(http.server.SimpleHTTPRequestHandler):
     # ---------------------------------------------------------------------------
     # PHASE 4: GROUP DINING SESSIONS & INDIVIDUAL CARTS
     # ---------------------------------------------------------------------------
+    def _ist_time_display(self, ts=None):
+        from datetime import datetime as _dt, timedelta as _td, timezone as _tz
+        tz_ist = _tz(_td(hours=5, minutes=30))
+        dt = _dt.fromtimestamp(ts or time.time(), tz=tz_ist)
+        return dt.strftime("%I:%M %p").lstrip("0")
+
+    def _get_session_user_name(self, data, session, fallback="Diner"):
+        if not session:
+            return fallback
+        if session.get("name"):
+            return str(session["name"]).strip()[:60]
+        uid = session.get("userId")
+        u = next((x for x in data.get("users", []) if x.get("id") == uid), None)
+        if u and u.get("name"):
+            return str(u["name"]).strip()[:60]
+        return fallback
+
+    def _find_group_member(self, group, session):
+        if not group or not session:
+            return None
+        uid = session.get("userId")
+        if not uid:
+            return None
+        return next((p for p in group.get("participants", []) if p.get("userId") == uid), None)
+
+    def _enforce_group_lifecycle(self, group, data=None):
+        """Auto-close group 24h after full settlement unless keepGroup or unpaid balance exists."""
+        if not group or group.get("chatClosed"):
+            return False
+        split = group.get("split")
+        if not split:
+            return False
+        shares = split.get("shares") or []
+        unpaid = sum(max(0, int(s.get("sharePaise", 0))) for s in shares if s.get("status") != "paid")
+        if unpaid > 0:
+            group["closeAt"] = None
+            return False
+        if group.get("keepGroup"):
+            group["closeAt"] = None
+            return False
+        close_at = group.get("closeAt")
+        if close_at and time.time() >= float(close_at):
+            group["participants"] = [p for p in group.get("participants", []) if p.get("isOrganiser")]
+            group["chatClosed"] = True
+            group["status"] = "closed"
+            group.setdefault("messages", []).append({
+                "id": f"msg-{uuid.uuid4().hex[:8]}",
+                "senderId": "system",
+                "senderName": "DineDynamic",
+                "type": "system",
+                "text": "Group closed automatically 24 hours after all shares were paid.",
+                "timestamp": time.time(),
+                "timeDisplay": self._ist_time_display()
+            })
+            return True
+        return False
+
+    def _append_group_message(self, group, sender_id, sender_name, text, msg_type="text", payload=None):
+        msg = {
+            "id": f"msg-{uuid.uuid4().hex[:8]}",
+            "senderId": sender_id,
+            "senderName": sender_name,
+            "type": msg_type,
+            "text": text,
+            "payload": payload or {},
+            "timestamp": time.time(),
+            "timeDisplay": self._ist_time_display()
+        }
+        group.setdefault("messages", []).append(msg)
+        return msg
+
     def handle_create_group(self):
+        session = self.get_authenticated_session()
+        if not session:
+            self.send_json_response({"success": False, "error": "AUTH_REQUIRED"}, status=401)
+            return
+
         body = self.read_json()
+        group_name = str(body.get("groupName") or body.get("name") or "").strip()[:80]
         venue_id = str(body.get("venueId") or "").strip()
-        organiser_name = str(body.get("organiserName") or "Group Host").strip()
+        req_venue_ids = [str(x).strip() for x in (body.get("venueIds") or []) if str(x).strip()][:3]
+        organiser_name = str(session.get("name") or body.get("organiserName") or "Group Host").strip()[:60]
         date_str = str(body.get("date") or "").strip()
         time_str = str(body.get("time") or "19:30").strip()
         guest_limit = max(2, min(20, int(body.get("guestLimit", 5))))
@@ -3272,75 +3361,27 @@ class DineDynamicHandler(http.server.SimpleHTTPRequestHandler):
         dietary_prefs = body.get("dietaryPrefs") or {"vegOnly": False, "allergens": []}
 
         data = load_data()
-        venue = next((v for v in data.get("venues", []) if v.get("id") == venue_id), None)
-        if not venue:
-            self.send_json_response({"success": False, "error": "VENUE_NOT_FOUND"}, status=404)
-            return
-
-        group_id = f"GRP-{uuid.uuid4().hex[:6].upper()}"
-        invite_token = secrets.token_urlsafe(12)
-        host_id = f"p-{uuid.uuid4().hex[:6]}"
-        now = time.time()
-
-        group = {
-            "groupId": group_id,
-            "inviteToken": invite_token,
-            "venueId": venue_id,
-            "venueName": venue["name"],
-            "date": date_str,
-            "time": time_str,
-            "guestLimit": guest_limit,
-            "budgetPerPersonPaise": budget_pp,
-            "organiserId": host_id,
-            "organiserName": organiser_name,
-            "status": "open",
-            "createdAt": now,
-            "expiresAt": now + 86400,
-            "participants": [{
-                "participantId": host_id,
-                "name": organiser_name,
-                "isOrganiser": True,
-                "dietaryPrefs": dietary_prefs,
-                "cart": [],
-                "totalPaise": 0,
-                "paymentStatus": "pending"
-            }]
-        }
-        data.setdefault("groups", []).append(group)
-        save_data(data)
-        self.send_json_response({"success": True, "group": group, "participantId": host_id})
-
-    def handle_create_group_plan(self):
-        body = self.read_json()
-        organiser_name = str(body.get("organiserName") or "Group Host").strip()
-        date_str = str(body.get("date") or "").strip()
-        time_str = str(body.get("time") or "19:30").strip()
-        guest_limit = max(2, min(20, int(body.get("guestLimit", 5))))
-        budget_pp = max(6000, int(body.get("budgetPerPersonPaise", 30000)))
-        req_venue_ids = [str(x).strip() for x in (body.get("venueIds") or []) if str(x).strip()]
-
-        data = load_data()
+        organiser_name = self._get_session_user_name(data, session, organiser_name)
         venues = data.get("venues", [])
         if req_venue_ids:
             picked = [v for v in venues if v.get("id") in req_venue_ids][:3]
+        elif venue_id:
+            v = next((v for v in venues if v.get("id") == venue_id), None)
+            picked = [v] if v else []
         else:
-            picked = []
-            for v in venues:
-                if v.get("isApproved", True) is False:
-                    continue
-                combo = solve_knapsack_combo(v.get("menu", []), budget_pp)
-                if combo:
-                    picked.append((v, combo))
-            picked.sort(key=lambda x: x[0].get("billAccuracyScore", 95), reverse=True)
-            picked = [x[0] for x in picked[:3]]
+            picked = [v for v in venues if v.get("isApproved", True) is not False][:3]
 
         if not picked:
-            self.send_json_response({"success": False, "error": "NO_BUDGET_VENUES"}, status=404)
+            self.send_json_response({"success": False, "error": "VENUE_NOT_FOUND"}, status=404)
             return
+
+        if not group_name:
+            group_name = f"Dine at {picked[0]['name']}"
 
         group_id = f"GRP-{uuid.uuid4().hex[:6].upper()}"
         invite_token = secrets.token_urlsafe(12)
         host_id = f"p-{uuid.uuid4().hex[:6]}"
+        host_uid = session.get("userId")
         now = time.time()
 
         shortlisted = []
@@ -3358,10 +3399,12 @@ class DineDynamicHandler(http.server.SimpleHTTPRequestHandler):
 
         group = {
             "groupId": group_id,
+            "groupName": group_name,
             "inviteToken": invite_token,
-            "mode": "vote",
+            "mode": "vote" if len(shortlisted) > 1 else "open",
             "votingOpen": True,
             "winningVenueId": None,
+            "pinnedVenue": None,
             "shortlistedVenues": shortlisted,
             "venueId": picked[0]["id"],
             "venueName": picked[0]["name"],
@@ -3370,80 +3413,41 @@ class DineDynamicHandler(http.server.SimpleHTTPRequestHandler):
             "guestLimit": guest_limit,
             "budgetPerPersonPaise": budget_pp,
             "organiserId": host_id,
+            "organiserUserId": host_uid,
             "organiserName": organiser_name,
-            "status": "voting",
+            "status": "voting" if len(shortlisted) > 1 else "open",
+            "chatClosed": False,
+            "keepGroup": False,
+            "closeAt": None,
+            "split": None,
+            "messages": [],
             "createdAt": now,
-            "expiresAt": now + 86400,
+            "expiresAt": now + 86400 * 7,
             "participants": [{
                 "participantId": host_id,
+                "userId": host_uid,
                 "name": organiser_name,
                 "isOrganiser": True,
-                "dietaryPrefs": {"vegOnly": False, "allergens": []},
+                "dietaryPrefs": dietary_prefs,
                 "cart": [],
                 "totalPaise": 0,
                 "paymentStatus": "pending"
             }]
         }
+        self._append_group_message(group, "system", "DineDynamic", f"{organiser_name} created \"{group_name}\".", "system")
         data.setdefault("groups", []).append(group)
         save_data(data)
         self.send_json_response({
             "success": True,
             "group": group,
             "participantId": host_id,
-            "shareUrl": f"/?group={invite_token}"
+            "shareUrl": f"/?group={group_id}&invite={invite_token}"
         })
 
-    def handle_vote_group_venue(self):
-        body = self.read_json()
-        group_id = str(body.get("groupId") or "").strip()
-        participant_id = str(body.get("participantId") or "").strip()
-        venue_id = str(body.get("venueId") or "").strip()
+    def handle_create_group_plan(self):
+        return self.handle_create_group()
 
-        with db.atomic_lock():
-            data = load_data()
-            group = next((g for g in data.get("groups", []) if g.get("groupId") == group_id), None)
-            if not group:
-                self.send_json_response({"success": False, "error": "GROUP_NOT_FOUND"}, status=404)
-                return
-            if not group.get("votingOpen", False):
-                self.send_json_response({"success": False, "error": "VOTING_CLOSED"}, status=409)
-                return
-            shortlisted = group.get("shortlistedVenues") or []
-            target = next((s for s in shortlisted if s.get("venueId") == venue_id), None)
-            if not target:
-                self.send_json_response({"success": False, "error": "VENUE_NOT_SHORTLISTED"}, status=404)
-                return
-            for s in shortlisted:
-                votes = [pid for pid in s.get("votes", []) if pid != participant_id]
-                if s["venueId"] == venue_id and participant_id:
-                    votes.append(participant_id)
-                s["votes"] = votes
-            save_data(data)
-        self.send_json_response({"success": True, "group": group})
-
-    def handle_finalize_group_vote(self):
-        body = self.read_json()
-        group_id = str(body.get("groupId") or "").strip()
-        with db.atomic_lock():
-            data = load_data()
-            group = next((g for g in data.get("groups", []) if g.get("groupId") == group_id), None)
-            if not group:
-                self.send_json_response({"success": False, "error": "GROUP_NOT_FOUND"}, status=404)
-                return
-            shortlisted = group.get("shortlistedVenues") or []
-            if not shortlisted:
-                self.send_json_response({"success": False, "error": "NO_SHORTLISTED_VENUES"}, status=400)
-                return
-            winner = max(shortlisted, key=lambda s: len(s.get("votes", [])))
-            group["votingOpen"] = False
-            group["status"] = "open"
-            group["winningVenueId"] = winner["venueId"]
-            group["venueId"] = winner["venueId"]
-            group["venueName"] = winner["name"]
-            save_data(data)
-        self.send_json_response({"success": True, "group": group, "winningVenueId": winner["venueId"]})
-
-    def handle_get_group_status(self, parsed):
+    def handle_group_invite_preview(self, parsed):
         params = urllib.parse.parse_qs(parsed.query)
         group_id = params.get("groupId", [""])[0]
         invite_token = params.get("inviteToken", [""])[0]
@@ -3455,16 +3459,135 @@ class DineDynamicHandler(http.server.SimpleHTTPRequestHandler):
         if not group:
             self.send_json_response({"success": False, "error": "GROUP_NOT_FOUND"}, status=404)
             return
-        group_total = sum(p.get("totalPaise", 0) for p in group.get("participants", []))
-        self.send_json_response({"success": True, "group": group, "groupTotalPaise": group_total})
+        self.send_json_response({
+            "success": True,
+            "preview": {
+                "groupId": group["groupId"],
+                "groupName": group.get("groupName") or group.get("venueName"),
+                "date": group.get("date"),
+                "time": group.get("time"),
+                "guestLimit": group.get("guestLimit", 5),
+                "memberCount": len(group.get("participants", [])),
+                "organiserName": group.get("organiserName", "Host"),
+                "chatClosed": bool(group.get("chatClosed"))
+            }
+        })
 
-    def handle_join_group(self):
+    def handle_group_list(self):
+        session = self.get_authenticated_session()
+        if not session:
+            self.send_json_response({"success": False, "error": "AUTH_REQUIRED"}, status=401)
+            return
+        uid = session.get("userId")
+        data = load_data()
+        changed = False
+        my_groups = []
+        for g in data.get("groups", []):
+            if self._enforce_group_lifecycle(g, data):
+                changed = True
+            if any(p.get("userId") == uid for p in g.get("participants", [])):
+                my_groups.append(g)
+        if changed:
+            save_data(data)
+        self.send_json_response({"success": True, "groups": my_groups})
+
+    def handle_vote_group_venue(self):
+        session = self.get_authenticated_session()
+        if not session:
+            self.send_json_response({"success": False, "error": "AUTH_REQUIRED"}, status=401)
+            return
         body = self.read_json()
         group_id = str(body.get("groupId") or "").strip()
-        invite_token = str(body.get("inviteToken") or "").strip()
-        name = str(body.get("name") or "Friend").strip()
-        dietary_prefs = body.get("dietaryPrefs") or {"vegOnly": False, "allergens": []}
+        venue_id = str(body.get("venueId") or "").strip()
 
+        with db.atomic_lock():
+            data = load_data()
+            group = next((g for g in data.get("groups", []) if g.get("groupId") == group_id), None)
+            if not group:
+                self.send_json_response({"success": False, "error": "GROUP_NOT_FOUND"}, status=404)
+                return
+            member = self._find_group_member(group, session)
+            if not member:
+                self.send_json_response({"success": False, "error": "NOT_A_MEMBER"}, status=403)
+                return
+            if not group.get("votingOpen", False):
+                self.send_json_response({"success": False, "error": "VOTING_CLOSED"}, status=409)
+                return
+            shortlisted = group.get("shortlistedVenues") or []
+            target = next((s for s in shortlisted if s.get("venueId") == venue_id), None)
+            if not target:
+                self.send_json_response({"success": False, "error": "VENUE_NOT_SHORTLISTED"}, status=404)
+                return
+            pid = member["participantId"]
+            for s in shortlisted:
+                votes = [v for v in s.get("votes", []) if v != pid]
+                if s["venueId"] == venue_id:
+                    votes.append(pid)
+                s["votes"] = votes
+            save_data(data)
+        self.send_json_response({"success": True, "group": group})
+
+    def handle_finalize_group_vote(self):
+        session = self.get_authenticated_session()
+        if not session:
+            self.send_json_response({"success": False, "error": "AUTH_REQUIRED"}, status=401)
+            return
+        body = self.read_json()
+        group_id = str(body.get("groupId") or "").strip()
+        tie_winner_id = str(body.get("winnerVenueId") or "").strip()
+        with db.atomic_lock():
+            data = load_data()
+            group = next((g for g in data.get("groups", []) if g.get("groupId") == group_id), None)
+            if not group:
+                self.send_json_response({"success": False, "error": "GROUP_NOT_FOUND"}, status=404)
+                return
+            if group.get("organiserUserId") != session.get("userId"):
+                self.send_json_response({"success": False, "error": "OWNER_ONLY"}, status=403)
+                return
+            shortlisted = group.get("shortlistedVenues") or []
+            if not shortlisted:
+                self.send_json_response({"success": False, "error": "NO_SHORTLISTED_VENUES"}, status=400)
+                return
+            max_votes = max(len(s.get("votes", [])) for s in shortlisted)
+            tied = [s for s in shortlisted if len(s.get("votes", [])) == max_votes]
+            if len(tied) > 1 and not tie_winner_id:
+                self.send_json_response({
+                    "success": False,
+                    "error": "TIE_BREAK_REQUIRED",
+                    "tiedVenues": [{"venueId": s["venueId"], "name": s["name"], "votes": len(s.get("votes", []))} for s in tied]
+                }, status=409)
+                return
+            winner = next((s for s in tied if s["venueId"] == tie_winner_id), None) if tie_winner_id else tied[0]
+            if not winner:
+                winner = tied[0]
+            group["votingOpen"] = False
+            group["status"] = "open"
+            group["winningVenueId"] = winner["venueId"]
+            group["venueId"] = winner["venueId"]
+            group["venueName"] = winner["name"]
+            group["pinnedVenue"] = {
+                "venueId": winner["venueId"],
+                "name": winner["name"],
+                "hubArea": winner.get("hubArea", "Dehradun"),
+                "votes": len(winner.get("votes", []))
+            }
+            self._append_group_message(
+                group, "system", "DineDynamic",
+                f"Winning cafe: {winner['name']} ({len(winner.get('votes', []))} votes).",
+                "pinned_winner",
+                {"venueId": winner["venueId"], "venueName": winner["name"]}
+            )
+            save_data(data)
+        self.send_json_response({"success": True, "group": group, "winningVenueId": winner["venueId"]})
+
+    def handle_get_group_status(self, parsed):
+        session = self.get_authenticated_session()
+        if not session:
+            self.send_json_response({"success": False, "error": "AUTH_REQUIRED"}, status=401)
+            return
+        params = urllib.parse.parse_qs(parsed.query)
+        group_id = params.get("groupId", [""])[0]
+        invite_token = params.get("inviteToken", [""])[0]
         data = load_data()
         group = next((
             g for g in data.get("groups", [])
@@ -3473,42 +3596,443 @@ class DineDynamicHandler(http.server.SimpleHTTPRequestHandler):
         if not group:
             self.send_json_response({"success": False, "error": "GROUP_NOT_FOUND"}, status=404)
             return
-        if time.time() > group.get("expiresAt", 0):
-            self.send_json_response({"success": False, "error": "INVITE_EXPIRED"}, status=410)
+        if self._enforce_group_lifecycle(group, data):
+            save_data(data)
+        member = self._find_group_member(group, session)
+        if not member:
+            self.send_json_response({"success": False, "error": "NOT_A_MEMBER"}, status=403)
             return
-        if len(group.get("participants", [])) >= group.get("guestLimit", 5):
-            self.send_json_response({"success": False, "error": "GROUP_FULL"}, status=409)
-            return
+        group_total = sum(p.get("totalPaise", 0) for p in group.get("participants", []))
+        self.send_json_response({
+            "success": True,
+            "group": group,
+            "participantId": member["participantId"],
+            "isOwner": group.get("organiserUserId") == session.get("userId"),
+            "groupTotalPaise": group_total
+        })
 
-        pid = f"p-{uuid.uuid4().hex[:6]}"
-        participant = {
-            "participantId": pid,
-            "name": name,
-            "isOrganiser": False,
-            "dietaryPrefs": dietary_prefs,
-            "cart": [],
-            "totalPaise": 0,
-            "paymentStatus": "pending"
-        }
-        group["participants"].append(participant)
-        save_data(data)
+    def handle_join_group(self):
+        session = self.get_authenticated_session()
+        if not session:
+            self.send_json_response({"success": False, "error": "AUTH_REQUIRED"}, status=401)
+            return
+        body = self.read_json()
+        group_id = str(body.get("groupId") or "").strip()
+        invite_token = str(body.get("inviteToken") or "").strip()
+        name = str(body.get("name") or "Friend").strip()[:60]
+        dietary_prefs = body.get("dietaryPrefs") or {"vegOnly": False, "allergens": []}
+
+        with db.atomic_lock():
+            data = load_data()
+            name = self._get_session_user_name(data, session, name)
+            group = next((
+                g for g in data.get("groups", [])
+                if (group_id and g.get("groupId") == group_id) or (invite_token and g.get("inviteToken") == invite_token)
+            ), None)
+            if not group:
+                self.send_json_response({"success": False, "error": "GROUP_NOT_FOUND"}, status=404)
+                return
+            existing = self._find_group_member(group, session)
+            if existing:
+                self.send_json_response({"success": True, "group": group, "participantId": existing["participantId"]})
+                return
+            if group.get("chatClosed"):
+                self.send_json_response({"success": False, "error": "GROUP_CLOSED"}, status=410)
+                return
+            if len(group.get("participants", [])) >= group.get("guestLimit", 5):
+                self.send_json_response({"success": False, "error": "GROUP_FULL"}, status=409)
+                return
+
+            pid = f"p-{uuid.uuid4().hex[:6]}"
+            participant = {
+                "participantId": pid,
+                "userId": session.get("userId"),
+                "name": name,
+                "isOrganiser": False,
+                "dietaryPrefs": dietary_prefs,
+                "cart": [],
+                "totalPaise": 0,
+                "paymentStatus": "pending"
+            }
+            group["participants"].append(participant)
+            self._append_group_message(group, "system", "DineDynamic", f"{name} joined the group.", "system")
+            save_data(data)
         self.send_json_response({"success": True, "group": group, "participantId": pid})
 
     def handle_leave_group(self):
+        session = self.get_authenticated_session()
+        if not session:
+            self.send_json_response({"success": False, "error": "AUTH_REQUIRED"}, status=401)
+            return
         body = self.read_json()
         group_id = str(body.get("groupId") or "").strip()
-        pid = str(body.get("participantId") or "").strip()
+        with db.atomic_lock():
+            data = load_data()
+            group = next((g for g in data.get("groups", []) if g.get("groupId") == group_id), None)
+            if not group:
+                self.send_json_response({"success": False, "error": "GROUP_NOT_FOUND"}, status=404)
+                return
+            member = self._find_group_member(group, session)
+            if not member:
+                self.send_json_response({"success": False, "error": "NOT_A_MEMBER"}, status=403)
+                return
+            if member.get("isOrganiser"):
+                self.send_json_response({"success": False, "error": "ORGANISER_CANNOT_LEAVE"}, status=400)
+                return
+            pid = member["participantId"]
+            group["participants"] = [p for p in group.get("participants", []) if p.get("participantId") != pid]
+            for s in group.get("shortlistedVenues") or []:
+                s["votes"] = [v for v in s.get("votes", []) if v != pid]
+            self._append_group_message(group, "system", "DineDynamic", f"{member['name']} left the group.", "system")
+            save_data(data)
+        self.send_json_response({"success": True, "group": group})
+
+    def handle_group_remove_member(self):
+        session = self.get_authenticated_session()
+        if not session:
+            self.send_json_response({"success": False, "error": "AUTH_REQUIRED"}, status=401)
+            return
+        body = self.read_json()
+        group_id = str(body.get("groupId") or "").strip()
+        target_pid = str(body.get("participantId") or "").strip()
+        with db.atomic_lock():
+            data = load_data()
+            group = next((g for g in data.get("groups", []) if g.get("groupId") == group_id), None)
+            if not group:
+                self.send_json_response({"success": False, "error": "GROUP_NOT_FOUND"}, status=404)
+                return
+            if group.get("organiserUserId") != session.get("userId"):
+                self.send_json_response({"success": False, "error": "OWNER_ONLY"}, status=403)
+                return
+            target = next((p for p in group.get("participants", []) if p.get("participantId") == target_pid), None)
+            if not target:
+                self.send_json_response({"success": False, "error": "PARTICIPANT_NOT_FOUND"}, status=404)
+                return
+            if target.get("isOrganiser"):
+                self.send_json_response({"success": False, "error": "CANNOT_REMOVE_OWNER"}, status=400)
+                return
+            group["participants"] = [p for p in group.get("participants", []) if p.get("participantId") != target_pid]
+            for s in group.get("shortlistedVenues") or []:
+                s["votes"] = [v for v in s.get("votes", []) if v != target_pid]
+            self._append_group_message(group, "system", "DineDynamic", f"{target['name']} was removed by the group owner.", "system")
+            save_data(data)
+        self.send_json_response({"success": True, "group": group})
+
+    def handle_group_chat_get(self, parsed):
+        session = self.get_authenticated_session()
+        if not session:
+            self.send_json_response({"success": False, "error": "AUTH_REQUIRED"}, status=401)
+            return
+        params = urllib.parse.parse_qs(parsed.query)
+        group_id = params.get("groupId", [""])[0]
         data = load_data()
         group = next((g for g in data.get("groups", []) if g.get("groupId") == group_id), None)
         if not group:
             self.send_json_response({"success": False, "error": "GROUP_NOT_FOUND"}, status=404)
             return
-        if pid == group.get("organiserId"):
-            self.send_json_response({"success": False, "error": "ORGANISER_CANNOT_LEAVE"}, status=400)
+        if self._enforce_group_lifecycle(group, data):
+            save_data(data)
+        if not self._find_group_member(group, session):
+            self.send_json_response({"success": False, "error": "NOT_A_MEMBER"}, status=403)
             return
-        group["participants"] = [p for p in group.get("participants", []) if p.get("participantId") != pid]
-        save_data(data)
+        self.send_json_response({
+            "success": True,
+            "messages": group.get("messages", []),
+            "chatClosed": bool(group.get("chatClosed")),
+            "pinnedVenue": group.get("pinnedVenue"),
+            "split": group.get("split"),
+            "closeAt": group.get("closeAt"),
+            "keepGroup": bool(group.get("keepGroup"))
+        })
+
+    def handle_group_chat_post(self):
+        session = self.get_authenticated_session()
+        if not session:
+            self.send_json_response({"success": False, "error": "AUTH_REQUIRED"}, status=401)
+            return
+        body = self.read_json()
+        group_id = str(body.get("groupId") or "").strip()
+        text = str(body.get("text") or "").strip()[:500]
+        if not text:
+            self.send_json_response({"success": False, "error": "EMPTY_MESSAGE"}, status=400)
+            return
+        with db.atomic_lock():
+            data = load_data()
+            group = next((g for g in data.get("groups", []) if g.get("groupId") == group_id), None)
+            if not group:
+                self.send_json_response({"success": False, "error": "GROUP_NOT_FOUND"}, status=404)
+                return
+            if self._enforce_group_lifecycle(group, data):
+                save_data(data)
+            member = self._find_group_member(group, session)
+            if not member:
+                self.send_json_response({"success": False, "error": "NOT_A_MEMBER"}, status=403)
+                return
+            if group.get("chatClosed"):
+                self.send_json_response({"success": False, "error": "CHAT_CLOSED"}, status=409)
+                return
+            msg = self._append_group_message(group, member["userId"], member["name"], text, "text")
+            save_data(data)
+        self.send_json_response({"success": True, "message": msg, "messages": group.get("messages", [])})
+
+    def handle_group_split_create(self):
+        session = self.get_authenticated_session()
+        if not session:
+            self.send_json_response({"success": False, "error": "AUTH_REQUIRED"}, status=401)
+            return
+        body = self.read_json()
+        group_id = str(body.get("groupId") or "").strip()
+        mode = str(body.get("mode") or "equal").strip()
+        total_paise = max(0, int(body.get("totalPaise", 0)))
+        if mode not in ("equal", "item_wise"):
+            self.send_json_response({"success": False, "error": "INVALID_SPLIT_MODE"}, status=400)
+            return
+
+        with db.atomic_lock():
+            data = load_data()
+            group = next((g for g in data.get("groups", []) if g.get("groupId") == group_id), None)
+            if not group:
+                self.send_json_response({"success": False, "error": "GROUP_NOT_FOUND"}, status=404)
+                return
+            member = self._find_group_member(group, session)
+            if not member:
+                self.send_json_response({"success": False, "error": "NOT_A_MEMBER"}, status=403)
+                return
+            members = group.get("participants", [])
+            if not members:
+                self.send_json_response({"success": False, "error": "NO_MEMBERS"}, status=400)
+                return
+
+            if mode == "equal":
+                if total_paise <= 0:
+                    total_paise = sum(int(p.get("totalPaise", 0)) for p in members)
+                if total_paise <= 0:
+                    self.send_json_response({"success": False, "error": "INVALID_TOTAL"}, status=400)
+                    return
+                n = len(members)
+                base = total_paise // n
+                rem = total_paise % n
+                shares = []
+                for idx, p in enumerate(members):
+                    amt = base + (1 if idx < rem else 0)
+                    shares.append({
+                        "participantId": p["participantId"],
+                        "userId": p.get("userId"),
+                        "name": p["name"],
+                        "sharePaise": amt,
+                        "status": "pending",
+                        "verifiedBy": None,
+                        "txnId": None,
+                        "paidAt": None
+                    })
+            else:
+                item_totals = [max(0, int(p.get("totalPaise", 0))) for p in members]
+                sum_items = sum(item_totals)
+                if total_paise <= 0:
+                    total_paise = sum_items
+                if total_paise <= 0:
+                    self.send_json_response({"success": False, "error": "NO_ORDERED_ITEMS"}, status=400)
+                    return
+                if sum_items <= 0:
+                    self.send_json_response({"success": False, "error": "NO_ORDERED_ITEMS"}, status=400)
+                    return
+                raw_shares = [(total_paise * t) // sum_items for t in item_totals]
+                diff = total_paise - sum(raw_shares)
+                for idx in range(diff):
+                    raw_shares[idx % len(raw_shares)] += 1
+                shares = []
+                for p, amt in zip(members, raw_shares):
+                    shares.append({
+                        "participantId": p["participantId"],
+                        "userId": p.get("userId"),
+                        "name": p["name"],
+                        "sharePaise": amt,
+                        "status": "pending",
+                        "verifiedBy": None,
+                        "txnId": None,
+                        "paidAt": None
+                    })
+
+            split_id = f"GSPLIT-{uuid.uuid4().hex[:6].upper()}"
+            split_obj = {
+                "splitId": split_id,
+                "mode": mode,
+                "totalPaise": total_paise,
+                "paidPaise": 0,
+                "unpaidPaise": total_paise,
+                "createdAt": time.time(),
+                "shares": shares
+            }
+            group["split"] = split_obj
+            group["closeAt"] = None
+
+            notifs = data.setdefault("notifications", {})
+            for sh in shares:
+                uid = sh.get("userId")
+                amt_rs = f"₹{sh['sharePaise'] / 100:.2f}".rstrip("0").rstrip(".")
+                if uid:
+                    notifs.setdefault(uid, []).insert(0, {
+                        "id": f"notif-{uuid.uuid4().hex[:8]}",
+                        "type": "group_split_share",
+                        "groupId": group_id,
+                        "groupName": group.get("groupName") or group.get("venueName"),
+                        "sharePaise": sh["sharePaise"],
+                        "message": f"Your share in {group.get('groupName') or group.get('venueName')} is {amt_rs}.",
+                        "read": False,
+                        "createdAt": time.time()
+                    })
+                self._append_group_message(
+                    group, "system", "DineDynamic",
+                    f"{sh['name']}'s share ({mode.replace('_', ' ')}): {amt_rs}",
+                    "split_share",
+                    {"targetUserId": uid, "targetParticipantId": sh["participantId"], "sharePaise": sh["sharePaise"]}
+                )
+            save_data(data)
+        self.send_json_response({"success": True, "group": group, "split": split_obj})
+
+    def _finalize_group_share_payment(self, data, group, share, verified_by, payment_method, txn_id):
+        share["status"] = "paid"
+        share["verifiedBy"] = verified_by
+        share["txnId"] = txn_id
+        share["paidAt"] = time.time()
+        split = group["split"]
+        shares = split.get("shares", [])
+        paid_paise = sum(int(s.get("sharePaise", 0)) for s in shares if s.get("status") == "paid")
+        unpaid_paise = max(0, int(split.get("totalPaise", 0)) - paid_paise)
+        split["paidPaise"] = paid_paise
+        split["unpaidPaise"] = unpaid_paise
+
+        amt_rs = f"₹{share['sharePaise'] / 100:.2f}".rstrip("0").rstrip(".")
+        receipt = {
+            "id": txn_id,
+            "orderId": split["splitId"],
+            "groupId": group["groupId"],
+            "groupName": group.get("groupName") or group.get("venueName"),
+            "venueId": group.get("venueId"),
+            "venueName": group.get("venueName"),
+            "userId": share.get("userId"),
+            "guestName": share.get("name"),
+            "payablePaise": share["sharePaise"],
+            "paymentMethod": payment_method,
+            "verifiedBy": verified_by,
+            "status": "paid_confirmed",
+            "timestamp": time.time()
+        }
+        data.setdefault("payments", []).append(receipt)
+        self._append_group_message(
+            group, "system", "DineDynamic",
+            f"{share['name']} paid {amt_rs} ({verified_by}).",
+            "payment_receipt",
+            {"txnId": txn_id, "sharePaise": share["sharePaise"], "userId": share.get("userId")}
+        )
+        if unpaid_paise == 0 and not group.get("keepGroup"):
+            group["closeAt"] = time.time() + 86400
+            self._append_group_message(
+                group, "system", "DineDynamic",
+                "All shares are paid! This group will close automatically in 24 hours unless the owner taps Keep group.",
+                "system"
+            )
+        return receipt
+
+    def handle_group_split_verify_payment(self):
+        session = self.get_authenticated_session()
+        if not session:
+            self.send_json_response({"success": False, "error": "AUTH_REQUIRED"}, status=401)
+            return
+        body = self.read_json()
+        group_id = str(body.get("groupId") or "").strip()
+        payment_method = str(body.get("paymentMethod") or "upi_gpay").strip()
+        if payment_method not in ("upi_gpay", "upi_qr", "card"):
+            self.send_json_response({"success": False, "error": "INVALID_PAYMENT_METHOD"}, status=400)
+            return
+
+        with db.atomic_lock():
+            data = load_data()
+            group = next((g for g in data.get("groups", []) if g.get("groupId") == group_id), None)
+            if not group or not group.get("split"):
+                self.send_json_response({"success": False, "error": "SPLIT_NOT_FOUND"}, status=404)
+                return
+            member = self._find_group_member(group, session)
+            if not member:
+                self.send_json_response({"success": False, "error": "NOT_A_MEMBER"}, status=403)
+                return
+            target_pid = str(body.get("participantId") or member["participantId"]).strip()
+            share = next((s for s in group["split"].get("shares", []) if s.get("participantId") == target_pid), None)
+            if not share:
+                self.send_json_response({"success": False, "error": "SHARE_NOT_FOUND"}, status=404)
+                return
+            if share.get("userId") != session.get("userId") and group.get("organiserUserId") != session.get("userId"):
+                self.send_json_response({"success": False, "error": "FORBIDDEN_SHARE"}, status=403)
+                return
+            if share.get("status") == "paid":
+                self.send_json_response({"success": True, "group": group, "alreadyPaid": True})
+                return
+            txn_id = f"TXN-GRP-{int(time.time() * 1000) % 1000000:06d}"
+            receipt = self._finalize_group_share_payment(data, group, share, "server_verified", payment_method, txn_id)
+            save_data(data)
+        self.send_json_response({"success": True, "group": group, "receipt": receipt})
+
+    def handle_group_split_confirm_cash(self):
+        session = self.get_authenticated_session()
+        if not session or session.get("role") != "owner":
+            self.send_json_response({"success": False, "error": "CAFE_OWNER_ONLY"}, status=403)
+            return
+        body = self.read_json()
+        group_id = str(body.get("groupId") or "").strip()
+        target_pid = str(body.get("participantId") or "").strip()
+        with db.atomic_lock():
+            data = load_data()
+            group = next((g for g in data.get("groups", []) if g.get("groupId") == group_id), None)
+            if not group or not group.get("split"):
+                self.send_json_response({"success": False, "error": "SPLIT_NOT_FOUND"}, status=404)
+                return
+            if session.get("linkedVenueId") and session.get("linkedVenueId") != group.get("venueId"):
+                self.send_json_response({"success": False, "error": "WRONG_CAFE_OWNER"}, status=403)
+                return
+            share = next((s for s in group["split"].get("shares", []) if s.get("participantId") == target_pid), None)
+            if not share:
+                self.send_json_response({"success": False, "error": "SHARE_NOT_FOUND"}, status=404)
+                return
+            txn_id = f"CASH-GRP-{int(time.time() * 1000) % 1000000:06d}"
+            receipt = self._finalize_group_share_payment(data, group, share, "cafe_cash_confirmed", "cash", txn_id)
+            save_data(data)
+        self.send_json_response({"success": True, "group": group, "receipt": receipt})
+
+    def handle_group_keep(self):
+        session = self.get_authenticated_session()
+        if not session:
+            self.send_json_response({"success": False, "error": "AUTH_REQUIRED"}, status=401)
+            return
+        body = self.read_json()
+        group_id = str(body.get("groupId") or "").strip()
+        with db.atomic_lock():
+            data = load_data()
+            group = next((g for g in data.get("groups", []) if g.get("groupId") == group_id), None)
+            if not group:
+                self.send_json_response({"success": False, "error": "GROUP_NOT_FOUND"}, status=404)
+                return
+            if group.get("organiserUserId") != session.get("userId"):
+                self.send_json_response({"success": False, "error": "OWNER_ONLY"}, status=403)
+                return
+            group["keepGroup"] = True
+            group["closeAt"] = None
+            group["chatClosed"] = False
+            if group.get("status") == "closed":
+                group["status"] = "open"
+            self._append_group_message(group, "system", "DineDynamic", "Owner kept this group open for your next visit.", "system")
+            save_data(data)
         self.send_json_response({"success": True, "group": group})
+
+    def handle_group_notifications(self):
+        session = self.get_authenticated_session()
+        if not session:
+            self.send_json_response({"success": False, "error": "AUTH_REQUIRED"}, status=401)
+            return
+        uid = session.get("userId")
+        data = load_data()
+        notifs = data.get("notifications", {}).get(uid, [])
+        receipts = [p for p in data.get("payments", []) if p.get("userId") == uid]
+        self.send_json_response({"success": True, "notifications": notifs, "receipts": receipts})
 
     def handle_update_group_cart(self):
         body = self.read_json()

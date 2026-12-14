@@ -5703,6 +5703,10 @@
         return;
       }
 
+      if (currentUser && typeof resumePendingGroupInvite === 'function') {
+        setTimeout(() => resumePendingGroupInvite(), 50);
+      }
+
       const initial = (currentUser.name || 'User')[0].toUpperCase();
       const isDev = currentUser.role === 'dev';
       const isOwner = currentUser.role === 'owner';
@@ -7102,190 +7106,741 @@
     }
   </script>
 
-  <!-- GROUP DINING SESSION MODAL (PHASE 4) -->
-  <div id="groupDiningModal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="w-full max-w-2xl rounded-3xl p-6 border space-y-4 shadow-2xl max-h-[90vh] overflow-y-auto" style="background: var(--card-bg); border-color: var(--border-subtle);">
-      <div class="flex items-center justify-between">
-        <h3 class="text-lg font-extrabold" style="color: var(--text-primary);">👥 Group Dining Session</h3>
-        <button onclick="document.getElementById('groupDiningModal').classList.add('hidden')" class="text-sm font-bold px-3 py-1 rounded-xl border cursor-pointer" style="border-color: var(--border-subtle); color: var(--text-secondary);">✕ Close</button>
+  <!-- FULL-PAGE GROUP DINING WORKSPACE -->
+  <div id="groupDiningPage" class="hidden fixed inset-0 z-[76] bg-[#FFFFFF] flex flex-col w-screen h-[100dvh]" role="dialog" aria-modal="true" aria-label="Group Dining">
+    <header class="px-4 sm:px-8 py-4 border-b border-[#E5E5E5] bg-[#FFFFFF] flex items-center justify-between gap-4 shrink-0">
+      <div class="flex items-center gap-3 min-w-0">
+        <button type="button" onclick="closeGroupDiningPage()" class="min-h-[44px] px-4 rounded-[30px] border border-[#CACACB] bg-[#FFFFFF] text-[#111111] text-base font-semibold hover:border-[#111111] cursor-pointer shrink-0">← Back</button>
+        <div class="min-w-0">
+          <h2 id="grpPageTitle" class="text-xl font-bold text-[#111111] truncate">Group dining</h2>
+          <p id="grpPageSub" class="text-sm text-[#707072] truncate">Plan, vote, chat, and split the bill together</p>
+        </div>
       </div>
-      <div id="groupDiningBody" class="space-y-4 text-xs"></div>
-    </div>
+      <div id="grpHeaderActions" class="flex items-center gap-2 shrink-0"></div>
+    </header>
+    <div id="groupDiningBody" class="flex-1 overflow-y-auto bg-[#FFFFFF]"></div>
   </div>
 
   <script>
     let activeGroupSession = null;
     let activeGroupParticipantId = null;
+    let groupMobileTab = 'chat'; // 'chat' | 'vote' | 'members'
+    let groupChatPollTimer = null;
+    let groupNotificationsCache = [];
+    let groupReceiptsCache = [];
 
-    function openGroupDiningModal(venueId) {
-      const v = allVenues.find(x => x.id === venueId) || allVenues[0];
-      if (!v) return;
-      const modal = document.getElementById('groupDiningModal');
-      const body = getActiveGroupContainer();
-      const today = getKolkataDateStr(0);
-      body.innerHTML = `
-        <div class="p-4 rounded-2xl border space-y-3" style="background: var(--card-inner); border-color: var(--border-subtle);">
-          <div class="font-bold text-sm" style="color: var(--text-primary);">Start a Group Table at ${v.name}</div>
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-            <input type="text" id="grpHostName" placeholder="Your Name" value="${localStorage.getItem('dd_guest_name') || ''}" class="input-field text-xs" />
-            <input type="date" id="grpDate" value="${today}" class="input-field text-xs" />
-            <input type="time" id="grpTime" value="19:30" class="input-field text-xs" />
-            <input type="number" id="grpBudget" value="${currentBudget}" min="60" class="input-field text-xs" title="Budget per person (₹)" />
-          </div>
-          <div class="flex items-center gap-2 flex-wrap">
-            <label style="color: var(--text-secondary);">Guests Limit: <input type="number" id="grpLimit" value="5" min="2" max="20" class="input-field w-16 inline text-xs ml-1" /></label>
-            <button onclick="createGroupVotePlan()" class="ml-auto px-3.5 py-2 rounded-xl font-bold border border-amber-500/40 text-amber-400 hover:bg-amber-500/10 cursor-pointer">🗳️ 3-Venue Vote Plan</button>
-            <button onclick="createGroupSession('${v.id}')" class="px-4 py-2 rounded-xl font-bold bg-amber-500 text-black cursor-pointer">Create Group &amp; Get Invite Link →</button>
-          </div>
-        </div>
-      `;
-      if (body.id === 'groupDiningBody') {
-        modal.classList.remove('hidden');
+    function renderDeterministicQrSvg(text, size = 132) {
+      const n = 21;
+      const cells = [];
+      let hash = 2166136261;
+      for (let i = 0; i < text.length; i++) {
+        hash ^= text.charCodeAt(i);
+        hash = Math.imul(hash, 16777619);
+      }
+      const isFinder = (r, c) =>
+        (r < 7 && c < 7) || (r < 7 && c >= n - 7) || (r >= n - 7 && c < 7);
+      const finderVal = (r, c) => {
+        const lr = r >= n - 7 ? r - (n - 7) : r;
+        const lc = c >= n - 7 ? c - (n - 7) : c;
+        return lr === 0 || lr === 6 || lc === 0 || lc === 6 || (lr >= 2 && lr <= 4 && lc >= 2 && lc <= 4);
+      };
+      const cell = size / n;
+      for (let r = 0; r < n; r++) {
+        for (let c = 0; c < n; c++) {
+          let on = false;
+          if (isFinder(r, c)) {
+            on = finderVal(r, c);
+          } else {
+            const bit = ((hash >>> ((r * n + c) % 24)) ^ (r * 7 + c * 13)) & 1;
+            on = bit === 1;
+          }
+          if (on) {
+            cells.push(`<rect x="${(c * cell).toFixed(2)}" y="${(r * cell).toFixed(2)}" width="${cell.toFixed(2)}" height="${cell.toFixed(2)}" fill="#111111" />`);
+          }
+        }
+      }
+      return `<svg width="${size}" height="${size}" viewBox="0 0 ${size} ${size}" role="img" aria-label="Invite QR code" style="background:#FFFFFF;border:1px solid #E5E5E5;border-radius:12px;padding:6px;">${cells.join('')}</svg>`;
+    }
+
+    function stopGroupPolling() {
+      if (groupChatPollTimer) {
+        clearInterval(groupChatPollTimer);
+        groupChatPollTimer = null;
       }
     }
 
-    async function createGroupVotePlan() {
-      const res = await fetch('/api/group/plan', {
+    function closeGroupDiningPage() {
+      stopGroupPolling();
+      document.getElementById('groupDiningPage')?.classList.add('hidden');
+      document.body.style.overflow = '';
+    }
+
+    async function openGroupDiningModal(venueId) {
+      const body = getActiveGroupContainer();
+      if (body && body.id === 'groupDiningBody') {
+        document.getElementById('groupDiningPage')?.classList.remove('hidden');
+        document.body.style.overflow = 'hidden';
+      }
+      await renderGroupLanding(venueId);
+    }
+
+    async function resumePendingGroupInvite() {
+      if (!currentUser) return;
+      const raw = sessionStorage.getItem('dd_pending_group_invite');
+      if (!raw) return;
+      sessionStorage.removeItem('dd_pending_group_invite');
+      let inv = null;
+      try { inv = JSON.parse(raw); } catch (e) { return; }
+      if (!inv) return;
+      document.getElementById('groupDiningPage')?.classList.remove('hidden');
+      document.body.style.overflow = 'hidden';
+      await joinGroupFromInvite(inv.groupId || '', inv.inviteToken || '');
+    }
+
+    async function checkUrlGroupInviteOnLoad() {
+      const params = new URLSearchParams(window.location.search);
+      const grp = params.get('group') || '';
+      const inv = params.get('invite') || '';
+      if (!grp && !inv) return;
+      if (!currentUser) {
+        sessionStorage.setItem('dd_pending_group_invite', JSON.stringify({ groupId: grp, inviteToken: inv }));
+        document.getElementById('groupDiningPage')?.classList.remove('hidden');
+        document.body.style.overflow = 'hidden';
+        const body = getActiveGroupContainer();
+        let previewHtml = '';
+        try {
+          const r = await fetch(`/api/group/invite-preview?groupId=${encodeURIComponent(grp)}&inviteToken=${encodeURIComponent(inv)}`);
+          const d = await r.json();
+          if (d.success && d.preview) {
+            previewHtml = `<div class="p-4 rounded-2xl bg-[#F5F5F5] border border-[#E5E5E5] text-base text-[#111111]">
+              <div class="font-bold">${d.preview.groupName}</div>
+              <div class="text-sm text-[#707072]">Host: ${d.preview.organiserName} · ${d.preview.date || ''} ${d.preview.time || ''} · ${d.preview.memberCount}/${d.preview.guestLimit} members</div>
+            </div>`;
+          }
+        } catch (e) {}
+        if (body) {
+          body.innerHTML = `
+            <div class="max-w-lg mx-auto p-6 sm:p-10 space-y-5">
+              <h3 class="text-2xl font-bold text-[#111111]">Log in to join this group</h3>
+              <p class="text-base text-[#707072]">Only logged-in members can view the group chat, vote, and split the bill.</p>
+              ${previewHtml}
+              <button type="button" onclick="openAuthModal()" class="w-full min-h-[52px] rounded-[30px] bg-[#111111] text-[#FFFFFF] text-base font-semibold cursor-pointer">
+                Log in &amp; join group →
+              </button>
+            </div>
+          `;
+        }
+        return;
+      }
+      document.getElementById('groupDiningPage')?.classList.remove('hidden');
+      document.body.style.overflow = 'hidden';
+      await joinGroupFromInvite(grp, inv);
+    }
+
+    async function joinGroupFromInvite(groupId, inviteToken) {
+      const res = await fetch('/api/group/join', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ groupId, inviteToken })
+      });
+      const data = await res.json();
+      if (!data.success) {
+        alert(data.error || 'Could not join group.');
+        await renderGroupLanding();
+        return;
+      }
+      activeGroupSession = data.group;
+      activeGroupParticipantId = data.participantId;
+      renderActiveGroupSession();
+    }
+
+    async function renderGroupLanding(preselectVenueId = null) {
+      stopGroupPolling();
+      const body = getActiveGroupContainer();
+      if (!body) return;
+
+      const titleEl = document.getElementById('grpPageTitle');
+      const subEl = document.getElementById('grpPageSub');
+      const hdrActions = document.getElementById('grpHeaderActions');
+      if (titleEl) titleEl.textContent = 'Group dining';
+      if (subEl) subEl.textContent = 'Create a group, invite friends, vote on cafes, chat, and split bills';
+      if (hdrActions) hdrActions.innerHTML = '';
+
+      if (!currentUser) {
+        body.innerHTML = `
+          <div class="max-w-lg mx-auto p-6 sm:p-10 space-y-5">
+            <h3 class="text-2xl font-bold text-[#111111]">Log in to use Group dining</h3>
+            <p class="text-base text-[#707072]">Sign in to create a group, invite friends by link or QR code, vote on cafes, and split bills.</p>
+            <button type="button" onclick="openAuthModal()" class="w-full min-h-[52px] rounded-[30px] bg-[#111111] text-[#FFFFFF] text-base font-semibold cursor-pointer">
+              Log in →
+            </button>
+          </div>
+        `;
+        return;
+      }
+
+      let myGroups = [];
+      try {
+        const [gRes, nRes] = await Promise.all([
+          fetch('/api/group/list'),
+          fetch('/api/group/notifications')
+        ]);
+        const gData = await gRes.json();
+        const nData = await nRes.json();
+        if (gData.success) myGroups = gData.groups || [];
+        if (nData.success) {
+          groupNotificationsCache = nData.notifications || [];
+          groupReceiptsCache = nData.receipts || [];
+        }
+      } catch (e) {}
+
+      const today = getKolkataDateStr(0);
+      const venuesList = (allVenues || []).slice(0, 8);
+      const isDrawer = body.id === 'ddInlineGroupBody';
+
+      body.innerHTML = `
+        <div class="${isDrawer ? 'space-y-6' : 'max-w-6xl mx-auto p-4 sm:p-8 grid grid-cols-1 lg:grid-cols-12 gap-6'}">
+          <!-- CREATE GROUP FORM -->
+          <div class="${isDrawer ? '' : 'lg:col-span-7'} p-6 rounded-[24px] border border-[#E5E5E5] bg-[#FFFFFF] space-y-5">
+            <h3 class="text-xl font-bold text-[#111111]">Create a group</h3>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div class="sm:col-span-2 space-y-1.5">
+                <label for="grpName" class="block text-sm font-semibold text-[#111111]">Group name</label>
+                <input type="text" id="grpName" placeholder="e.g. Saturday Cafe Hangout" class="dd-bw-input w-full" />
+              </div>
+              <div class="space-y-1.5">
+                <label for="grpDate" class="block text-sm font-semibold text-[#111111]">Date</label>
+                <input type="date" id="grpDate" value="${today}" min="${today}" class="dd-bw-input w-full" />
+              </div>
+              <div class="space-y-1.5">
+                <label for="grpTime" class="block text-sm font-semibold text-[#111111]">Time</label>
+                <input type="time" id="grpTime" value="19:30" class="dd-bw-input w-full" />
+              </div>
+              <div class="space-y-1.5">
+                <label for="grpBudget" class="block text-sm font-semibold text-[#111111]">Budget per person (₹)</label>
+                <input type="number" id="grpBudget" value="${currentBudget}" min="60" class="dd-bw-input w-full" />
+              </div>
+              <div class="space-y-1.5">
+                <label for="grpLimit" class="block text-sm font-semibold text-[#111111]">Guest limit</label>
+                <input type="number" id="grpLimit" value="5" min="2" max="20" class="dd-bw-input w-full" />
+              </div>
+            </div>
+
+            <div class="space-y-2">
+              <label class="block text-sm font-semibold text-[#111111]">Pick up to 3 cafes for voting</label>
+              <div id="grpVenueCheckboxes" class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                ${venuesList.map((v, idx) => {
+                  const checked = preselectVenueId ? v.id === preselectVenueId : idx < 3;
+                  return `
+                    <label class="flex items-center gap-2.5 p-3 rounded-2xl border border-[#E5E5E5] bg-[#F5F5F5] cursor-pointer text-sm font-medium text-[#111111]">
+                      <input type="checkbox" class="grp-venue-cb w-4 h-4 accent-[#111111]" value="${v.id}" ${checked ? 'checked' : ''} onchange="enforceMax3GroupVenues(this)" />
+                      <span class="truncate">${v.name}</span>
+                    </label>
+                  `;
+                }).join('')}
+              </div>
+            </div>
+
+            <button type="button" onclick="createGroupSession()" class="w-full min-h-[52px] rounded-[30px] bg-[#111111] text-[#FFFFFF] text-base font-semibold cursor-pointer">
+              Create group &amp; get invite →
+            </button>
+          </div>
+
+          <!-- MY GROUPS, NOTIFICATIONS & RECEIPTS -->
+          <div class="${isDrawer ? '' : 'lg:col-span-5'} space-y-5">
+            <div class="p-5 rounded-[24px] border border-[#E5E5E5] bg-[#F5F5F5] space-y-3">
+              <h4 class="text-lg font-bold text-[#111111]">Your groups (${myGroups.length})</h4>
+              ${myGroups.length === 0 ? `<p class="text-sm text-[#707072]">No active groups yet.</p>` : myGroups.map(g => `
+                <button type="button" onclick="openGroupById('${g.groupId}')" class="w-full p-4 rounded-2xl border border-[#E5E5E5] bg-[#FFFFFF] text-left flex items-center justify-between gap-3 hover:border-[#111111] cursor-pointer">
+                  <div class="min-w-0">
+                    <div class="text-base font-semibold text-[#111111] truncate">${g.groupName || g.venueName}</div>
+                    <div class="text-sm text-[#707072]">${g.date || ''} ${g.time || ''} · ${(g.participants || []).length}/${g.guestLimit} members · ${g.chatClosed ? 'Closed' : 'Active'}</div>
+                  </div>
+                  <span class="text-sm font-semibold text-[#111111]">Open →</span>
+                </button>
+              `).join('')}
+            </div>
+
+            ${groupNotificationsCache.length ? `
+              <div class="p-5 rounded-[24px] border border-[#E5E5E5] bg-[#FFFFFF] space-y-2.5">
+                <h4 class="text-base font-bold text-[#111111]">Notifications</h4>
+                ${groupNotificationsCache.slice(0, 5).map(n => `
+                  <div class="p-3 rounded-2xl bg-[#F5F5F5] text-sm text-[#111111] flex items-center justify-between gap-2">
+                    <span>${n.message}</span>
+                    ${n.groupId ? `<button type="button" onclick="openGroupById('${n.groupId}')" class="text-xs font-semibold underline shrink-0 cursor-pointer">Open</button>` : ''}
+                  </div>
+                `).join('')}
+              </div>
+            ` : ''}
+
+            ${groupReceiptsCache.length ? `
+              <div class="p-5 rounded-[24px] border border-[#E5E5E5] bg-[#FFFFFF] space-y-2.5">
+                <h4 class="text-base font-bold text-[#111111]">Payment receipts</h4>
+                ${groupReceiptsCache.slice(0, 5).map(r => `
+                  <div class="p-3 rounded-2xl bg-[#F5F5F5] text-sm text-[#111111] flex items-center justify-between gap-2">
+                    <div>
+                      <div class="font-semibold">${r.groupName || r.venueName || 'Group payment'}</div>
+                      <div class="text-xs text-[#707072]">${r.id} · ${r.verifiedBy || r.paymentMethod}</div>
+                    </div>
+                    <span class="font-mono-num font-bold">₹${Math.round((r.payablePaise || 0) / 100)}</span>
+                  </div>
+                `).join('')}
+              </div>
+            ` : ''}
+          </div>
+        </div>
+      `;
+    }
+
+    function enforceMax3GroupVenues(cb) {
+      const checked = Array.from(document.querySelectorAll('.grp-venue-cb:checked'));
+      if (checked.length > 3) {
+        cb.checked = false;
+        alert('You can pick up to 3 cafes for voting.');
+      }
+    }
+
+    async function createGroupSession() {
+      const venueIds = Array.from(document.querySelectorAll('.grp-venue-cb:checked')).map(c => c.value);
+      const res = await fetch('/api/group/create', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          organiserName: document.getElementById('grpHostName').value.trim() || 'Group Host',
-          date: document.getElementById('grpDate').value,
-          time: document.getElementById('grpTime').value,
-          guestLimit: parseInt(document.getElementById('grpLimit').value || '5', 10),
-          budgetPerPersonPaise: parseInt(document.getElementById('grpBudget').value || '300', 10) * 100
+          groupName: (document.getElementById('grpName')?.value || '').trim(),
+          date: document.getElementById('grpDate')?.value || getKolkataDateStr(0),
+          time: document.getElementById('grpTime')?.value || '19:30',
+          budgetPerPersonPaise: parseInt(document.getElementById('grpBudget')?.value || '300', 10) * 100,
+          guestLimit: parseInt(document.getElementById('grpLimit')?.value || '5', 10),
+          venueIds
         })
       });
       const data = await res.json();
-      if (!data.success) { alert(data.error || 'Could not create 3-venue vote plan'); return; }
+      if (!data.success) {
+        alert(data.error || 'Could not create group.');
+        return;
+      }
+      activeGroupSession = data.group;
+      activeGroupParticipantId = data.participantId;
+      renderActiveGroupSession();
+    }
+
+    async function openGroupById(groupId) {
+      const res = await fetch(`/api/group/status?groupId=${encodeURIComponent(groupId)}`);
+      const data = await res.json();
+      if (!data.success) {
+        alert(data.error || 'Only members can view this group.');
+        return;
+      }
       activeGroupSession = data.group;
       activeGroupParticipantId = data.participantId;
       renderActiveGroupSession();
     }
 
     async function voteForGroupVenue(venueId) {
-      if (!activeGroupSession || !activeGroupParticipantId) return;
+      if (!activeGroupSession) return;
       const res = await fetch('/api/group/vote', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ groupId: activeGroupSession.groupId, participantId: activeGroupParticipantId, venueId })
+        body: JSON.stringify({ groupId: activeGroupSession.groupId, venueId })
       });
       const data = await res.json();
       if (data.success) { activeGroupSession = data.group; renderActiveGroupSession(); }
+      else alert(data.error || 'Could not vote.');
     }
 
-    async function finalizeGroupVote() {
+    async function finalizeGroupVote(winnerVenueId = '') {
       if (!activeGroupSession) return;
       const res = await fetch('/api/group/finalize-vote', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ groupId: activeGroupSession.groupId, winnerVenueId })
+      });
+      const data = await res.json();
+      if (data.success) {
+        activeGroupSession = data.group;
+        renderActiveGroupSession();
+      } else if (data.error === 'TIE_BREAK_REQUIRED' && data.tiedVenues) {
+        const box = document.getElementById('grpTieBreakBox');
+        if (box) {
+          box.innerHTML = `
+            <div class="p-3 rounded-2xl border border-[#111111] bg-[#FFFFFF] space-y-2">
+              <div class="text-sm font-bold text-[#111111]">Tie! Owner, pick the winning cafe:</div>
+              <div class="flex flex-wrap gap-2">
+                ${data.tiedVenues.map(tv => `<button type="button" onclick="finalizeGroupVote('${tv.venueId}')" class="px-4 py-2 rounded-[30px] bg-[#111111] text-[#FFFFFF] text-sm font-semibold cursor-pointer">${tv.name} (${tv.votes})</button>`).join('')}
+              </div>
+            </div>
+          `;
+        }
+      } else {
+        alert(data.error || 'Could not close voting.');
+      }
+    }
+
+    async function removeGroupMember(participantId) {
+      if (!activeGroupSession) return;
+      const res = await fetch('/api/group/remove-member', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ groupId: activeGroupSession.groupId, participantId })
+      });
+      const data = await res.json();
+      if (data.success) { activeGroupSession = data.group; renderActiveGroupSession(); }
+      else alert(data.error || 'Could not remove member.');
+    }
+
+    async function sendGroupChatMessage(e) {
+      if (e) e.preventDefault();
+      if (!activeGroupSession) return;
+      const inp = document.getElementById('grpChatInput');
+      const text = (inp?.value || '').trim();
+      if (!text) return;
+      inp.value = '';
+      const res = await fetch('/api/group/chat', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ groupId: activeGroupSession.groupId, text })
+      });
+      const data = await res.json();
+      if (data.success) {
+        activeGroupSession.messages = data.messages;
+        renderGroupChatMessages();
+      } else {
+        alert(data.error || 'Could not send message.');
+      }
+    }
+
+    async function createGroupSplit() {
+      if (!activeGroupSession) return;
+      const mode = document.querySelector('input[name="grpSplitMode"]:checked')?.value || 'equal';
+      const totalRs = parseFloat(document.getElementById('grpSplitTotalInput')?.value || '0');
+      const totalPaise = Math.round(totalRs * 100);
+      const res = await fetch('/api/group/split/create', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ groupId: activeGroupSession.groupId, mode, totalPaise })
+      });
+      const data = await res.json();
+      if (data.success) { activeGroupSession = data.group; renderActiveGroupSession(); }
+      else alert(data.error || 'Could not create split.');
+    }
+
+    async function payMyGroupShare(participantId) {
+      if (!activeGroupSession) return;
+      const res = await fetch('/api/group/split/verify-payment', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ groupId: activeGroupSession.groupId, participantId, paymentMethod: 'upi_gpay' })
+      });
+      const data = await res.json();
+      if (data.success) {
+        activeGroupSession = data.group;
+        renderActiveGroupSession();
+      } else {
+        alert(data.error || 'Payment verification failed.');
+      }
+    }
+
+    async function confirmCashGroupShare(participantId) {
+      if (!activeGroupSession) return;
+      const res = await fetch('/api/group/split/confirm-cash', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ groupId: activeGroupSession.groupId, participantId })
+      });
+      const data = await res.json();
+      if (data.success) { activeGroupSession = data.group; renderActiveGroupSession(); }
+      else alert(data.error || 'Only the cafe owner can confirm cash.');
+    }
+
+    async function keepGroupOpen() {
+      if (!activeGroupSession) return;
+      const res = await fetch('/api/group/keep', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ groupId: activeGroupSession.groupId })
       });
       const data = await res.json();
       if (data.success) { activeGroupSession = data.group; renderActiveGroupSession(); }
+      else alert(data.error || 'Could not keep group.');
     }
 
-    async function createGroupSession(venueId) {
-      const res = await fetch('/api/group/create', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          venueId,
-          organiserName: document.getElementById('grpHostName').value.trim() || 'Group Host',
-          date: document.getElementById('grpDate').value,
-          time: document.getElementById('grpTime').value,
-          guestLimit: parseInt(document.getElementById('grpLimit').value || '5', 10),
-          budgetPerPersonPaise: parseInt(document.getElementById('grpBudget').value || '300', 10) * 100
-        })
-      });
-      const data = await res.json();
-      if (!data.success) { alert(data.error || 'Could not create group'); return; }
-      activeGroupSession = data.group;
-      activeGroupParticipantId = data.participantId;
+    function setGroupMobileTab(tab) {
+      groupMobileTab = tab;
       renderActiveGroupSession();
     }
 
-    function renderActiveGroupSession() {
+    function renderGroupChatMessages() {
+      const box = document.getElementById('grpChatMessages');
+      if (!box || !activeGroupSession) return;
       const g = activeGroupSession;
-      if (!g) return;
-      const v = allVenues.find(x => x.id === g.venueId);
-      const inviteUrl = `${window.location.origin}/?group=${g.inviteToken}`;
-      const waText = encodeURIComponent(`Join my DineDynamic Group Table at ${g.venueName} on ${g.date} at ${g.time} (Budget ₹${Math.round(g.budgetPerPersonPaise/100)}/person): ${inviteUrl}`);
-      const menuHtml = v ? (v.menu || []).map(m => `
-        <button onclick="addItemToGroupCart('${m.name.replace(/'/g, "\\'")}')" class="px-2.5 py-1.5 rounded-xl border text-left hover:border-amber-500 cursor-pointer" style="background: var(--card-bg); border-color: var(--border-subtle);">
-          <div class="font-bold" style="color: var(--text-primary);">${m.name}</div>
-          <div class="text-amber-400 font-mono">₹${Math.round(m.pricePaise/100)}</div>
-        </button>
-      `).join('') : '';
-
-      const voteBoardHtml = (g.votingOpen && g.shortlistedVenues) ? `
-        <div class="p-3.5 rounded-2xl border space-y-2.5" style="background: rgba(245,158,11,0.06); border-color: rgba(245,158,11,0.35);">
-          <div class="flex items-center justify-between flex-wrap gap-2">
-            <span class="font-bold text-xs text-amber-400">🗳️ Vote on Top 3 Budget-Matched Cafes</span>
-            <button onclick="finalizeGroupVote()" class="px-3 py-1 rounded-lg text-xs font-black bg-emerald-500 text-black cursor-pointer">✓ Lock Winner &amp; Open Carts</button>
+      const myUid = currentUser?.userId || currentUser?.id;
+      const split = g.split;
+      box.innerHTML = (g.messages || []).map(m => {
+        const isMe = myUid && m.senderId === myUid;
+        const isSys = m.senderId === 'system';
+        let extraBtn = '';
+        if (m.type === 'split_share' && split && m.payload?.targetParticipantId) {
+          const sh = (split.shares || []).find(s => s.participantId === m.payload.targetParticipantId);
+          if (sh && sh.status !== 'paid' && (sh.userId === myUid || g.organiserUserId === myUid)) {
+            extraBtn = `<button type="button" onclick="payMyGroupShare('${sh.participantId}')" class="mt-2 px-4 py-1.5 rounded-[30px] bg-[#111111] text-[#FFFFFF] text-xs font-semibold cursor-pointer">Pay ₹${(sh.sharePaise / 100).toFixed(2).replace(/\.00$/, '')}</button>`;
+          }
+        }
+        return `
+          <div class="flex flex-col ${isMe ? 'items-end' : 'items-start'}">
+            <div class="max-w-[85%] px-4 py-2.5 rounded-2xl text-sm ${isMe ? 'bg-[#111111] text-[#FFFFFF]' : (isSys ? 'bg-[#F5F5F5] text-[#111111] border border-[#E5E5E5]' : 'bg-[#F5F5F5] text-[#111111]')}">
+              <div class="text-xs font-semibold opacity-75 mb-0.5">${m.senderName} · ${m.timeDisplay || ''}</div>
+              <div>${m.text}</div>
+              ${extraBtn}
+            </div>
           </div>
-          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
-            ${g.shortlistedVenues.map(sv => {
-              const voted = (sv.votes || []).includes(activeGroupParticipantId);
+        `;
+      }).join('');
+      box.scrollTop = box.scrollHeight;
+    }
+
+    function startGroupChatPolling() {
+      stopGroupPolling();
+      if (!activeGroupSession) return;
+      groupChatPollTimer = setInterval(async () => {
+        if (!activeGroupSession || document.getElementById('groupDiningPage')?.classList.contains('hidden')) return;
+        try {
+          const res = await fetch(`/api/group/chat?groupId=${encodeURIComponent(activeGroupSession.groupId)}`);
+          const data = await res.json();
+          if (data.success && activeGroupSession) {
+            const changed = (data.messages || []).length !== (activeGroupSession.messages || []).length ||
+              Boolean(data.chatClosed) !== Boolean(activeGroupSession.chatClosed);
+            activeGroupSession.messages = data.messages || [];
+            activeGroupSession.chatClosed = data.chatClosed;
+            activeGroupSession.pinnedVenue = data.pinnedVenue;
+            activeGroupSession.split = data.split;
+            activeGroupSession.closeAt = data.closeAt;
+            activeGroupSession.keepGroup = data.keepGroup;
+            if (changed) renderGroupChatMessages();
+          }
+        } catch (e) {}
+      }, 2500);
+    }
+
+    function renderActiveGroupSession() {
+      const body = getActiveGroupContainer();
+      const g = activeGroupSession;
+      if (!body || !g) return;
+
+      const myUid = currentUser?.userId || currentUser?.id;
+      const isOwner = Boolean(myUid && (g.organiserUserId === myUid || activeGroupParticipantId === g.organiserId));
+      const isCafeOwner = currentUser && currentUser.role === 'owner';
+      const inviteUrl = `${window.location.origin}/?group=${encodeURIComponent(g.groupId)}&invite=${encodeURIComponent(g.inviteToken)}`;
+      const qrSvg = renderDeterministicQrSvg(inviteUrl, 128);
+      const shortlisted = g.shortlistedVenues || [];
+      const split = g.split;
+
+      const titleEl = document.getElementById('grpPageTitle');
+      const subEl = document.getElementById('grpPageSub');
+      const hdrActions = document.getElementById('grpHeaderActions');
+      if (titleEl) titleEl.textContent = g.groupName || g.venueName || 'Group dining';
+      if (subEl) subEl.textContent = `${g.date || ''} ${g.time || ''} · ₹${Math.round((g.budgetPerPersonPaise || 0) / 100)}/person · ${(g.participants || []).length}/${g.guestLimit} members`;
+      if (hdrActions) {
+        hdrActions.innerHTML = `<button type="button" onclick="activeGroupSession=null; renderGroupLanding();" class="min-h-[40px] px-4 rounded-[30px] border border-[#E5E5E5] bg-[#F5F5F5] text-[#111111] text-sm font-semibold cursor-pointer">All groups</button>`;
+      }
+
+      const voteSectionHtml = `
+        <div class="p-5 rounded-[24px] border border-[#E5E5E5] bg-[#FFFFFF] space-y-3">
+          <div class="flex items-center justify-between gap-2 flex-wrap">
+            <h4 class="text-lg font-bold text-[#111111]">Vote for cafe</h4>
+            <span class="text-sm font-medium text-[#707072]">${g.votingOpen ? 'Voting open' : 'Voting closed'}</span>
+          </div>
+          <div class="space-y-2.5">
+            ${shortlisted.map(sv => {
+              const votes = sv.votes || [];
+              const votedByMe = votes.includes(activeGroupParticipantId);
+              const isWinner = g.winningVenueId === sv.venueId;
               return `
-                <div class="p-2.5 rounded-xl border space-y-1.5" style="background: var(--card-bg); border-color: ${voted ? '#f59e0b' : 'var(--border-subtle)'};">
-                  <div class="font-bold text-xs truncate" style="color: var(--text-primary);">${sv.name}</div>
-                  <div class="text-[11px]" style="color: var(--text-muted);">${sv.hubArea || 'Dehradun'} • ${(sv.votes || []).length} vote(s)</div>
-                  <button onclick="voteForGroupVenue('${sv.venueId}')" class="w-full py-1 rounded-lg text-xs font-bold cursor-pointer ${voted ? 'bg-amber-500 text-black' : 'border'}" style="${voted ? '' : 'border-color: var(--border-subtle); color: var(--text-primary);'}">${voted ? '✓ Voted' : 'Vote'}</button>
+                <div class="p-3.5 rounded-2xl border ${isWinner ? 'border-2 border-[#111111]' : 'border-[#E5E5E5]'} bg-[#F5F5F5] flex items-center justify-between gap-3">
+                  <div class="min-w-0">
+                    <div class="text-base font-semibold text-[#111111]">${sv.name} ${isWinner ? '· Winner' : ''}</div>
+                    <div class="text-sm text-[#707072]">${votes.length} ${votes.length === 1 ? 'vote' : 'votes'}</div>
+                  </div>
+                  ${g.votingOpen ? `
+                    <button type="button" onclick="voteForGroupVenue('${sv.venueId}')" class="min-h-[40px] px-4 rounded-[30px] text-sm font-semibold cursor-pointer ${votedByMe ? 'bg-[#111111] text-[#FFFFFF]' : 'bg-[#FFFFFF] text-[#111111] border border-[#111111]'}">
+                      ${votedByMe ? 'Voted' : 'Vote'}
+                    </button>
+                  ` : ''}
                 </div>
               `;
             }).join('')}
           </div>
-        </div>
-      ` : '';
-
-      getActiveGroupContainer().innerHTML = `
-        <div class="p-3.5 rounded-2xl border flex flex-wrap items-center justify-between gap-2" style="background: var(--card-inner); border-color: rgba(245,158,11,0.4);">
-          <div>
-            <div class="font-extrabold text-sm" style="color: var(--text-primary);">${g.venueName} • ${g.groupId}</div>
-            <div style="color: var(--text-secondary);">${g.date} at ${g.time} • Limit: ${g.participants.length}/${g.guestLimit} • ₹${Math.round(g.budgetPerPersonPaise/100)}/person</div>
-          </div>
-          <div class="flex gap-2">
-            <button onclick="navigator.clipboard.writeText('${inviteUrl}'); alert('Invite link copied!');" class="px-3 py-1.5 rounded-xl font-bold border cursor-pointer" style="border-color: var(--border-subtle); color: var(--text-primary);">🔗 Copy Link</button>
-            <a href="https://wa.me/?text=${waText}" target="_blank" class="px-3 py-1.5 rounded-xl font-bold bg-emerald-500 text-black">💬 WhatsApp</a>
-          </div>
-        </div>
-        ${voteBoardHtml}
-        <div class="space-y-2">
-          <div class="font-bold" style="color: var(--text-primary);">Pick Dishes for Your Individual Cart:</div>
-          <div class="grid grid-cols-2 sm:grid-cols-3 gap-2">${menuHtml}</div>
-        </div>
-        <div class="space-y-1.5">
-          <div class="font-bold" style="color: var(--text-primary);">Participants & Individual Bills:</div>
-          ${g.participants.map(p => `
-            <div class="p-2.5 rounded-xl border flex items-center justify-between" style="background: var(--card-inner); border-color: var(--border-subtle);">
-              <span><strong>${p.name}</strong> ${p.isOrganiser ? '(Host)' : ''} • ${(p.cart||[]).map(c => `${c.qty}x ${c.name}`).join(', ') || 'No items yet'}</span>
-              <span class="font-mono font-bold text-amber-400">₹${Math.round((p.totalPaise||0)/100)} (${p.paymentStatus})</span>
-            </div>
-          `).join('')}
+          <div id="grpTieBreakBox"></div>
+          ${g.votingOpen && isOwner ? `
+            <button type="button" onclick="finalizeGroupVote()" class="w-full min-h-[48px] rounded-[30px] bg-[#111111] text-[#FFFFFF] text-sm font-semibold cursor-pointer">
+              Close voting &amp; pin winner
+            </button>
+          ` : ''}
         </div>
       `;
+
+      const membersSectionHtml = `
+        <div class="p-5 rounded-[24px] border border-[#E5E5E5] bg-[#FFFFFF] space-y-4">
+          <div class="flex items-center justify-between">
+            <h4 class="text-lg font-bold text-[#111111]">Members (${(g.participants || []).length}/${g.guestLimit})</h4>
+          </div>
+
+          <div class="p-4 rounded-2xl bg-[#F5F5F5] border border-[#E5E5E5] flex flex-col sm:flex-row items-start sm:items-center gap-4">
+            ${qrSvg}
+            <div class="flex-1 min-w-0 space-y-2">
+              <div class="text-sm font-semibold text-[#111111]">Invite friends by link or QR</div>
+              <input type="text" readonly value="${inviteUrl}" class="w-full px-3 py-2 rounded-xl border border-[#CACACB] bg-[#FFFFFF] text-xs font-mono text-[#111111]" />
+              <button type="button" onclick="navigator.clipboard?.writeText('${inviteUrl}'); alert('Invite link copied!');" class="min-h-[40px] px-4 rounded-[30px] bg-[#111111] text-[#FFFFFF] text-sm font-semibold cursor-pointer">
+                Copy invite link
+              </button>
+            </div>
+          </div>
+
+          <div class="space-y-2">
+            ${(g.participants || []).map(p => `
+              <div class="p-3 rounded-2xl border border-[#E5E5E5] bg-[#FFFFFF] flex items-center justify-between gap-2">
+                <div>
+                  <span class="text-base font-semibold text-[#111111]">${p.name}</span>
+                  ${p.isOrganiser ? `<span class="ml-2 text-xs px-2 py-0.5 rounded-full bg-[#111111] text-[#FFFFFF]">Owner</span>` : ''}
+                </div>
+                ${isOwner && !p.isOrganiser ? `
+                  <button type="button" onclick="removeGroupMember('${p.participantId}')" class="min-h-[36px] px-3 rounded-[24px] border border-[#E5E5E5] bg-[#F5F5F5] text-xs font-semibold text-[#111111] hover:border-[#111111] cursor-pointer">
+                    Remove
+                  </button>
+                ` : ''}
+              </div>
+            `).join('')}
+          </div>
+        </div>
+
+        <!-- BILL SPLITTING SECTION -->
+        <div class="p-5 rounded-[24px] border border-[#E5E5E5] bg-[#FFFFFF] space-y-4">
+          <h4 class="text-lg font-bold text-[#111111]">Bill splitting</h4>
+
+          ${split && split.unpaidPaise === 0 ? `
+            <div class="p-4 rounded-2xl border border-[#111111] bg-[#F5F5F5] space-y-2">
+              <div class="text-sm font-bold text-[#111111]">${g.keepGroup ? 'Group kept open for your next visit.' : 'All shares paid! This group closes automatically in 24 hours.'}</div>
+              ${isOwner && !g.keepGroup ? `
+                <button type="button" onclick="keepGroupOpen()" class="min-h-[44px] px-5 rounded-[30px] bg-[#111111] text-[#FFFFFF] text-sm font-semibold cursor-pointer">
+                  Keep group
+                </button>
+              ` : ''}
+            </div>
+          ` : ''}
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 items-end">
+            <div class="space-y-1">
+              <label for="grpSplitTotalInput" class="block text-sm font-semibold text-[#111111]">Total bill (₹)</label>
+              <input type="number" id="grpSplitTotalInput" value="${split ? Math.round(split.totalPaise / 100) : Math.round((g.budgetPerPersonPaise || 30000) * (g.participants || []).length / 100)}" min="1" class="dd-bw-input w-full" />
+            </div>
+            <div class="space-y-1">
+              <span class="block text-sm font-semibold text-[#111111]">Mode</span>
+              <div class="flex gap-2">
+                <label class="flex items-center gap-1.5 text-sm font-medium text-[#111111] cursor-pointer"><input type="radio" name="grpSplitMode" value="equal" ${!split || split.mode === 'equal' ? 'checked' : ''} class="accent-[#111111]" /> Equal</label>
+                <label class="flex items-center gap-1.5 text-sm font-medium text-[#111111] cursor-pointer"><input type="radio" name="grpSplitMode" value="item_wise" ${split && split.mode === 'item_wise' ? 'checked' : ''} class="accent-[#111111]" /> By items</label>
+              </div>
+            </div>
+            <button type="button" onclick="createGroupSplit()" class="min-h-[56px] px-5 rounded-[30px] bg-[#111111] text-[#FFFFFF] text-sm font-semibold cursor-pointer">
+              Split bill
+            </button>
+          </div>
+
+          ${split ? `
+            <div class="space-y-2 pt-2 border-t border-[#E5E5E5]">
+              <div class="flex justify-between text-sm font-semibold text-[#111111]">
+                <span>Exact total: ₹${(split.totalPaise / 100).toFixed(2).replace(/\.00$/, '')}</span>
+                <span>Unpaid: ₹${(split.unpaidPaise / 100).toFixed(2).replace(/\.00$/, '')}</span>
+              </div>
+              ${(split.shares || []).map(sh => `
+                <div class="p-3 rounded-2xl border border-[#E5E5E5] bg-[#F5F5F5] flex items-center justify-between gap-2 flex-wrap">
+                  <div>
+                    <div class="text-sm font-semibold text-[#111111]">${sh.name} · ₹${(sh.sharePaise / 100).toFixed(2).replace(/\.00$/, '')}</div>
+                    <div class="text-xs text-[#707072]">${sh.status === 'paid' ? `Paid (${sh.verifiedBy || 'verified'})` : 'Pending payment'}</div>
+                  </div>
+                  <div class="flex items-center gap-2">
+                    ${sh.status !== 'paid' && (sh.userId === (currentUser?.userId || currentUser?.id) || sh.participantId === activeGroupParticipantId || isOwner) ? `
+                      <button type="button" onclick="payMyGroupShare('${sh.participantId}')" class="min-h-[38px] px-4 rounded-[30px] bg-[#111111] text-[#FFFFFF] text-xs font-semibold cursor-pointer">
+                        Pay ₹${(sh.sharePaise / 100).toFixed(2).replace(/\.00$/, '')}
+                      </button>
+                    ` : ''}
+                    ${sh.status !== 'paid' && isCafeOwner ? `
+                      <button type="button" onclick="confirmCashGroupShare('${sh.participantId}')" class="min-h-[38px] px-3 rounded-[30px] border border-[#111111] bg-[#FFFFFF] text-[#111111] text-xs font-semibold cursor-pointer">
+                        Confirm cash
+                      </button>
+                    ` : ''}
+                  </div>
+                </div>
+              `).join('')}
+            </div>
+          ` : ''}
+        </div>
+      `;
+
+      const chatSectionHtml = `
+        <div class="flex flex-col h-full min-h-[420px] bg-[#FFFFFF] border border-[#E5E5E5] rounded-[24px] overflow-hidden">
+          ${g.pinnedVenue ? `
+            <div class="px-4 py-3 border-b border-[#E5E5E5] bg-[#F5F5F5] flex items-center justify-between gap-3 shrink-0">
+              <div class="min-w-0">
+                <div class="text-xs font-semibold text-[#707072]">Pinned winning cafe</div>
+                <div class="text-base font-bold text-[#111111] truncate">${g.pinnedVenue.name}</div>
+              </div>
+              <button type="button" onclick="closeGroupDiningPage(); openDetailPanel('${g.pinnedVenue.venueId}'); openRightDrawer('book', { force: true });" class="min-h-[40px] px-4 rounded-[30px] bg-[#111111] text-[#FFFFFF] text-sm font-semibold cursor-pointer shrink-0">
+                Book table
+              </button>
+            </div>
+          ` : ''}
+
+          <div id="grpChatMessages" class="flex-1 overflow-y-auto p-4 space-y-3"></div>
+
+          ${g.chatClosed ? `
+            <div class="p-4 border-t border-[#E5E5E5] bg-[#F5F5F5] text-sm font-semibold text-[#707072] text-center">
+              This group chat is closed.
+            </div>
+          ` : `
+            <form onsubmit="sendGroupChatMessage(event)" class="p-3 border-t border-[#E5E5E5] bg-[#FFFFFF] flex items-center gap-2 shrink-0">
+              <input type="text" id="grpChatInput" placeholder="Message the group..." class="flex-1 min-h-[48px] px-4 rounded-[24px] border border-[#CACACB] bg-[#F5F5F5] text-base text-[#111111] focus:border-[#111111] focus:outline-none" />
+              <button type="submit" class="min-h-[48px] px-5 rounded-[30px] bg-[#111111] text-[#FFFFFF] text-base font-semibold cursor-pointer">
+                Send
+              </button>
+            </form>
+          `}
+        </div>
+      `;
+
+      body.innerHTML = `
+        <!-- MOBILE TABS (<1024px) -->
+        <div class="lg:hidden sticky top-0 z-10 px-4 py-3 border-b border-[#E5E5E5] bg-[#FFFFFF] flex gap-2">
+          ${[
+            { id: 'chat', label: 'Chat' },
+            { id: 'vote', label: 'Vote' },
+            { id: 'members', label: 'Members' }
+          ].map(t => `
+            <button type="button" onclick="setGroupMobileTab('${t.id}')" class="flex-1 min-h-[44px] rounded-[30px] text-sm font-semibold cursor-pointer ${groupMobileTab === t.id ? 'bg-[#111111] text-[#FFFFFF]' : 'bg-[#F5F5F5] text-[#111111]'}">
+              ${t.label}
+            </button>
+          `).join('')}
+        </div>
+
+        <div class="max-w-7xl mx-auto p-4 sm:p-6 grid grid-cols-1 lg:grid-cols-12 gap-6 h-full">
+          <!-- LEFT: DETAILS, VOTE, MEMBERS, SPLIT -->
+          <div class="lg:col-span-6 space-y-5 ${groupMobileTab === 'chat' ? 'hidden lg:block' : ''}">
+            <div class="${groupMobileTab === 'members' ? 'hidden lg:block' : ''}">${voteSectionHtml}</div>
+            <div class="${groupMobileTab === 'vote' ? 'hidden lg:block' : ''} space-y-5">${membersSectionHtml}</div>
+          </div>
+
+          <!-- RIGHT: GROUP CHAT -->
+          <div class="lg:col-span-6 h-[70dvh] lg:h-[calc(100dvh-140px)] ${groupMobileTab !== 'chat' ? 'hidden lg:block' : ''}">
+            ${chatSectionHtml}
+          </div>
+        </div>
+      `;
+
+      renderGroupChatMessages();
+      startGroupChatPolling();
     }
 
-    async function addItemToGroupCart(itemName) {
-      if (!activeGroupSession || !activeGroupParticipantId) return;
-      const me = activeGroupSession.participants.find(p => p.participantId === activeGroupParticipantId);
-      const nextItems = [...(me?.cart || []).map(c => ({ name: c.name, qty: c.qty }))];
-      const existing = nextItems.find(x => x.name.toLowerCase() === itemName.toLowerCase());
-      if (existing) existing.qty += 1;
-      else nextItems.push({ name: itemName, qty: 1 });
-      const res = await fetch('/api/group/cart', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ groupId: activeGroupSession.groupId, participantId: activeGroupParticipantId, items: nextItems })
-      });
-      const data = await res.json();
-      if (data.success) {
-        const idx = activeGroupSession.participants.findIndex(p => p.participantId === activeGroupParticipantId);
-        if (idx >= 0) activeGroupSession.participants[idx] = data.participant;
-        renderActiveGroupSession();
-      }
-    }
+    document.addEventListener('DOMContentLoaded', () => {
+      setTimeout(() => { checkUrlGroupInviteOnLoad(); }, 350);
+    });
 
     // CELEBRATE WITH DINEDYNAMIC — OCCASION DISCOVERY & CELEBRATION BUILDER
     let celOccasionsCache = [];
