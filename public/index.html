@@ -1012,12 +1012,15 @@
   }
   .dd-airport-crown {
     position: absolute;
-    top: -13px;
+    top: -20px;
     left: 50%;
     transform: translateX(-50%);
-    font-size: 14px;
+    font-size: 22px;
     line-height: 1;
     pointer-events: none;
+  }
+  #passportMapEl .leaflet-popup-content-wrapper {
+    overflow: visible;
   }
   .dd-airport-pin.visited {
     background: #111111;
@@ -7215,8 +7218,8 @@
     <div class="dd-passport-split">
       <div id="passportMapCol" class="dd-passport-map-col">
         <div id="passportGeoNotice" class="hidden absolute top-4 left-4 right-4 z-[500] px-4 py-2.5 rounded-[24px] bg-[#FFFFFF] border border-[#111111] text-sm font-medium text-[#111111]"></div>
-        <div id="passportMapCrownCorner" class="hidden absolute top-3 left-14 z-[500] px-3.5 py-1.5 rounded-[30px] bg-[#111111] text-[#FFFFFF] text-sm font-semibold flex items-center gap-1.5">
-          <span>👑</span>
+        <div id="passportMapCrownCorner" class="hidden absolute top-3 left-14 z-[500] px-4 py-2 rounded-[30px] bg-[#111111] text-[#FFFFFF] text-sm font-semibold flex items-center gap-2">
+          <span class="text-xl leading-none">👑</span>
           <span id="passportMapCrownName"></span>
         </div>
         <div id="passportMapEl"></div>
@@ -7319,8 +7322,9 @@
             ? `${passportDistKm(_passportUserPos.lat, _passportUserPos.lng, a.latitude, a.longitude)} km away`
             : a.hubArea;
           return `
-            <div style="min-width: 190px; font-family: Inter, sans-serif; color: #111111;">
-              ${a.visited ? `<div style="display: inline-flex; align-items: center; gap: 4px; font-size: 12px; font-weight: 700; color: #111111; margin-bottom: 4px;"><span>👑</span><span>Visited</span></div>` : ''}
+            <div style="position: relative; min-width: 190px; font-family: Inter, sans-serif; color: #111111;">
+              ${a.visited ? `<span aria-label="Visited crown" style="position: absolute; top: -28px; left: -26px; font-size: 30px; line-height: 1; pointer-events: none;">👑</span>` : ''}
+              ${a.visited ? `<div style="display: inline-flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 700; color: #111111; margin-bottom: 4px; padding-left: 4px;"><span>Visited</span></div>` : ''}
               <div style="font-weight: 700; font-size: 15px; margin-bottom: 4px;">${a.name}</div>
               <div style="font-size: 13px; color: #707072; margin-bottom: 4px;">${distText} • ★ ${a.rating}</div>
               <div style="font-size: 13px; font-weight: 600; margin-bottom: 10px;">${a.freeTables === 0 ? 'Fully booked' : `${a.freeTables} / ${a.totalTables} free tables`}</div>
