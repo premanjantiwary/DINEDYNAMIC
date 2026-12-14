@@ -2898,14 +2898,7 @@
     });
 
     let compareVenueIds = [];
-    function toggleCompareVenue(venueId) {
-      if (compareVenueIds.includes(venueId)) {
-        compareVenueIds = compareVenueIds.filter(id => id !== venueId);
-      } else {
-        if (compareVenueIds.length >= 3) compareVenueIds.shift();
-        compareVenueIds.push(venueId);
-      }
-      renderCards();
+    function syncCompareFloatingBar() {
       const bar = document.getElementById('compareFloatingBar');
       const count = document.getElementById('compareCountLabel');
       if (bar && count) {
@@ -2914,20 +2907,75 @@
       }
     }
 
-    function openCompareModal() {
+    function toggleCompareVenue(venueId, rerenderModal = false) {
+      if (compareVenueIds.includes(venueId)) {
+        compareVenueIds = compareVenueIds.filter(id => id !== venueId);
+      } else {
+        if (compareVenueIds.length >= 4) compareVenueIds.shift();
+        compareVenueIds.push(venueId);
+      }
+      renderCards();
+      syncCompareFloatingBar();
+      if (rerenderModal) openCompareModal(true);
+    }
+
+    function removeCompareVenue(venueId) {
+      compareVenueIds = compareVenueIds.filter(id => id !== venueId);
+      renderCards();
+      syncCompareFloatingBar();
+      openCompareModal(true);
+    }
+
+    function clearCompareVenues() {
+      compareVenueIds = [];
+      renderCards();
+      syncCompareFloatingBar();
+      openCompareModal(true);
+    }
+
+    function openCompareModal(preserveEmpty = false) {
       const modal = document.getElementById('compareModal');
       const body = document.getElementById('compareModalBody');
       if (!modal || !body) return;
       let items = compareVenueIds.map(id => allVenues.find(v => v.id === id)).filter(Boolean);
-      if (items.length < 2 && allVenues.length >= 2) {
+      if (!preserveEmpty && items.length < 2 && allVenues.length >= 2) {
         const fallback = selectedVenueId
           ? [allVenues.find(v => v.id === selectedVenueId), ...allVenues.filter(v => v.id !== selectedVenueId)].filter(Boolean)
           : allVenues;
         items = fallback.slice(0, Math.min(3, fallback.length));
         compareVenueIds = items.map(v => v.id);
+        syncCompareFloatingBar();
       }
-      if (items.length < 2) {
-        alert('Increase budget or clear filters to load at least 2 cafes to compare.');
+
+      const selectorBarHtml = `
+        <div class="mb-4 p-4 rounded-[20px] bg-[#F5F5F5] border border-[#E5E5E5] space-y-2.5 shrink-0">
+          <div class="flex items-center justify-between gap-2 flex-wrap">
+            <span class="text-sm font-semibold text-[#111111]">Choose cafes to compare (${items.length}/4 selected)</span>
+            ${items.length > 0 ? `<button type="button" onclick="clearCompareVenues()" class="text-sm font-medium text-[#707072] underline hover:text-[#111111] cursor-pointer">Clear all</button>` : ''}
+          </div>
+          <div class="flex flex-wrap gap-2">
+            ${allVenues.map(v => {
+              const isSel = compareVenueIds.includes(v.id);
+              return `
+                <button type="button" onclick="toggleCompareVenue('${v.id}', true)"
+                  class="min-h-[40px] px-4 py-1.5 rounded-[30px] text-sm font-medium cursor-pointer transition-colors duration-150 flex items-center gap-2 ${isSel ? 'bg-[#111111] text-[#FFFFFF]' : 'bg-[#FFFFFF] text-[#111111] border border-[#E5E5E5] hover:border-[#111111]'}">
+                  <span>${v.name}</span>
+                  <span class="text-xs opacity-80">${isSel ? '×' : '+'}</span>
+                </button>
+              `;
+            }).join('')}
+          </div>
+        </div>
+      `;
+
+      if (items.length === 0) {
+        body.innerHTML = `
+          ${selectorBarHtml}
+          <div class="p-8 rounded-[24px] border border-[#E5E5E5] bg-[#FFFFFF] text-center text-base text-[#707072]">
+            Select at least 2 cafes above to compare them side by side.
+          </div>
+        `;
+        modal.classList.remove('hidden');
         return;
       }
 
@@ -2951,6 +2999,8 @@
       const maxFree = Math.max(...enriched.map(x => x.free));
 
       body.innerHTML = `
+        ${selectorBarHtml}
+        ${items.length === 1 ? `<div class="mb-3 text-sm text-[#707072]">Select 1 more cafe above to compare side by side.</div>` : ''}
         <div class="dd-compare-scroll">
           <table class="dd-compare-table">
             <thead>
@@ -2958,7 +3008,10 @@
                 <th class="dd-cmp-label-col">Compare</th>
                 ${enriched.map(x => `
                   <th>
-                    <div class="dd-cmp-cafe-name">${x.v.name}</div>
+                    <div class="flex items-start justify-between gap-2">
+                      <div class="dd-cmp-cafe-name">${x.v.name}</div>
+                      <button type="button" onclick="removeCompareVenue('${x.v.id}')" aria-label="Remove ${x.v.name} from comparison" class="min-h-[32px] px-2.5 rounded-[30px] bg-[#F5F5F5] text-[#111111] text-xs font-medium cursor-pointer hover:bg-[#E5E5E5] shrink-0">Remove</button>
+                    </div>
                   </th>
                 `).join('')}
               </tr>
