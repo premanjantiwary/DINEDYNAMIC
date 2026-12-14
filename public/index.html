@@ -2187,24 +2187,27 @@
       }).join('');
 
       right.innerHTML = `
-        <!-- STATE 1 (BEFORE CLICKING): ONE ROW ACROSS THE TOP -->
-        <div id="ddTopTabsRow" class="flex items-center justify-between gap-3 flex-wrap">
-          <div class="flex items-center gap-2 flex-wrap" role="tablist" aria-label="Cafe detail sections">
-            <button type="button" onclick="switchCafeDetailTab('combos')" class="px-5 py-2.5 rounded-[30px] bg-[#F5F5F5] text-[#111111] text-base font-semibold hover:bg-[#E5E5E5] transition-colors duration-150 cursor-pointer">
-              Food combos (${rawCombos.length})
-            </button>
-            <button type="button" onclick="switchCafeDetailTab('custom')" class="px-5 py-2.5 rounded-[30px] bg-[#F5F5F5] text-[#111111] text-base font-semibold hover:bg-[#E5E5E5] transition-colors duration-150 cursor-pointer">
-              Build custom meal
-            </button>
-            <button type="button" onclick="switchCafeDetailTab('seating')" class="px-5 py-2.5 rounded-[30px] bg-[#F5F5F5] text-[#111111] text-base font-semibold hover:bg-[#E5E5E5] transition-colors duration-150 cursor-pointer">
-              Seating areas
-            </button>
-            <button type="button" onclick="switchCafeDetailTab('reviews')" class="px-5 py-2.5 rounded-[30px] bg-[#F5F5F5] text-[#111111] text-base font-semibold hover:bg-[#E5E5E5] transition-colors duration-150 cursor-pointer">
-              Reviews &amp; about
-            </button>
-          </div>
-          <button type="button" id="ddTabBtnAllOptions" onclick="openRightDrawer('hub')" class="px-5 py-2.5 rounded-[30px] border border-[#111111] bg-[#FFFFFF] text-[#111111] text-base font-semibold hover:bg-[#111111] hover:text-[#FFFFFF] transition-colors duration-150 cursor-pointer">
-            All options
+        <!-- STATE 1 (BEFORE CLICKING): EDITORIAL 5-CARD ROW ACROSS THE TOP -->
+        <div id="ddTopTabsRow" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3" role="tablist" aria-label="Cafe detail sections">
+          <button type="button" onclick="switchCafeDetailTab('combos')" class="p-4 rounded-[24px] border border-[#E5E5E5] bg-[#FFFFFF] text-left hover:border-[#111111] transition-colors duration-150 cursor-pointer flex flex-col justify-between gap-1">
+            <span class="text-base font-semibold text-[#111111]">Food combos (${rawCombos.length})</span>
+            <span class="text-sm text-[#707072]">Curated meals under ₹${currentBudget}</span>
+          </button>
+          <button type="button" onclick="switchCafeDetailTab('custom')" class="p-4 rounded-[24px] border border-[#E5E5E5] bg-[#FFFFFF] text-left hover:border-[#111111] transition-colors duration-150 cursor-pointer flex flex-col justify-between gap-1">
+            <span class="text-base font-semibold text-[#111111]">Build custom meal</span>
+            <span class="text-sm text-[#707072]">Customize dishes from full menu</span>
+          </button>
+          <button type="button" onclick="switchCafeDetailTab('seating')" class="p-4 rounded-[24px] border border-[#E5E5E5] bg-[#FFFFFF] text-left hover:border-[#111111] transition-colors duration-150 cursor-pointer flex flex-col justify-between gap-1">
+            <span class="text-base font-semibold text-[#111111]">Seating areas</span>
+            <span class="text-sm text-[#707072]">${availSummary}</span>
+          </button>
+          <button type="button" onclick="switchCafeDetailTab('reviews')" class="p-4 rounded-[24px] border border-[#E5E5E5] bg-[#FFFFFF] text-left hover:border-[#111111] transition-colors duration-150 cursor-pointer flex flex-col justify-between gap-1">
+            <span class="text-base font-semibold text-[#111111]">Reviews &amp; about</span>
+            <span class="text-sm text-[#707072]">${venue.verifiedRating || '4.8'} ★ · Hours &amp; location</span>
+          </button>
+          <button type="button" id="ddTabBtnAllOptions" onclick="openRightDrawer('hub')" class="p-4 rounded-[24px] border border-[#111111] bg-[#111111] text-left hover:opacity-90 transition-opacity duration-150 cursor-pointer flex flex-col justify-between gap-1">
+            <span class="text-base font-semibold text-[#FFFFFF] flex items-center justify-between"><span>All options</span><span aria-hidden="true">→</span></span>
+            <span class="text-sm text-[#E5E5E5]">Book, pre-order &amp; pay</span>
           </button>
         </div>
 
@@ -2273,21 +2276,21 @@
                 }).join('')}
               </div>
               <div id="ddSelectedComboCta" class="${window.ddSelectedFood?.mode === 'combo' ? '' : 'hidden'} pt-2">
-                <button type="button" onclick="openRightDrawer('preorder', { useSelectedFood: true, force: true })" class="w-full min-h-[52px] rounded-[30px] bg-[#111111] text-[#FFFFFF] font-semibold text-base cursor-pointer">
-                  Pre-order selected combo →
+                <button type="button" onclick="continueWithSelectedOrder('${venue.id}')" class="w-full min-h-[52px] rounded-[30px] bg-[#111111] text-[#FFFFFF] font-semibold text-base cursor-pointer">
+                  ${window.ddActiveReservation?.venueId === venue.id ? 'Pre-order selected combo →' : 'Book table with selected combo →'}
                 </button>
               </div>
             </div>
 
-            <!-- TAB 2: BUILD CUSTOM MEAL (Sticky budget total + Pre-order button at top) -->
+            <!-- TAB 2: BUILD CUSTOM MEAL (Menu & Custom Order Only) -->
             <div id="ddTabCustom" class="hidden">
               <div class="dd-custom-sticky-header flex items-center justify-between flex-wrap gap-3">
                 <div>
-                  <div class="text-sm font-semibold text-[#707072]">Your custom meal budget</div>
+                  <div class="text-sm font-semibold text-[#707072]">Customize your order</div>
                   <div id="customBudgetSummary" class="text-base font-semibold text-[#111111]">₹${Math.round((window.ddSelectedFood?.totalPaise || 0) / 100)} / ₹${currentBudget} per person · Incl. GST</div>
                 </div>
-                <button type="button" onclick="openRightDrawer('preorder', { useSelectedFood: true, force: true })" class="px-5 py-2.5 rounded-[30px] bg-[#111111] text-[#FFFFFF] text-sm font-semibold cursor-pointer">
-                  Pre-order custom meal →
+                <button type="button" onclick="continueWithSelectedOrder('${venue.id}')" class="px-5 py-2.5 rounded-[30px] bg-[#111111] text-[#FFFFFF] text-sm font-semibold cursor-pointer">
+                  ${window.ddActiveReservation?.venueId === venue.id ? 'Pre-order with booked table →' : 'Save order & book table →'}
                 </button>
               </div>
               <div class="space-y-5">${customMealHtml}</div>
@@ -2408,7 +2411,23 @@
       };
       openDetailPanel(venueId, false);
       syncSelectedFoodChip();
-      openRightDrawer('preorder', { useSelectedFood: true, force: true });
+      continueWithSelectedOrder(venueId);
+    }
+
+    function hasBookedTableForVenue(venueId) {
+      return Boolean(
+        window.ddActiveReservation &&
+        window.ddActiveReservation.venueId === venueId &&
+        ['held', 'confirmed', 'paid_confirmed'].includes(window.ddActiveReservation.status)
+      );
+    }
+
+    function continueWithSelectedOrder(venueId) {
+      if (hasBookedTableForVenue(venueId)) {
+        openRightDrawer('preorder', { useSelectedFood: true, force: true });
+      } else {
+        openRightDrawer('book', { force: true });
+      }
     }
 
     function updateCustomMealItem(venueId, itemName, delta) {
@@ -3085,20 +3104,22 @@
       const selCount = selFood ? Object.values(selFood.items || {}).reduce((s, x) => s + (x.qty || 0), 0) : 0;
       const selTotal = selFood && selFood.totalPaise ? Math.round(selFood.totalPaise / 100) : 0;
 
+      const hasTable = hasBookedTableForVenue(venue.id);
+
       body.innerHTML = `
         <div class="space-y-5">
-          <!-- MAIN FEATURE: PRE-ORDER FOOD -->
+          <!-- MAIN FEATURE: PRE-ORDER FOOD (Requires booked table + 50%/100% pay) -->
           <div class="p-5 rounded-[24px] border-2 border-[#111111] bg-[#FFFFFF] space-y-3">
             <div class="flex items-center justify-between gap-2">
-              <span class="text-sm font-semibold text-[#707072]">Main feature</span>
+              <span class="text-sm font-semibold text-[#707072]">${hasTable ? 'Table booked · Pre-order ready' : 'Requires booked table'}</span>
               ${selCount > 0 ? `<span class="text-sm font-semibold text-[#111111]">${selCount} items · ₹${selTotal}</span>` : ''}
             </div>
             <div class="space-y-1">
               <h4 class="font-bold text-[#111111]" style="font-size: 20px; line-height: 1.25;">Pre-order food &amp; head-start</h4>
-              <p class="text-base text-[#707072]">Order ahead so the kitchen prepares your meal for your arrival.</p>
+              <p class="text-base text-[#707072]">${hasTable ? 'Pay 50% advance or 100% full to start kitchen prep before arrival.' : 'Book or hold a table first, then pay 50% or 100% to pre-order.'}</p>
             </div>
             <button type="button" id="ddHubPreOrderBtn" onclick="openRightDrawer('preorder', { force: true })" class="w-full min-h-[52px] px-5 rounded-[30px] bg-[#111111] text-[#FFFFFF] text-base font-semibold flex items-center justify-between hover:opacity-88 cursor-pointer">
-              <span>${selCount > 0 ? 'Continue pre-order' : 'Pre-order food'}</span>
+              <span>${hasTable ? (selCount > 0 ? 'Continue pre-order (50% / 100%)' : 'Pre-order food') : 'Book table to pre-order'}</span>
               <span aria-hidden="true">→</span>
             </button>
           </div>
@@ -3151,6 +3172,24 @@
       }
 
       if (view === 'preorder') {
+        if (!hasBookedTableForVenue(venue.id)) {
+          const selFood = window.ddSelectedFood && window.ddSelectedFood.venueId === venue.id ? window.ddSelectedFood : null;
+          const selCount = selFood ? Object.values(selFood.items || {}).reduce((s, x) => s + (x.qty || 0), 0) : 0;
+          body.innerHTML = `
+            <div class="p-5 rounded-[24px] border border-[#E5E5E5] bg-[#F5F5F5] space-y-4">
+              <div class="space-y-1.5">
+                <h4 class="font-bold text-[#111111]" style="font-size: 20px; line-height: 1.25;">Book a table first</h4>
+                <p class="text-base text-[#707072]">Pre-order is available only after you hold or book a table at <strong class="text-[#111111]">${venue.name}</strong> and pay 50% or 100%.</p>
+                ${selCount > 0 ? `<p class="text-sm font-semibold text-[#111111]">Your ${selCount} selected dish${selCount > 1 ? 'es' : ''} will stay saved while you pick a table.</p>` : ''}
+              </div>
+              <button type="button" onclick="openRightDrawer('book', { force: true })" class="w-full min-h-[52px] px-5 rounded-[30px] bg-[#111111] text-[#FFFFFF] text-base font-semibold cursor-pointer">
+                Book a table →
+              </button>
+            </div>
+          `;
+          return;
+        }
+
         currentPreOrderVenue = venue;
         if (opts.useSelectedFood || !Object.keys(preOrderCart || {}).length) {
           preOrderCart = {};
@@ -3162,10 +3201,16 @@
         }
         preOrderCategory = 'all';
         preOrderCalculatedBill = null;
-        preOrderDepositPercent = 25;
+        preOrderDepositPercent = 50;
         isKitchenHeadStart = true;
 
-        body.innerHTML = `<div id="ddInlinePreOrderBody" class="space-y-4"></div>`;
+        const res = window.ddActiveReservation;
+        body.innerHTML = `
+          <div class="p-3.5 rounded-[20px] border border-[#E5E5E5] bg-[#F5F5F5] text-sm text-[#111111] mb-4">
+            <strong>Booked table:</strong> ${res.tableName || res.tableId || 'Assigned'} · ${res.timeSlot || `${res.scheduledDate || ''} ${res.scheduledTime || ''}`}
+          </div>
+          <div id="ddInlinePreOrderBody" class="space-y-4"></div>
+        `;
         renderPreOrderMenu();
         return;
       }
@@ -3432,9 +3477,6 @@
 
             <!-- Confirm & Pay Actions -->
             <div class="space-y-3 pt-1">
-              <button type="button" onclick="openPreOrderModal('${venue.id}')" class="w-full min-h-[52px] rounded-[30px] border border-[#CACACB] bg-[#FFFFFF] text-[#111111] text-base font-semibold hover:border-[#111111] cursor-pointer">
-                Pre-order food (optional)
-              </button>
               <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <button type="button" id="liveBookSubmitBtn" onclick="executeTableHold(5)" class="w-full min-h-[56px] rounded-[30px] bg-[#111111] text-[#FFFFFF] text-base font-semibold hover:opacity-88 cursor-pointer">
                   Hold table (5 min)
@@ -3443,6 +3485,7 @@
                   ${((venue.effectiveDiscount && venue.effectiveDiscount.discountPercent) || (venue.discountConfig && venue.discountConfig.discountPercent) || 0) > 0 ? `Pay now (${(venue.effectiveDiscount && venue.effectiveDiscount.discountPercent) || venue.discountConfig.discountPercent}% off)` : 'Pay now'}
                 </button>
               </div>
+              <p class="text-sm text-[#707072]">After holding or booking your table, you can pre-order food with 50% or 100% payment.</p>
             </div>
           </div>
 
@@ -4173,6 +4216,7 @@
     }
 
     function renderBookingPass(res) {
+      window.ddActiveReservation = res;
       const body = getActiveBookingContainer();
       if (!body) return;
       const expiresAt = res.expiresAt;
@@ -4247,6 +4291,11 @@
                 ✓ CONFIRM BOOKING NOW
               </button>
             ` : ''}
+            <div class="pt-2">
+              <button type="button" onclick="openRightDrawer('preorder', { useSelectedFood: true, force: true })" class="w-full min-h-[48px] px-4 rounded-[30px] bg-[#111111] text-[#FFFFFF] text-sm font-semibold cursor-pointer">
+                Pre-order food (50% or 100% pay) →
+              </button>
+            </div>
           </div>
 
           <!-- Digital Pass Ticket (Apple Wallet Style) -->
@@ -4641,12 +4690,16 @@
     let preOrderCart = {}; // { [itemName]: { name, pricePaise, group, qty, notes } }
     let preOrderCategory = 'all';
     let preOrderCalculatedBill = null;
-    let preOrderDepositPercent = 25; // 25% or 50%
+    let preOrderDepositPercent = 50; // 50% or 100%
     let preOrderPaymentMethod = 'upi_gpay';
     let isKitchenHeadStart = true;
     let activePrepCountdownInterval = null;
 
     function openPreOrderModal(venueId, useSelectedFood = false) {
+      if (!hasBookedTableForVenue(venueId)) {
+        openRightDrawer('preorder', { useSelectedFood, force: true });
+        return;
+      }
       const venue = allVenues.find(v => v.id === venueId);
       if (!venue) return;
       currentPreOrderVenue = venue;
@@ -4658,7 +4711,7 @@
       }
       preOrderCategory = 'all';
       preOrderCalculatedBill = null;
-      preOrderDepositPercent = 25;
+      preOrderDepositPercent = 50;
       isKitchenHeadStart = true;
 
       const titleEl = document.getElementById('preOrderModalTitle');
@@ -4874,7 +4927,7 @@
       if (!isKitchenHeadStart) {
         setPreOrderDeposit(100);
       } else {
-        setPreOrderDeposit(25);
+        setPreOrderDeposit(50);
       }
     }
 
@@ -4964,23 +5017,20 @@
             </div>
 
             ${isKitchenHeadStart ? `
-              <!-- Advance Payment Selector (0%, 20%, 50%, 100%) -->
+              <!-- Advance Payment Selector (50% or 100%) -->
               <div class="pt-2 border-t border-amber-500/20 space-y-1.5">
-                <span class="text-[10px] font-bold uppercase tracking-wider block" style="color: var(--text-muted);">Select Optional Advance Payment:</span>
-                <div class="grid grid-cols-4 gap-1.5">
+                <span class="text-[10px] font-bold uppercase tracking-wider block" style="color: var(--text-muted);">Select Required Payment (50% or 100%):</span>
+                <div class="grid grid-cols-2 gap-2">
                   ${[
-                    { pct: 0, label: '0% (At Cafe)' },
-                    { pct: 20, label: '20% Advance' },
                     { pct: 50, label: '50% Advance' },
                     { pct: 100, label: '100% Full Pay' }
                   ].map(opt => `
                     <button 
                       onclick="setPreOrderDeposit(${opt.pct})" 
-                      class="p-2 rounded-xl border text-center transition cursor-pointer flex flex-col items-center ${b.depositPercent === opt.pct ? 'bg-amber-500/20 border-amber-500 text-amber-500' : ''}"
-                      style="${b.depositPercent !== opt.pct ? 'background: var(--card-bg); border-color: var(--border-subtle); color: var(--text-secondary);' : ''}"
+                      class="p-2.5 rounded-xl border text-center transition cursor-pointer flex flex-col items-center ${b.depositPercent === opt.pct ? 'bg-[#111111] border-[#111111] text-[#FFFFFF]' : 'bg-[#FFFFFF] border-[#E5E5E5] text-[#111111]'}"
                     >
-                      <span class="text-[10px] font-bold">${opt.label}</span>
-                      <span class="text-[10px] font-mono font-black" style="color: var(--text-primary);">₹${Math.round((b.finalTotalPaise * (opt.pct / 100)) / 100)}</span>
+                      <span class="text-xs font-bold">${opt.label}</span>
+                      <span class="text-xs font-mono font-bold">₹${Math.round((b.finalTotalPaise * (opt.pct / 100)) / 100)}</span>
                     </button>
                   `).join('')}
                 </div>
@@ -5064,6 +5114,8 @@
             finalTotalPaise: b.finalTotalPaise,
             depositPercent: b.depositPercent,
             isKitchenPrep: isKitchenHeadStart,
+            enforceTableGate: true,
+            reservationId: window.ddActiveReservation?.id || '',
             items: b.items,
             paymentMethod: preOrderPaymentMethod,
             guestName: `${currentPartyLabel} Guest`,

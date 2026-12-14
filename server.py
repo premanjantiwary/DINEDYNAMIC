@@ -3977,13 +3977,37 @@ class DineDynamicHandler(http.server.SimpleHTTPRequestHandler):
         # Kitchen Head-Start and Pre-Order options
         items = body.get("items", [])
         is_kitchen_prep = bool(body.get("isKitchenPrep", False))
-        deposit_percent = max(1, min(100, int(body.get("depositPercent", 100 if not is_kitchen_prep else 25))))
+        enforce_table_gate = bool(body.get("enforceTableGate", False))
+        reservation_id = str(body.get("reservationId") or "").strip()
+        deposit_percent = max(1, min(100, int(body.get("depositPercent", 50 if is_kitchen_prep else 100))))
         deposit_paise = max(0, int(body.get("depositPaise", payable_paise)))
         balance_paise = max(0, int(body.get("balancePaise", 0)))
         final_total_paise = max(0, int(body.get("finalTotalPaise", payable_paise)))
         prep_status = "pending_arrival" if is_kitchen_prep else None
 
         data = load_data()
+        if is_kitchen_prep and enforce_table_gate:
+            if deposit_percent not in (50, 100):
+                self.send_json_response({
+                    "success": False,
+                    "error": "INVALID_PREORDER_DEPOSIT",
+                    "message": "Pre-order requires 50% advance or 100% full payment."
+                }, status=400)
+                return
+            matched_res = next(
+                (r for r in data.get("reservations", [])
+                 if r.get("id") == reservation_id
+                 and r.get("venueId") == venue_id
+                 and r.get("status") in ("held", "confirmed", "paid_confirmed")),
+                None
+            )
+            if not matched_res:
+                self.send_json_response({
+                    "success": False,
+                    "error": "TABLE_BOOKING_REQUIRED",
+                    "message": "Please book or hold a table before confirming a pre-order."
+                }, status=400)
+                return
         if idem_key and f"pay:{idem_key}" in data.get("idempotency", {}):
             self.send_json_response(data["idempotency"][f"pay:{idem_key}"])
             return
