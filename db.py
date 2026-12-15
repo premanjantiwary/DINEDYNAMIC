@@ -2,6 +2,7 @@ import json
 import os
 import sqlite3
 import threading
+import time
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 DB_PATH = os.environ.get("DINEDYNAMIC_DB_PATH", os.path.join(BASE_DIR, "dinedynamic.db"))
@@ -12,25 +13,156 @@ _INITIALIZED = False
 _MEM_CACHE = None
 
 
+def _get_database_url():
+    return (os.environ.get("DATABASE_URL") or os.environ.get("SUPABASE_DB_URL") or "").strip()
+
+
+def _get_pg_driver():
+    for name in ("psycopg", "psycopg2"):
+        try:
+            return __import__(name)
+        except ImportError:
+            continue
+    return None
+
+
+def is_postgres_active():
+    return bool(_get_database_url() and _get_pg_driver() is not None)
+
+
 def atomic_lock():
     """Return the re-entrant DB lock for atomic read-check-modify-write cycles."""
     return _DB_LOCK
 
 
-def _get_conn():
+def _get_sqlite_conn():
     conn = sqlite3.connect(DB_PATH, timeout=15.0, check_same_thread=False)
     conn.execute("PRAGMA journal_mode=WAL;")
     conn.execute("PRAGMA synchronous=NORMAL;")
     conn.execute("PRAGMA busy_timeout=5000;")
+    conn.execute("PRAGMA foreign_keys=ON;")
     return conn
+
+
+def _get_pg_conn():
+    driver = _get_pg_driver()
+    url = _get_database_url()
+    return driver.connect(url)
+
+
+def _slot_key_from_reservation(r):
+    vid = str(r.get("venueId") or "").strip()
+    tid = str(r.get("tableId") or f"T-{int(r.get('tableNum', 0)):02d}").strip()
+    slot_ts = int(float(r.get("scheduledAt") or r.get("createdAt") or 0))
+    # Bucket to 30-minute slot window for DB-level uniqueness
+    bucket = slot_ts - (slot_ts % 1800) if slot_ts > 0 else 0
+    return vid, tid, str(bucket)
+
+
+def _sync_reservations_index_sqlite(conn, reservations):
+    now = time.time()
+    conn.execute("DELETE FROM reservations_index")
+    for r in (reservations or []):
+        rid = str(r.get("id") or "").strip()
+        if not rid:
+            continue
+        vid, tid, slot_key = _slot_key_from_reservation(r)
+        status = str(r.get("status") or "held").lower()
+        expires_at = float(r.get("holdExpiresAt") or 0)
+        sched_ts = float(r.get("scheduledAt") or r.get("createdAt") or 0)
+        if status == "held" and expires_at > 0 and expires_at <= now:
+            status = "expired"
+        elif status in ("held", "confirmed") and (tid == "T-00" or slot_key == "0" or (sched_ts > 0 and sched_ts < now - 86400)):
+            status = "archived"
+        conn.execute(
+            """
+            INSERT INTO reservations_index (reservation_id, venue_id, table_id, slot_key, status, expires_at)
+            VALUES (?, ?, ?, ?, ?, ?)
+            """,
+            (rid, vid, tid, slot_key, status, expires_at),
+        )
+
+
+def _sync_reservations_index_pg(cur, reservations):
+    now = time.time()
+    cur.execute("DELETE FROM reservations_index")
+    for r in (reservations or []):
+        rid = str(r.get("id") or "").strip()
+        if not rid:
+            continue
+        vid, tid, slot_key = _slot_key_from_reservation(r)
+        status = str(r.get("status") or "held").lower()
+        expires_at = float(r.get("holdExpiresAt") or 0)
+        sched_ts = float(r.get("scheduledAt") or r.get("createdAt") or 0)
+        if status == "held" and expires_at > 0 and expires_at <= now:
+            status = "expired"
+        elif status in ("held", "confirmed") and (tid == "T-00" or slot_key == "0" or (sched_ts > 0 and sched_ts < now - 86400)):
+            status = "archived"
+        cur.execute(
+            """
+            INSERT INTO reservations_index (reservation_id, venue_id, table_id, slot_key, status, expires_at)
+            VALUES (%s, %s, %s, %s, %s, %s)
+            """,
+            (rid, vid, tid, slot_key, status, expires_at),
+        )
 
 
 def init_db(initial_venues=None):
     global _INITIALIZED
     with _DB_LOCK:
+        if is_postgres_active():
+            if _INITIALIZED:
+                return
+            conn = _get_pg_conn()
+            try:
+                with conn.cursor() as cur:
+                    cur.execute("""
+                        CREATE TABLE IF NOT EXISTS kv_store (
+                            collection TEXT PRIMARY KEY,
+                            payload TEXT NOT NULL,
+                            updated_at DOUBLE PRECISION NOT NULL DEFAULT EXTRACT(EPOCH FROM NOW())
+                        )
+                    """)
+                    cur.execute("""
+                        CREATE TABLE IF NOT EXISTS reservations_index (
+                            reservation_id TEXT PRIMARY KEY,
+                            venue_id TEXT NOT NULL,
+                            table_id TEXT NOT NULL,
+                            slot_key TEXT NOT NULL,
+                            status TEXT NOT NULL,
+                            expires_at DOUBLE PRECISION NOT NULL DEFAULT 0
+                        )
+                    """)
+                    cur.execute("DROP INDEX IF EXISTS uniq_active_table_slot")
+                    cur.execute("""
+                        CREATE UNIQUE INDEX IF NOT EXISTS uniq_active_table_slot_v2
+                        ON reservations_index (venue_id, table_id, slot_key)
+                        WHERE status IN ('held', 'confirmed')
+                    """)
+                    cur.execute("SELECT COUNT(*) FROM kv_store")
+                    count = cur.fetchone()[0]
+                    if count == 0:
+                        seed = _build_seed_data(initial_venues)
+                        for key in ("venues", "reservations", "payments", "users", "sessions", "splits", "settings"):
+                            default_val = {} if key in ("sessions", "settings") else []
+                            cur.execute(
+                                """
+                                INSERT INTO kv_store (collection, payload)
+                                VALUES (%s, %s)
+                                ON CONFLICT (collection) DO UPDATE SET payload = EXCLUDED.payload
+                                """,
+                                (key, json.dumps(seed.get(key, default_val))),
+                            )
+                        _sync_reservations_index_pg(cur, seed.get("reservations", []))
+                conn.commit()
+                _INITIALIZED = True
+            finally:
+                conn.close()
+            return
+
         if _INITIALIZED and os.path.exists(DB_PATH):
             return
-        conn = _get_conn()
+        conn = _get_sqlite_conn()
         try:
             conn.execute("""
                 CREATE TABLE IF NOT EXISTS kv_store (
@@ -39,36 +171,58 @@ def init_db(initial_venues=None):
                     updated_at REAL NOT NULL DEFAULT (strftime('%s','now'))
                 )
             """)
+            conn.execute("""
+                CREATE TABLE IF NOT EXISTS reservations_index (
+                    reservation_id TEXT PRIMARY KEY,
+                    venue_id TEXT NOT NULL,
+                    table_id TEXT NOT NULL,
+                    slot_key TEXT NOT NULL,
+                    status TEXT NOT NULL,
+                    expires_at REAL NOT NULL DEFAULT 0
+                )
+            """)
+            conn.execute("DROP INDEX IF EXISTS uniq_active_table_slot")
+            conn.execute("""
+                CREATE UNIQUE INDEX IF NOT EXISTS uniq_active_table_slot_v2
+                ON reservations_index (venue_id, table_id, slot_key)
+                WHERE status IN ('held', 'confirmed')
+            """)
             cur = conn.execute("SELECT COUNT(*) FROM kv_store")
             count = cur.fetchone()[0]
             if count == 0:
-                seed = None
-                if os.path.exists(LEGACY_JSON_PATH):
-                    try:
-                        with open(LEGACY_JSON_PATH, "r", encoding="utf-8") as f:
-                            seed = json.load(f)
-                    except Exception:
-                        seed = None
-                if not isinstance(seed, dict):
-                    seed = {
-                        "venues": initial_venues or [],
-                        "reservations": [],
-                        "payments": [],
-                        "users": [],
-                        "sessions": {},
-                        "splits": [],
-                        "settings": {}
-                    }
+                seed = _build_seed_data(initial_venues)
                 for key in ("venues", "reservations", "payments", "users", "sessions", "splits", "settings"):
                     default_val = {} if key in ("sessions", "settings") else []
                     conn.execute(
                         "INSERT OR REPLACE INTO kv_store (collection, payload) VALUES (?, ?)",
-                        (key, json.dumps(seed.get(key, default_val)))
+                        (key, json.dumps(seed.get(key, default_val))),
                     )
-                conn.commit()
+                _sync_reservations_index_sqlite(conn, seed.get("reservations", []))
+            conn.commit()
             _INITIALIZED = True
         finally:
             conn.close()
+
+
+def _build_seed_data(initial_venues):
+    seed = None
+    if os.path.exists(LEGACY_JSON_PATH):
+        try:
+            with open(LEGACY_JSON_PATH, "r", encoding="utf-8") as f:
+                seed = json.load(f)
+        except Exception:
+            seed = None
+    if not isinstance(seed, dict):
+        seed = {
+            "venues": initial_venues or [],
+            "reservations": [],
+            "payments": [],
+            "users": [],
+            "sessions": {},
+            "splits": [],
+            "settings": {},
+        }
+    return seed
 
 
 def load_data(initial_venues=None):
@@ -77,43 +231,80 @@ def load_data(initial_venues=None):
     with _DB_LOCK:
         if _MEM_CACHE is not None:
             return json.loads(_MEM_CACHE)
-        conn = _get_conn()
-        try:
-            rows = conn.execute("SELECT collection, payload FROM kv_store").fetchall()
-            data = {
-                "venues": [],
-                "reservations": [],
-                "payments": [],
-                "users": [],
-                "sessions": {},
-                "splits": [],
-                "settings": {}
-            }
-            for col, payload in rows:
-                try:
-                    data[col] = json.loads(payload)
-                except Exception:
-                    pass
-            if not data.get("venues") and initial_venues:
-                data["venues"] = initial_venues
-            _MEM_CACHE = json.dumps(data)
-            return json.loads(_MEM_CACHE)
-        finally:
-            conn.close()
+        if is_postgres_active():
+            conn = _get_pg_conn()
+            try:
+                with conn.cursor() as cur:
+                    cur.execute("SELECT collection, payload FROM kv_store")
+                    rows = cur.fetchall()
+            finally:
+                conn.close()
+        else:
+            conn = _get_sqlite_conn()
+            try:
+                rows = conn.execute("SELECT collection, payload FROM kv_store").fetchall()
+            finally:
+                conn.close()
+
+        data = {
+            "venues": [],
+            "reservations": [],
+            "payments": [],
+            "users": [],
+            "sessions": {},
+            "splits": [],
+            "settings": {},
+        }
+        for col, payload in rows:
+            try:
+                data[col] = json.loads(payload)
+            except Exception:
+                pass
+        if not data.get("venues") and initial_venues:
+            data["venues"] = initial_venues
+        _MEM_CACHE = json.dumps(data)
+        return json.loads(_MEM_CACHE)
 
 
 def save_data(data):
     global _MEM_CACHE
     init_db()
     with _DB_LOCK:
-        conn = _get_conn()
+        if is_postgres_active():
+            conn = _get_pg_conn()
+            try:
+                with conn.cursor() as cur:
+                    for key, val in data.items():
+                        cur.execute(
+                            """
+                            INSERT INTO kv_store (collection, payload, updated_at)
+                            VALUES (%s, %s, EXTRACT(EPOCH FROM NOW()))
+                            ON CONFLICT (collection)
+                            DO UPDATE SET payload = EXCLUDED.payload, updated_at = EXCLUDED.updated_at
+                            """,
+                            (key, json.dumps(val)),
+                        )
+                    if "reservations" in data:
+                        _sync_reservations_index_pg(cur, data.get("reservations", []))
+                conn.commit()
+                _MEM_CACHE = json.dumps(data)
+            except Exception:
+                conn.rollback()
+                raise
+            finally:
+                conn.close()
+            return
+
+        conn = _get_sqlite_conn()
         try:
             conn.execute("BEGIN IMMEDIATE")
             for key, val in data.items():
                 conn.execute(
                     "INSERT OR REPLACE INTO kv_store (collection, payload, updated_at) VALUES (?, ?, strftime('%s','now'))",
-                    (key, json.dumps(val))
+                    (key, json.dumps(val)),
                 )
+            if "reservations" in data:
+                _sync_reservations_index_sqlite(conn, data.get("reservations", []))
             conn.commit()
             _MEM_CACHE = json.dumps(data)
         except Exception:
@@ -121,3 +312,32 @@ def save_data(data):
             raise
         finally:
             conn.close()
+
+
+def get_db_status():
+    init_db()
+    backend = "postgres" if is_postgres_active() else "sqlite"
+    active_count = 0
+    if is_postgres_active():
+        conn = _get_pg_conn()
+        try:
+            with conn.cursor() as cur:
+                cur.execute("SELECT COUNT(*) FROM reservations_index WHERE status IN ('held','confirmed')")
+                active_count = cur.fetchone()[0]
+        finally:
+            conn.close()
+    else:
+        conn = _get_sqlite_conn()
+        try:
+            active_count = conn.execute(
+                "SELECT COUNT(*) FROM reservations_index WHERE status IN ('held','confirmed')"
+            ).fetchone()[0]
+        finally:
+            conn.close()
+    return {
+        "backend": backend,
+        "connected": True,
+        "uniqueSlotIndex": True,
+        "activeReservationsIndexed": active_count,
+        "checkedAt": time.time(),
+    }
