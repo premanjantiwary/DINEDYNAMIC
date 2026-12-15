@@ -110,7 +110,7 @@
   <main class="max-w-7xl mx-auto px-6 pt-8 space-y-6">
 
     <!-- DEV KEY AUTHENTICATION CARD -->
-    <section id="authSection" class="apple-glass rounded-3xl p-6 border shadow-xl max-w-xl mx-auto space-y-4" style="border-color: var(--border-subtle);">
+    <section id="authSection" class="apple-glass rounded-3xl p-6 border max-w-xl mx-auto space-y-4" style="border-color: var(--border-subtle);">
       <div class="flex items-center gap-2">
         <span class="text-xl"></span>
         <div>
@@ -124,7 +124,7 @@
           <label class="block text-xs font-medium mb-1" style="color: var(--text-secondary);">Developer Master Key</label>
           <input type="password" id="devKeyInput" value="dd-master-dev-2026" placeholder="Enter Master Developer Key" class="input-field text-xs font-mono" />
         </div>
-        <button onclick="authenticateDev()" class="w-full py-3 rounded-xl bg-white hover:bg-neutral-200 text-black font-extrabold text-xs tracking-wider uppercase transition cursor-pointer shadow-md">
+        <button onclick="authenticateDev()" class="w-full py-3 rounded-xl bg-white hover:bg-neutral-200 text-black font-extrabold text-xs tracking-wider uppercase transition cursor-pointer">
           Unlock Master Console
         </button>
       </div>
@@ -155,7 +155,7 @@
       </div>
 
       <!-- VENUES MASTER REGISTRY TABLE -->
-      <section class="apple-glass rounded-3xl p-6 border shadow-2xl space-y-4" style="border-color: var(--border-subtle);">
+      <section class="apple-glass rounded-3xl p-6 border space-y-4" style="border-color: var(--border-subtle);">
         <div class="flex items-center justify-between">
           <div>
             <h3 class="text-base font-bold" style="color: var(--text-primary);">Live Restaurant & Cafe Registry</h3>
@@ -196,7 +196,7 @@
     function initTheme() {
       const saved = localStorage.getItem('dd_theme') || 'dark';
       document.documentElement.setAttribute('data-theme', saved);
-      document.getElementById('themeIcon').innerText = saved === 'dark' ? 'Dark' : 'Light️';
+      document.getElementById('themeIcon').innerText = saved === 'dark' ? 'Dark' : 'Light';
     }
 
     function toggleTheme() {
@@ -204,7 +204,7 @@
       const target = current === 'dark' ? 'light' : 'dark';
       document.documentElement.setAttribute('data-theme', target);
       localStorage.setItem('dd_theme', target);
-      document.getElementById('themeIcon').innerText = target === 'dark' ? 'Dark' : 'Light️';
+      document.getElementById('themeIcon').innerText = target === 'dark' ? 'Dark' : 'Light';
     }
 
     async function authenticateDev() {

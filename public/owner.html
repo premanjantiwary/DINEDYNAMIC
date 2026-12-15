@@ -236,30 +236,20 @@
         List Your Restaurant in 3 Minutes
       </h1>
       <p class="dd-intro text-[#707072]">
-        Upload your menu card (PDF or Photo). Our AI directly reads each dish name &amp; price, automatically constructs authentic student combos, and preserves any existing pre-printed combos at the end!
+        Upload your menu PDF or photo — we digitize every dish and price, build budget combos, and preserve pre-printed combos.
       </p>
     </header>
 
-    <!-- STEPPER PILL -->
-    <div class="apple-glass rounded-2xl p-4 flex items-center justify-between text-xs font-semibold" style="color: var(--text-secondary);">
-      <div class="flex items-center gap-2" style="color: var(--text-primary);">
-        <span class="w-5 h-5 rounded-full flex items-center justify-center text-[10px] font-bold" style="background-color: var(--btn-primary-bg); color: var(--btn-primary-text);">1</span>
-        <span>Restaurant Details</span>
-      </div>
-      <span style="color: var(--text-muted);">→</span>
-      <div class="flex items-center gap-2" style="color: var(--accent-amber);">
-        <span class="w-5 h-5 rounded-full flex items-center justify-center text-[10px] font-bold bg-amber-500/20 text-amber-500">2</span>
-        <span>Menu Scan & Combos</span>
-      </div>
-      <span style="color: var(--text-muted);">→</span>
-      <div class="flex items-center gap-2" style="color: var(--text-muted);">
-        <span class="w-5 h-5 rounded-full flex items-center justify-center text-[10px] font-bold bg-neutral-500/20">3</span>
-        <span>Instant Launch</span>
-      </div>
-    </div>
+    <!-- OWNER WORKSPACE TABS -->
+    <nav id="ownerWorkspaceTabs" class="flex flex-wrap items-center gap-2 border-b border-[#E5E5E5] pb-4" aria-label="Owner Workspace Sections">
+      <button type="button" data-owner-tab-btn="floor" onclick="switchOwnerWorkspaceTab('floor')" class="min-h-[44px] px-5 py-2 rounded-[30px] text-sm font-semibold bg-[#111111] text-[#FFFFFF] cursor-pointer transition-colors duration-150">Live Floor &amp; OTP Check-In</button>
+      <button type="button" data-owner-tab-btn="menu" onclick="switchOwnerWorkspaceTab('menu')" class="min-h-[44px] px-5 py-2 rounded-[30px] text-sm font-semibold bg-[#F5F5F5] text-[#111111] cursor-pointer transition-colors duration-150 hover:bg-[#E5E5E5]">Menu &amp; Onboarding</button>
+      <button type="button" data-owner-tab-btn="tables" onclick="switchOwnerWorkspaceTab('tables')" class="min-h-[44px] px-5 py-2 rounded-[30px] text-sm font-semibold bg-[#F5F5F5] text-[#111111] cursor-pointer transition-colors duration-150 hover:bg-[#E5E5E5]">Tables &amp; Seating Photos</button>
+      <button type="button" data-owner-tab-btn="celebrations" onclick="switchOwnerWorkspaceTab('celebrations')" class="min-h-[44px] px-5 py-2 rounded-[30px] text-sm font-semibold bg-[#F5F5F5] text-[#111111] cursor-pointer transition-colors duration-150 hover:bg-[#E5E5E5]">Celebrations &amp; Events</button>
+    </nav>
 
     <!-- MAIN ONBOARDING FORM -->
-    <form id="onboardingForm" onsubmit="handleRegister(event)" class="apple-glass rounded-3xl p-6 sm:p-8 space-y-6 shadow-2xl">
+    <form id="onboardingForm" data-owner-tab="menu" onsubmit="handleRegister(event)" class="hidden apple-glass rounded-3xl p-6 sm:p-8 space-y-6">
       
       <!-- SECTION 1: RESTAURANT BASICS -->
       <div class="space-y-4">
@@ -498,7 +488,7 @@
             </div>
           </div>
           <p class="text-[10px]" style="color: var(--text-muted);">
-            ℹ️ You only fund discounts when a customer completes their meal and pays. DineDynamic collects a small platform fee from the user.
+             You only fund discounts when a customer completes their meal and pays. DineDynamic collects a small platform fee from the user.
           </p>
         </div>
 
@@ -666,7 +656,7 @@
           <h3 class="text-sm font-bold flex items-center gap-2" style="color: var(--text-primary);">
             Partner Terms & Conditions
           </h3>
-          <span class="text-[11px] font-semibold px-2.5 py-0.5 rounded-full" style="background: var(--card-inner); color: var(--text-secondary);">⏱️ 1-Minute Read</span>
+          <span class="text-[11px] font-semibold px-2.5 py-0.5 rounded-full" style="background: var(--card-inner); color: var(--text-secondary);"> 1-Minute Read</span>
         </div>
 
         <div class="rounded-2xl p-4 border max-h-44 overflow-y-auto space-y-2 text-[11px] leading-relaxed" style="background: var(--card-inner); border-color: var(--border-subtle); color: var(--text-secondary);">
@@ -694,7 +684,7 @@
 
       <!-- SUBMIT BUTTON -->
       <div class="pt-4 border-t" style="border-color: var(--border-subtle);">
-        <button type="submit" id="submitBtn" class="w-full py-3.5 rounded-2xl font-extrabold text-xs tracking-wider uppercase transition shadow-lg flex items-center justify-center gap-2 cursor-pointer" style="background-color: var(--btn-primary-bg); color: var(--btn-primary-text);">
+        <button type="submit" id="submitBtn" class="w-full py-3.5 rounded-2xl font-extrabold text-xs tracking-wider uppercase transition flex items-center justify-center gap-2 cursor-pointer" style="background-color: var(--btn-primary-bg); color: var(--btn-primary-text);">
           <span> Publish Restaurant & Go Live Now</span>
         </button>
         <p class="text-center text-[11px] mt-2" style="color: var(--text-muted);">
@@ -705,10 +695,10 @@
     </form>
 
     <!-- OWNER EARNINGS & PAYOUTS LEDGER -->
-    <section class="apple-glass rounded-3xl p-6 space-y-4" style="border: 1px solid rgba(245, 158, 11, 0.35);">
+    <section data-owner-tab="floor" class="apple-glass rounded-3xl p-6 space-y-4" style="border: 1px solid #E5E5E5;">
       <div class="flex items-center justify-between flex-wrap gap-2">
         <div class="flex items-center gap-2.5">
-          <div class="w-8 h-8 rounded-xl bg-gradient-to-tr from-amber-500 to-orange-500 flex items-center justify-center text-black font-black text-sm shadow-md">
+          <div class="w-8 h-8 rounded-xl flex items-center justify-center text-black font-black text-sm">
             
           </div>
           <div>
@@ -740,10 +730,10 @@
     </section>
 
     <!-- TABLE LAYOUT & DAILY/WEEKLY CALENDAR -->
-    <section class="apple-glass rounded-3xl p-6 space-y-4" style="border: 1px solid rgba(168, 85, 247, 0.35);">
+    <section data-owner-tab="tables" class="hidden apple-glass rounded-3xl p-6 space-y-4" style="border: 1px solid #E5E5E5;">
       <div class="flex items-center justify-between flex-wrap gap-2">
         <div class="flex items-center gap-2.5">
-          <div class="w-8 h-8 rounded-xl bg-purple-500 flex items-center justify-center text-white font-black text-sm shadow-md"></div>
+          <div class="w-8 h-8 rounded-xl bg-purple-500 flex items-center justify-center text-white font-black text-sm"></div>
           <div>
             <h3 class="text-base font-extrabold" style="color: var(--text-primary);">Table Layout, Seating Categories & Calendar</h3>
             <span class="text-[11px]" style="color: var(--text-secondary);">Configure individual tables, capacities, 8 seating areas, or temporarily block tables</span>
@@ -766,10 +756,10 @@
     </section>
 
     <!-- MANAGE SEATING AREAS & PHOTO GALLERY -->
-    <section class="apple-glass rounded-3xl p-6 space-y-4" style="border: 1px solid rgba(16, 185, 129, 0.35);">
+    <section data-owner-tab="tables" class="hidden apple-glass rounded-3xl p-6 space-y-4" style="border: 1px solid #E5E5E5;">
       <div class="flex items-center justify-between flex-wrap gap-2">
         <div class="flex items-center gap-2.5">
-          <div class="w-8 h-8 rounded-xl bg-emerald-500 flex items-center justify-center text-white font-black text-sm shadow-md"></div>
+          <div class="w-8 h-8 rounded-xl bg-emerald-500 flex items-center justify-center text-white font-black text-sm"></div>
           <div>
             <h3 class="text-base font-extrabold" style="color: var(--text-primary);">Manage Seating Areas</h3>
             <span class="text-[11px]" style="color: var(--text-secondary);">Upload real photos (JPG, PNG, WebP), map table numbers, set cover photo &amp; optional premium charges</span>
@@ -853,17 +843,17 @@
     </section>
 
     <!-- CELEBRATIONS & EVENTS MANAGEMENT -->
-    <section class="apple-glass rounded-3xl p-6 space-y-5" style="border: 1px solid rgba(245, 158, 11, 0.4);">
+    <section data-owner-tab="celebrations" class="hidden apple-glass rounded-3xl p-6 space-y-5" style="border: 1px solid #E5E5E5;">
       <div class="flex items-center justify-between flex-wrap gap-2">
         <div class="flex items-center gap-2.5">
-          <div class="w-8 h-8 rounded-xl bg-amber-500 flex items-center justify-center text-black font-black text-sm shadow-md"></div>
+          <div class="w-8 h-8 rounded-xl bg-amber-500 flex items-center justify-center text-black font-black text-sm"></div>
           <div>
             <h3 class="text-base font-extrabold" style="color: var(--text-primary);">Celebrations &amp; Events Management</h3>
             <span class="text-[11px]" style="color: var(--text-secondary);">Configure occasions, upload decor/cake photos, send custom quotations &amp; manage event prep</span>
           </div>
         </div>
         <div class="flex items-center gap-2 flex-wrap">
-          <button type="button" onclick="publishStandard3Packages()" class="px-3 py-1.5 rounded-xl text-xs font-black bg-emerald-500 hover:bg-emerald-400 text-black cursor-pointer shadow-sm"> Publish 3 Standard Packages</button>
+          <button type="button" onclick="publishStandard3Packages()" class="px-3 py-1.5 rounded-xl text-xs font-black bg-emerald-500 hover:bg-emerald-400 text-black cursor-pointer"> Publish 3 Standard Packages</button>
           <button type="button" onclick="fetchOwnerCelebrations()" class="px-3 py-1.5 rounded-xl text-xs font-bold border cursor-pointer" style="border-color: var(--border-subtle); color: var(--text-primary);">↻ Refresh Events</button>
         </div>
       </div>
@@ -959,10 +949,10 @@
     </section>
 
     <!-- LIVE MENU AVAILABILITY & CUSTOMER FEEDBACK (PHASE 7) -->
-    <section class="apple-glass rounded-3xl p-6 space-y-4" style="border: 1px solid rgba(59, 130, 246, 0.35);">
+    <section data-owner-tab="menu" class="hidden apple-glass rounded-3xl p-6 space-y-4" style="border: 1px solid #E5E5E5;">
       <div class="flex items-center justify-between flex-wrap gap-2">
         <div class="flex items-center gap-2.5">
-          <div class="w-8 h-8 rounded-xl bg-blue-500 flex items-center justify-center text-white font-black text-sm shadow-md"></div>
+          <div class="w-8 h-8 rounded-xl bg-blue-500 flex items-center justify-center text-white font-black text-sm"></div>
           <div>
             <h3 class="text-base font-extrabold" style="color: var(--text-primary);">Menu Availability & Verified Feedback</h3>
             <span class="text-[11px]" style="color: var(--text-secondary);">Toggle dishes In/Out of Stock in real time & read Verified Diner reviews</span>
@@ -990,10 +980,10 @@
     </section>
 
     <!-- LIVE FLOOR DESK & TABLE RESERVATIONS -->
-    <section class="apple-glass rounded-3xl p-6 space-y-5" style="border: 1px solid rgba(16, 185, 129, 0.35);">
+    <section data-owner-tab="floor" class="apple-glass rounded-3xl p-6 space-y-5" style="border: 1px solid #E5E5E5;">
       <div class="flex items-center justify-between flex-wrap gap-2">
         <div class="flex items-center gap-2.5">
-          <div class="w-8 h-8 rounded-xl bg-gradient-to-tr from-emerald-500 to-emerald-600 flex items-center justify-center text-black font-black text-sm shadow-md">
+          <div class="w-8 h-8 rounded-xl flex items-center justify-center text-black font-black text-sm">
             
           </div>
           <div>
@@ -1006,7 +996,7 @@
 
         <div class="flex items-center gap-2">
           <span class="flex items-center gap-1.5 text-xs px-3 py-1 rounded-full bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">
-            <span class="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span>
+            <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
             <span>Live Floor Sync (3s)</span>
           </span>
           <span id="ownerLiveCount" class="text-xs font-mono font-bold px-2.5 py-1 rounded-full" style="background: var(--card-inner); color: var(--accent-amber);">
@@ -1045,8 +1035,8 @@
   </main>
 
   <!-- OWNER CAFE MANAGER & DELETION MODAL (OWNER SELF-SERVE ONLY) -->
-  <div id="ownerManagerModal" class="fixed inset-0 z-50 bg-black/80 backdrop-blur-md hidden flex items-center justify-center p-4">
-    <div class="apple-glass rounded-3xl max-w-md w-full p-6 space-y-5 border shadow-2xl" style="border-color: var(--border-subtle);">
+  <div id="ownerManagerModal" class="fixed inset-0 z-50 bg-black/80 hidden flex items-center justify-center p-4">
+    <div class="apple-glass rounded-3xl max-w-md w-full p-6 space-y-5 border" style="border-color: var(--border-subtle);">
       <div class="flex items-center justify-between">
         <div class="flex items-center gap-2">
           <span class="text-lg"></span>
@@ -1073,7 +1063,7 @@
       <div id="ownerDeleteMsg" class="hidden p-3 rounded-xl text-xs font-semibold"></div>
 
       <div class="pt-2 border-t flex items-center gap-2" style="border-color: var(--border-subtle);">
-        <button onclick="handleOwnerDeleteCafe()" class="flex-1 py-3 rounded-xl bg-rose-600 hover:bg-rose-500 text-white font-bold text-xs uppercase tracking-wider transition cursor-pointer shadow-lg">
+        <button onclick="handleOwnerDeleteCafe()" class="flex-1 py-3 rounded-xl bg-rose-600 hover:bg-rose-500 text-white font-bold text-xs uppercase tracking-wider transition cursor-pointer">
            Permanently Delete My Cafe
         </button>
       </div>
@@ -1081,8 +1071,8 @@
   </div>
 
   <!-- REGISTRATION SUCCESS KEY MODAL -->
-  <div id="keySuccessModal" class="fixed inset-0 z-50 bg-black/85 backdrop-blur-md hidden flex items-center justify-center p-4">
-    <div class="apple-glass rounded-3xl max-w-md w-full p-6 space-y-4 border shadow-2xl text-center" style="border-color: var(--accent-emerald);">
+  <div id="keySuccessModal" class="fixed inset-0 z-50 bg-black/85 hidden flex items-center justify-center p-4">
+    <div class="apple-glass rounded-3xl max-w-md w-full p-6 space-y-4 border text-center" style="border-color: var(--accent-emerald);">
       <div class="w-14 h-14 rounded-full mx-auto flex items-center justify-center text-2xl" style="background: rgba(16, 185, 129, 0.15); color: var(--accent-emerald);">
         
       </div>
@@ -1100,7 +1090,7 @@
         <span id="issuedVenueId" class="text-[10px] font-mono text-neutral-400 block pt-1">Venue ID: v-12345</span>
       </div>
 
-      <button onclick="window.location.href='/'" class="w-full py-3 rounded-xl font-bold text-xs uppercase tracking-wider transition cursor-pointer shadow-lg" style="background-color: var(--btn-primary-bg); color: var(--btn-primary-text);">
+      <button onclick="window.location.href='/'" class="w-full py-3 rounded-xl font-bold text-xs uppercase tracking-wider transition cursor-pointer" style="background-color: var(--btn-primary-bg); color: var(--btn-primary-text);">
         Go to Live Student Feed →
       </button>
     </div>
@@ -1658,9 +1648,9 @@
         if (r.status === 'seated') {
           statusBadge = `<span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-blue-500/15 text-blue-400 border border-blue-500/30"> Seated</span>`;
         } else if (r.prepStatus === 'requested') {
-          statusBadge = `<span class="px-2.5 py-0.5 rounded-full text-[10px] font-black bg-orange-500/20 text-orange-400 border border-orange-500/40 animate-pulse"> DINER ARRIVING — START COOKING!</span>`;
+          statusBadge = `<span class="px-2.5 py-0.5 rounded-full text-[10px] font-black bg-orange-500/20 text-orange-400 border border-orange-500/40"> DINER ARRIVING — START COOKING!</span>`;
         } else if (r.prepStatus === 'cooking') {
-          statusBadge = `<span class="px-2.5 py-0.5 rounded-full text-[10px] font-black bg-red-500/20 text-red-400 border border-red-500/40 animate-pulse"> COOKING NOW (15m Timer Active)</span>`;
+          statusBadge = `<span class="px-2.5 py-0.5 rounded-full text-[10px] font-black bg-red-500/20 text-red-400 border border-red-500/40"> COOKING NOW (15m Timer Active)</span>`;
         } else if (r.prepStatus === 'ready') {
           statusBadge = `<span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/40"> Food Plated & Ready</span>`;
         } else if (r.prepStatus === 'pending_arrival') {
@@ -1668,7 +1658,7 @@
         } else if (r.status === 'paid_confirmed') {
           statusBadge = `<span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/15 text-emerald-400 border border-emerald-500/30"> Paid via DineDynamic</span>`;
         } else if (r.status === 'held' && remaining > 0) {
-          statusBadge = `<span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-amber-500/15 text-amber-400 border border-amber-500/30 font-mono">⏱️ Held (${timeStr})</span>`;
+          statusBadge = `<span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-amber-500/15 text-amber-400 border border-amber-500/30 font-mono"> Held (${timeStr})</span>`;
         } else {
           statusBadge = `<span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-rose-500/15 text-rose-400 border border-rose-500/30">Expired / Cancelled</span>`;
         }
@@ -1707,12 +1697,12 @@
                   </button>
                 ` : ''}
                 ${(r.prepStatus === 'requested' || r.prepStatus === 'pending_arrival') ? `
-                  <button onclick="ownerStartCooking('${r.id}')" class="px-3.5 py-2 rounded-xl text-xs font-black transition shadow-md bg-gradient-to-r from-orange-500 to-amber-500 hover:from-orange-400 hover:to-amber-400 text-black flex items-center justify-center gap-1 cursor-pointer">
+                  <button onclick="ownerStartCooking('${r.id}')" class="px-3.5 py-2 rounded-xl text-xs font-black transition hover: hover: text-black flex items-center justify-center gap-1 cursor-pointer">
                     <span> Start Cooking (15m Timer)</span>
                   </button>
                 ` : ''}
                 ${r.prepStatus === 'cooking' ? `
-                  <button onclick="ownerMarkReady('${r.id}')" class="px-3.5 py-2 rounded-xl text-xs font-black transition shadow-md bg-amber-500 hover:bg-amber-400 text-black flex items-center justify-center gap-1 cursor-pointer">
+                  <button onclick="ownerMarkReady('${r.id}')" class="px-3.5 py-2 rounded-xl text-xs font-black transition bg-amber-500 hover:bg-amber-400 text-black flex items-center justify-center gap-1 cursor-pointer">
                     <span> Mark Food Ready</span>
                   </button>
                 ` : ''}
@@ -1721,7 +1711,7 @@
                   <button onclick="ownerBookingDecision('${r.id}', 'reject')" class="px-3 py-2 rounded-xl text-xs font-bold border text-rose-400 hover:bg-rose-500/10 cursor-pointer" style="border-color: rgba(244,63,94,0.3);">✕ Reject</button>
                 ` : ''}
                 ${r.status !== 'seated' && r.status !== 'rejected_by_cafe' ? `
-                  <button onclick="ownerSeatGuest('${r.id}')" class="flex-1 sm:flex-none px-4 py-2 rounded-xl text-xs font-bold transition shadow-md bg-emerald-600 hover:bg-emerald-500 text-white flex items-center justify-center gap-1 cursor-pointer">
+                  <button onclick="ownerSeatGuest('${r.id}')" class="flex-1 sm:flex-none px-4 py-2 rounded-xl text-xs font-bold transition bg-emerald-600 hover:bg-emerald-500 text-white flex items-center justify-center gap-1 cursor-pointer">
                     <span>✓</span>
                     <span>Seat Guest</span>
                   </button>
@@ -2377,6 +2367,20 @@
 
     initTheme();
     renderDishes();
+    function switchOwnerWorkspaceTab(tabName) {
+      document.querySelectorAll('[data-owner-tab]').forEach(el => {
+        el.classList.toggle('hidden', el.dataset.ownerTab !== tabName);
+      });
+      document.querySelectorAll('[data-owner-tab-btn]').forEach(btn => {
+        const active = btn.dataset.ownerTabBtn === tabName;
+        btn.classList.toggle('bg-[#111111]', active);
+        btn.classList.toggle('text-[#FFFFFF]', active);
+        btn.classList.toggle('bg-[#F5F5F5]', !active);
+        btn.classList.toggle('text-[#111111]', !active);
+        btn.classList.toggle('hover:bg-[#E5E5E5]', !active);
+      });
+    }
+
     checkOwnerAuth();
     verifyOwnerAccess().then(ok => {
       if (ok) {

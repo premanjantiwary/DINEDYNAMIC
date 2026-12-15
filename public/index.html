@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>DineDynamic • Dehradun Smart Cafe Discovery</title>
+<title>DineDynamic • Dehradun Budget Cafe Booking</title>
 <script src="https://cdn.tailwindcss.com"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -1118,12 +1118,12 @@
 
         <!-- AUTH STATUS & LOGIN PILL -->
         <div id="navAuthContainer" class="relative">
-          <button onclick="openAuthModal()" id="navLoginBtn" class="text-xs font-bold px-3.5 py-1.5 rounded-full border transition hover:opacity-85 flex items-center gap-1.5 cursor-pointer shadow-sm" style="background: var(--card-inner); border-color: var(--border-subtle); color: var(--text-primary);">
+          <button onclick="openAuthModal()" id="navLoginBtn" class="text-xs font-bold px-3.5 py-1.5 rounded-full border transition hover:opacity-85 flex items-center gap-1.5 cursor-pointer" style="background: var(--card-inner); border-color: var(--border-subtle); color: var(--text-primary);">
             <span>Login</span>
           </button>
 
           <!-- User Menu Dropdown (when logged in) -->
-          <div id="navUserDropdown" class="hidden absolute right-0 top-full mt-2 w-64 rounded-2xl apple-glass border shadow-2xl p-2 z-50 space-y-1" style="border-color: var(--border-subtle); background: var(--card-bg);">
+          <div id="navUserDropdown" class="hidden absolute right-0 top-full mt-2 w-64 rounded-2xl apple-glass border p-2 z-50 space-y-1" style="border-color: var(--border-subtle); background: var(--card-bg);">
             <!-- Populated via renderAuthNav() -->
           </div>
         </div>
@@ -1397,7 +1397,7 @@
           <h2 class="text-2xl font-black tracking-tight mt-0.5" style="color: var(--text-primary);">Make Every Occasion Special</h2>
           <p class="text-sm mt-1" style="color: var(--text-secondary);">Book decorated tables, reserve private sections, or book an entire cafe with surprise mode &amp; advance deposits.</p>
         </div>
-        <button type="button" onclick="openCelebrationBuilder(null, 'Birthday Celebration', 'entire_venue')" class="min-h-[48px] px-5 py-2.5 rounded-2xl font-black text-sm uppercase tracking-wider bg-gradient-to-r from-amber-500 to-orange-500 text-black shadow-lg hover:opacity-95 cursor-pointer">
+        <button type="button" onclick="openCelebrationBuilder(null, 'Birthday Celebration', 'entire_venue')" class="min-h-[48px] px-5 py-2.5 rounded-2xl font-semibold text-sm bg-[#111111] text-[#FFFFFF] hover:opacity-85 cursor-pointer">
            Book Entire Cafe / Restaurant
         </button>
       </div>
@@ -1409,8 +1409,8 @@
   </main>
 
   <!-- PHYSICAL MENU MODAL (PDF / IMAGE VIEWER) -->
-  <div id="menuModal" class="fixed inset-0 z-50 bg-black/80 backdrop-blur-md hidden flex items-center justify-center p-4">
-    <div class="apple-glass rounded-3xl max-w-4xl w-full max-h-[90vh] flex flex-col overflow-hidden shadow-2xl border" style="border-color: var(--border-subtle);">
+  <div id="menuModal" class="fixed inset-0 z-50 bg-black/80 hidden flex items-center justify-center p-4">
+    <div class="apple-glass rounded-3xl max-w-4xl w-full max-h-[90vh] flex flex-col overflow-hidden border" style="border-color: var(--border-subtle);">
       <div class="p-4 border-b flex items-center justify-between" style="border-color: var(--border-subtle);">
         <div class="flex items-center gap-2">
           <span class="text-lg"></span>
@@ -1431,13 +1431,13 @@
   </div>
 
   <!-- DINEDYNAMIC PAY CHECKOUT & RECEIPT MODAL (Apple Glass) -->
-  <div id="paymentModal" class="fixed inset-0 z-50 bg-black/80 backdrop-blur-md hidden flex items-center justify-center p-4">
-    <div class="apple-glass rounded-3xl max-w-md w-full overflow-hidden shadow-2xl border flex flex-col" style="border-color: var(--border-subtle); background: var(--card-bg);">
+  <div id="paymentModal" class="fixed inset-0 z-50 bg-black/80 hidden flex items-center justify-center p-4">
+    <div class="apple-glass rounded-3xl max-w-md w-full overflow-hidden border flex flex-col" style="border-color: var(--border-subtle); background: var(--card-bg);">
       
       <!-- Modal Header -->
       <div class="p-4 sm:p-5 border-b flex items-center justify-between" style="border-color: var(--border-subtle);">
         <div class="flex items-center gap-2.5">
-          <div class="w-8 h-8 rounded-xl bg-gradient-to-tr from-amber-500 to-amber-600 flex items-center justify-center text-black font-black text-xs shadow-md">
+          <div class="w-8 h-8 rounded-xl flex items-center justify-center text-black font-black text-xs">
             
           </div>
           <div>
@@ -1480,8 +1480,8 @@
   </div>
 
   <!-- PRE-ORDER FOOD & KITCHEN HEAD-START MODAL -->
-  <div id="preOrderModal" class="fixed inset-0 z-50 bg-black/85 backdrop-blur-md hidden flex items-center justify-center p-3 sm:p-4">
-    <div class="apple-glass rounded-3xl max-w-2xl w-full max-h-[92vh] overflow-hidden shadow-2xl border flex flex-col" style="border-color: var(--border-subtle); background: var(--card-bg);">
+  <div id="preOrderModal" class="fixed inset-0 z-50 bg-black/85 hidden flex items-center justify-center p-3 sm:p-4">
+    <div class="apple-glass rounded-3xl max-w-2xl w-full max-h-[92vh] overflow-hidden border flex flex-col" style="border-color: var(--border-subtle); background: var(--card-bg);">
       
       <!-- Modal Header -->
       <div class="p-4 sm:p-5 border-b flex items-center justify-between shrink-0" style="border-color: var(--border-subtle);">
@@ -1507,8 +1507,8 @@
   </div>
 
   <!-- AUTHENTICATION & LOGIN MODAL (Centered Minimal Apple x Airbnb) -->
-  <div id="authModal" class="fixed inset-0 z-50 bg-black/80 backdrop-blur-md hidden flex items-center justify-center p-4">
-    <div class="apple-glass rounded-3xl max-w-lg w-full overflow-hidden shadow-2xl border flex flex-col relative" style="border-color: var(--border-subtle); background: var(--card-bg);">
+  <div id="authModal" class="fixed inset-0 z-50 bg-black/80 hidden flex items-center justify-center p-4">
+    <div class="apple-glass rounded-3xl max-w-lg w-full overflow-hidden border flex flex-col relative" style="border-color: var(--border-subtle); background: var(--card-bg);">
       
       <!-- Top Back / Close Arrow (Minimalist Reference Style) -->
       <button onclick="closeAuthModal()" aria-label="Close login modal" class="absolute top-5 left-5 w-9 h-9 rounded-full flex items-center justify-center text-lg font-semibold hover:opacity-70 transition cursor-pointer" style="color: var(--text-primary);">
@@ -1520,11 +1520,11 @@
         
         <!-- Centered Brand Mark + Headline -->
         <div class="text-center space-y-2.5">
-          <div class="w-14 h-14 mx-auto rounded-2xl bg-gradient-to-tr from-amber-500 to-orange-500 flex items-center justify-center text-black font-black text-2xl shadow-lg">
+          <div class="w-14 h-14 mx-auto rounded-2xl flex items-center justify-center text-black font-black text-2xl">
             D
           </div>
           <div>
-            <h3 id="authModalTitle" class="text-2xl font-black tracking-tight" style="color: var(--text-primary);">Dehradun's Smart Dining App</h3>
+            <h3 id="authModalTitle" class="text-2xl font-black tracking-tight" style="color: var(--text-primary);">Sign in to DineDynamic</h3>
             <p class="text-sm font-medium mt-0.5" style="color: var(--text-secondary);">Log in or Sign up</p>
           </div>
         </div>
@@ -1575,7 +1575,7 @@
             <input type="password" id="authDevKeyInput" value="dd-master-dev-2026" class="input-field text-xs font-mono font-bold" />
           </div>
 
-          <button onclick="loginAsDeveloper()" id="devLoginBtn" class="w-full py-3 rounded-xl font-black text-xs uppercase tracking-wider transition shadow-md cursor-pointer flex items-center justify-center gap-2" style="background: var(--btn-primary-bg); color: var(--btn-primary-text);">
+          <button onclick="loginAsDeveloper()" id="devLoginBtn" class="w-full py-3 rounded-xl font-black text-xs uppercase tracking-wider transition cursor-pointer flex items-center justify-center gap-2" style="background: var(--btn-primary-bg); color: var(--btn-primary-text);">
             <span>Enter Developer Mode</span>
           </button>
 
@@ -1640,7 +1640,7 @@
                 <input type="email" id="authEmailInput" placeholder="Enter Gmail or email address" class="w-full text-sm font-medium bg-transparent focus:outline-none" style="color: var(--text-primary);" />
               </div>
 
-              <button onclick="requestEmailOtp()" id="sendEmailOtpBtn" class="w-full py-3.5 rounded-2xl font-bold text-sm transition shadow-md hover:opacity-90 cursor-pointer flex items-center justify-center gap-2" style="background: var(--btn-primary-bg); color: var(--btn-primary-text);">
+              <button onclick="requestEmailOtp()" id="sendEmailOtpBtn" class="w-full py-3.5 rounded-2xl font-bold text-sm transition hover:opacity-90 cursor-pointer flex items-center justify-center gap-2" style="background: var(--btn-primary-bg); color: var(--btn-primary-text);">
                 <span>Continue</span>
               </button>
             </div>
@@ -1666,7 +1666,7 @@
                 </div>
               </div>
 
-              <button onclick="verifyEmailOtp()" id="verifyEmailOtpBtn" class="w-full py-3.5 rounded-2xl font-bold text-sm transition shadow-md hover:opacity-90 cursor-pointer flex items-center justify-center gap-2" style="background: var(--btn-primary-bg); color: var(--btn-primary-text);">
+              <button onclick="verifyEmailOtp()" id="verifyEmailOtpBtn" class="w-full py-3.5 rounded-2xl font-bold text-sm transition hover:opacity-90 cursor-pointer flex items-center justify-center gap-2" style="background: var(--btn-primary-bg); color: var(--btn-primary-text);">
                 <span>Verify & Continue</span>
               </button>
             </div>
@@ -1683,7 +1683,7 @@
                 <input type="tel" id="authPhoneInput" maxlength="10" placeholder="Enter mobile number" class="w-full text-sm font-medium bg-transparent focus:outline-none" style="color: var(--text-primary);" />
               </div>
 
-              <button onclick="requestPhoneOtp()" id="sendOtpBtn" class="w-full py-3.5 rounded-2xl font-bold text-sm transition shadow-md hover:opacity-90 cursor-pointer flex items-center justify-center gap-2" style="background: var(--btn-primary-bg); color: var(--btn-primary-text);">
+              <button onclick="requestPhoneOtp()" id="sendOtpBtn" class="w-full py-3.5 rounded-2xl font-bold text-sm transition hover:opacity-90 cursor-pointer flex items-center justify-center gap-2" style="background: var(--btn-primary-bg); color: var(--btn-primary-text);">
                 <span>Continue</span>
               </button>
             </div>
@@ -1707,7 +1707,7 @@
                 </div>
               </div>
 
-              <button onclick="verifyPhoneOtp()" id="verifyOtpBtn" class="w-full py-3.5 rounded-2xl font-bold text-sm transition shadow-md hover:opacity-90 cursor-pointer flex items-center justify-center gap-2" style="background: var(--btn-primary-bg); color: var(--btn-primary-text);">
+              <button onclick="verifyPhoneOtp()" id="verifyOtpBtn" class="w-full py-3.5 rounded-2xl font-bold text-sm transition hover:opacity-90 cursor-pointer flex items-center justify-center gap-2" style="background: var(--btn-primary-bg); color: var(--btn-primary-text);">
                 <span>Verify & Continue</span>
               </button>
             </div>
@@ -1727,11 +1727,11 @@
   </div>
 
   <!-- POST-PAYMENT FRIEND BILL SPLIT & NOTIFICATIONS MODAL (Apple x Airbnb Spacious) -->
-  <div id="splitBillModal" class="fixed inset-0 z-50 bg-black/80 backdrop-blur-md hidden flex items-center justify-center p-2 sm:p-5">
-    <div class="apple-glass rounded-3xl max-w-2xl w-full max-h-[94vh] overflow-hidden shadow-2xl border flex flex-col" style="border-color: var(--border-subtle); background: var(--card-bg);">
+  <div id="splitBillModal" class="fixed inset-0 z-50 bg-black/80 hidden flex items-center justify-center p-2 sm:p-5">
+    <div class="apple-glass rounded-3xl max-w-2xl w-full max-h-[94vh] overflow-hidden border flex flex-col" style="border-color: var(--border-subtle); background: var(--card-bg);">
       <div class="p-5 sm:p-6 border-b flex items-center justify-between shrink-0" style="border-color: var(--border-subtle);">
         <div class="flex items-center gap-3.5">
-          <div class="w-11 h-11 rounded-2xl bg-gradient-to-tr from-amber-500 to-orange-500 flex items-center justify-center text-black font-black text-xl shadow-md">
+          <div class="w-11 h-11 rounded-2xl flex items-center justify-center text-black font-black text-xl">
             
           </div>
           <div>
@@ -2108,7 +2108,7 @@
             <div>
               <div class="dd-card-hero relative aspect-[16/10] overflow-hidden bg-[#F5F5F5]">
                 <img src="${v.coverImage}" alt="${v.name}" class="w-full h-full object-cover" loading="lazy" />
-                <div class="absolute inset-0 bg-gradient-to-t pointer-events-none"></div>
+                <div class="absolute inset-0 pointer-events-none"></div>
                 ${v.liveAvailability ? `
                   <div class="absolute bottom-3 right-3 bg-black/75 px-3 py-1 rounded-[30px] text-xs font-medium text-white flex items-center gap-1.5">
                     <span>${v.liveAvailability.freeTables === 0 ? 'Fully booked' : `${v.liveAvailability.freeTables} free now`}</span>
@@ -2194,7 +2194,7 @@
       const safeName = venue.name.replace(/'/g, "\\'");
 
       const actionButtonsHtml = `
-        <button type="button" onclick="openPreOrderModal('${venue.id}')" class="flex-1 min-h-[44px] py-2 px-2 sm:px-3 rounded-xl font-black text-[11px] sm:text-xs tracking-wide uppercase transition shadow-md cursor-pointer flex items-center justify-center gap-1 bg-gradient-to-r from-amber-500 to-orange-500 text-black hover:opacity-95 whitespace-nowrap">
+        <button type="button" onclick="openPreOrderModal('${venue.id}')" class="flex-1 min-h-[44px] py-2 px-2 sm:px-3 rounded-xl font-black text-[11px] sm:text-xs tracking-wide uppercase transition cursor-pointer flex items-center justify-center gap-1 text-black hover:opacity-95 whitespace-nowrap">
           <span>Pre-Order</span>
         </button>
         <button type="button" onclick="openPaymentModal('${venue.id}', '${safeName}')" class="min-h-[44px] py-2 px-2 sm:px-3 rounded-xl font-bold text-[11px] sm:text-xs tracking-wide uppercase transition border hover:opacity-85 flex items-center justify-center gap-1 cursor-pointer whitespace-nowrap" style="background: var(--card-inner); border-color: var(--border-subtle); color: var(--text-primary);">
@@ -2237,7 +2237,7 @@
         pageHeaderEl.innerHTML = `
           <div class="relative aspect-[21/9] min-h-[220px] max-h-[340px] w-full rounded-[30px] overflow-hidden bg-[#F5F5F5] border" style="border-color: var(--border-subtle);">
             <img src="${venue.coverImage}" alt="${venue.name}" class="w-full h-full object-cover" />
-            <div class="absolute inset-0 bg-gradient-to-t pointer-events-none"></div>
+            <div class="absolute inset-0 pointer-events-none"></div>
             <button type="button" onclick="switchCafeDetailTab('seating'); document.getElementById('rightPanel')?.scrollIntoView({ behavior: 'smooth', block: 'start' });" class="absolute bottom-4 right-4 px-4 py-2 rounded-[30px] bg-[#FFFFFF] text-[#111111] text-sm font-semibold cursor-pointer hover:opacity-90">
                See all photos
             </button>
@@ -2297,7 +2297,7 @@
         <div id="ddTopTabsRow" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3" role="tablist" aria-label="Cafe detail sections">
           <button type="button" onclick="switchCafeDetailTab('combos')" class="p-4 rounded-[24px] border border-[#E5E5E5] bg-[#FFFFFF] text-left hover:border-[#111111] transition-colors duration-150 cursor-pointer flex flex-col justify-between gap-1">
             <span class="text-base font-semibold text-[#111111]">Food combos (${rawCombos.length})</span>
-            <span class="text-sm text-[#707072]">Curated meals under ₹${currentBudget}</span>
+            <span class="text-sm text-[#707072]">Meals under ₹${currentBudget}</span>
           </button>
           <button type="button" onclick="switchCafeDetailTab('custom')" class="p-4 rounded-[24px] border border-[#E5E5E5] bg-[#FFFFFF] text-left hover:border-[#111111] transition-colors duration-150 cursor-pointer flex flex-col justify-between gap-1">
             <span class="text-base font-semibold text-[#111111]">Build custom meal</span>
@@ -2414,13 +2414,53 @@
 
             <!-- TAB 4: REVIEWS & ABOUT -->
             <div id="ddTabReviews" class="hidden space-y-4 pb-4">
-              <div class="p-6 rounded-[24px] bg-[#F5F5F5] text-center space-y-2">
-                <div class="text-4xl font-bold text-[#111111]">${venue.verifiedRating || '4.8'} ★</div>
-                <div class="text-sm font-medium text-[#707072]">Based on ${venue.reviewsCount || 24} verified diner check-ins</div>
-                <div class="flex flex-wrap justify-center gap-2 pt-2">
-                  ${(venue.vibeTags || ['Cozy', 'Verified Menu']).map(tag => `<span class="px-3 py-1 rounded-[30px] bg-[#FFFFFF] text-[#111111] text-sm font-medium">${tag}</span>`).join('')}
-                </div>
-              </div>
+              ${(() => {
+                const revs = Array.isArray(venue.reviews) ? venue.reviews : [];
+                const baseR = parseFloat(venue.verifiedRating || '4.8') || 4.8;
+                const avgAxis = (key) => {
+                  const vals = revs.map(r => parseFloat(r[key])).filter(n => !isNaN(n) && n > 0);
+                  return vals.length ? (vals.reduce((a, b) => a + b, 0) / vals.length).toFixed(1) : baseR.toFixed(1);
+                };
+                const revCards = revs.slice(-4).reverse().map(r => `
+                  <div class="p-4 rounded-[20px] border border-[#E5E5E5] bg-[#FFFFFF] space-y-1.5">
+                    <div class="flex items-center justify-between gap-2">
+                      <span class="text-sm font-semibold text-[#111111]">${r.guestName || 'Verified Diner'}</span>
+                      <span class="text-sm font-semibold text-[#111111]">${r.rating || 5} ★</span>
+                    </div>
+                    <p class="text-sm text-[#707072]">${r.comment || r.text || 'Verified check-in'}</p>
+                    <div class="flex flex-wrap gap-2 text-xs text-[#707072] pt-1">
+                      <span>Food: ${r.foodRating || r.rating || 5} ★</span>
+                      <span>· Service: ${r.serviceRating || r.rating || 5} ★</span>
+                      <span>· Ambience: ${r.ambienceRating || r.rating || 5} ★</span>
+                    </div>
+                    ${r.ownerReply ? `<div class="mt-2 p-2.5 rounded-[14px] bg-[#F5F5F5] text-xs text-[#111111]"><strong>Owner reply:</strong> ${r.ownerReply}</div>` : ''}
+                  </div>
+                `).join('');
+                return `
+                  <div class="p-6 rounded-[24px] bg-[#F5F5F5] text-center space-y-3">
+                    <div class="text-4xl font-bold text-[#111111]">${baseR.toFixed(1)} ★</div>
+                    <div class="text-sm font-medium text-[#707072]">Based on ${revs.length || venue.reviewsCount || 24} verified diner check-ins</div>
+                    <div class="grid grid-cols-3 gap-2 pt-2 max-w-md mx-auto">
+                      <div class="p-2.5 rounded-[16px] bg-[#FFFFFF] border border-[#E5E5E5]">
+                        <div class="text-xs text-[#707072]">Food</div>
+                        <div class="text-base font-semibold text-[#111111]">${avgAxis('foodRating')} ★</div>
+                      </div>
+                      <div class="p-2.5 rounded-[16px] bg-[#FFFFFF] border border-[#E5E5E5]">
+                        <div class="text-xs text-[#707072]">Service</div>
+                        <div class="text-base font-semibold text-[#111111]">${avgAxis('serviceRating')} ★</div>
+                      </div>
+                      <div class="p-2.5 rounded-[16px] bg-[#FFFFFF] border border-[#E5E5E5]">
+                        <div class="text-xs text-[#707072]">Ambience</div>
+                        <div class="text-base font-semibold text-[#111111]">${avgAxis('ambienceRating')} ★</div>
+                      </div>
+                    </div>
+                    <div class="flex flex-wrap justify-center gap-2 pt-1">
+                      ${(venue.vibeTags || ['Cozy', 'Verified Menu']).map(tag => `<span class="px-3 py-1 rounded-[30px] bg-[#FFFFFF] text-[#111111] text-sm font-medium">${tag}</span>`).join('')}
+                    </div>
+                  </div>
+                  ${revCards ? `<div class="space-y-3">${revCards}</div>` : ''}
+                `;
+              })()}
               <div class="p-4 rounded-[24px] border space-y-2" style="border-color: #E5E5E5;">
                 <h4 class="font-semibold text-base text-[#111111]">About ${venue.name}</h4>
                 <p class="text-base text-[#707072]">Average spend ₹${Math.round(venue.avgSpendPaise / 100)} per person · Open ${venue.openTime || '09:00'}–${venue.closeTime || '23:00'} · Located at ${venue.address || venue.hubArea}, Dehradun.</p>
@@ -2597,7 +2637,7 @@
                 <div class="space-y-3">
                   <div class="relative aspect-[16/10] rounded-[24px] overflow-hidden bg-[#F5F5F5]">
                     <img src="${o.coverImage}" alt="${o.name}" class="w-full h-full object-cover" loading="lazy" />
-                    <div class="absolute inset-0 pointer-events-none bg-gradient-to-t"></div>
+                    <div class="absolute inset-0 pointer-events-none"></div>
                     <span class="absolute bottom-3 left-3 px-3 py-1 rounded-[30px] text-xs font-medium bg-black/75 text-white">${o.hubArea || 'Dehradun'} • ${o.verifiedRating || '4.8'} ★</span>
                   </div>
                   <div class="space-y-1">
@@ -2806,7 +2846,7 @@
       } else {
         body.innerHTML = `
           <div class="max-h-[75vh] max-w-full overflow-auto flex items-center justify-center">
-            <img src="${sourceUrl}" alt="Menu Card" class="max-h-[75vh] max-w-full rounded-xl object-contain shadow-2xl" />
+            <img src="${sourceUrl}" alt="Menu Card" class="max-h-[75vh] max-w-full rounded-xl object-contain" />
           </div>
         `;
       }
@@ -4126,12 +4166,15 @@
         }
 
         if (grid) {
-          grid.innerHTML = slots.length ? slots.map(s => `
+          grid.innerHTML = slots.length ? slots.map(s => {
+            const hhTag = (s.isHappyHour && s.discountPercent > 0) ? ` · ${s.discountPercent}% off` : '';
+            return `
             <button type="button" ${!s.isAvailable ? 'disabled' : ''} onclick="selectBookingSlot('${s.time}', '${s.label}')"
               class="dd-bw-chip ${selectedSlotTime === s.time && s.isAvailable ? 'active' : ''}">
-              ${s.label}
+              ${s.label}${hhTag}
             </button>
-          `).join('') : `
+          `;
+          }).join('') : `
             <div class="w-full flex items-center justify-between flex-wrap gap-3 p-3 rounded-[24px] bg-[#F5F5F5]">
               <span class="text-base text-[#707072]">${dateStr === todayStr ? 'No times available today.' : 'Sold out for this date.'}</span>
               ${dateStr === todayStr ? `<button type="button" onclick="setBookingDate('${tmrwStr}')" class="px-4 py-2 rounded-[30px] bg-[#111111] text-[#FFFFFF] text-sm font-semibold cursor-pointer">Show tomorrow</button>` : ''}
@@ -4270,7 +4313,7 @@
       const modal = document.createElement('div');
       modal.id = 'seatingGalleryModal';
       modal.className = 'fixed inset-0 z-50 hidden bg-black/90 backdrop-blur-md flex items-center justify-center p-3 sm:p-6';
-      modal.innerHTML = `<div id="seatingGalleryInner" class="max-w-3xl w-full rounded-3xl overflow-hidden border shadow-2xl flex flex-col max-h-[92vh]" style="background: var(--card-bg); border-color: var(--border-subtle);"></div>`;
+      modal.innerHTML = `<div id="seatingGalleryInner" class="max-w-3xl w-full rounded-3xl overflow-hidden border flex flex-col max-h-[92vh]" style="background: var(--card-bg); border-color: var(--border-subtle);"></div>`;
       document.body.appendChild(modal);
     }
 
@@ -4709,7 +4752,7 @@
             </div>
             <div class="text-[10px] font-mono" style="color: var(--text-muted);">Booking ID: ${res.holdId || res.id} • Status: ${String(res.status).toUpperCase()} • Payment: ${String(res.paymentStatus || 'pending').toUpperCase()}</div>
             ${res.status === 'held' ? `
-              <button onclick="confirmHeldBooking('${res.id}')" class="mt-2 px-5 py-2 rounded-xl font-black text-xs bg-emerald-500 hover:bg-emerald-400 text-black shadow-md cursor-pointer">
+              <button onclick="confirmHeldBooking('${res.id}')" class="mt-2 px-5 py-2 rounded-xl font-black text-xs bg-emerald-500 hover:bg-emerald-400 text-black cursor-pointer">
                 ✓ CONFIRM BOOKING NOW
               </button>
             ` : ''}
@@ -4769,9 +4812,9 @@
               </div>
             </div>
             <div class="pt-2 border-t flex items-center justify-between text-[11px]" style="border-color: var(--border-subtle);">
-              <span style="color: var(--text-muted);">${res.depositTierLabel || 'Deposit Tier'}</span>
+              <span style="color: var(--text-muted);">${res.depositTierLabel || 'Deposit Tier'} · 100% adjusted against final bill</span>
               <span class="font-bold ${(res.depositRequiredPaise || 0) === 0 ? 'text-emerald-400' : 'text-amber-400'}">
-                ${(res.depositRequiredPaise || 0) === 0 ? '₹0 Deposit Required' : `₹${Math.round(res.depositRequiredPaise / 100)} Deposit (Adjusts to Bill)`}
+                ${(res.depositRequiredPaise || 0) === 0 ? '₹0 Deposit Required' : `₹${Math.round(res.depositRequiredPaise / 100)} Cover (Adjusts to Bill)`}
               </span>
             </div>
           </div>
@@ -4791,7 +4834,7 @@
               </div>
             </div>
 
-            <a href="${whatsappUrl}" target="_blank" class="w-full py-3 rounded-xl font-bold text-xs uppercase tracking-wider transition shadow-md bg-emerald-600 hover:bg-emerald-500 text-white flex items-center justify-center gap-2">
+            <a href="${whatsappUrl}" target="_blank" class="w-full py-3 rounded-xl font-bold text-xs uppercase tracking-wider transition bg-emerald-600 hover:bg-emerald-500 text-white flex items-center justify-center gap-2">
               <span>Send Pass to WhatsApp</span>
             </a>
 
@@ -4856,14 +4899,14 @@
     let currentPaymentOrder = null;
     let selectedPaymentMethod = 'upi_gpay';
 
-    async function openPaymentModal(venueId, venueName) {
+    async function openPaymentModal(venueId, venueName, customBillRupees = null) {
       const modal = document.getElementById('paymentModal');
       const body = getActivePaymentContainer();
       if (body.id === 'paymentModalBody') {
         modal.classList.remove('hidden');
       }
 
-      const billRupees = currentBudget * currentPartySize;
+      const billRupees = customBillRupees !== null ? Math.max(10, parseInt(customBillRupees, 10) || 100) : (currentBudget * currentPartySize);
       const billPaise = billRupees * 100;
 
       body.innerHTML = `
@@ -4897,45 +4940,73 @@
       }
     }
 
+    function applyWalkInBillAmount() {
+      if (!currentPaymentOrder) return;
+      const inp = document.getElementById('ddWalkInBillInput');
+      const val = Math.max(10, parseInt(inp?.value || '100', 10) || 100);
+      openPaymentModal(currentPaymentOrder.venueId, currentPaymentOrder.venueName, val);
+    }
+
     function renderPaymentCheckout() {
       if (!currentPaymentOrder) return;
       const o = currentPaymentOrder;
       const body = getActivePaymentContainer();
+      let coverPaise = 0;
+      try {
+        const activeBk = JSON.parse(localStorage.getItem('dd_active_booking') || 'null');
+        if (activeBk && activeBk.venueId === o.venueId && (activeBk.depositRequiredPaise || 0) > 0) {
+          coverPaise = activeBk.depositRequiredPaise || 0;
+        }
+      } catch (e) {}
+      const netPayablePaise = Math.max(0, (o.payablePaise || 0) - coverPaise);
 
       body.innerHTML = `
         <div class="space-y-4">
           <!-- Summary Header -->
-          <div class="p-3.5 rounded-2xl border space-y-1" style="background: var(--card-inner); border-color: var(--border-subtle);">
+          <div class="p-4 rounded-[20px] border border-[#E5E5E5] bg-[#F5F5F5] space-y-1">
             <div class="flex items-center justify-between">
-              <span class="text-xs font-bold" style="color: var(--text-primary);">${o.venueName}</span>
-              <span class="text-[10px] font-mono px-2 py-0.5 rounded bg-neutral-800 text-neutral-300">${o.partyType} (${o.partySize}p)</span>
+              <span class="text-base font-semibold text-[#111111]">${o.venueName}</span>
+              <span class="text-xs font-mono px-2.5 py-0.5 rounded-[30px] bg-[#FFFFFF] border border-[#E5E5E5] text-[#111111]">${o.partyType} (${o.partySize}p)</span>
             </div>
-            <p class="text-[11px]" style="color: var(--text-muted);">Table Bill Guaranteed All-in Price</p>
+            <p class="text-xs text-[#707072]">Walk-in or booked table bill payment · 100% cover adjustment</p>
+          </div>
+
+          <!-- Walk-In Bill Amount Input -->
+          <div class="p-4 rounded-[20px] border border-[#E5E5E5] bg-[#FFFFFF] space-y-2">
+            <label for="ddWalkInBillInput" class="block text-sm font-medium text-[#111111]">Enter total table bill (₹)</label>
+            <div class="flex items-center gap-2">
+              <input type="number" id="ddWalkInBillInput" min="10" value="${Math.round(o.billPaise / 100)}" class="flex-1 min-h-[48px] px-4 rounded-[16px] border border-[#E5E5E5] bg-[#FFFFFF] text-base font-mono text-[#111111] focus:outline-none focus:border-[#111111]" />
+              <button type="button" onclick="applyWalkInBillAmount()" class="min-h-[48px] px-5 rounded-[30px] bg-[#111111] text-[#FFFFFF] text-sm font-medium cursor-pointer hover:opacity-85 shrink-0">Apply</button>
+            </div>
           </div>
 
           <!-- Bill & Discount Breakdown -->
-          <div class="space-y-2 p-3.5 rounded-2xl border" style="background: var(--card-inner); border-color: var(--border-subtle);">
-            <div class="flex justify-between text-xs" style="color: var(--text-secondary);">
-              <span>Menu Item Subtotal:</span>
-              <span class="font-mono-num font-medium" style="color: var(--text-primary);">₹${Math.round(o.billPaise / 100)}</span>
+          <div class="space-y-2 p-4 rounded-[20px] border border-[#E5E5E5] bg-[#F5F5F5]">
+            <div class="flex justify-between text-sm text-[#707072]">
+              <span>Gross Table Bill:</span>
+              <span class="font-mono-num font-medium text-[#111111]">₹${Math.round(o.billPaise / 100)}</span>
             </div>
-            <div class="flex justify-between text-xs text-emerald-400 font-semibold">
-              <span class="flex items-center gap-1">
-                <span>Cafe Direct Discount (${o.discountPercent}% OFF):</span>
-              </span>
+            <div class="flex justify-between text-sm text-[#111111] font-semibold">
+              <span>Cafe Direct Discount (${o.discountPercent}% OFF):</span>
               <span class="font-mono-num">-₹${Math.round(o.discountPaise / 100)}</span>
             </div>
-            <div class="flex justify-between text-xs" style="color: var(--text-muted);">
+            ${coverPaise > 0 ? `
+              <div class="flex justify-between text-sm text-[#111111] font-semibold">
+                <span>Booking Cover Adjusted (100%):</span>
+                <span class="font-mono-num">-₹${Math.round(coverPaise / 100)}</span>
+              </div>
+            ` : ''}
+            <div class="flex justify-between text-sm text-[#707072]">
               <span>Platform Convenience Fee:</span>
               <span class="font-mono-num">₹${Math.round(o.platformFeePaise / 100)}</span>
             </div>
-            <div class="pt-2 border-t flex justify-between text-sm font-bold" style="border-color: var(--border-subtle);">
-              <span style="color: var(--text-primary);">Total Amount to Pay:</span>
-              <span class="font-mono-num text-amber-400 text-base">₹${Math.round(o.payablePaise / 100)}</span>
+            <div class="pt-2 border-t border-[#E5E5E5] flex justify-between text-base font-bold text-[#111111]">
+              <span>Net Payable:</span>
+              <span class="font-mono-num text-lg">₹${Math.round(netPayablePaise / 100)}</span>
             </div>
-            <div class="pt-1 flex items-center justify-between text-[11px] text-emerald-400 font-bold">
-              <span>Net Saved via DineDynamic Pay:</span>
-              <span class="font-mono-num">₹${Math.round(o.netSavingsPaise / 100)}</span>
+            <div class="pt-1 flex items-center justify-between text-xs text-[#707072] font-medium">
+              <span>Total Saved via DineDynamic Pay:</span>
+              <span class="font-mono-num text-[#111111]">₹${Math.round(o.netSavingsPaise / 100)}</span>
             </div>
           </div>
 
@@ -4963,7 +5034,7 @@
 
           ${selectedPaymentMethod === 'upi_qr' ? `
             <div class="p-4 rounded-2xl border text-center space-y-2 flex flex-col items-center" style="background: var(--card-inner); border-color: var(--border-subtle);">
-              <div class="w-32 h-32 bg-white p-2 rounded-xl shadow-md flex items-center justify-center">
+              <div class="w-32 h-32 bg-white p-2 rounded-xl flex items-center justify-center">
                 <svg viewBox="0 0 100 100" class="w-full h-full text-black">
                   <path fill="currentColor" d="M10 10h30v30h-30z M15 15v20h20v-20z M20 20h10v10h-10z M60 10h30v30h-30z M65 15v20h20v-20z M70 20h10v10h-10z M10 60h30v30h-30z M15 65v20h20v-20z M20 70h10v10h-10z M50 15h5v5h-5z M50 30h5v15h-5z M70 50h15v5h-15z M55 60h10v10h-10z M80 75h10v15h-10z M60 85h15v5h-15z M45 70h5v20h-5z"/>
                 </svg>
@@ -4974,7 +5045,7 @@
           ` : ''}
 
           <!-- Pay Button -->
-          <button onclick="executePaymentVerification()" class="w-full py-3.5 rounded-xl font-black text-xs uppercase tracking-wider transition shadow-xl cursor-pointer bg-gradient-to-r from-emerald-500 to-emerald-600 hover:from-emerald-400 hover:to-emerald-500 text-black flex items-center justify-center gap-2">
+          <button onclick="executePaymentVerification()" class="w-full py-3.5 rounded-xl font-black text-xs uppercase tracking-wider transition cursor-pointer hover: hover: text-black flex items-center justify-center gap-2">
             <span>Complete Payment of ₹${Math.round(o.payablePaise / 100)}</span>
             <span>→</span>
           </button>
@@ -5047,7 +5118,7 @@
       body.innerHTML = `
         <div class="space-y-4 text-center py-2">
           <!-- Animated Green Checkmark -->
-          <div class="w-14 h-14 rounded-full bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 flex items-center justify-center text-2xl mx-auto shadow-lg">
+          <div class="w-14 h-14 rounded-full bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 flex items-center justify-center text-2xl mx-auto">
             ✓
           </div>
 
@@ -5083,7 +5154,7 @@
             </div>
           </div>
 
-          <button onclick="openSplitFromStandardReceipt()" class="w-full py-3 rounded-xl font-black text-xs uppercase tracking-wider bg-gradient-to-r from-emerald-500 to-teal-500 hover:opacity-95 text-black transition cursor-pointer shadow-lg flex items-center justify-center gap-2">
+          <button onclick="openSplitFromStandardReceipt()" class="w-full py-3 rounded-xl font-black text-xs uppercase tracking-wider hover:opacity-95 text-black transition cursor-pointer flex items-center justify-center gap-2">
             <span>Split Bill with Friends</span>
           </button>
 
@@ -5603,7 +5674,7 @@
           </div>
 
           <!-- Pay & Confirm Button -->
-          <button onclick="executePreOrderPayment()" class="w-full py-3.5 rounded-xl font-black text-xs uppercase tracking-wider transition shadow-xl cursor-pointer bg-gradient-to-r from-emerald-500 to-emerald-600 hover:from-emerald-400 hover:to-emerald-500 text-black flex items-center justify-center gap-2">
+          <button onclick="executePreOrderPayment()" class="w-full py-3.5 rounded-xl font-black text-xs uppercase tracking-wider transition cursor-pointer hover: hover: text-black flex items-center justify-center gap-2">
             <span>Pay Deposit ₹${Math.round(b.depositPaise / 100)} & Confirm Pre-Order</span>
             <span>→</span>
           </button>
@@ -5685,7 +5756,7 @@
 
           body.innerHTML = `
             <div class="space-y-4 text-center py-2">
-              <div class="w-14 h-14 rounded-full bg-emerald-500/15 text-emerald-500 border border-emerald-500/30 flex items-center justify-center text-2xl mx-auto shadow-lg">✓</div>
+              <div class="w-14 h-14 rounded-full bg-emerald-500/15 text-emerald-500 border border-emerald-500/30 flex items-center justify-center text-2xl mx-auto">✓</div>
               <div>
                 <h3 class="text-base font-extrabold" style="color: var(--text-primary);">Table & Pre-Order Confirmed!</h3>
                 <p class="text-xs text-emerald-500 font-semibold mt-0.5">${v.name} • ${bookingRecord.tableName}</p>
@@ -5695,7 +5766,7 @@
                 <div class="text-3xl font-black font-mono tracking-widest text-emerald-500">${data.checkInOtp}</div>
                 <p class="text-[11px]" style="color: var(--text-secondary);">Deposit Paid: <strong>₹${(b.depositPaise / 100).toFixed(2)}</strong> • Balance at Cafe: ₹${(b.balancePaise / 100).toFixed(2)}</p>
               </div>
-              <button onclick="closePreOrderModal(); openSplitBillModal(lastCompletedPaymentContext);" class="w-full py-3 rounded-xl font-black text-xs uppercase tracking-wider bg-gradient-to-r from-emerald-500 to-teal-500 hover:opacity-95 text-black transition cursor-pointer shadow-lg flex items-center justify-center gap-2">
+              <button onclick="closePreOrderModal(); openSplitBillModal(lastCompletedPaymentContext);" class="w-full py-3 rounded-xl font-black text-xs uppercase tracking-wider hover:opacity-95 text-black transition cursor-pointer flex items-center justify-center gap-2">
                 <span>Split ₹${(b.depositPaise / 100).toFixed(2)} with Friends</span>
               </button>
               <button onclick="closePreOrderModal()" class="w-full py-2.5 rounded-xl font-bold text-xs uppercase tracking-wider border transition cursor-pointer hover:opacity-80" style="background: var(--card-inner); border-color: var(--border-subtle); color: var(--text-primary);">
@@ -5762,7 +5833,7 @@
 
       if (booking.prepStatus === 'pending_arrival') {
         banner.innerHTML = `
-          <div class="apple-glass rounded-3xl p-5 border shadow-2xl space-y-3.5 h-full flex flex-col justify-between" style="background: var(--card-bg); border-color: rgba(245, 158, 11, 0.45);">
+          <div class="apple-glass rounded-3xl p-5 border space-y-3.5 h-full flex flex-col justify-between" style="background: var(--card-bg); border-color: rgba(245, 158, 11, 0.45);">
             <div class="flex items-start justify-between gap-2 border-b pb-3" style="border-color: var(--border-subtle);">
               <div class="flex items-start gap-2.5">
                 <span class="text-xl mt-0.5"></span>
@@ -5784,7 +5855,7 @@
             </div>
 
             <div class="space-y-2 pt-1">
-              <button onclick="triggerKitchenPrep()" class="w-full py-3 px-4 rounded-xl font-black text-xs uppercase tracking-wider bg-gradient-to-r from-orange-500 to-amber-500 hover:from-orange-400 hover:to-amber-400 text-black shadow-lg transition cursor-pointer flex items-center justify-center gap-2">
+              <button onclick="triggerKitchenPrep()" class="w-full py-3 px-4 rounded-xl font-black text-xs uppercase tracking-wider hover: hover: text-black transition cursor-pointer flex items-center justify-center gap-2">
                 <span>I'M 10–15 MINS AWAY — START COOKING!</span>
               </button>
               <div class="flex items-center gap-2">
@@ -5800,10 +5871,10 @@
         `;
       } else if (booking.prepStatus === 'requested') {
         banner.innerHTML = `
-          <div class="apple-glass rounded-3xl p-5 border shadow-2xl space-y-3.5 h-full flex flex-col justify-between" style="background: var(--card-bg); border-color: rgba(245, 158, 11, 0.45);">
+          <div class="apple-glass rounded-3xl p-5 border space-y-3.5 h-full flex flex-col justify-between" style="background: var(--card-bg); border-color: rgba(245, 158, 11, 0.45);">
             <div class="flex items-start justify-between gap-2 border-b pb-3" style="border-color: var(--border-subtle);">
               <div class="flex items-center gap-2.5">
-                <span class="text-2xl animate-pulse">⏳</span>
+                <span class="text-2xl">⏳</span>
                 <div>
                   <h4 class="text-sm font-extrabold" style="color: var(--text-primary);">Kitchen Alerted!</h4>
                   <p class="text-xs font-semibold" style="color: var(--accent-amber);">Waiting for chef at ${booking.venueName} to start timer...</p>
@@ -5845,10 +5916,10 @@
         const timeStr = `${mins}:${secs < 10 ? '0' : ''}${secs}`;
 
         banner.innerHTML = `
-          <div class="apple-glass rounded-3xl p-5 border shadow-2xl space-y-3.5 h-full flex flex-col justify-between" style="background: var(--card-bg); border-color: rgba(16, 185, 129, 0.45);">
+          <div class="apple-glass rounded-3xl p-5 border space-y-3.5 h-full flex flex-col justify-between" style="background: var(--card-bg); border-color: rgba(16, 185, 129, 0.45);">
             <div class="flex items-start justify-between gap-2 border-b pb-3" style="border-color: var(--border-subtle);">
               <div class="flex items-center gap-2.5">
-                <span class="text-2xl animate-bounce"></span>
+                <span class="text-2xl"></span>
                 <div>
                   <h4 class="text-sm font-extrabold" style="color: var(--text-primary);">Chef is Cooking Your Food!</h4>
                   <p class="text-xs font-semibold" style="color: var(--accent-emerald);">${booking.venueName} • ${booking.tableName}</p>
@@ -5888,7 +5959,7 @@
         startBookingStatusSync();
       } else if (booking.prepStatus === 'ready') {
         banner.innerHTML = `
-          <div class="apple-glass rounded-3xl p-5 border shadow-2xl space-y-3.5 h-full flex flex-col justify-between" style="background: var(--card-bg); border-color: rgba(16, 185, 129, 0.55);">
+          <div class="apple-glass rounded-3xl p-5 border space-y-3.5 h-full flex flex-col justify-between" style="background: var(--card-bg); border-color: rgba(16, 185, 129, 0.55);">
             <div class="flex items-center justify-between gap-2 border-b pb-3" style="border-color: var(--border-subtle);">
               <div class="flex items-center gap-2.5">
                 <span class="text-2xl"></span>
@@ -5911,7 +5982,7 @@
         `;
       } else {
         banner.innerHTML = `
-          <div class="apple-glass rounded-3xl p-4 border shadow-2xl flex items-center justify-between" style="background: var(--card-bg); border-color: var(--border-subtle);">
+          <div class="apple-glass rounded-3xl p-4 border flex items-center justify-between" style="background: var(--card-bg); border-color: var(--border-subtle);">
             <div>
               <span class="text-xs font-bold" style="color: var(--text-primary);">Active Table Booking: ${booking.venueName}</span>
               <p class="text-[11px] font-semibold" style="color: var(--accent-emerald);">OTP: ${booking.checkInOtp} • ${booking.tableName}</p>
@@ -6043,10 +6114,10 @@
 
       if (!currentUser) {
         container.innerHTML = `
-          <button onclick="openAuthModal()" id="navLoginBtn" class="text-xs font-bold px-3.5 py-1.5 rounded-full border transition hover:opacity-85 flex items-center gap-1.5 cursor-pointer shadow-sm" style="background: var(--card-inner); border-color: var(--border-subtle); color: var(--text-primary);">
+          <button onclick="openAuthModal()" id="navLoginBtn" class="text-xs font-bold px-3.5 py-1.5 rounded-full border transition hover:opacity-85 flex items-center gap-1.5 cursor-pointer" style="background: var(--card-inner); border-color: var(--border-subtle); color: var(--text-primary);">
             <span>Login</span>
           </button>
-          <div id="navUserDropdown" class="hidden absolute right-0 top-full mt-2 w-64 rounded-2xl apple-glass border shadow-2xl p-2 z-50 space-y-1" style="border-color: var(--border-subtle); background: var(--card-bg);"></div>
+          <div id="navUserDropdown" class="hidden absolute right-0 top-full mt-2 w-64 rounded-2xl apple-glass border p-2 z-50 space-y-1" style="border-color: var(--border-subtle); background: var(--card-bg);"></div>
         `;
         return;
       }
@@ -6067,7 +6138,7 @@
         : 'bg-emerald-500/20 text-emerald-400';
 
       container.innerHTML = `
-        <button onclick="toggleUserDropdown()" class="text-xs font-bold px-3 py-1.5 rounded-full border transition hover:opacity-85 flex items-center gap-2 cursor-pointer shadow-sm" style="background: var(--card-inner); border-color: var(--border-subtle); color: var(--text-primary);">
+        <button onclick="toggleUserDropdown()" class="text-xs font-bold px-3 py-1.5 rounded-full border transition hover:opacity-85 flex items-center gap-2 cursor-pointer" style="background: var(--card-inner); border-color: var(--border-subtle); color: var(--text-primary);">
           <span class="w-5 h-5 rounded-full ${avatarStyle} font-extrabold flex items-center justify-center text-[10px]">
             ${initial}
           </span>
@@ -6076,7 +6147,7 @@
         </button>
 
         <!-- User Dropdown Menu -->
-        <div id="navUserDropdown" class="hidden absolute right-0 top-full mt-2 w-64 rounded-2xl apple-glass border shadow-2xl p-2.5 z-50 space-y-2" style="border-color: var(--border-subtle); background: var(--card-bg);">
+        <div id="navUserDropdown" class="hidden absolute right-0 top-full mt-2 w-64 rounded-2xl apple-glass border p-2.5 z-50 space-y-2" style="border-color: var(--border-subtle); background: var(--card-bg);">
           <div class="px-2 py-1 border-b" style="border-color: var(--border-subtle);">
             <div class="font-extrabold text-xs truncate" style="color: var(--text-primary);">${currentUser.name}</div>
             <div class="text-[10px] truncate" style="color: var(--text-muted);">${currentUser.email || currentUser.phone || 'Super-Admin Session'}</div>
@@ -6832,13 +6903,13 @@
 
           <!-- Spacious 3-Mode Switcher (Apple Monochrome) -->
           <div class="grid grid-cols-3 p-1.5 rounded-2xl border text-xs sm:text-sm font-extrabold gap-1" style="background: var(--card-inner); border-color: var(--border-subtle);">
-            <button onclick="setSplitMode('equal')" class="py-3 rounded-xl transition cursor-pointer shadow-sm" style="${splitMode === 'equal' ? 'background: var(--btn-primary-bg); color: var(--btn-primary-text);' : 'color: var(--text-secondary); box-shadow: none;'}">
+            <button onclick="setSplitMode('equal')" class="py-3 rounded-xl transition cursor-pointer" style="${splitMode === 'equal' ? 'background: var(--btn-primary-bg); color: var(--btn-primary-text);' : 'color: var(--text-secondary); box-shadow: none;'}">
                Equal Split
             </button>
-            <button onclick="setSplitMode('item_wise')" class="py-3 rounded-xl transition cursor-pointer shadow-sm" style="${splitMode === 'item_wise' ? 'background: var(--btn-primary-bg); color: var(--btn-primary-text);' : 'color: var(--text-secondary); box-shadow: none;'}">
+            <button onclick="setSplitMode('item_wise')" class="py-3 rounded-xl transition cursor-pointer" style="${splitMode === 'item_wise' ? 'background: var(--btn-primary-bg); color: var(--btn-primary-text);' : 'color: var(--text-secondary); box-shadow: none;'}">
                Item-Wise
             </button>
-            <button onclick="setSplitMode('custom')" class="py-3 rounded-xl transition cursor-pointer shadow-sm" style="${splitMode === 'custom' ? 'background: var(--btn-primary-bg); color: var(--btn-primary-text);' : 'color: var(--text-secondary); box-shadow: none;'}">
+            <button onclick="setSplitMode('custom')" class="py-3 rounded-xl transition cursor-pointer" style="${splitMode === 'custom' ? 'background: var(--btn-primary-bg); color: var(--btn-primary-text);' : 'color: var(--text-secondary); box-shadow: none;'}">
                Custom ₹xx
             </button>
           </div>
@@ -6852,7 +6923,7 @@
                 <div class="p-4 sm:p-5 rounded-2xl border space-y-4 transition" style="background: var(--card-inner); border-color: var(--border-subtle);">
                   <div class="flex items-center justify-between gap-3">
                     <div class="flex items-center gap-3">
-                      <div class="w-10 h-10 rounded-full flex items-center justify-center font-black text-sm shadow-sm shrink-0" style="background: var(--btn-primary-bg); color: var(--btn-primary-text);">
+                      <div class="w-10 h-10 rounded-full flex items-center justify-center font-black text-sm shrink-0" style="background: var(--btn-primary-bg); color: var(--btn-primary-text);">
                         ${initial}
                       </div>
                       <div>
@@ -6925,7 +6996,7 @@
           <p id="splitErrorMsg" class="hidden text-sm font-bold text-rose-500 text-center p-3 rounded-xl bg-rose-500/10 border border-rose-500/20"></p>
 
           <!-- Apple x Airbnb Spacious Primary CTA Bar -->
-          <button onclick="sendSplitNotifications()" id="sendSplitBtn" class="w-full py-4 px-6 rounded-2xl font-bold transition shadow-xl cursor-pointer flex items-center justify-between hover:opacity-90" style="background: var(--btn-primary-bg); color: var(--btn-primary-text);">
+          <button onclick="sendSplitNotifications()" id="sendSplitBtn" class="w-full py-4 px-6 rounded-2xl font-bold transition cursor-pointer flex items-center justify-between hover:opacity-90" style="background: var(--btn-primary-bg); color: var(--btn-primary-text);">
             <div class="text-left">
               <span id="splitCtaTotalVal" class="text-lg font-black font-mono-num block leading-tight">₹${(friendsSum / 100).toFixed(2)}</span>
               <span class="text-[11px] uppercase tracking-wider font-bold opacity-75">FRIENDS OWE</span>
@@ -7099,7 +7170,7 @@
             if (pending.length >0) {
               banner.classList.remove('hidden');
               banner.innerHTML = `
-                <div class="apple-glass rounded-3xl p-4 sm:p-5 border shadow-2xl space-y-3" style="background: rgba(16, 185, 129, 0.08); border-color: rgba(16, 185, 129, 0.4);">
+                <div class="apple-glass rounded-3xl p-4 sm:p-5 border space-y-3" style="background: rgba(16, 185, 129, 0.08); border-color: rgba(16, 185, 129, 0.4);">
                   <div class="flex items-center justify-between">
                     <div class="flex items-center gap-2">
                       <span class="text-xl"></span>
@@ -7148,7 +7219,7 @@
         }
         banner.classList.remove('hidden');
         banner.innerHTML = reqs.map(r => `
-          <div class="apple-glass rounded-3xl p-4 border shadow-xl flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-2" style="background: var(--card-bg); border-color: rgba(245, 158, 11, 0.4);">
+          <div class="apple-glass rounded-3xl p-4 border flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-2" style="background: var(--card-bg); border-color: rgba(245, 158, 11, 0.4);">
             <div class="flex items-center gap-2.5">
               <span class="text-xl"></span>
               <div>
@@ -7176,7 +7247,7 @@
   </script>
 
   <!-- FLOATING COMPARE BAR & MODAL -->
-  <div id="compareFloatingBar" class="hidden fixed bottom-5 left-1/2 -translate-x-1/2 z-40 px-5 py-3 rounded-full shadow-2xl border flex items-center gap-4 text-xs" style="background: var(--card-bg); border-color: rgba(245,158,11,0.5);">
+  <div id="compareFloatingBar" class="hidden fixed bottom-5 left-1/2 -translate-x-1/2 z-40 px-5 py-3 rounded-full border flex items-center gap-4 text-xs" style="background: var(--card-bg); border-color: rgba(245,158,11,0.5);">
     <span id="compareCountLabel" class="font-bold" style="color: var(--text-primary);">2 cafes selected</span>
     <button onclick="openCompareModal()" class="px-4 py-1.5 rounded-full font-extrabold bg-amber-500 text-black cursor-pointer">Compare Side-by-Side</button>
   </div>
@@ -7335,7 +7406,7 @@
             if (!_passportPlaneMarker && _passportMap) {
               const pIcon = L.divIcon({
                 className: '',
-                html: `<div class="dd-plane-pin" title="Your live location">✈️</div>`,
+                html: `<div class="dd-plane-pin" title="Your live location">✈</div>`,
                 iconSize: [36, 36],
                 iconAnchor: [18, 18]
               });
@@ -8427,7 +8498,7 @@
           <article class="apple-card rounded-2xl overflow-hidden flex flex-col justify-between border transition hover:-translate-y-0.5 cursor-pointer" style="border-color: var(--border-subtle);" onclick="openCelebrationBuilder(null, '${o.name.replace(/'/g, "\\'")}', 'special_table')">
             <div class="relative h-32 bg-neutral-900 overflow-hidden">
               <img src="${o.image}" alt="${o.name}" loading="lazy" class="w-full h-full object-cover">
-              <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent"></div>
+              <div class="absolute inset-0 from-black/80 via-black/20 to-transparent"></div>
               <span class="absolute top-2.5 left-2.5 text-xl">${o.icon}</span>
               <h3 class="absolute bottom-2.5 left-3 right-3 text-base font-black text-white leading-tight">${o.name}</h3>
             </div>
@@ -9320,7 +9391,7 @@
   </script>
 
   <footer class="max-w-6xl mx-auto px-4 py-8 mt-8 border-t text-center text-xs flex flex-wrap items-center justify-between gap-3" style="border-color: var(--border-subtle); color: var(--text-muted);">
-    <span>© 2026 DineDynamic • Dehradun Smart Cafe Discovery</span>
+    <span>© 2026 DineDynamic • Dehradun Budget Cafe Booking</span>
     <div class="flex items-center gap-4">
       <a href="/legal.html#privacy" class="hover:text-amber-400">Privacy Policy</a>
       <a href="/legal.html#refund" class="hover:text-amber-400">Cancellation & Refund Policy</a>

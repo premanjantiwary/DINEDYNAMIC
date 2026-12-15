@@ -1976,11 +1976,14 @@ class DineDynamicHandler(http.server.SimpleHTTPRequestHandler):
             overlaps = get_overlapping_reservations(data.get("reservations", []), venue_id, slot_ts, duration_minutes, now)
             occ_ids = {r.get("tableId") or f"T-{int(r.get('tableNum', 0)):02d}" for r in overlaps}
             free = [t for t in eligible_tables if t["tableId"] not in occ_ids]
+            slot_disc = get_effective_discount(venue, slot_dt)
             slots.append({
                 "time": t_str,
                 "label": slot_dt.strftime("%I:%M %p").lstrip("0"),
                 "availableCount": len(free),
-                "isAvailable": len(free) > 0
+                "isAvailable": len(free) > 0,
+                "isHappyHour": bool(slot_disc.get("isHappyHour")),
+                "discountPercent": int(slot_disc.get("discountPercent", 0)) if slot_disc.get("enabled") else 0
             })
 
         cats = sorted(list({t["seatingCategory"] for t in tables if not t.get("isBlocked")}))
@@ -4130,11 +4133,23 @@ class DineDynamicHandler(http.server.SimpleHTTPRequestHandler):
             self.send_json_response({"success": False, "error": "ALREADY_REVIEWED: Review already submitted for this visit."}, status=409)
             return
 
+        def _clamp_r(val, default):
+            try:
+                return max(1, min(5, int(val)))
+            except (TypeError, ValueError):
+                return default
+        food_rating = _clamp_r(body.get("foodRating"), rating)
+        service_rating = _clamp_r(body.get("serviceRating"), rating)
+        ambience_rating = _clamp_r(body.get("ambienceRating"), rating)
+
         review_entry = {
             "id": f"rev-{uuid.uuid4().hex[:8]}",
             "reservationId": matched_res["id"],
             "guestName": matched_res.get("guestName") or (session.get("name") if session else "Verified Diner"),
             "rating": rating,
+            "foodRating": food_rating,
+            "serviceRating": service_rating,
+            "ambienceRating": ambience_rating,
             "comment": comment or "Great ambience and smooth check-in!",
             "verifiedDiner": True,
             "createdAt": time.time()
