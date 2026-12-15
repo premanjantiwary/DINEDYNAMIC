@@ -1362,6 +1362,8 @@ class DineDynamicHandler(http.server.SimpleHTTPRequestHandler):
         routes = {
             "/": self.handle_serve_index,
             "/index.html": self.handle_serve_index,
+            "/auth": self.handle_serve_auth,
+            "/auth.html": self.handle_serve_auth,
             "/api/venues": lambda: self.handle_get_venues(parsed),
             "/api/locations": self.handle_get_locations,
             "/api/owner/reservations": self.handle_get_owner_reservations,
@@ -1487,10 +1489,10 @@ class DineDynamicHandler(http.server.SimpleHTTPRequestHandler):
         else:
             self.send_json_response({"success": False, "error": "Endpoint not found"}, status=404)
 
-    def handle_serve_index(self):
-        index_path = os.path.join(PUBLIC_DIR, "index.html")
+    def handle_serve_html(self, filename):
+        file_path = os.path.join(PUBLIC_DIR, filename)
         try:
-            with open(index_path, "rb") as f:
+            with open(file_path, "rb") as f:
                 content = f.read()
             self.send_response(200)
             self.send_header("Content-Type", "text/html; charset=utf-8")
@@ -1499,7 +1501,13 @@ class DineDynamicHandler(http.server.SimpleHTTPRequestHandler):
             self.end_headers()
             self.wfile.write(content)
         except Exception as e:
-            self.send_error(500, f"Error reading index.html: {e}")
+            self.send_error(500, f"Error reading {filename}: {e}")
+
+    def handle_serve_index(self):
+        self.handle_serve_html("index.html")
+
+    def handle_serve_auth(self):
+        self.handle_serve_html("auth.html")
 
     def handle_get_locations(self):
         self.send_json_response({"success": True, "locations": DEHRADUN_HUBS})
@@ -1584,28 +1592,43 @@ class DineDynamicHandler(http.server.SimpleHTTPRequestHandler):
             # Calculate exact distance
             dist_km = haversine_distance_km(user_lat, user_lng, venue["latitude"], venue["longitude"])
 
-            # Tax-aware budget invariant: ensure combo total + GST never exceeds budget_paise
+            # Tax-aware budget invariant: ensure combo or at least one eligible menu item fits budget_paise
             tax_inclusive = bool(venue.get("taxInclusive", True))
             gst_pct = 0 if tax_inclusive else int(venue.get("gstPercent", 5))
             effective_menu_budget = budget_paise if gst_pct == 0 else int(budget_paise * 100 / (100 + gst_pct))
 
+            affordable_items = [
+                m for m in eligible_menu
+                if (m["pricePaise"] + (0 if tax_inclusive else math.ceil(m["pricePaise"] * gst_pct / 100))) <= budget_paise
+            ]
+            if not affordable_items:
+                continue # No eligible menu item fits within budget
+
             # Run Knapsack Optimizer on eligible menu items only
             combo = solve_knapsack_combo(eligible_menu, effective_menu_budget)
-            if not combo:
-                continue # Invariant: Do not show venue if no full meal fits budget
+            if combo:
+                gst_paise = 0 if tax_inclusive else math.ceil(combo["totalCostPaise"] * gst_pct / 100)
+                tax_incl_total = combo["totalCostPaise"] + gst_paise
+                if tax_incl_total <= budget_paise:
+                    combo["gstPaise"] = gst_paise
+                    combo["finalTaxInclusivePaise"] = tax_incl_total
+                else:
+                    combo = None
 
-            gst_paise = 0 if tax_inclusive else math.ceil(combo["totalCostPaise"] * gst_pct / 100)
-            tax_incl_total = combo["totalCostPaise"] + gst_paise
-            if tax_incl_total > budget_paise:
-                continue
+            if combo:
+                remaining_paise = max(0, budget_paise - combo["finalTaxInclusivePaise"])
+            else:
+                min_item_paise = min(
+                    m["pricePaise"] + (0 if tax_inclusive else math.ceil(m["pricePaise"] * gst_pct / 100))
+                    for m in affordable_items
+                )
+                remaining_paise = max(0, budget_paise - min_item_paise)
 
-            combo["gstPaise"] = gst_paise
-            combo["finalTaxInclusivePaise"] = tax_incl_total
             item = dict(venue)
             item["taxInclusive"] = tax_inclusive
             item["gstPercent"] = gst_pct
             item["optimalCombo"] = combo
-            item["remainingBudgetPaise"] = max(0, budget_paise - tax_incl_total)
+            item["remainingBudgetPaise"] = remaining_paise
             item["filteredMenu"] = eligible_menu
             if item.get("kycStatus") == "rejected":
                 continue

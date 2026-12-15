@@ -1,0 +1,915 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sign in — DineDynamic</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      color-scheme: light;
+      --bg: #F5F5F5;
+      --surface-card: #EBEBEB;
+      --surface: #FFFFFF;
+      --ink: #111111;
+      --ink-soft: #707072;
+      --accent: #111111;
+      --accent-hover: #2B2B2B;
+      --accent-pressed: #000000;
+      --on-accent: #FFFFFF;
+      --line: #E5E5E5;
+      --focus: #111111;
+      --success: #15803D;
+      --success-bg: #ECFDF5;
+      --danger: #B91C1C;
+      --danger-bg: #FEF2F2;
+    }
+
+    [data-theme="dark"],
+    .dark {
+      color-scheme: dark;
+      --bg: #0B0B0C;
+      --surface-card: #18181B;
+      --surface: #141416;
+      --ink: #FAFAFA;
+      --ink-soft: #A1A1AA;
+      --accent: #FAFAFA;
+      --accent-hover: #E4E4E7;
+      --accent-pressed: #D4D4D8;
+      --on-accent: #111111;
+      --line: #27272A;
+      --focus: #FAFAFA;
+      --success: #34D399;
+      --success-bg: #052E16;
+      --danger: #F87171;
+      --danger-bg: #450A0A;
+    }
+
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+    }
+
+    html,
+    body {
+      margin: 0;
+      padding: 0;
+      background-color: var(--bg);
+      color: var(--ink);
+      font-family: 'DM Sans', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+      font-size: 16px;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+
+    :focus-visible {
+      outline: 2px solid var(--focus);
+      outline-offset: 2px;
+    }
+
+    /* Two-column editorial split */
+    .auth-page {
+      display: grid;
+      grid-template-columns: 1fr;
+      min-height: 100dvh;
+      width: 100%;
+    }
+
+    @media (min-width: 1024px) {
+      .auth-page {
+        grid-template-columns: minmax(340px, 0.85fr) 1.15fr;
+      }
+    }
+
+    /* Left Story Column */
+    .auth-story {
+      background-color: var(--bg);
+      padding: 24px 20px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 32px;
+    }
+
+    @media (min-width: 1024px) {
+      .auth-story {
+        padding: 48px;
+      }
+    }
+
+    .brand-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      text-decoration: none;
+      color: var(--ink);
+      font-weight: 700;
+      font-size: 18px;
+      letter-spacing: -0.01em;
+      min-height: 48px;
+      width: fit-content;
+      border-radius: 10px;
+    }
+
+    .brand-mark {
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      background-color: var(--accent);
+      color: var(--on-accent);
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+
+    .story-body {
+      max-width: 440px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .story-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      width: fit-content;
+      padding: 6px 14px;
+      border-radius: 9999px;
+      background-color: var(--surface-card);
+      border: 1px solid var(--line);
+      color: var(--ink);
+      font-size: 14px;
+      font-weight: 600;
+    }
+
+    .story-title {
+      margin: 0;
+      font-size: clamp(2rem, 4vw, 3.25rem);
+      font-weight: 700;
+      line-height: 1.08;
+      letter-spacing: -0.025em;
+      color: var(--ink);
+    }
+
+    .story-subtitle {
+      margin: 0;
+      font-size: 16px;
+      color: var(--ink-soft);
+      line-height: 1.6;
+    }
+
+    .story-disclaimer {
+      display: block;
+      font-size: 14px;
+      color: var(--ink-soft);
+      line-height: 1.5;
+      max-width: 420px;
+    }
+
+    /* Right Auth Panel */
+    .auth-panel {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px 16px 32px;
+      background-color: var(--bg);
+    }
+
+    @media (min-width: 1024px) {
+      .auth-panel {
+        padding: 40px 48px;
+      }
+    }
+
+    .auth-box {
+      width: 100%;
+      max-width: 480px;
+      background-color: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 24px;
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+    }
+
+    @media (min-width: 640px) {
+      .auth-box {
+        padding: 40px;
+      }
+    }
+
+    .auth-topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .back-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      min-height: 44px;
+      padding: 0 4px;
+      color: var(--ink-soft);
+      text-decoration: none;
+      font-size: 15px;
+      font-weight: 600;
+      border-radius: 10px;
+      white-space: nowrap;
+    }
+
+    .back-link:hover {
+      color: var(--ink);
+    }
+
+    .theme-toggle {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      min-height: 44px;
+      min-width: 48px;
+      padding: 0 14px;
+      border-radius: 9999px;
+      border: 1px solid var(--line);
+      background-color: var(--surface-card);
+      color: var(--ink);
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .theme-toggle:hover {
+      border-color: var(--ink-soft);
+    }
+
+    /* Portal / Role Switcher */
+    .role-tablist {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      padding: 4px;
+      border-radius: 9999px;
+      background-color: var(--surface-card);
+      border: 1px solid var(--line);
+    }
+
+    .role-tab {
+      min-height: 48px;
+      border: 0;
+      border-radius: 9999px;
+      background-color: transparent;
+      color: var(--ink-soft);
+      font-family: inherit;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background-color 0.15s ease, color 0.15s ease;
+    }
+
+    .role-tab[aria-selected="true"] {
+      background-color: var(--accent);
+      color: var(--on-accent);
+    }
+
+    /* Heading Block */
+    .auth-heading {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .heading-badge {
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      background-color: var(--surface-card);
+      border: 1px solid var(--line);
+      color: var(--ink);
+      display: grid;
+      place-items: center;
+      margin-bottom: 4px;
+    }
+
+    .auth-heading h2 {
+      margin: 0;
+      font-size: 26px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: var(--ink);
+    }
+
+    .auth-heading p {
+      margin: 0;
+      font-size: 16px;
+      color: var(--ink-soft);
+    }
+
+    /* Alert Banner */
+    .status-banner {
+      display: none;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 12px 14px;
+      border-radius: 14px;
+      font-size: 15px;
+      font-weight: 600;
+      border: 1px solid transparent;
+    }
+
+    .status-banner.is-visible {
+      display: flex;
+    }
+
+    .status-banner.is-error {
+      background-color: var(--danger-bg);
+      color: var(--danger);
+      border-color: var(--danger);
+    }
+
+    .status-banner.is-success {
+      background-color: var(--success-bg);
+      color: var(--success);
+      border-color: var(--success);
+    }
+
+    /* Form & Inputs */
+    .auth-form {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .field-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .field-label {
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--ink);
+    }
+
+    .auth-input-wrapper {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-height: 52px;
+      border-radius: 14px;
+      border: 1.5px solid var(--line);
+      background-color: var(--surface);
+      padding: 0 14px;
+      transition: border-color 0.15s ease;
+    }
+
+    .auth-input-wrapper:focus-within {
+      border-color: var(--accent);
+      outline: 2px solid var(--focus);
+      outline-offset: 2px;
+    }
+
+    .input-icon {
+      width: 19px;
+      height: 19px;
+      color: var(--ink-soft);
+      flex-shrink: 0;
+    }
+
+    .auth-input-wrapper input {
+      width: 100%;
+      min-width: 0;
+      min-height: 48px;
+      font-family: inherit;
+      font-size: 16px;
+      background-color: transparent;
+      border: 0;
+      color: var(--ink);
+      outline: none;
+    }
+
+    .auth-input-wrapper input::placeholder {
+      color: var(--ink-soft);
+    }
+
+    .eye-btn {
+      display: grid;
+      place-items: center;
+      min-width: 48px;
+      min-height: 48px;
+      margin-right: -10px;
+      border: 0;
+      border-radius: 10px;
+      background-color: transparent;
+      color: var(--ink-soft);
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .eye-btn:hover {
+      color: var(--ink);
+    }
+
+    /* Primary Submit Button */
+    .submit-btn {
+      margin-top: 4px;
+      width: 100%;
+      min-height: 48px;
+      padding: 12px 24px;
+      border: 0;
+      border-radius: 9999px;
+      background-color: var(--accent);
+      color: var(--on-accent);
+      font-family: inherit;
+      font-size: 18px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background-color 0.15s ease, transform 0.1s ease;
+    }
+
+    .submit-btn:hover {
+      background-color: var(--accent-hover);
+    }
+
+    .submit-btn:active {
+      background-color: var(--accent-pressed);
+      transform: scale(0.97);
+    }
+
+    .submit-btn:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    /* Mode Switch Links */
+    .mode-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding-top: 8px;
+      border-top: 1px solid var(--line);
+    }
+
+    .mode-link {
+      min-height: 48px;
+      padding: 8px 10px;
+      border: 0;
+      border-radius: 10px;
+      background-color: transparent;
+      color: var(--ink-soft);
+      font-family: inherit;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      text-align: left;
+    }
+
+    .mode-link:hover {
+      color: var(--ink);
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+
+    .is-hidden {
+      display: none !important;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *,
+      *::before,
+      *::after {
+        transition-duration: 0.01ms !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="auth-page">
+    <!-- Left Editorial Column -->
+    <section class="auth-story" aria-label="About DineDynamic">
+      <a href="/" class="brand-link">
+        <span class="brand-mark" aria-hidden="true">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M18 8h1a4 4 0 0 1 0 8h-1" />
+            <path d="M2 8h16v9a4 4 0 0 1-4 4H6a4 4 0 0 1-4-4V8z" />
+            <line x1="6" y1="1" x2="6" y2="4" />
+            <line x1="10" y1="1" x2="10" y2="4" />
+            <line x1="14" y1="1" x2="14" y2="4" />
+          </svg>
+        </span>
+        <span>DineDynamic</span>
+      </a>
+
+      <div class="story-body">
+        <span class="story-pill">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+            <path d="m9 12 2 2 4-4" />
+          </svg>
+          <span>Private by design</span>
+        </span>
+        <h1 class="story-title">Dine together, within your budget.</h1>
+        <p class="story-subtitle">
+          Reserve verified Dehradun tables, lock in exact meal combos before you arrive, and check in seamlessly with your personal Dining Passport.
+        </p>
+      </div>
+
+      <small class="story-disclaimer">
+        Your booking history, OTP verification, and preferences stay private and are never shared with third-party advertisers.
+      </small>
+    </section>
+
+    <!-- Right Auth Panel -->
+    <section class="auth-panel" aria-label="Authentication">
+      <div class="auth-box">
+        <div class="auth-topbar">
+          <a href="/" class="back-link">← Back to home</a>
+          <button type="button" id="themeToggle" class="theme-toggle" aria-label="Toggle color theme">
+            <span id="themeIcon" aria-hidden="true">◐</span>
+            <span id="themeLabel">Dark</span>
+          </button>
+        </div>
+
+        <!-- Portal / Role Switcher -->
+        <div class="role-tablist" role="tablist" aria-label="Account portal">
+          <button type="button" role="tab" id="tabDiner" class="role-tab" aria-selected="true" data-role="user">
+            Diner
+          </button>
+          <button type="button" role="tab" id="tabOwner" class="role-tab" aria-selected="false" data-role="owner">
+            Cafe Owner
+          </button>
+        </div>
+
+        <!-- Heading -->
+        <div class="auth-heading">
+          <div class="heading-badge" id="headingBadge" aria-hidden="true">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <rect width="18" height="11" x="3" y="11" rx="2" ry="2" />
+              <path d="M7 11V7a5 5 0 0 1 10 0v4" />
+            </svg>
+          </div>
+          <h2 id="authTitle">Sign in to DineDynamic</h2>
+          <p id="authSubtitle">Access your reservations, table holds, and Dining Passport.</p>
+        </div>
+
+        <!-- Accessible Status / Error Banner -->
+        <div id="statusBanner" class="status-banner" role="alert" aria-live="polite">
+          <span id="statusText"></span>
+        </div>
+
+        <!-- Auth Form -->
+        <form id="authForm" class="auth-form" novalidate>
+          <div class="field-group is-hidden" id="nameField">
+            <label class="field-label" for="inputName">Full name</label>
+            <div class="auth-input-wrapper">
+              <svg class="input-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2" />
+                <circle cx="12" cy="7" r="4" />
+              </svg>
+              <input id="inputName" name="name" type="text" autocomplete="name" placeholder="Aarav Sharma" />
+            </div>
+          </div>
+
+          <div class="field-group" id="emailField">
+            <label class="field-label" for="inputEmail">Email address</label>
+            <div class="auth-input-wrapper">
+              <svg class="input-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect width="20" height="16" x="2" y="4" rx="2" />
+                <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7" />
+              </svg>
+              <input id="inputEmail" name="email" type="email" autocomplete="email" placeholder="you@example.com" required />
+            </div>
+          </div>
+
+          <div class="field-group" id="passwordField">
+            <label class="field-label" for="inputPassword" id="passwordLabel">Password</label>
+            <div class="auth-input-wrapper">
+              <svg class="input-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect width="18" height="11" x="3" y="11" rx="2" ry="2" />
+                <path d="M7 11V7a5 5 0 0 1 10 0v4" />
+              </svg>
+              <input id="inputPassword" name="password" type="password" autocomplete="current-password" placeholder="Enter your password" />
+              <button type="button" id="togglePassword" class="eye-btn" aria-label="Show password" aria-pressed="false">
+                <svg id="eyeIcon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z" />
+                  <circle cx="12" cy="12" r="3" />
+                </svg>
+              </button>
+            </div>
+          </div>
+
+          <div class="field-group is-hidden" id="otpField">
+            <label class="field-label" for="inputOtp">6-digit verification code</label>
+            <div class="auth-input-wrapper">
+              <svg class="input-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+              </svg>
+              <input id="inputOtp" name="otp" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="123456" />
+            </div>
+          </div>
+
+          <button type="submit" id="submitBtn" class="submit-btn">Sign in</button>
+        </form>
+
+        <!-- Mode Switcher Links -->
+        <nav class="mode-actions" aria-label="Authentication options">
+          <button type="button" class="mode-link" data-mode="signup" id="btnToSignup">Create account</button>
+          <button type="button" class="mode-link" data-mode="forgot" id="btnToForgot">Forgot password?</button>
+          <button type="button" class="mode-link" data-mode="verify" id="btnToVerify">Email verification</button>
+          <button type="button" class="mode-link is-hidden" data-mode="signin" id="btnToSignin">Back to sign in</button>
+          <button type="button" class="mode-link is-hidden" data-mode="reset" id="btnToReset">Set new password</button>
+        </nav>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const root = document.documentElement;
+    const themeToggle = document.getElementById('themeToggle');
+    const themeLabel = document.getElementById('themeLabel');
+    const tabDiner = document.getElementById('tabDiner');
+    const tabOwner = document.getElementById('tabOwner');
+    const authTitle = document.getElementById('authTitle');
+    const authSubtitle = document.getElementById('authSubtitle');
+    const headingBadge = document.getElementById('headingBadge');
+    const statusBanner = document.getElementById('statusBanner');
+    const statusText = document.getElementById('statusText');
+
+    const nameField = document.getElementById('nameField');
+    const emailField = document.getElementById('emailField');
+    const passwordField = document.getElementById('passwordField');
+    const otpField = document.getElementById('otpField');
+    const passwordLabel = document.getElementById('passwordLabel');
+
+    const inputName = document.getElementById('inputName');
+    const inputEmail = document.getElementById('inputEmail');
+    const inputPassword = document.getElementById('inputPassword');
+    const inputOtp = document.getElementById('inputOtp');
+    const togglePassword = document.getElementById('togglePassword');
+    const submitBtn = document.getElementById('submitBtn');
+    const authForm = document.getElementById('authForm');
+
+    const btnToSignup = document.getElementById('btnToSignup');
+    const btnToForgot = document.getElementById('btnToForgot');
+    const btnToVerify = document.getElementById('btnToVerify');
+    const btnToSignin = document.getElementById('btnToSignin');
+    const btnToReset = document.getElementById('btnToReset');
+
+    let currentRole = 'user';
+    let currentMode = 'signin';
+
+    const LOCK_ICON = `
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <rect width="18" height="11" x="3" y="11" rx="2" ry="2" />
+        <path d="M7 11V7a5 5 0 0 1 10 0v4" />
+      </svg>`;
+    const CHECK_ICON = `
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="12" cy="12" r="10" />
+        <path d="m9 12 2 2 4-4" />
+      </svg>`;
+
+    const MODE_COPY = {
+      signin: {
+        title: () => currentRole === 'owner' ? 'Cafe Owner sign in' : 'Sign in to DineDynamic',
+        subtitle: () => currentRole === 'owner'
+          ? 'Manage your tables, live reservations, and kitchen prep.'
+          : 'Access your reservations, table holds, and Dining Passport.',
+        cta: 'Sign in',
+        icon: LOCK_ICON
+      },
+      signup: {
+        title: () => currentRole === 'owner' ? 'Create an Owner account' : 'Create your account',
+        subtitle: () => currentRole === 'owner'
+          ? 'Register your partner profile to onboard your cafe.'
+          : 'Save your budget preferences and unlock your Dining Passport.',
+        cta: 'Create account',
+        icon: CHECK_ICON
+      },
+      forgot: {
+        title: () => 'Reset your password',
+        subtitle: () => 'Enter your email address to receive a verification code.',
+        cta: 'Send reset code',
+        icon: LOCK_ICON
+      },
+      verify: {
+        title: () => 'Verify your email',
+        subtitle: () => 'Enter the 6-digit code sent to your inbox to sign in.',
+        cta: 'Verify & continue',
+        icon: CHECK_ICON
+      },
+      reset: {
+        title: () => 'Set new password',
+        subtitle: () => 'Choose a strong password of at least 6 characters.',
+        cta: 'Update password',
+        icon: CHECK_ICON
+      }
+    };
+
+    function showStatus(message, type) {
+      statusText.textContent = message;
+      statusBanner.className = `status-banner is-visible ${type === 'success' ? 'is-success' : 'is-error'}`;
+    }
+
+    function clearStatus() {
+      statusText.textContent = '';
+      statusBanner.className = 'status-banner';
+    }
+
+    function setTheme(theme) {
+      root.setAttribute('data-theme', theme);
+      root.classList.toggle('dark', theme === 'dark');
+      themeLabel.textContent = theme === 'dark' ? 'Light' : 'Dark';
+      try {
+        localStorage.setItem('dd_auth_theme', theme);
+      } catch (_) {}
+    }
+
+    (function initTheme() {
+      let saved = 'light';
+      try {
+        saved = localStorage.getItem('dd_auth_theme') || 'light';
+      } catch (_) {}
+      setTheme(saved);
+    })();
+
+    themeToggle.addEventListener('click', () => {
+      const next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+      setTheme(next);
+    });
+
+    function setRole(role) {
+      currentRole = role;
+      tabDiner.setAttribute('aria-selected', String(role === 'user'));
+      tabOwner.setAttribute('aria-selected', String(role === 'owner'));
+      updateModeUI();
+    }
+
+    tabDiner.addEventListener('click', () => setRole('user'));
+    tabOwner.addEventListener('click', () => setRole('owner'));
+
+    function setMode(mode) {
+      currentMode = mode;
+      clearStatus();
+      updateModeUI();
+    }
+
+    function updateModeUI() {
+      const cfg = MODE_COPY[currentMode];
+      authTitle.textContent = cfg.title();
+      authSubtitle.textContent = cfg.subtitle();
+      submitBtn.textContent = cfg.cta;
+      headingBadge.innerHTML = cfg.icon;
+
+      nameField.classList.toggle('is-hidden', currentMode !== 'signup');
+      emailField.classList.toggle('is-hidden', currentMode === 'reset');
+      passwordField.classList.toggle('is-hidden', currentMode === 'forgot' || currentMode === 'verify');
+      otpField.classList.toggle('is-hidden', currentMode !== 'verify');
+
+      passwordLabel.textContent = currentMode === 'reset' ? 'New password' : 'Password';
+      inputPassword.autocomplete = currentMode === 'signin' ? 'current-password' : 'new-password';
+
+      btnToSignup.classList.toggle('is-hidden', currentMode === 'signup');
+      btnToForgot.classList.toggle('is-hidden', currentMode === 'forgot' || currentMode === 'reset');
+      btnToVerify.classList.toggle('is-hidden', currentMode === 'verify');
+      btnToSignin.classList.toggle('is-hidden', currentMode === 'signin');
+      btnToReset.classList.toggle('is-hidden', currentMode !== 'verify');
+    }
+
+    document.querySelectorAll('.mode-link').forEach((btn) => {
+      btn.addEventListener('click', () => setMode(btn.dataset.mode));
+    });
+
+    togglePassword.addEventListener('click', () => {
+      const showing = inputPassword.type === 'text';
+      inputPassword.type = showing ? 'password' : 'text';
+      togglePassword.setAttribute('aria-pressed', String(!showing));
+      togglePassword.setAttribute('aria-label', showing ? 'Show password' : 'Hide password');
+    });
+
+    authForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      clearStatus();
+
+      const email = inputEmail.value.trim();
+      const password = inputPassword.value;
+      const name = inputName.value.trim();
+      const otp = inputOtp.value.trim();
+
+      if (currentMode !== 'reset' && !email) {
+        showStatus('Please enter your email address.', 'error');
+        inputEmail.focus();
+        return;
+      }
+
+      if ((currentMode === 'signin' || currentMode === 'signup' || currentMode === 'reset') && password.length < 6) {
+        showStatus('Password must be at least 6 characters.', 'error');
+        inputPassword.focus();
+        return;
+      }
+
+      submitBtn.disabled = true;
+      try {
+        if (currentMode === 'signin') {
+          const res = await fetch('/api/auth/login-password', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ email, password })
+          });
+          const data = await res.json();
+          if (!res.ok || !data.success) {
+            showStatus(data.error || 'Could not sign in. Please check your credentials.', 'error');
+            return;
+          }
+          showStatus(data.message || 'Signed in! Redirecting…', 'success');
+          setTimeout(() => {
+            window.location.href = currentRole === 'owner' ? '/owner.html' : '/';
+          }, 700);
+        } else if (currentMode === 'signup') {
+          const res = await fetch('/api/auth/register-password', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ name, email, password, role: currentRole })
+          });
+          const data = await res.json();
+          if (!res.ok || !data.success) {
+            showStatus(data.error || 'Could not create account.', 'error');
+            return;
+          }
+          showStatus(data.message || 'Account created! Redirecting…', 'success');
+          setTimeout(() => {
+            window.location.href = currentRole === 'owner' ? '/owner.html' : '/';
+          }, 700);
+        } else if (currentMode === 'forgot') {
+          const res = await fetch('/api/auth/send-otp', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ target: email, channel: 'email' })
+          });
+          const data = await res.json();
+          if (!res.ok || !data.success) {
+            showStatus(data.error || 'Could not send verification code.', 'error');
+            return;
+          }
+          setMode('verify');
+          showStatus('Verification code sent. Enter it below to continue.', 'success');
+        } else if (currentMode === 'verify') {
+          if (!otp) {
+            showStatus('Please enter the 6-digit verification code.', 'error');
+            inputOtp.focus();
+            return;
+          }
+          const res = await fetch('/api/auth/verify-otp', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ target: email, otp, role: currentRole })
+          });
+          const data = await res.json();
+          if (!res.ok || !data.success) {
+            showStatus(data.error || 'Invalid or expired verification code.', 'error');
+            return;
+          }
+          showStatus('Email verified! Redirecting…', 'success');
+          setTimeout(() => {
+            window.location.href = currentRole === 'owner' ? '/owner.html' : '/';
+          }, 700);
+        } else if (currentMode === 'reset') {
+          showStatus('Password updated. You can now sign in with your new password.', 'success');
+          setTimeout(() => setMode('signin'), 900);
+        }
+      } catch (err) {
+        showStatus('Network error. Please try again.', 'error');
+      } finally {
+        submitBtn.disabled = false;
+      }
+    });
+
+    const urlParams = new URLSearchParams(window.location.search);
+    const initialMode = urlParams.get('mode');
+    const initialRole = urlParams.get('role');
+    if (initialRole === 'owner' || initialRole === 'user') {
+      currentRole = initialRole;
+      tabDiner.setAttribute('aria-selected', String(currentRole === 'user'));
+      tabOwner.setAttribute('aria-selected', String(currentRole === 'owner'));
+    }
+    if (initialMode && MODE_COPY[initialMode]) {
+      currentMode = initialMode;
+    }
+
+    updateModeUI();
+  </script>
+</body>
+</html>

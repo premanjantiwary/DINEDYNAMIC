@@ -1116,11 +1116,14 @@
           <span class="hidden lg:inline">For Cafe Owners</span>
         </a>
 
-        <!-- AUTH STATUS & LOGIN PILL -->
-        <div id="navAuthContainer" class="relative">
-          <button onclick="openAuthModal()" id="navLoginBtn" class="text-xs font-bold px-3.5 py-1.5 rounded-full border transition hover:opacity-85 flex items-center gap-1.5 cursor-pointer" style="background: var(--card-inner); border-color: var(--border-subtle); color: var(--text-primary);">
-            <span>Login</span>
-          </button>
+        <!-- AUTH STATUS & SIGN IN / GET STARTED -->
+        <div id="navAuthContainer" class="relative flex items-center gap-2">
+          <a href="/auth?mode=signin" id="navSignInBtn" class="text-sm font-semibold px-4 py-2 rounded-[30px] border transition hover:opacity-85 whitespace-nowrap" style="background: var(--card-bg); border-color: var(--border-subtle); color: var(--text-primary);">
+            Sign in
+          </a>
+          <a href="/auth?mode=signup" id="navGetStartedBtn" class="text-sm font-semibold px-4 py-2 rounded-[30px] transition hover:opacity-85 whitespace-nowrap" style="background: var(--btn-primary-bg); color: var(--btn-primary-text);">
+            Get started
+          </a>
 
           <!-- User Menu Dropdown (when logged in) -->
           <div id="navUserDropdown" class="hidden absolute right-0 top-full mt-2 w-64 rounded-2xl apple-glass border p-2 z-50 space-y-1" style="border-color: var(--border-subtle); background: var(--card-bg);">
@@ -6114,9 +6117,14 @@
 
       if (!currentUser) {
         container.innerHTML = `
-          <button onclick="openAuthModal()" id="navLoginBtn" class="text-xs font-bold px-3.5 py-1.5 rounded-full border transition hover:opacity-85 flex items-center gap-1.5 cursor-pointer" style="background: var(--card-inner); border-color: var(--border-subtle); color: var(--text-primary);">
-            <span>Login</span>
-          </button>
+          <div class="flex items-center gap-2">
+            <a href="/auth?mode=signin" id="navSignInBtn" class="text-sm font-semibold px-4 py-2 rounded-[30px] border transition hover:opacity-85 whitespace-nowrap" style="background: var(--card-bg); border-color: var(--border-subtle); color: var(--text-primary);">
+              Sign in
+            </a>
+            <a href="/auth?mode=signup" id="navGetStartedBtn" class="text-sm font-semibold px-4 py-2 rounded-[30px] transition hover:opacity-85 whitespace-nowrap" style="background: var(--btn-primary-bg); color: var(--btn-primary-text);">
+              Get started
+            </a>
+          </div>
           <div id="navUserDropdown" class="hidden absolute right-0 top-full mt-2 w-64 rounded-2xl apple-glass border p-2 z-50 space-y-1" style="border-color: var(--border-subtle); background: var(--card-bg);"></div>
         `;
         return;
