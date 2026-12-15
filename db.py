@@ -107,6 +107,126 @@ def _sync_reservations_index_pg(cur, reservations):
         )
 
 
+def _sync_relational_tables_pg(cur, data):
+    cur.execute("DELETE FROM venues")
+    for v in (data.get("venues") or []):
+        vid = str(v.get("id") or "").strip()
+        if not vid:
+            continue
+        cur.execute(
+            """
+            INSERT INTO venues (id, name, hub_area, open_time, close_time, avg_spend_paise, verified_rating, is_approved, updated_at)
+            VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s)
+            ON CONFLICT (id) DO UPDATE SET name = EXCLUDED.name, hub_area = EXCLUDED.hub_area, avg_spend_paise = EXCLUDED.avg_spend_paise, verified_rating = EXCLUDED.verified_rating, is_approved = EXCLUDED.is_approved, updated_at = EXCLUDED.updated_at
+            """,
+            (
+                vid,
+                str(v.get("name") or "Cafe"),
+                str(v.get("hubArea") or "Dehradun"),
+                str(v.get("openTime") or "09:00"),
+                str(v.get("closeTime") or "23:00"),
+                int(v.get("avgSpendPaise") or 0),
+                float(v.get("verifiedRating") or 4.8),
+                bool(v.get("isApproved", True) is not False),
+                time.time(),
+            ),
+        )
+
+    cur.execute("DELETE FROM users")
+    for u in (data.get("users") or []):
+        uid = str(u.get("id") or "").strip()
+        if not uid:
+            continue
+        cur.execute(
+            """
+            INSERT INTO users (id, name, email, phone, role, linked_venue_id, created_at)
+            VALUES (%s, %s, %s, %s, %s, %s, %s)
+            ON CONFLICT (id) DO UPDATE SET name = EXCLUDED.name, email = EXCLUDED.email, phone = EXCLUDED.phone, role = EXCLUDED.role, linked_venue_id = EXCLUDED.linked_venue_id
+            """,
+            (
+                uid,
+                str(u.get("name") or "Guest"),
+                str(u.get("email") or ""),
+                str(u.get("phone") or ""),
+                str(u.get("role") or "user"),
+                u.get("linkedVenueId"),
+                float(u.get("createdAt") or time.time()),
+            ),
+        )
+
+    cur.execute("DELETE FROM payments")
+    for p in (data.get("payments") or []):
+        pid = str(p.get("id") or p.get("txnId") or "").strip()
+        if not pid:
+            continue
+        cur.execute(
+            """
+            INSERT INTO payments (id, venue_id, reservation_id, hold_id, total_paid_paise, status, created_at)
+            VALUES (%s, %s, %s, %s, %s, %s, %s)
+            ON CONFLICT (id) DO UPDATE SET status = EXCLUDED.status, total_paid_paise = EXCLUDED.total_paid_paise
+            """,
+            (
+                pid,
+                str(p.get("venueId") or ""),
+                str(p.get("reservationId") or ""),
+                str(p.get("holdId") or ""),
+                int(p.get("totalPaidPaise") or p.get("payablePaise") or 0),
+                str(p.get("status") or "pending"),
+                float(p.get("createdAt") or time.time()),
+            ),
+        )
+
+    cur.execute("DELETE FROM celebrations")
+    for c in (data.get("celebrations") or []):
+        cid = str(c.get("id") or "").strip()
+        if not cid:
+            continue
+        cur.execute(
+            """
+            INSERT INTO celebrations (id, venue_id, occasion, booking_type, event_date, start_time, guest_count, status, total_paise, paid_paise, created_at)
+            VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)
+            ON CONFLICT (id) DO UPDATE SET status = EXCLUDED.status, paid_paise = EXCLUDED.paid_paise
+            """,
+            (
+                cid,
+                str(c.get("venueId") or ""),
+                str(c.get("occasion") or ""),
+                str(c.get("bookingType") or "special_table"),
+                str(c.get("eventDate") or ""),
+                str(c.get("startTime") or ""),
+                int(c.get("guestCount") or 2),
+                str(c.get("status") or "request_submitted"),
+                int(c.get("totalPaise") or 0),
+                int(c.get("paidPaise") or 0),
+                float(c.get("createdAt") or time.time()),
+            ),
+        )
+
+    cur.execute("DELETE FROM groups")
+    for g in (data.get("groups") or []):
+        gid = str(g.get("id") or "").strip()
+        if not gid:
+            continue
+        cur.execute(
+            """
+            INSERT INTO groups (id, name, owner_id, event_date, start_time, budget_paise, winning_venue_id, status, created_at)
+            VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s)
+            ON CONFLICT (id) DO UPDATE SET status = EXCLUDED.status, winning_venue_id = EXCLUDED.winning_venue_id
+            """,
+            (
+                gid,
+                str(g.get("name") or ""),
+                str(g.get("ownerId") or ""),
+                str(g.get("date") or g.get("eventDate") or ""),
+                str(g.get("time") or g.get("startTime") or ""),
+                int(g.get("budgetPaise") or 0),
+                g.get("winningVenueId"),
+                str(g.get("status") or "open"),
+                float(g.get("createdAt") or time.time()),
+            ),
+        )
+
+
 def init_db(initial_venues=None):
     global _INITIALIZED
     with _DB_LOCK:
@@ -286,6 +406,7 @@ def save_data(data):
                         )
                     if "reservations" in data:
                         _sync_reservations_index_pg(cur, data.get("reservations", []))
+                    _sync_relational_tables_pg(cur, data)
                 conn.commit()
                 _MEM_CACHE = json.dumps(data)
             except Exception:

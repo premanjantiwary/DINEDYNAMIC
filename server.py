@@ -518,9 +518,34 @@ def validate_and_save_seating_photo(venue_id, file_name, data_url_or_b64, sub_fo
 
     safe_venue = re.sub(r"[^a-zA-Z0-9_-]", "", str(venue_id or "venue")) or "venue"
     safe_sub = "celebrations" if sub_folder == "celebrations" else "seating"
+    out_name = f"{safe_sub}_{uuid.uuid4().hex[:12]}{detected_ext}"
+
+    supa_url = os.environ.get("SUPABASE_URL", "").strip().rstrip("/")
+    supa_key = os.environ.get("SUPABASE_SERVICE_ROLE_KEY", "").strip()
+    if supa_url and supa_key:
+        mime_map = {".jpg": "image/jpeg", ".png": "image/png", ".webp": "image/webp"}
+        obj_path = f"{safe_sub}/{safe_venue}/{out_name}"
+        upload_url = f"{supa_url}/storage/v1/object/dinedynamic-media/{obj_path}"
+        req = urllib.request.Request(
+            upload_url,
+            data=raw_bytes,
+            method="POST",
+            headers={
+                "Authorization": f"Bearer {supa_key}",
+                "apikey": supa_key,
+                "Content-Type": mime_map.get(detected_ext, "application/octet-stream"),
+                "x-upsert": "true",
+            },
+        )
+        try:
+            with urllib.request.urlopen(req, timeout=10) as resp:
+                if resp.status in (200, 201):
+                    return f"{supa_url}/storage/v1/object/public/dinedynamic-media/{obj_path}", len(raw_bytes)
+        except Exception as e:
+            print(f"[Supabase Storage Warning] Falling back to local upload: {e}")
+
     venue_dir = os.path.join(PUBLIC_DIR, "uploads", safe_sub, safe_venue)
     os.makedirs(venue_dir, exist_ok=True)
-    out_name = f"{safe_sub}_{uuid.uuid4().hex[:12]}{detected_ext}"
     out_path = os.path.join(venue_dir, out_name)
     with open(out_path, "wb") as f:
         f.write(raw_bytes)
@@ -528,8 +553,26 @@ def validate_and_save_seating_photo(venue_id, file_name, data_url_or_b64, sub_fo
 
 
 def delete_seating_photo_file(photo_url):
-    """Safely remove a locally uploaded seating photo file if it resides inside SEATING_UPLOAD_DIR."""
-    if not photo_url or not str(photo_url).startswith("/uploads/seating/"):
+    """Safely remove an uploaded seating photo from Supabase Storage or local SEATING_UPLOAD_DIR."""
+    if not photo_url:
+        return
+    supa_url = os.environ.get("SUPABASE_URL", "").strip().rstrip("/")
+    supa_key = os.environ.get("SUPABASE_SERVICE_ROLE_KEY", "").strip()
+    public_prefix = f"{supa_url}/storage/v1/object/public/dinedynamic-media/"
+    if supa_url and supa_key and str(photo_url).startswith(public_prefix):
+        obj_path = str(photo_url)[len(public_prefix):]
+        del_url = f"{supa_url}/storage/v1/object/dinedynamic-media/{obj_path}"
+        req = urllib.request.Request(
+            del_url,
+            method="DELETE",
+            headers={"Authorization": f"Bearer {supa_key}", "apikey": supa_key},
+        )
+        try:
+            urllib.request.urlopen(req, timeout=8)
+        except Exception:
+            pass
+        return
+    if not str(photo_url).startswith("/uploads/seating/"):
         return
     rel = str(photo_url).lstrip("/").replace("/", os.sep)
     abs_path = os.path.abspath(os.path.join(PUBLIC_DIR, rel))
