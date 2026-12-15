@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>DineDynamic • Dehradun Budget Cafe Booking</title>
+<title>DineDynamic • Budget Cafe &amp; Dining Booking</title>
 <script src="https://cdn.tailwindcss.com"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -1103,7 +1103,7 @@
       <div class="flex items-center gap-1.5 lg:gap-3 shrink-0">
         <div class="hidden lg:flex items-center gap-2 text-xs px-3 py-1.5 rounded-full border" style="background: var(--card-inner); border-color: var(--border-subtle); color: var(--text-secondary);">
           <span class="w-1.5 h-1.5 rounded-full" style="background-color: var(--accent-emerald);"></span>
-          <span id="headerCount">Verified Dehradun Cafes Live</span>
+          <span id="headerCount">Verified Cafes Live</span>
         </div>
 
         <!-- DEV MASTER CONSOLE BUTTON (visible only to Dev role) -->
@@ -1138,7 +1138,7 @@
   <section id="heroWorkspaceGrid" class="dd-page-shell pt-10 pb-4">
     <div class="mb-6 space-y-2">
       <h1 class="dd-display">Discover Your Place. Decide Your Budget.</h1>
-      <p class="dd-intro text-[#707072]">Book your experience and dine together across Dehradun.</p>
+      <p class="dd-intro text-[#707072]">Book your experience and dine together anywhere in India.</p>
     </div>
     <div id="heroGridInner" class="block">
       <!-- LEFT / MAIN: SIMPLIFIED DISCOVERY FILTER BAR -->
@@ -1315,13 +1315,14 @@
       <button type="button" onclick="document.getElementById('celebrateOccasionsSection')?.scrollIntoView({ behavior: 'smooth' })" class="dd-quick-action-btn">Celebrations</button>
       <button type="button" onclick="openCompareModal()" class="dd-quick-action-btn">Compare Cafes</button>
       <button type="button" onclick="openDiningPassport()" class="dd-quick-action-btn">Loyalty Points &amp; Order History</button>
+      <button type="button" onclick="openTouristGuide()" class="dd-quick-action-btn">Tourist Guide</button>
     </div>
     
     <!-- Title Bar -->
     <div class="flex items-center justify-between mb-4 flex-wrap gap-2">
       <div>
-        <h2 class="text-xl font-bold tracking-tight" style="color: var(--text-primary);">Verified Dehradun Spots</h2>
-        <p class="text-xs mt-0.5" style="color: var(--text-secondary);">Showing places guaranteed ≤ <span id="budgetHeading" class="font-semibold" style="color: var(--text-primary);">₹140</span>per person</p>
+        <h2 class="text-xl font-bold tracking-tight" style="color: var(--text-primary);">Verified Cafes &amp; Spots</h2>
+        <p class="text-xs mt-0.5" style="color: var(--text-secondary);">Showing places guaranteed ≤ <span id="budgetHeading" class="font-semibold" style="color: var(--text-primary);">₹140</span> per person</p>
       </div>
       <div class="flex items-center gap-2">
         <span id="closeSplitBtn" onclick="resetSplitView()" class="hidden xl:hidden text-xs px-3.5 py-1.5 rounded-full border cursor-pointer transition hover:opacity-80" style="background: var(--card-inner); border-color: var(--border-subtle); color: var(--text-primary);">
@@ -2624,7 +2625,7 @@
         <div class="flex items-center justify-between flex-wrap gap-4">
           <div>
             <h2>Explore &amp; Compare Other Cafes</h2>
-            <p class="dd-intro text-[#707072] mt-1">Switch to another Dehradun spot or compare side-by-side with ${currentVenue.name}.</p>
+            <p class="dd-intro text-[#707072] mt-1">Switch to another nearby spot or compare side-by-side with ${currentVenue.name}.</p>
           </div>
           <button type="button" onclick="openCompareModal()" class="dd-cta-btn rounded-[30px] bg-[#111111] text-[#FFFFFF] hover:opacity-85 cursor-pointer flex items-center gap-2">
             <span>Compare Cafes</span>
@@ -3796,7 +3797,7 @@
       }).join('');
 
       container.innerHTML = `
-        <div class="dd-booking-wizard space-y-6">
+        <div class="dd-booking-wizard space-y-6 pb-28">
           <!-- Clean Header (Sentence case, no emojis, no Live pill) -->
           <div class="space-y-1">
             <h3 class="font-bold text-[#111111]" style="font-size: 24px; line-height: 1.2;">Book a table at ${venue.name || ''}</h3>
@@ -3944,7 +3945,7 @@
           </div>
 
           <!-- Sticky Summary & Navigation Bar -->
-          <div id="bwStickyFooter" class="dd-bw-sticky-footer space-y-2">
+          <div id="bwStickyFooter" class="dd-bw-sticky-footer space-y-2" style="bottom: -24px; margin-left: -24px; margin-right: -24px; padding: 14px 24px 20px; border-top: 1px solid #E5E5E5; background: #FFFFFF;">
             <div id="bwStep1Summary" class="text-sm font-medium text-[#707072]"></div>
             <div id="bwStep1Missing" class="text-sm font-medium text-[#111111]"></div>
             <div class="flex items-center gap-3">
@@ -7425,14 +7426,14 @@
           },
           () => {
             if (noticeEl) {
-              noticeEl.innerText = 'Location access denied or unavailable — showing Dehradun cafes without your live plane marker.';
+              noticeEl.innerText = 'Location access denied or unavailable — showing cafes without your live plane marker.';
               noticeEl.classList.remove('hidden');
             }
           },
           { enableHighAccuracy: true, maximumAge: 15000 }
         );
       } else if (noticeEl) {
-        noticeEl.innerText = 'Geolocation is not supported — showing Dehradun cafes without your live plane marker.';
+        noticeEl.innerText = 'Geolocation is not supported — showing cafes without your live plane marker.';
         noticeEl.classList.remove('hidden');
       }
 
@@ -7587,6 +7588,226 @@
         `;
       } catch (e) {
         body.innerHTML = `<div class="p-4 text-base text-[#111111]">Could not load Loyalty Points &amp; Order History.</div>`;
+      }
+    }
+
+    // TOURIST GUIDE — SPOTS, DIRECTIONS & NEARBY CAFES
+    const TOURIST_SPOTS = [
+      { id: 'robbers_cave', name: "Robber's Cave (Guchhupani)", area: 'Anarwala', lat: 30.3772, lng: 78.0604, bestTime: 'Morning 8 AM – 12 PM', desc: 'Natural river canyon cave with cool stream walk and hill views.' },
+      { id: 'rajpur_malsi', name: 'Malsi Deer Park & Rajpur Trail', area: 'Rajpur Road', lat: 30.3917, lng: 78.0750, bestTime: 'Afternoon 3 PM – 6 PM', desc: 'Forested foothill park surrounded by quiet study and sunset cafes.' },
+      { id: 'sahastradhara', name: 'Sahastradhara Springs & Ropeway', area: 'Sahastradhara', lat: 30.3872, lng: 78.1316, bestTime: 'Morning or Sunset', desc: 'Sulphur waterfalls, hilltop ropeway, and riverside viewpoints.' },
+      { id: 'fri', name: 'Forest Research Institute (FRI)', area: 'Chakrata Road', lat: 30.3438, lng: 77.9996, bestTime: '9 AM – 5 PM', desc: 'Colonial heritage campus, botanical lawns, and forestry museums.' },
+      { id: 'mussoorie_landour', name: 'Mussoorie & Landour Day Route', area: 'Mussoorie Highway', lat: 30.4598, lng: 78.0644, bestTime: 'Full Day / Sunset', desc: 'Scenic mountain climb with Mall Road, Char Dukan, and ridge cafes.' },
+      { id: 'tapkeshwar', name: 'Tapkeshwar Cave Temple', area: 'Garhi Cantt', lat: 30.3574, lng: 78.0169, bestTime: 'Morning 7 AM – 11 AM', desc: 'Historic riverside cave shrine nestled in a quiet gorge.' }
+    ];
+    let _touristMap = null;
+    let _selectedTouristSpotId = TOURIST_SPOTS[0].id;
+    let _touristBudgetCap = 0; // 0 = all budgets
+
+    function ensureTouristGuideModal() {
+      if (document.getElementById('touristGuideModal')) return;
+      const el = document.createElement('div');
+      el.id = 'touristGuideModal';
+      el.className = 'hidden fixed inset-0 z-[77] bg-[#FFFFFF] flex flex-col w-screen h-[100dvh]';
+      el.setAttribute('role', 'dialog');
+      el.setAttribute('aria-label', 'Tourist Guide');
+      el.innerHTML = `
+        <header class="px-4 md:px-8 py-3 border-b border-[#E5E5E5] bg-[#FFFFFF] flex flex-wrap items-center justify-between gap-3 shrink-0">
+          <div class="flex items-center gap-3 min-w-0">
+            <button type="button" onclick="closeTouristGuide()" class="px-4 py-2 min-h-[44px] rounded-[30px] bg-[#F5F5F5] text-[#111111] text-base font-semibold cursor-pointer shrink-0">← Back</button>
+            <div class="min-w-0">
+              <h2 class="text-lg md:text-xl font-bold text-[#111111]">Tourist Guide</h2>
+              <p class="text-xs md:text-sm text-[#707072]">Scenic spots &amp; nearby cafes</p>
+            </div>
+          </div>
+          <div class="flex items-center gap-2 md:hidden w-full sm:w-auto">
+            <button type="button" id="touristTabMapBtn" onclick="switchTouristMobileTab('map')" class="flex-1 sm:flex-none px-4 py-2 rounded-[30px] bg-[#111111] text-[#FFFFFF] text-sm font-semibold cursor-pointer">Map</button>
+            <button type="button" id="touristTabListBtn" onclick="switchTouristMobileTab('list')" class="flex-1 sm:flex-none px-4 py-2 rounded-[30px] bg-[#F5F5F5] text-[#111111] text-sm font-semibold cursor-pointer">Spots &amp; Cafes</button>
+          </div>
+        </header>
+        <div class="dd-passport-split">
+          <div id="touristMapCol" class="dd-passport-map-col">
+            <div id="touristMapEl" style="width:100%;height:100%;"></div>
+          </div>
+          <div id="touristPanelCol" class="dd-passport-panel-col p-5 md:p-6 space-y-5"></div>
+        </div>
+      `;
+      document.body.appendChild(el);
+    }
+
+    function switchTouristMobileTab(tab) {
+      const mapCol = document.getElementById('touristMapCol');
+      const panelCol = document.getElementById('touristPanelCol');
+      const bMap = document.getElementById('touristTabMapBtn');
+      const bList = document.getElementById('touristTabListBtn');
+      if (!mapCol || !panelCol) return;
+      if (tab === 'list') {
+        mapCol.classList.add('dd-passport-col-hidden');
+        panelCol.classList.remove('dd-passport-col-hidden');
+        bList?.classList.add('bg-[#111111]', 'text-[#FFFFFF]');
+        bList?.classList.remove('bg-[#F5F5F5]', 'text-[#111111]');
+        bMap?.classList.remove('bg-[#111111]', 'text-[#FFFFFF]');
+        bMap?.classList.add('bg-[#F5F5F5]', 'text-[#111111]');
+      } else {
+        panelCol.classList.add('dd-passport-col-hidden');
+        mapCol.classList.remove('dd-passport-col-hidden');
+        bMap?.classList.add('bg-[#111111]', 'text-[#FFFFFF]');
+        bMap?.classList.remove('bg-[#F5F5F5]', 'text-[#111111]');
+        bList?.classList.remove('bg-[#111111]', 'text-[#FFFFFF]');
+        bList?.classList.add('bg-[#F5F5F5]', 'text-[#111111]');
+        setTimeout(() => { if (_touristMap) _touristMap.invalidateSize(); }, 60);
+      }
+    }
+
+    function closeTouristGuide() {
+      document.getElementById('touristGuideModal')?.classList.add('hidden');
+      document.body.style.overflow = '';
+    }
+
+    function selectTouristSpot(spotId) {
+      _selectedTouristSpotId = spotId;
+      renderTouristGuideContent();
+    }
+
+    function setTouristBudgetCap(cap) {
+      _touristBudgetCap = cap;
+      renderTouristGuideContent();
+    }
+
+    function openCafeFromTouristGuide(venueId) {
+      closeTouristGuide();
+      openDetailPanel(venueId);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    async function openTouristGuide() {
+      ensureTouristGuideModal();
+      document.getElementById('touristGuideModal').classList.remove('hidden');
+      document.body.style.overflow = 'hidden';
+      if (!allVenues || !allVenues.length) {
+        try {
+          const r = await fetch('/api/venues?budget=50000&locality=all');
+          const d = await r.json();
+          if (d.success && d.venues) allVenues = d.venues;
+        } catch (e) {}
+      }
+      renderTouristGuideContent();
+    }
+
+    function renderTouristGuideContent() {
+      const spot = TOURIST_SPOTS.find(s => s.id === _selectedTouristSpotId) || TOURIST_SPOTS[0];
+      const panel = document.getElementById('touristPanelCol');
+      if (!panel) return;
+
+      const venuesWithDist = (allVenues || []).map(v => {
+        const hasCoords = v.latitude != null && v.longitude != null;
+        const km = hasCoords ? parseFloat(passportDistKm(spot.lat, spot.lng, v.latitude, v.longitude)) : parseFloat(v.distanceKm || '3.5');
+        const avgRs = Math.round((v.avgSpendPaise || 12000) / 100);
+        const free = v.liveAvailability ? Number(v.liveAvailability.freeTables) : 8;
+        return { v, km, avgRs, free };
+      }).filter(x => _touristBudgetCap === 0 || x.avgRs <= _touristBudgetCap)
+        .sort((a, b) => a.km - b.km);
+
+      const dirUrl = `https://www.google.com/maps/dir/?api=1&destination=${spot.lat},${spot.lng}`;
+
+      panel.innerHTML = `
+        <div class="space-y-3">
+          <div class="text-sm font-semibold text-[#111111]">Choose a spot to visit</div>
+          <div class="flex flex-wrap gap-2">
+            ${TOURIST_SPOTS.map(s => `
+              <button type="button" onclick="selectTouristSpot('${s.id}')"
+                class="min-h-[40px] px-4 py-1.5 rounded-[30px] text-sm font-medium cursor-pointer transition-colors duration-150 ${s.id === spot.id ? 'bg-[#111111] text-[#FFFFFF]' : 'bg-[#F5F5F5] text-[#111111] hover:bg-[#E5E5E5]'}">
+                ${s.name}
+              </button>
+            `).join('')}
+          </div>
+        </div>
+
+        <div class="p-5 rounded-[24px] bg-[#F5F5F5] border border-[#E5E5E5] space-y-3">
+          <div class="flex items-start justify-between gap-3">
+            <div>
+              <h3 class="text-lg font-bold text-[#111111]">${spot.name}</h3>
+              <div class="text-sm text-[#707072]">${spot.area} · Best time: ${spot.bestTime}</div>
+            </div>
+          </div>
+          <p class="text-sm text-[#111111]">${spot.desc}</p>
+          <a href="${dirUrl}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center justify-center min-h-[44px] px-5 rounded-[30px] bg-[#111111] text-[#FFFFFF] text-sm font-semibold hover:opacity-85">
+            Guide me to this spot (Directions) ↗
+          </a>
+        </div>
+
+        <div class="space-y-3">
+          <div class="flex items-center justify-between flex-wrap gap-2">
+            <h4 class="text-base font-bold text-[#111111]">Suggested Cafes &amp; Restaurants Nearby (${venuesWithDist.length})</h4>
+            <div class="flex items-center gap-1.5">
+              ${[
+                { cap: 0, label: 'All' },
+                { cap: 150, label: '≤ ₹150' },
+                { cap: 300, label: '≤ ₹300' }
+              ].map(b => `
+                <button type="button" onclick="setTouristBudgetCap(${b.cap})"
+                  class="min-h-[34px] px-3 rounded-[30px] text-xs font-semibold cursor-pointer ${_touristBudgetCap === b.cap ? 'bg-[#111111] text-[#FFFFFF]' : 'bg-[#F5F5F5] text-[#111111]'}">
+                  ${b.label}
+                </button>
+              `).join('')}
+            </div>
+          </div>
+          <div class="space-y-3">
+            ${venuesWithDist.length ? venuesWithDist.map(x => `
+              <div class="p-4 rounded-[20px] border border-[#E5E5E5] bg-[#FFFFFF] flex items-center justify-between gap-3">
+                <div class="min-w-0 space-y-1">
+                  <div class="font-semibold text-base text-[#111111] leading-snug">${x.v.name}</div>
+                  <div class="text-sm text-[#707072]">${x.km.toFixed(1)} km from spot · ${x.v.verifiedRating || '4.8'} ★ · Avg ₹${x.avgRs}/p</div>
+                  <div class="text-xs font-medium text-[#111111]">${x.free === 0 ? 'Fully booked' : `${x.free} tables free`}</div>
+                </div>
+                <button type="button" onclick="openCafeFromTouristGuide('${x.v.id}')" class="min-h-[44px] px-4 rounded-[30px] bg-[#111111] text-[#FFFFFF] text-sm font-semibold cursor-pointer shrink-0 hover:opacity-85">
+                  View &amp; Book
+                </button>
+              </div>
+            `).join('') : '<div class="p-4 rounded-[20px] bg-[#F5F5F5] text-sm text-[#707072]">No cafes under this budget cap. Tap "All" above to see all nearby spots.</div>'}
+          </div>
+        </div>
+      `;
+
+      if (typeof L !== 'undefined') {
+        const mapEl = document.getElementById('touristMapEl');
+        if (mapEl) {
+          if (_touristMap) { _touristMap.remove(); _touristMap = null; }
+          _touristMap = L.map('touristMapEl', { zoomControl: true }).setView([spot.lat, spot.lng], 12);
+          L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+            attribution: '&copy; OpenStreetMap contributors',
+            maxZoom: 19
+          }).addTo(_touristMap);
+
+          const pts = [[spot.lat, spot.lng]];
+          const spotIcon = L.divIcon({
+            className: '',
+            html: `<div style="padding:6px 12px;border-radius:30px;background:#111111;color:#FFFFFF;font-size:12px;font-weight:700;white-space:nowrap;border:2px solid #FFFFFF;">Spot: ${spot.area}</div>`,
+            iconSize: [120, 32],
+            iconAnchor: [60, 16]
+          });
+          L.marker([spot.lat, spot.lng], { icon: spotIcon }).addTo(_touristMap).bindPopup(`<strong>${spot.name}</strong><br>${spot.desc}`);
+
+          venuesWithDist.forEach(x => {
+            if (x.v.latitude == null || x.v.longitude == null) return;
+            pts.push([x.v.latitude, x.v.longitude]);
+            const vIcon = L.divIcon({
+              className: '',
+              html: `<div style="width:28px;height:28px;border-radius:50%;background:#FFFFFF;color:#111111;border:2px solid #111111;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;">★</div>`,
+              iconSize: [28, 28],
+              iconAnchor: [14, 14]
+            });
+            L.marker([x.v.latitude, x.v.longitude], { icon: vIcon }).addTo(_touristMap).bindPopup(`
+              <div style="font-family:Inter,sans-serif;color:#111111;min-width:170px;">
+                <div style="font-weight:700;font-size:14px;">${x.v.name}</div>
+                <div style="font-size:12px;color:#707072;margin:4px 0;">${x.km.toFixed(1)} km from ${spot.area} · Avg ₹${x.avgRs}/p</div>
+                <button type="button" onclick="openCafeFromTouristGuide('${x.v.id}')" style="width:100%;padding:6px 10px;border-radius:30px;background:#111111;color:#FFFFFF;font-size:12px;font-weight:600;border:none;cursor:pointer;">View &amp; Book</button>
+              </div>
+            `);
+          });
+          if (pts.length >= 2) _touristMap.fitBounds(L.latLngBounds(pts), { padding: [36, 36], maxZoom: 13 });
+          setTimeout(() => { if (_touristMap) _touristMap.invalidateSize(); }, 80);
+        }
       }
     }
   </script>
@@ -9399,7 +9620,7 @@
   </script>
 
   <footer class="max-w-6xl mx-auto px-4 py-8 mt-8 border-t text-center text-xs flex flex-wrap items-center justify-between gap-3" style="border-color: var(--border-subtle); color: var(--text-muted);">
-    <span>© 2026 DineDynamic • Dehradun Budget Cafe Booking</span>
+    <span>© 2026 DineDynamic • Budget Cafe &amp; Dining Booking</span>
     <div class="flex items-center gap-4">
       <a href="/legal.html#privacy" class="hover:text-amber-400">Privacy Policy</a>
       <a href="/legal.html#refund" class="hover:text-amber-400">Cancellation & Refund Policy</a>

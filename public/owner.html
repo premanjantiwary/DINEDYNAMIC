@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>Partner with DineDynamic • Dehradun Cafe Onboarding</title>
+<title>Partner with DineDynamic • Cafe Onboarding</title>
 <script src="https://cdn.tailwindcss.com"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -204,7 +204,6 @@
       <div class="flex items-center gap-3">
         <div class="dd-logo-mark rounded-[30px] flex items-center justify-center font-bold text-base bg-[#111111] text-[#FFFFFF]">D</div>
         <span class="font-semibold tracking-tight text-lg text-[#111111]">DineDynamic Partner Central</span>
-        <span class="text-base font-medium ml-1 text-[#707072]">Dehradun</span>
       </div>
 
       <div class="flex items-center gap-3 flex-wrap">
@@ -219,7 +218,7 @@
         </div>
 
         <a href="/" class="text-sm font-medium text-[#707072] hover:text-[#111111] flex items-center gap-1">
-          <span>← Student Feed</span>
+          <span>← Diner App</span>
         </a>
       </div>
     </div>
@@ -266,7 +265,7 @@
             <input type="text" id="venueName" required placeholder="e.g. Doon Valley Bistro" class="input-field" />
           </div>
           <div>
-            <label class="block text-xs font-medium mb-1" style="color: var(--text-secondary);">Hub Area in Dehradun *</label>
+            <label class="block text-xs font-medium mb-1" style="color: var(--text-secondary);">Neighborhood / Hub Area *</label>
             <select id="hubArea" class="input-field">
               <option value="Rajpur Road">Rajpur Road (Central)</option>
               <option value="Mussoorie Road">Mussoorie Road (Hills / Scenic)</option>
@@ -1690,14 +1689,14 @@
               </div>
 
               <!-- Floor & Kitchen Actions -->
-              <div class="flex items-center gap-2 shrink-0 w-full sm:w-auto pt-2 sm:pt-0 border-t sm:border-t-0" style="border-color: var(--border-subtle);">
+              <div class="flex flex-wrap items-center gap-2 shrink-0 w-full sm:w-auto pt-2 sm:pt-0 border-t sm:border-t-0" style="border-color: var(--border-subtle);">
                 ${(r.orderItems && r.orderItems.length > 0 && !r.itemsConfirmedByCafe) ? `
                   <button onclick="ownerConfirmItems('${r.id}')" class="px-3 py-2 rounded-xl text-xs font-bold border border-emerald-500/40 text-emerald-400 hover:bg-emerald-500/10 cursor-pointer">
                     ✓ Confirm Items
                   </button>
                 ` : ''}
                 ${(r.prepStatus === 'requested' || r.prepStatus === 'pending_arrival') ? `
-                  <button onclick="ownerStartCooking('${r.id}')" class="px-3.5 py-2 rounded-xl text-xs font-black transition hover: hover: text-black flex items-center justify-center gap-1 cursor-pointer">
+                  <button onclick="ownerStartCooking('${r.id}')" class="px-3.5 py-2 rounded-xl text-xs font-semibold transition bg-[#111111] text-[#FFFFFF] hover:opacity-85 flex items-center justify-center gap-1 cursor-pointer">
                     <span> Start Cooking (15m Timer)</span>
                   </button>
                 ` : ''}
@@ -1833,14 +1832,19 @@
             if (linkInput && window._ownerLinkedVenueId) {
               linkInput.value = `${window.location.origin}/?venue=${encodeURIComponent(window._ownerLinkedVenueId)}`;
             }
-            el.innerHTML = ` <span class="font-bold">${data.user.name}</span> <span class="text-neutral-400 font-normal">(${data.user.linkedVenueId || 'Partner'})</span>`;
+            el.innerHTML = `<span class="font-bold">${data.user.name}</span> <span class="text-neutral-400 font-normal">(${data.user.linkedVenueId || 'Partner'})</span> <button type="button" onclick="ownerLogout()" class="ml-2 underline text-xs font-semibold cursor-pointer">Sign Out</button>`;
           } else {
-            el.innerHTML = ` <span class="font-bold">${data.user.name}</span>`;
+            el.innerHTML = `<span class="font-bold">${data.user.name}</span> <button type="button" onclick="ownerLogout()" class="ml-2 underline text-xs font-semibold cursor-pointer">Sign Out</button>`;
           }
         } else {
           el.innerHTML = `<button type="button" onclick="demoOwnerLogin()" class="font-semibold underline cursor-pointer">Demo Owner Sign-In</button>`;
         }
       } catch (e) {}
+    }
+
+    async function ownerLogout() {
+      try { await fetch('/api/auth/logout', { method: 'POST', credentials: 'include' }); } catch (e) {}
+      window.location.reload();
     }
 
     async function demoOwnerLogin() {

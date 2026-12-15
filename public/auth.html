@@ -523,7 +523,7 @@
         </span>
         <h1 class="story-title">Dine together, within your budget.</h1>
         <p class="story-subtitle">
-          Reserve verified Dehradun tables, lock in exact meal combos before you arrive, and check in seamlessly with your personal Dining Passport.
+          Reserve verified tables, lock in exact meal combos before you arrive, and check in with Loyalty Points &amp; Order History.
         </p>
       </div>
 
@@ -670,6 +670,7 @@
 
     let currentRole = 'user';
     let currentMode = 'signin';
+    let isResetPasswordFlow = false;
 
     const LOCK_ICON = `
       <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -687,7 +688,7 @@
         title: () => currentRole === 'owner' ? 'Cafe Owner sign in' : 'Sign in to DineDynamic',
         subtitle: () => currentRole === 'owner'
           ? 'Manage your tables, live reservations, and kitchen prep.'
-          : 'Access your reservations, table holds, and Dining Passport.',
+          : 'Access your reservations, table holds, and Loyalty Points.',
         cta: 'Sign in',
         icon: LOCK_ICON
       },
@@ -695,7 +696,7 @@
         title: () => currentRole === 'owner' ? 'Create an Owner account' : 'Create your account',
         subtitle: () => currentRole === 'owner'
           ? 'Register your partner profile to onboard your cafe.'
-          : 'Save your budget preferences and unlock your Dining Passport.',
+          : 'Save your budget preferences and unlock your Loyalty Points.',
         cta: 'Create account',
         icon: CHECK_ICON
       },
@@ -762,6 +763,8 @@
     tabOwner.addEventListener('click', () => setRole('owner'));
 
     function setMode(mode) {
+      if (mode === 'forgot') isResetPasswordFlow = true;
+      else if (mode === 'signin' || mode === 'signup') isResetPasswordFlow = false;
       currentMode = mode;
       clearStatus();
       updateModeUI();
@@ -785,6 +788,7 @@
       btnToSignup.classList.toggle('is-hidden', currentMode === 'signup');
       btnToForgot.classList.toggle('is-hidden', currentMode === 'forgot' || currentMode === 'reset');
       btnToVerify.classList.toggle('is-hidden', currentMode === 'verify');
+      btnToVerify.textContent = currentMode === 'forgot' ? 'Already have a code? Enter 6-digit code' : 'Email verification';
       btnToSignin.classList.toggle('is-hidden', currentMode === 'signin');
       btnToReset.classList.toggle('is-hidden', currentMode !== 'verify');
     }
@@ -854,6 +858,7 @@
             window.location.href = currentRole === 'owner' ? '/owner.html' : '/';
           }, 700);
         } else if (currentMode === 'forgot') {
+          isResetPasswordFlow = true;
           const res = await fetch('/api/auth/send-otp', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
@@ -865,7 +870,7 @@
             return;
           }
           setMode('verify');
-          showStatus('Verification code sent. Enter it below to continue.', 'success');
+          showStatus('Verification code sent. Enter the 6-digit code below to set a new password.', 'success');
         } else if (currentMode === 'verify') {
           if (!otp) {
             showStatus('Please enter the 6-digit verification code.', 'error');
@@ -874,6 +879,7 @@
           }
           const res = await fetch('/api/auth/verify-otp', {
             method: 'POST',
+            credentials: 'include',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({ email, identifier: email, target: email, otp, role: currentRole })
           });
@@ -882,11 +888,29 @@
             showStatus(data.error || 'Invalid or expired verification code.', 'error');
             return;
           }
-          showStatus('Email verified! Redirecting…', 'success');
-          setTimeout(() => {
-            window.location.href = currentRole === 'owner' ? '/owner.html' : '/';
-          }, 700);
+          if (isResetPasswordFlow) {
+            setMode('reset');
+            showStatus('Code verified! Enter your new password below.', 'success');
+            inputPassword.focus();
+          } else {
+            showStatus('Email verified! Redirecting…', 'success');
+            setTimeout(() => {
+              window.location.href = currentRole === 'owner' ? '/owner.html' : '/';
+            }, 700);
+          }
         } else if (currentMode === 'reset') {
+          const res = await fetch('/api/auth/reset-password', {
+            method: 'POST',
+            credentials: 'include',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ newPassword: password })
+          });
+          const data = await res.json();
+          if (!res.ok || !data.success) {
+            showStatus(data.error || 'Could not update password. Verify your email code first.', 'error');
+            return;
+          }
+          isResetPasswordFlow = false;
           showStatus('Password updated. You can now sign in with your new password.', 'success');
           setTimeout(() => setMode('signin'), 900);
         }

@@ -1516,6 +1516,7 @@ class DineDynamicHandler(http.server.SimpleHTTPRequestHandler):
             "/api/auth/oauth": self.handle_auth_oauth,
             "/api/auth/login-password": self.handle_auth_login_password,
             "/api/auth/register-password": self.handle_auth_register_password,
+            "/api/auth/reset-password": self.handle_auth_reset_password,
             "/api/auth/logout": self.handle_auth_logout,
             "/api/auth/demo-login": self.handle_auth_demo_login,
             "/api/auth/dev-login": self.handle_auth_dev_login,
@@ -1785,7 +1786,6 @@ class DineDynamicHandler(http.server.SimpleHTTPRequestHandler):
         is_dev, linked_venue_id = auth
 
         data = load_data()
-        organiser_name = self._get_session_user_name(data, session, organiser_name)
         venues = data.get("venues", [])
         target_venue = next((v for v in venues if v.get("id") == linked_venue_id), None)
 
@@ -3433,7 +3433,6 @@ class DineDynamicHandler(http.server.SimpleHTTPRequestHandler):
         dietary_prefs = body.get("dietaryPrefs") or {"vegOnly": False, "allergens": []}
 
         data = load_data()
-        organiser_name = self._get_session_user_name(data, session, organiser_name)
         venues = data.get("venues", [])
         if req_venue_ids:
             picked = [v for v in venues if v.get("id") in req_venue_ids][:3]
@@ -5421,6 +5420,25 @@ class DineDynamicHandler(http.server.SimpleHTTPRequestHandler):
             "user": sanitize_user(user),
             "message": f"Welcome back, {user['name']}!"
         }, set_cookie=cookie)
+
+    def handle_auth_reset_password(self):
+        session = self.get_authenticated_session()
+        if not session:
+            self.send_json_response({"success": False, "error": "AUTH_REQUIRED: Verify your 6-digit email code first."}, status=401)
+            return
+        body = self.read_json()
+        new_pw = body.get("newPassword") or body.get("password") or ""
+        if len(new_pw) < 6:
+            self.send_json_response({"success": False, "error": "INVALID_PASSWORD: Password must be at least 6 characters."}, status=400)
+            return
+        data = load_data()
+        user = next((u for u in data.get("users", []) if u.get("id") == session.get("userId")), None)
+        if not user:
+            self.send_json_response({"success": False, "error": "USER_NOT_FOUND"}, status=404)
+            return
+        user["passwordHash"] = hash_password(new_pw)
+        save_data(data)
+        self.send_json_response({"success": True, "message": "Password updated successfully."})
 
     def handle_auth_register_password(self):
         body = self.read_json()
