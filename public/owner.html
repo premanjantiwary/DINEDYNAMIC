@@ -1031,6 +1031,69 @@
       </div>
     </section>
 
+    <!-- PHASE 5 & 6: STAFF ROLES, SHIFT SECTIONS & ALERT ESCALATION -->
+    <section class="apple-glass rounded-3xl p-6 space-y-5 border" style="border-color: var(--border-subtle);">
+      <div class="flex flex-wrap items-center justify-between gap-3 border-b pb-3" style="border-color: var(--border-subtle);">
+        <div>
+          <h3 class="text-base font-extrabold" style="color: var(--text-primary);">Staff, Shift Sections &amp; Alert Timers</h3>
+          <p class="text-xs" style="color: var(--text-muted);">Create logins for managers, waiters, and kitchen staff, assign table sections, and tune escalation rules.</p>
+        </div>
+        <a href="/staff.html" target="_blank" class="px-4 py-2 rounded-full text-xs font-semibold border" style="border-color: var(--border-subtle); color: var(--text-primary); background: var(--card-inner);">Open Staff Console →</a>
+      </div>
+
+      <!-- Add Staff Member -->
+      <form onsubmit="addOwnerStaff(event)" class="grid grid-cols-1 sm:grid-cols-5 gap-2.5 items-end">
+        <div>
+          <label class="block text-[11px] font-semibold mb-1" style="color: var(--text-muted);">Staff Name</label>
+          <input id="staffAddName" type="text" required placeholder="e.g. Rohan" class="input-field text-xs py-2" />
+        </div>
+        <div>
+          <label class="block text-[11px] font-semibold mb-1" style="color: var(--text-muted);">Role</label>
+          <select id="staffAddRole" class="input-field text-xs py-2">
+            <option value="waiter">Waiter</option>
+            <option value="manager">Manager</option>
+            <option value="kitchen">Kitchen</option>
+            <option value="owner">Owner</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-[11px] font-semibold mb-1" style="color: var(--text-muted);">Login Username</label>
+          <input id="staffAddUsername" type="text" required placeholder="rohan_w1" class="input-field text-xs py-2" />
+        </div>
+        <div>
+          <label class="block text-[11px] font-semibold mb-1" style="color: var(--text-muted);">Password</label>
+          <input id="staffAddPassword" type="password" required minlength="4" placeholder="••••" class="input-field text-xs py-2" />
+        </div>
+        <button type="submit" class="py-2 px-4 rounded-full text-xs font-semibold cursor-pointer" style="background: var(--btn-primary-bg); color: var(--btn-primary-text);">Add Staff</button>
+      </form>
+
+      <!-- Staff List & Section Assignment -->
+      <div id="ownerStaffList" class="space-y-2.5 text-xs">
+        <div class="py-4 text-center" style="color: var(--text-muted);">Loading staff roster...</div>
+      </div>
+
+      <!-- Escalation & Busy Settings -->
+      <div class="pt-3 border-t grid grid-cols-2 sm:grid-cols-5 gap-2.5 items-end" style="border-color: var(--border-subtle);">
+        <div>
+          <label class="block text-[11px] font-semibold mb-1" style="color: var(--text-muted);">Auto-Busy Threshold</label>
+          <input id="cfgBusyThreshold" type="number" min="1" max="20" value="4" class="input-field text-xs py-2" />
+        </div>
+        <div>
+          <label class="block text-[11px] font-semibold mb-1" style="color: var(--text-muted);">Waiter Escalate (sec)</label>
+          <input id="cfgEscWaiterSec" type="number" min="1" max="600" value="60" class="input-field text-xs py-2" />
+        </div>
+        <div>
+          <label class="block text-[11px] font-semibold mb-1" style="color: var(--text-muted);">Manager Escalate (sec)</label>
+          <input id="cfgEscManagerSec" type="number" min="2" max="1800" value="180" class="input-field text-xs py-2" />
+        </div>
+        <div>
+          <label class="block text-[11px] font-semibold mb-1" style="color: var(--text-muted);">Food Late (× prep)</label>
+          <input id="cfgLateMult" type="number" step="0.1" min="1.0" max="5.0" value="1.5" class="input-field text-xs py-2" />
+        </div>
+        <button type="button" onclick="saveOwnerStaffSettings()" class="py-2 px-4 rounded-full text-xs font-semibold cursor-pointer border" style="border-color: var(--border-subtle); color: var(--text-primary); background: var(--card-inner);">Save Timers</button>
+      </div>
+    </section>
+
   </main>
 
   <!-- OWNER CAFE MANAGER & DELETION MODAL (OWNER SELF-SERVE ONLY) -->
@@ -1115,27 +1178,40 @@
     function renderDishes() {
       const container = document.getElementById('dishListContainer');
       container.innerHTML = menuItems.map((item, idx) => `
-        <div class="grid grid-cols-12 gap-2 items-center">
-          <div class="col-span-5">
-            <input type="text" value="${item.name}" placeholder="Dish name (e.g. Paneer Tikka)" 
-              oninput="updateDish(${idx}, 'name', this.value)" class="input-field text-xs py-2" required />
+        <div class="p-3 rounded-2xl border border-[#E5E5E5] bg-[#F5F5F5] space-y-2">
+          <div class="grid grid-cols-12 gap-2 items-center">
+            <div class="col-span-5">
+              <input type="text" value="${item.name || ''}" placeholder="Dish name (e.g. Paneer Tikka)" 
+                oninput="updateDish(${idx}, 'name', this.value)" class="input-field text-xs py-2" required />
+            </div>
+            <div class="col-span-3">
+              <select onchange="updateDish(${idx}, 'group', this.value)" class="input-field text-xs py-2">
+                <option value="main" ${item.group === 'main' ? 'selected' : ''}>Main Dish</option>
+                <option value="beverage" ${item.group === 'beverage' ? 'selected' : ''}>Beverage</option>
+                <option value="snack" ${item.group === 'snack' ? 'selected' : ''}>Snack</option>
+                <option value="dessert" ${item.group === 'dessert' ? 'selected' : ''}>Dessert</option>
+              </select>
+            </div>
+            <div class="col-span-3">
+              <input type="number" min="1" value="${item.price || ''}" placeholder="₹ Price" 
+                oninput="updateDish(${idx}, 'price', parseInt(this.value) || '')" class="input-field text-xs py-2" required />
+            </div>
+            <div class="col-span-1 text-center">
+              ${menuItems.length > 1 ? `
+                <button type="button" onclick="removeDish(${idx})" class="text-rose-400 hover:text-rose-300 text-sm font-bold cursor-pointer" title="Delete">✕</button>
+              ` : `<span class="text-neutral-500 text-xs">•</span>`}
+            </div>
           </div>
-          <div class="col-span-3">
-            <select onchange="updateDish(${idx}, 'group', this.value)" class="input-field text-xs py-2">
-              <option value="main" ${item.group === 'main' ? 'selected' : ''}>Main Dish</option>
-              <option value="beverage" ${item.group === 'beverage' ? 'selected' : ''}>Beverage</option>
-              <option value="snack" ${item.group === 'snack' ? 'selected' : ''}>Snack</option>
-              <option value="dessert" ${item.group === 'dessert' ? 'selected' : ''}>Dessert</option>
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+            <select onchange="updateDish(${idx}, 'spiceLevel', this.value)" class="input-field text-xs py-1.5" aria-label="Spice level">
+              <option value="" ${!item.spiceLevel ? 'selected' : ''}>Spice level (optional)</option>
+              <option value="Mild" ${item.spiceLevel === 'Mild' ? 'selected' : ''}>Mild</option>
+              <option value="Medium" ${item.spiceLevel === 'Medium' ? 'selected' : ''}>Medium</option>
+              <option value="Spicy" ${item.spiceLevel === 'Spicy' ? 'selected' : ''}>Spicy</option>
             </select>
-          </div>
-          <div class="col-span-3">
-            <input type="number" min="1" value="${item.price}" placeholder="₹ Price" 
-              oninput="updateDish(${idx}, 'price', parseInt(this.value) || '')" class="input-field text-xs py-2" required />
-          </div>
-          <div class="col-span-1 text-center">
-            ${menuItems.length > 1 ? `
-              <button type="button" onclick="removeDish(${idx})" class="text-rose-400 hover:text-rose-300 text-sm font-bold cursor-pointer" title="Delete">✕</button>
-            ` : `<span class="text-neutral-500 text-xs">•</span>`}
+            <input type="text" value="${item.prepTime || ''}" placeholder="Prep time (e.g. 15 mins)" oninput="updateDish(${idx}, 'prepTime', this.value)" class="input-field text-xs py-1.5" />
+            <input type="text" value="${item.serves || ''}" placeholder="Serves (e.g. 1-2)" oninput="updateDish(${idx}, 'serves', this.value)" class="input-field text-xs py-1.5" />
+            <input type="text" value="${item.allergensText || ''}" placeholder="Allergens (e.g. Dairy, Nuts)" oninput="updateDish(${idx}, 'allergensText', this.value)" class="input-field text-xs py-1.5" />
           </div>
         </div>
       `).join('');
@@ -1372,7 +1448,11 @@
           name: item.name.trim(),
           pricePaise: Number(item.price) * 100,
           group: item.group,
-          rating: 4.8
+          rating: 4.8,
+          spiceLevel: (item.spiceLevel || '').trim(),
+          prepTime: (item.prepTime || '').trim(),
+          serves: (item.serves || '').trim(),
+          allergens: (item.allergensText || '').split(',').map(s => s.trim()).filter(Boolean)
         }));
 
       if (formattedMenu.length === 0) {
@@ -2394,10 +2474,100 @@
         fetchOwnerTablesAndCalendar();
         fetchOwnerSeatingAreas();
         fetchOwnerCelebrations();
+        fetchOwnerStaff();
         setInterval(fetchLiveFloorReservations, 3000);
         setInterval(fetchOwnerEarnings, 10000);
       }
     });
+
+    let _ownerStaffData = { staff: [], tables: [], sections: {} };
+
+    async function fetchOwnerStaff() {
+      try {
+        const res = await ownerFetch('/api/owner/staff');
+        const data = await res.json();
+        if (!data.success) return;
+        _ownerStaffData = data;
+        if (data.settings) {
+          document.getElementById('cfgBusyThreshold').value = data.settings.busyThreshold ?? 4;
+          document.getElementById('cfgEscWaiterSec').value = data.settings.escalateWaiterSec ?? 60;
+          document.getElementById('cfgEscManagerSec').value = data.settings.escalateManagerSec ?? 180;
+          document.getElementById('cfgLateMult').value = data.settings.foodLateMultiplier ?? 1.5;
+        }
+        renderOwnerStaffList();
+      } catch (e) {}
+    }
+
+    function renderOwnerStaffList() {
+      const box = document.getElementById('ownerStaffList');
+      if (!box) return;
+      const { staff = [], tables = [], sections = {} } = _ownerStaffData;
+      if (!staff.length) {
+        box.innerHTML = `<div class="py-4 text-center" style="color: var(--text-muted);">No staff added yet. Add waiters, a manager, or kitchen staff above.</div>`;
+        return;
+      }
+      box.innerHTML = staff.map(s => {
+        const assigned = Object.entries(sections).filter(([, wid]) => wid === s.id).map(([tid]) => tid);
+        return `
+          <div class="p-3 rounded-2xl border flex flex-col gap-2" style="border-color: var(--border-subtle); background: var(--card-inner);">
+            <div class="flex items-center justify-between gap-2 flex-wrap">
+              <div class="flex items-center gap-2">
+                <span class="font-bold text-sm" style="color: var(--text-primary);">${s.name}</span>
+                <span class="px-2 py-0.5 rounded-full text-[11px] font-semibold uppercase border" style="border-color: var(--border-subtle);">${s.role}</span>
+                <span class="text-[11px]" style="color: var(--text-muted);">@${s.username}</span>
+                <span class="px-2 py-0.5 rounded-full text-[11px] font-semibold ${s.status === 'busy' ? 'bg-neutral-900 text-white' : 'bg-neutral-200 text-neutral-900'}">${s.status}</span>
+              </div>
+              <button type="button" onclick="removeOwnerStaff('${s.id}')" class="text-xs font-semibold text-rose-600 cursor-pointer">Remove</button>
+            </div>
+            ${s.role === 'waiter' ? `
+              <div class="flex items-center gap-1.5 flex-wrap pt-1">
+                <span class="text-[11px] font-semibold mr-1" style="color: var(--text-muted);">Shift tables:</span>
+                ${tables.map(t => {
+                  const chk = assigned.includes(t.tableId);
+                  return `<button type="button" onclick="toggleWaiterSectionTable('${s.id}', '${t.tableId}')" class="px-2.5 py-1 rounded-full text-[11px] font-semibold border cursor-pointer ${chk ? 'bg-[#111111] text-[#FFFFFF] border-[#111111]' : 'bg-[#FFFFFF] text-[#111111] border-[#E5E5E5]'}">${t.tableId}</button>`;
+                }).join('')}
+              </div>
+            ` : ''}
+          </div>
+        `;
+      }).join('');
+    }
+
+    async function addOwnerStaff(e) {
+      e.preventDefault();
+      const name = document.getElementById('staffAddName').value.trim();
+      const role = document.getElementById('staffAddRole').value;
+      const username = document.getElementById('staffAddUsername').value.trim();
+      const password = document.getElementById('staffAddPassword').value;
+      const data = await ownerPost('/api/owner/staff/add', { name, role, username, password });
+      if (!data.success) return alert(data.error || 'Failed to add staff');
+      e.target.reset();
+      fetchOwnerStaff();
+    }
+
+    async function removeOwnerStaff(staffId) {
+      const data = await ownerPost('/api/owner/staff/remove', { staffId });
+      if (data.success) fetchOwnerStaff();
+    }
+
+    async function toggleWaiterSectionTable(waiterId, tableId) {
+      const sections = _ownerStaffData.sections || {};
+      const current = Object.entries(sections).filter(([, wid]) => wid === waiterId).map(([tid]) => tid);
+      const next = current.includes(tableId) ? current.filter(t => t !== tableId) : [...current, tableId];
+      const data = await ownerPost('/api/staff/sections/assign', { waiterId, tableIds: next });
+      if (data.success) fetchOwnerStaff();
+    }
+
+    async function saveOwnerStaffSettings() {
+      const data = await ownerPost('/api/owner/staff/settings', {
+        busyThreshold: parseInt(document.getElementById('cfgBusyThreshold').value, 10) || 4,
+        escalateWaiterSec: parseInt(document.getElementById('cfgEscWaiterSec').value, 10) || 60,
+        escalateManagerSec: parseInt(document.getElementById('cfgEscManagerSec').value, 10) || 180,
+        foodLateMultiplier: parseFloat(document.getElementById('cfgLateMult').value) || 1.5,
+      });
+      if (data.success) alert('Staff alert timers saved!');
+      else alert(data.error || 'Could not save settings');
+    }
   </script>
 
   <footer class="max-w-5xl mx-auto px-4 py-6 mt-6 border-t text-center text-xs flex flex-wrap items-center justify-between gap-3" style="border-color: var(--border-subtle); color: var(--text-muted);">

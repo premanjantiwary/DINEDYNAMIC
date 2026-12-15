@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DineDynamic • Staff Console</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    body { font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif; background: #FFFFFF; color: #111111; }
+  </style>
+</head>
+<body class="min-h-screen bg-[#FFFFFF] text-[#111111]">
+  <header class="sticky top-0 z-40 bg-[#FFFFFF] border-b border-[#E5E5E5] px-4 sm:px-8 py-3">
+    <div class="max-w-6xl mx-auto flex items-center justify-between gap-3 flex-wrap">
+      <div class="flex items-center gap-3">
+        <a href="/" class="w-9 h-9 rounded-full bg-[#111111] text-[#FFFFFF] flex items-center justify-center font-bold text-sm">D</a>
+        <div>
+          <h1 class="text-base font-bold text-[#111111]">Staff Console</h1>
+          <p id="staffCafeLine" class="text-xs text-[#707072]">Sign in with your cafe staff account</p>
+        </div>
+      </div>
+
+      <div id="staffHeaderControls" class="hidden flex items-center gap-2 flex-wrap">
+        <span id="staffAlertBadge" class="px-3 py-1.5 rounded-[30px] text-xs font-bold bg-[#F5F5F5] text-[#111111] border border-[#E5E5E5]">0 open alerts</span>
+        <button type="button" id="soundToggleBtn" onclick="toggleAlertSound()" class="min-h-[38px] px-3.5 rounded-[30px] text-xs font-semibold border border-[#E5E5E5] bg-[#FFFFFF] text-[#111111] cursor-pointer">
+          Sound: Off
+        </button>
+        <button type="button" id="statusToggleBtn" onclick="toggleMyStatus()" class="hidden min-h-[38px] px-4 rounded-[30px] text-xs font-semibold bg-[#111111] text-[#FFFFFF] cursor-pointer">
+          Status: Available
+        </button>
+        <button type="button" onclick="staffLogout()" class="min-h-[38px] px-3.5 rounded-[30px] text-xs font-semibold border border-[#E5E5E5] bg-[#FFFFFF] text-[#111111] cursor-pointer">
+          Sign out
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-6xl mx-auto px-4 sm:px-8 py-6">
+    <!-- LOGIN VIEW -->
+    <section id="staffLoginCard" class="max-w-md mx-auto mt-10 p-6 rounded-[24px] border border-[#E5E5E5] bg-[#FFFFFF] space-y-4">
+      <div>
+        <h2 class="text-2xl font-bold text-[#111111]">Staff Sign In</h2>
+        <p class="text-sm text-[#707072] mt-1">Waiter, Kitchen, Manager, or Owner</p>
+      </div>
+      <form onsubmit="submitStaffLogin(event)" class="space-y-3">
+        <div>
+          <label class="block text-sm font-semibold text-[#111111] mb-1">Username</label>
+          <input id="loginUsername" type="text" required class="w-full h-[48px] px-4 rounded-[14px] border border-[#CACACB] text-base focus:outline-none focus:border-2 focus:border-[#111111]" placeholder="e.g. rohan_w1" />
+        </div>
+        <div>
+          <label class="block text-sm font-semibold text-[#111111] mb-1">Password</label>
+          <input id="loginPassword" type="password" required class="w-full h-[48px] px-4 rounded-[14px] border border-[#CACACB] text-base focus:outline-none focus:border-2 focus:border-[#111111]" placeholder="••••" />
+        </div>
+        <div id="loginError" class="hidden text-sm font-medium text-rose-700"></div>
+        <button type="submit" class="w-full h-[48px] rounded-[30px] bg-[#111111] text-[#FFFFFF] font-semibold text-base cursor-pointer">Sign in</button>
+      </form>
+    </section>
+
+    <!-- DASHBOARD VIEW -->
+    <section id="staffDashboard" class="hidden space-y-6">
+      <!-- MANAGER METRICS (visible to manager & owner) -->
+      <div id="managerMetricsRow" class="hidden grid grid-cols-2 sm:grid-cols-4 gap-3">
+        <div class="p-4 rounded-[20px] border border-[#E5E5E5] bg-[#F5F5F5]">
+          <div class="text-xs font-semibold text-[#707072]">Live tables</div>
+          <div id="metricTables" class="text-2xl font-bold text-[#111111] mt-1">0 / 0</div>
+        </div>
+        <div class="p-4 rounded-[20px] border border-[#E5E5E5] bg-[#F5F5F5]">
+          <div class="text-xs font-semibold text-[#707072]">Open alerts</div>
+          <div id="metricOpenAlerts" class="text-2xl font-bold text-[#111111] mt-1">0</div>
+        </div>
+        <div class="p-4 rounded-[20px] border border-[#E5E5E5] bg-[#F5F5F5]">
+          <div class="text-xs font-semibold text-[#707072]">Avg response</div>
+          <div id="metricAvgResp" class="text-2xl font-bold text-[#111111] mt-1">0s</div>
+        </div>
+        <div class="p-4 rounded-[20px] border border-[#E5E5E5] bg-[#F5F5F5]">
+          <div class="text-xs font-semibold text-[#707072]">Late orders</div>
+          <div id="metricLateOrders" class="text-2xl font-bold text-[#111111] mt-1">0</div>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <!-- ALERTS QUEUE -->
+        <div class="lg:col-span-6 space-y-3">
+          <div class="flex items-center justify-between">
+            <h2 class="text-lg font-bold text-[#111111]">Live Alerts</h2>
+            <span class="text-xs text-[#707072]">Updates every 3s</span>
+          </div>
+          <div id="alertsList" class="space-y-2.5"></div>
+        </div>
+
+        <!-- TABLES (MY SECTION FIRST) + ORDERS -->
+        <div class="lg:col-span-6 space-y-6">
+          <div class="space-y-3">
+            <h2 class="text-lg font-bold text-[#111111]">Tables (Your section first)</h2>
+            <div id="tablesGrid" class="grid grid-cols-2 sm:grid-cols-3 gap-2.5"></div>
+          </div>
+
+          <div class="space-y-3">
+            <h2 class="text-lg font-bold text-[#111111]">Table &amp; Kitchen Orders</h2>
+            <div id="ordersList" class="space-y-2.5"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    let _staffToken = sessionStorage.getItem('dd_staff_token') || '';
+    let _soundOn = false;
+    let _knownOpenAlertIds = new Set();
+    let _pollTimer = null;
+    let _lastDash = null;
+
+    function authHeaders() {
+      return _staffToken ? { 'Authorization': `Bearer ${_staffToken}`, 'Content-Type': 'application/json' } : { 'Content-Type': 'application/json' };
+    }
+
+    function playChime() {
+      if (!_soundOn) return;
+      try {
+        const ctx = new (window.AudioContext || window.webkitAudioContext)();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.value = 660;
+        gain.gain.value = 0.08;
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start();
+        osc.stop(ctx.currentTime + 0.18);
+      } catch (e) {}
+    }
+
+    function toggleAlertSound() {
+      _soundOn = !_soundOn;
+      document.getElementById('soundToggleBtn').textContent = _soundOn ? 'Sound: On' : 'Sound: Off';
+    }
+
+    async function submitStaffLogin(e) {
+      e.preventDefault();
+      const errEl = document.getElementById('loginError');
+      errEl.classList.add('hidden');
+      const username = document.getElementById('loginUsername').value.trim();
+      const password = document.getElementById('loginPassword').value;
+      const res = await fetch('/api/staff/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ username, password }),
+      });
+      const data = await res.json();
+      if (!data.success) {
+        errEl.textContent = data.error || 'Login failed';
+        errEl.classList.remove('hidden');
+        return;
+      }
+      _staffToken = data.token;
+      sessionStorage.setItem('dd_staff_token', _staffToken);
+      startStaffDashboard();
+    }
+
+    function staffLogout() {
+      _staffToken = '';
+      sessionStorage.removeItem('dd_staff_token');
+      if (_pollTimer) clearInterval(_pollTimer);
+      document.getElementById('staffDashboard').classList.add('hidden');
+      document.getElementById('staffHeaderControls').classList.add('hidden');
+      document.getElementById('staffLoginCard').classList.remove('hidden');
+    }
+
+    async function startStaffDashboard() {
+      document.getElementById('staffLoginCard').classList.add('hidden');
+      document.getElementById('staffDashboard').classList.remove('hidden');
+      document.getElementById('staffHeaderControls').classList.remove('hidden');
+      await pollStaffDashboard();
+      if (_pollTimer) clearInterval(_pollTimer);
+      _pollTimer = setInterval(pollStaffDashboard, 3000);
+    }
+
+    async function pollStaffDashboard() {
+      const res = await fetch('/api/staff/dashboard', { headers: authHeaders(), credentials: 'include' });
+      if (res.status === 401 || res.status === 403) {
+        staffLogout();
+        return;
+      }
+      const data = await res.json();
+      if (!data.success) return;
+      _lastDash = data;
+      renderStaffDashboard(data);
+    }
+
+    function renderStaffDashboard(data) {
+      const me = data.me || {};
+      document.getElementById('staffCafeLine').textContent = `${data.venueName} · ${me.name || ''} (${me.role || ''})`;
+
+      const openAlerts = (data.alerts || []).filter(a => a.status === 'open');
+      const badge = document.getElementById('staffAlertBadge');
+      badge.textContent = `${openAlerts.length} open alert${openAlerts.length === 1 ? '' : 's'}`;
+      badge.className = `px-3 py-1.5 rounded-[30px] text-xs font-bold border ${openAlerts.length > 0 ? 'bg-[#111111] text-[#FFFFFF] border-[#111111]' : 'bg-[#F5F5F5] text-[#111111] border-[#E5E5E5]'}`;
+
+      const hasNew = openAlerts.some(a => !_knownOpenAlertIds.has(a.id));
+      if (hasNew && _knownOpenAlertIds.size > 0) playChime();
+      _knownOpenAlertIds = new Set(openAlerts.map(a => a.id));
+
+      const statusBtn = document.getElementById('statusToggleBtn');
+      if (me.role === 'waiter') {
+        statusBtn.classList.remove('hidden');
+        statusBtn.textContent = `Status: ${me.status === 'busy' ? 'Busy' : 'Available'}${me.autoBusy ? ' (Auto)' : ''}`;
+      } else {
+        statusBtn.classList.add('hidden');
+      }
+
+      const isMgr = me.role === 'manager' || me.role === 'owner' || me.role === 'dev';
+      const mgrRow = document.getElementById('managerMetricsRow');
+      mgrRow.classList.toggle('hidden', !isMgr);
+      if (isMgr && data.managerMetrics) {
+        const m = data.managerMetrics;
+        document.getElementById('metricTables').textContent = `${m.liveTablesOccupied} / ${m.totalTables}`;
+        document.getElementById('metricOpenAlerts').textContent = String(m.openAlerts);
+        document.getElementById('metricAvgResp').textContent = `${m.avgResponseSec}s`;
+        document.getElementById('metricLateOrders').textContent = String(m.lateOrders);
+      }
+
+      const now = Date.now() / 1000;
+      const alertsEl = document.getElementById('alertsList');
+      if (!(data.alerts || []).length) {
+        alertsEl.innerHTML = `<div class="p-4 rounded-[16px] border border-[#E5E5E5] text-sm text-[#707072]">No alerts yet.</div>`;
+      } else {
+        alertsEl.innerHTML = data.alerts.map(a => {
+          const isOpen = a.status === 'open';
+          const waitSec = Math.max(0, Math.round(now - (a.createdAt || now)));
+          const escNote = a.escalationLevel === 2 ? ' · Escalated to Manager' : (a.escalationLevel === 1 ? ' · Escalated' : '');
+          return `
+            <div class="p-4 rounded-[18px] border ${isOpen ? 'border-[#111111] bg-[#FFFFFF]' : 'border-[#E5E5E5] bg-[#F5F5F5]'} flex items-center justify-between gap-3">
+              <div class="min-w-0">
+                <div class="text-xs font-bold text-[#707072]">${a.tableId} · ${isOpen ? `Waiting ${waitSec}s${escNote}` : `Handled by ${a.acknowledgedByName || 'Staff'} in ${a.responseTimeSec || 0}s`}</div>
+                <div class="text-sm font-bold text-[#111111] mt-0.5">${a.message}</div>
+              </div>
+              ${isOpen
+                ? `<button type="button" onclick="ackAlert('${a.id}')" class="min-h-[40px] px-4 rounded-[30px] bg-[#111111] text-[#FFFFFF] text-xs font-semibold shrink-0 cursor-pointer">Got it</button>`
+                : `<span class="px-3 py-1 rounded-[30px] bg-[#FFFFFF] border border-[#E5E5E5] text-[11px] font-semibold text-[#707072] shrink-0">Done</span>`
+              }
+            </div>
+          `;
+        }).join('');
+      }
+
+      const tablesEl = document.getElementById('tablesGrid');
+      tablesEl.innerHTML = (data.tables || []).map(t => `
+        <div class="p-3 rounded-[16px] border ${t.isMine ? 'border-[#111111] bg-[#FFFFFF]' : 'border-[#E5E5E5] bg-[#F5F5F5]'}">
+          <div class="flex items-center justify-between">
+            <span class="font-bold text-sm">${t.tableId}</span>
+            <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full ${t.state === 'free' ? 'bg-[#E5E5E5] text-[#111111]' : 'bg-[#111111] text-[#FFFFFF]'}">${t.state}</span>
+          </div>
+          <div class="text-[11px] text-[#707072] mt-1">${t.isMine ? 'Your section' : t.seatingCategory} · ${t.capacity}p</div>
+        </div>
+      `).join('');
+
+      const ordersEl = document.getElementById('ordersList');
+      if (!(data.orders || []).length) {
+        ordersEl.innerHTML = `<div class="p-4 rounded-[16px] border border-[#E5E5E5] text-sm text-[#707072]">No active table orders.</div>`;
+      } else {
+        ordersEl.innerHTML = data.orders.map(o => `
+          <div class="p-3.5 rounded-[18px] border border-[#E5E5E5] bg-[#FFFFFF] flex items-center justify-between gap-2 flex-wrap">
+            <div>
+              <div class="text-xs font-bold text-[#707072]">${o.tableId} · ${o.id} · ${o.status.toUpperCase()}${o.lateAlertSent ? ' · LATE' : ''}</div>
+              <div class="text-sm font-semibold text-[#111111]">${(o.items || []).map(i => `${i.qty}x ${i.name}`).join(', ')}</div>
+            </div>
+            <div class="flex items-center gap-1.5">
+              ${o.status === 'preparing' ? `<button type="button" onclick="setOrderStatus('${o.id}', 'ready')" class="px-3 py-1.5 rounded-[30px] bg-[#111111] text-[#FFFFFF] text-xs font-semibold cursor-pointer">Mark Ready</button>` : ''}
+              ${o.status === 'ready' ? `<button type="button" onclick="setOrderStatus('${o.id}', 'served')" class="px-3 py-1.5 rounded-[30px] border border-[#111111] text-[#111111] text-xs font-semibold cursor-pointer">Served</button>` : ''}
+            </div>
+          </div>
+        `).join('');
+      }
+    }
+
+    async function toggleMyStatus() {
+      const cur = _lastDash?.me?.status === 'busy' ? 'available' : 'busy';
+      await fetch('/api/staff/status', {
+        method: 'POST',
+        headers: authHeaders(),
+        credentials: 'include',
+        body: JSON.stringify({ status: cur }),
+      });
+      pollStaffDashboard();
+    }
+
+    async function ackAlert(alertId) {
+      await fetch('/api/staff/alert/ack', {
+        method: 'POST',
+        headers: authHeaders(),
+        credentials: 'include',
+        body: JSON.stringify({ alertId }),
+      });
+      pollStaffDashboard();
+    }
+
+    async function setOrderStatus(orderId, status) {
+      await fetch('/api/staff/order/status', {
+        method: 'POST',
+        headers: authHeaders(),
+        credentials: 'include',
+        body: JSON.stringify({ orderId, status }),
+      });
+      pollStaffDashboard();
+    }
+
+    if (_staffToken) {
+      startStaffDashboard();
+    }
+  </script>
+</body>
+</html>

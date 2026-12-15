@@ -10,6 +10,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
 <link rel="stylesheet" href="/css/design.css" />
 <style>
   :root {
@@ -731,17 +732,25 @@
     gap: 24px;
     align-items: start;
   }
+  .dd-tabs-content-window {
+    min-width: 0;
+    width: 100%;
+    max-width: 100%;
+    overflow-x: hidden;
+    box-sizing: border-box;
+  }
   @media (min-width: 1024px) {
     .dd-cafe-split-window {
-      grid-template-columns: 260px minmax(0, 1fr);
+      grid-template-columns: 200px minmax(0, 1fr);
+      gap: 12px;
     }
     .dd-left-tabs-menu {
       position: sticky;
       top: 96px;
       background: #F5F5F5;
       border: 1px solid #E5E5E5;
-      border-radius: 24px;
-      padding: 14px;
+      border-radius: 20px;
+      padding: 10px;
       display: flex;
       flex-direction: column;
       gap: 8px;
@@ -749,22 +758,35 @@
     .dd-tabs-content-window {
       min-width: 0;
       max-width: 100%;
-      max-height: calc(100dvh - 140px);
+      max-height: calc(100dvh - 104px);
       overflow-y: auto;
       overflow-x: hidden;
       background: #FFFFFF;
       border: 1px solid #E5E5E5;
-      border-radius: 24px;
-      padding: 24px;
+      border-radius: 20px;
+      padding: 12px;
+    }
+    .dd-tabs-content-window.dd-wheel-active {
+      height: calc(100dvh - 104px);
+      min-height: 520px;
+      max-height: 780px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
     }
     .dd-custom-sticky-header {
       position: sticky;
-      top: -24px;
+      top: -12px;
       z-index: 10;
       background: #FFFFFF;
-      padding: 16px 0;
+      padding: 6px 0 8px 0;
       border-bottom: 1px solid #E5E5E5;
-      margin-bottom: 16px;
+      margin-bottom: 8px;
+    }
+    .dd-tabs-content-window.dd-wheel-active .dd-custom-sticky-header {
+      position: static;
+      padding: 0 0 8px 0;
+      margin-bottom: 0;
     }
   }
   @media (max-width: 1023px) {
@@ -786,7 +808,7 @@
       align-items: center;
       gap: 8px;
       overflow-x: auto;
-      padding: 12px 16px;
+      padding: 8px 12px;
       border-bottom: 1px solid #E5E5E5;
       background: #FFFFFF;
       flex-shrink: 0;
@@ -807,27 +829,43 @@
     .dd-tabs-content-window {
       flex: 1;
       min-width: 0;
+      min-height: 0;
       overflow-y: auto;
       overflow-x: hidden;
-      padding: 16px;
+      padding: 12px;
+    }
+    .dd-tabs-content-window.dd-wheel-active {
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      padding: 10px 12px;
     }
     .dd-custom-sticky-header {
       position: sticky;
-      top: -16px;
+      top: -12px;
       z-index: 10;
       background: #FFFFFF;
-      padding: 12px 0;
+      padding: 6px 0 8px 0;
       border-bottom: 1px solid #E5E5E5;
-      margin-bottom: 12px;
+      margin-bottom: 8px;
+    }
+    .dd-tabs-content-window.dd-wheel-active .dd-custom-sticky-header {
+      position: static;
+      padding: 0 0 8px 0;
+      margin-bottom: 0;
     }
   }
   .dd-cafe-menu-btn {
     width: 100%;
-    min-height: 44px;
-    padding: 10px 16px;
+    min-height: 40px;
+    height: 40px;
+    padding: 0 12px;
     border-radius: 30px;
-    font-size: 15px;
+    font-size: 13px;
     font-weight: 600;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
     text-align: left;
     background: #FFFFFF;
     color: #111111;
@@ -1084,6 +1122,61 @@
       transition-duration: 0.01ms;
       animation-duration: 0.01ms;
     }
+  }
+  /* DISH WHEEL */
+  .dd-wheel-stage {
+    position: relative;
+    flex: 1;
+    min-height: 0;
+    width: 100%;
+    max-width: 100%;
+    box-sizing: border-box;
+    overflow: hidden;
+    border-radius: 24px;
+    border: 1px solid #E5E5E5;
+    padding: 12px;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-start;
+    touch-action: pan-y;
+    user-select: none;
+  }
+  .dd-wheel-circle-wrap {
+    position: relative;
+    width: 280px;
+    height: 280px;
+    margin: 0 auto -135px auto;
+    border-radius: 9999px;
+    overflow: hidden;
+    border: 4px solid #FFFFFF;
+    background: #E5E5E5;
+    flex-shrink: 0;
+  }
+  .dd-wheel-circle-wrap img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+  .dd-wheel-thumb {
+    width: 48px;
+    height: 48px;
+    border-radius: 9999px;
+    overflow: hidden;
+    border: 2px solid #FFFFFF;
+    background: #E5E5E5;
+    flex-shrink: 0;
+    cursor: pointer;
+    transition: border-color 0.15s ease;
+  }
+  .dd-wheel-thumb.active {
+    border-color: #111111;
+    border-width: 3px;
+  }
+  .dd-wheel-thumb img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
   }
 </style>
 </head>
@@ -2304,8 +2397,8 @@
             <span class="text-sm text-[#707072]">Meals under ₹${currentBudget}</span>
           </button>
           <button type="button" onclick="switchCafeDetailTab('custom')" class="p-4 rounded-[24px] border border-[#E5E5E5] bg-[#FFFFFF] text-left hover:border-[#111111] transition-colors duration-150 cursor-pointer flex flex-col justify-between gap-1">
-            <span class="text-base font-semibold text-[#111111]">Build custom meal</span>
-            <span class="text-sm text-[#707072]">Customize dishes from full menu</span>
+            <span class="text-base font-semibold text-[#111111]">Menu</span>
+            <span class="text-sm text-[#707072]">Browse dishes &amp; pre-order</span>
           </button>
           <button type="button" onclick="switchCafeDetailTab('seating')" class="p-4 rounded-[24px] border border-[#E5E5E5] bg-[#FFFFFF] text-left hover:border-[#111111] transition-colors duration-150 cursor-pointer flex flex-col justify-between gap-1">
             <span class="text-base font-semibold text-[#111111]">Seating areas</span>
@@ -2331,7 +2424,7 @@
               Food combos (${rawCombos.length})
             </button>
             <button type="button" id="ddTabBtnCustom" onclick="switchCafeDetailTab('custom')" role="tab" aria-selected="false" class="dd-cafe-menu-btn">
-              Build custom meal
+              Menu
             </button>
             <button type="button" id="ddTabBtnSeating" onclick="switchCafeDetailTab('seating')" role="tab" aria-selected="false" class="dd-cafe-menu-btn">
               Seating areas
@@ -2392,18 +2485,30 @@
               </div>
             </div>
 
-            <!-- TAB 2: BUILD CUSTOM MEAL (Menu & Custom Order Only) -->
-            <div id="ddTabCustom" class="hidden">
-              <div class="dd-custom-sticky-header flex items-center justify-between flex-wrap gap-3">
-                <div>
-                  <div class="text-sm font-semibold text-[#707072]">Customize your order</div>
-                  <div id="customBudgetSummary" class="text-base font-semibold text-[#111111]">₹${Math.round((window.ddSelectedFood?.totalPaise || 0) / 100)} / ₹${currentBudget} per person · Incl. GST</div>
+            <!-- TAB 2: MENU (ROTATING DISH WHEEL + LIST TOGGLE) -->
+            <div id="ddTabCustom" class="hidden flex-1 min-h-0 flex flex-col gap-2 min-w-0 max-w-full overflow-hidden">
+              <div class="dd-custom-sticky-header flex items-center justify-between flex-wrap gap-2">
+                <div class="min-w-0">
+                  <div id="customBudgetSummary" class="text-sm sm:text-base font-semibold text-[#111111] truncate">₹${Math.round((window.ddSelectedFood?.totalPaise || 0) / 100)} / ₹${currentBudget} per person · Incl. GST</div>
                 </div>
-                <button type="button" onclick="continueWithSelectedOrder('${venue.id}')" class="px-5 py-2.5 rounded-[30px] bg-[#111111] text-[#FFFFFF] text-sm font-semibold cursor-pointer">
-                  ${window.ddActiveReservation?.venueId === venue.id ? 'Pre-order with booked table →' : 'Save order & book table →'}
-                </button>
+                <div class="flex items-center gap-2 flex-wrap">
+                  <div class="inline-flex rounded-[30px] border border-[#E5E5E5] bg-[#F5F5F5] p-0.5" role="group" aria-label="Menu view mode">
+                    <button type="button" id="ddMenuModeWheelBtn" onclick="setDishMenuMode('wheel')" class="min-h-[34px] px-3.5 rounded-[30px] text-sm font-semibold cursor-pointer bg-[#111111] text-[#FFFFFF]">Wheel</button>
+                    <button type="button" id="ddMenuModeListBtn" onclick="setDishMenuMode('list')" class="min-h-[34px] px-3.5 rounded-[30px] text-sm font-semibold cursor-pointer text-[#111111]">List</button>
+                  </div>
+                  <button type="button" id="ddSeePreOrderBtn" onclick="seeCurrentPreOrder()" class="min-h-[36px] px-3.5 rounded-[30px] border border-[#111111] bg-[#FFFFFF] text-[#111111] text-sm font-semibold cursor-pointer hover:bg-[#F5F5F5]">
+                    ${(() => {
+                      const c = Object.values(window.ddSelectedFood?.items || {}).reduce((s, it) => s + (it.qty || 0), 0);
+                      return c > 0 ? `See pre-order (${c})` : 'See pre-order';
+                    })()}
+                  </button>
+                  <button type="button" onclick="continueWithSelectedOrder('${venue.id}')" class="hidden sm:inline-flex items-center min-h-[36px] px-4 rounded-[30px] bg-[#111111] text-[#FFFFFF] text-sm font-semibold cursor-pointer">
+                    ${window.ddActiveReservation?.venueId === venue.id ? 'Pre-order with booked table →' : 'Save order & book table →'}
+                  </button>
+                </div>
               </div>
-              <div class="space-y-5">${customMealHtml}</div>
+              <div id="ddDishWheelRoot" class="flex-1 min-h-0 flex flex-col min-w-0 max-w-full"></div>
+              <div id="ddMenuListRoot" class="hidden space-y-5">${customMealHtml}</div>
             </div>
 
             <!-- TAB 3: EXPLORE SEATING AREAS -->
@@ -2475,6 +2580,7 @@
         </div>
       `;
 
+      window._activeDetailVenue = venue;
       window._activeDetailCombos = rawCombos;
       loadProfileSeatingAreas(venue.id, venue.name);
       renderRightBookingPanel(venue);
@@ -2483,11 +2589,13 @@
         switchCafeDetailTab(window._ddActiveDetailTab);
       } else {
         window._ddActiveDetailTab = null;
+        destroyDishWheel();
       }
     }
 
     function closeCafeDetailWindow() {
       window._ddActiveDetailTab = null;
+      destroyDishWheel();
       document.getElementById('ddSplitWindow')?.classList.add('hidden');
       document.getElementById('ddSplitWindow')?.classList.remove('dd-open');
       document.getElementById('ddTopTabsRow')?.classList.remove('hidden');
@@ -2524,6 +2632,630 @@
           btn.classList.toggle('active', active);
         }
       });
+      if (tab === 'custom') {
+        initDishWheel(window._activeDetailVenue);
+      } else {
+        document.getElementById('ddTabsContentWindow')?.classList.remove('dd-wheel-active');
+        destroyDishWheel();
+      }
+    }
+
+    // ROTATING DISH WHEEL + VIEW DETAILS POPUP
+    const WHEEL_CATEGORY_TINTS = {
+      main: '#F5F2EB',
+      beverage: '#EEF3F6',
+      snack: '#F4F0EB',
+      dessert: '#F6EFF2'
+    };
+
+    let dishWheelState = {
+      venue: null,
+      categories: [], // [{ key, label, items, tint }]
+      activeCatKey: '',
+      activeIndex: 0,
+      isAnimating: false,
+      tl: null,
+      keyHandler: null,
+      pointerStartX: null
+    };
+
+    function getDishMenuMode() {
+      if (typeof gsap === 'undefined') return 'list';
+      try {
+        return sessionStorage.getItem('dd_menu_view_mode') || 'wheel';
+      } catch (e) {
+        return 'wheel';
+      }
+    }
+
+    function setDishMenuMode(mode) {
+      const effective = (mode === 'wheel' && typeof gsap === 'undefined') ? 'list' : mode;
+      try { sessionStorage.setItem('dd_menu_view_mode', effective); } catch (e) {}
+      const wheelRoot = document.getElementById('ddDishWheelRoot');
+      const listRoot = document.getElementById('ddMenuListRoot');
+      const contentWin = document.getElementById('ddTabsContentWindow');
+      const tabCustom = document.getElementById('ddTabCustom');
+      const wBtn = document.getElementById('ddMenuModeWheelBtn');
+      const lBtn = document.getElementById('ddMenuModeListBtn');
+      if (contentWin) contentWin.classList.toggle('dd-wheel-active', effective === 'wheel');
+      if (tabCustom) {
+        tabCustom.classList.toggle('overflow-hidden', effective === 'wheel');
+        tabCustom.classList.toggle('overflow-y-auto', effective !== 'wheel');
+      }
+      if (wheelRoot) wheelRoot.classList.toggle('hidden', effective !== 'wheel');
+      if (listRoot) listRoot.classList.toggle('hidden', effective !== 'list');
+      if (wBtn) {
+        wBtn.classList.toggle('bg-[#111111]', effective === 'wheel');
+        wBtn.classList.toggle('text-[#FFFFFF]', effective === 'wheel');
+      }
+      if (lBtn) {
+        lBtn.classList.toggle('bg-[#111111]', effective === 'list');
+        lBtn.classList.toggle('text-[#FFFFFF]', effective === 'list');
+      }
+      if (effective === 'wheel') {
+        renderDishWheel();
+      } else {
+        destroyDishWheel();
+      }
+    }
+
+    function destroyDishWheel() {
+      if (dishWheelState.tl) {
+        try { dishWheelState.tl.kill(); } catch (e) {}
+        dishWheelState.tl = null;
+      }
+      dishWheelState.isAnimating = false;
+      if (dishWheelState.keyHandler) {
+        window.removeEventListener('keydown', dishWheelState.keyHandler);
+        dishWheelState.keyHandler = null;
+      }
+      if (dishWheelState.resizeHandler) {
+        window.removeEventListener('resize', dishWheelState.resizeHandler);
+        dishWheelState.resizeHandler = null;
+      }
+    }
+
+    function preloadFirstDishOfCategory(catObj) {
+      const first = catObj?.items?.[0];
+      if (first && first.photoUrl) {
+        const img = new Image();
+        img.src = first.photoUrl;
+      }
+    }
+
+    function initDishWheel(venue) {
+      destroyDishWheel();
+      if (!venue) return;
+      const menu = venue.menu || [];
+      const order = ['main', 'beverage', 'snack', 'dessert'];
+      const grouped = {};
+      menu.forEach(m => {
+        const k = String(m.group || 'main').toLowerCase();
+        if (!grouped[k]) grouped[k] = [];
+        grouped[k].push(m);
+      });
+      const keys = [
+        ...order.filter(k => grouped[k]?.length),
+        ...Object.keys(grouped).filter(k => !order.includes(k) && grouped[k]?.length)
+      ];
+      dishWheelState.venue = venue;
+      dishWheelState.categories = keys.map(k => ({
+        key: k,
+        label: k.charAt(0).toUpperCase() + k.slice(1),
+        items: grouped[k],
+        tint: WHEEL_CATEGORY_TINTS[k] || '#F5F5F5'
+      }));
+      dishWheelState.activeCatKey = dishWheelState.categories[0]?.key || '';
+      dishWheelState.activeIndex = 0;
+
+      const mode = getDishMenuMode();
+      setDishMenuMode(mode);
+    }
+
+    function getActiveWheelCategory() {
+      return dishWheelState.categories.find(c => c.key === dishWheelState.activeCatKey) || dishWheelState.categories[0] || null;
+    }
+
+    function selectWheelCategory(catKey, startIdx = 0) {
+      if (dishWheelState.isAnimating || catKey === dishWheelState.activeCatKey) return;
+      const nextCat = dishWheelState.categories.find(c => c.key === catKey);
+      if (!nextCat) return;
+      dishWheelState.activeCatKey = catKey;
+      dishWheelState.activeIndex = Math.max(0, Math.min(nextCat.items.length - 1, startIdx));
+      preloadFirstDishOfCategory(nextCat);
+
+      const stage = document.getElementById('ddWheelStage');
+      document.querySelectorAll('#ddDishWheelRoot [role="tab"]').forEach((btn) => {
+        const isAct = btn.getAttribute('onclick')?.includes(`'${catKey}'`);
+        btn.setAttribute('aria-selected', isAct ? 'true' : 'false');
+        btn.className = `min-h-[40px] px-4 py-1.5 rounded-[30px] text-sm font-semibold whitespace-nowrap shrink-0 cursor-pointer transition-colors duration-150 ${isAct ? 'bg-[#111111] text-[#FFFFFF]' : 'bg-[#F5F5F5] text-[#111111] hover:bg-[#E5E5E5]'}`;
+      });
+      const reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      if (stage && typeof gsap !== 'undefined' && !reduced) {
+        dishWheelState.isAnimating = true;
+        dishWheelState.tl = gsap.timeline({
+          onComplete: () => {
+            dishWheelState.isAnimating = false;
+            dishWheelState.tl = null;
+          }
+        });
+        dishWheelState.tl.to(stage, { backgroundColor: nextCat.tint, duration: 0.45, ease: 'power2.out' }, 0);
+        dishWheelState.tl.to('#ddWheelDishVisual', { opacity: 0, duration: 0.2 }, 0);
+        dishWheelState.tl.call(() => {
+          renderDishWheelInner();
+          gsap.fromTo('#ddWheelDishVisual', { opacity: 0, scale: 0.94 }, { opacity: 1, scale: 1, duration: 0.35, ease: 'power2.out' });
+        });
+      } else {
+        renderDishWheel();
+      }
+    }
+
+    function stepWheelDish(delta) {
+      const cat = getActiveWheelCategory();
+      if (!cat || dishWheelState.isAnimating) return;
+      const cats = dishWheelState.categories;
+      const totalItems = cats.reduce((s, c) => s + c.items.length, 0);
+      if (totalItems <= 1) return;
+      const nextIdx = dishWheelState.activeIndex + delta;
+      if (nextIdx >= 0 && nextIdx < cat.items.length) {
+        jumpWheelDish(nextIdx, delta > 0 ? 1 : -1);
+        return;
+      }
+      if (cats.length <= 1) return;
+      const catIdx = cats.findIndex(c => c.key === cat.key);
+      const nextCatIdx = (catIdx + (delta > 0 ? 1 : -1) + cats.length) % cats.length;
+      const targetCat = cats[nextCatIdx];
+      const targetItemIdx = delta > 0 ? 0 : Math.max(0, targetCat.items.length - 1);
+      selectWheelCategory(targetCat.key, targetItemIdx);
+    }
+
+    function jumpWheelDish(nextIdx, dirHint = null) {
+      const cat = getActiveWheelCategory();
+      if (!cat || cat.items.length <= 1 || dishWheelState.isAnimating) return;
+      if (nextIdx === dishWheelState.activeIndex || nextIdx < 0 || nextIdx >= cat.items.length) return;
+      const dir = dirHint !== null ? dirHint : (nextIdx > dishWheelState.activeIndex ? 1 : -1);
+      dishWheelState.activeIndex = nextIdx;
+
+      const reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const visual = document.getElementById('ddWheelDishVisual');
+      if (typeof gsap === 'undefined' || !visual) {
+        renderDishWheelInner();
+        return;
+      }
+
+      dishWheelState.isAnimating = true;
+      if (reduced) {
+        dishWheelState.tl = gsap.timeline({
+          onComplete: () => { dishWheelState.isAnimating = false; dishWheelState.tl = null; }
+        });
+        dishWheelState.tl.to(visual, { opacity: 0, duration: 0.12 });
+        dishWheelState.tl.call(() => {
+          renderDishWheelInner();
+          gsap.fromTo('#ddWheelDishVisual', { opacity: 0 }, { opacity: 1, duration: 0.16 });
+        });
+        return;
+      }
+
+      // Single ~0.8s GSAP timeline: old dish rotates out, new dish rotates in around the bottom centre
+      dishWheelState.tl = gsap.timeline({
+        onComplete: () => {
+          dishWheelState.isAnimating = false;
+          dishWheelState.tl = null;
+        }
+      });
+      dishWheelState.tl.to(visual, {
+        rotation: dir * -55,
+        opacity: 0,
+        scale: 0.9,
+        transformOrigin: '50% 85%',
+        duration: 0.36,
+        ease: 'power2.in'
+      });
+      dishWheelState.tl.call(() => {
+        renderDishWheelInner();
+        const fresh = document.getElementById('ddWheelDishVisual');
+        if (fresh) {
+          gsap.fromTo(
+            fresh,
+            { rotation: dir * 55, opacity: 0, scale: 0.9, transformOrigin: '50% 85%' },
+            { rotation: 0, opacity: 1, scale: 1, duration: 0.44, ease: 'power3.out' }
+          );
+        }
+      });
+    }
+
+    let _ddAddedPopupTimer = null;
+
+    function hidePreOrderAddedPopup() {
+      const pop = document.getElementById('ddAddedToPreOrderPopup');
+      if (pop) pop.classList.add('hidden');
+      if (_ddAddedPopupTimer) {
+        clearTimeout(_ddAddedPopupTimer);
+        _ddAddedPopupTimer = null;
+      }
+    }
+
+    function showPreOrderAddedPopup(dishName, qtyInCart, totalPaise) {
+      let pop = document.getElementById('ddAddedToPreOrderPopup');
+      if (!pop) {
+        pop = document.createElement('div');
+        pop.id = 'ddAddedToPreOrderPopup';
+        pop.setAttribute('role', 'status');
+        pop.setAttribute('aria-live', 'polite');
+        pop.className = 'hidden fixed top-4 left-1/2 -translate-x-1/2 sm:top-auto sm:left-auto sm:translate-x-0 sm:bottom-6 sm:right-6 z-[95] w-[calc(100vw-24px)] max-w-[380px] rounded-[20px] bg-[#111111] text-[#FFFFFF] border border-[#2C2C2E] p-4 shadow-none';
+        document.body.appendChild(pop);
+      }
+      const totalRs = Math.round((totalPaise || 0) / 100);
+      pop.innerHTML = `
+        <div class="flex items-start justify-between gap-3">
+          <div class="min-w-0">
+            <div class="text-xs font-semibold uppercase tracking-wider text-[#CACACB]">Added to pre-order</div>
+            <div class="text-sm font-bold text-[#FFFFFF] mt-0.5 break-words">${dishName}</div>
+            <div class="text-xs text-[#CACACB] mt-0.5">${qtyInCart} in pre-order · ₹${totalRs} total</div>
+          </div>
+          <button type="button" onclick="hidePreOrderAddedPopup()" aria-label="Dismiss notification" class="w-8 h-8 rounded-full text-[#CACACB] hover:text-[#FFFFFF] flex items-center justify-center shrink-0 cursor-pointer">✕</button>
+        </div>
+        <div class="mt-3 flex items-center gap-2">
+          <button type="button" onclick="hidePreOrderAddedPopup(); seeCurrentPreOrder();" class="min-h-[36px] px-4 rounded-[30px] bg-[#FFFFFF] text-[#111111] text-xs font-semibold cursor-pointer">See pre-order</button>
+          <button type="button" onclick="hidePreOrderAddedPopup()" class="min-h-[36px] px-3 rounded-[30px] border border-[#707072] text-[#FFFFFF] text-xs font-medium cursor-pointer">Keep browsing</button>
+        </div>
+      `;
+      pop.classList.remove('hidden');
+      if (_ddAddedPopupTimer) clearTimeout(_ddAddedPopupTimer);
+      _ddAddedPopupTimer = setTimeout(hidePreOrderAddedPopup, 3800);
+    }
+
+    function seeCurrentPreOrder() {
+      const v = dishWheelState.venue || window._activeDetailVenue;
+      if (v && (!window.ddSelectedFood || window.ddSelectedFood.venueId !== v.id)) {
+        window.ddSelectedFood = { venueId: v.id, mode: 'custom', comboId: null, label: 'Custom Meal', items: {}, totalPaise: 0 };
+      }
+      openRightDrawer('preorder', { useSelectedFood: true, force: true });
+    }
+
+    function addWheelDishToCart(dishName, pricePaise) {
+      const v = dishWheelState.venue || window._activeDetailVenue;
+      if (!v) return;
+      updateCustomMealItem(v.id, dishName, 1);
+      renderDishWheelInner();
+      const qtyInCart = window.ddSelectedFood?.items?.[dishName]?.qty || 1;
+      showPreOrderAddedPopup(dishName, qtyInCart, window.ddSelectedFood?.totalPaise || pricePaise || 0);
+    }
+
+    function renderDishWheel() {
+      const root = document.getElementById('ddDishWheelRoot');
+      if (!root) return;
+      const cat = getActiveWheelCategory();
+      if (!cat) {
+        root.innerHTML = `<div class="p-6 rounded-[24px] bg-[#F5F5F5] text-base text-[#707072]">No menu dishes available yet.</div>`;
+        return;
+      }
+      preloadFirstDishOfCategory(cat);
+
+      root.innerHTML = `
+        <div class="flex-1 min-h-0 flex flex-col gap-2 min-w-0 max-w-full overflow-hidden">
+          <div class="flex items-center gap-2 overflow-x-auto max-w-full shrink-0" role="tablist" aria-label="Dish categories">
+            ${dishWheelState.categories.map(c => `
+              <button type="button" role="tab" aria-selected="${c.key === cat.key ? 'true' : 'false'}"
+                onclick="selectWheelCategory('${c.key}')"
+                class="min-h-[36px] px-3.5 py-1 rounded-[30px] text-sm font-semibold whitespace-nowrap shrink-0 cursor-pointer transition-colors duration-150 ${c.key === cat.key ? 'bg-[#111111] text-[#FFFFFF]' : 'bg-[#F5F5F5] text-[#111111] hover:bg-[#E5E5E5]'}">
+                ${c.label} (${c.items.length})
+              </button>
+            `).join('')}
+          </div>
+
+          <div id="ddWheelStage" class="dd-wheel-stage" style="background-color: ${cat.tint};" tabindex="0" aria-label="Rotating dish wheel"></div>
+        </div>
+      `;
+
+      renderDishWheelInner();
+
+      const stage = document.getElementById('ddWheelStage');
+      if (stage) {
+        const startDrag = (x) => { dishWheelState.pointerStartX = x; };
+        const endDrag = (x) => {
+          if (dishWheelState.pointerStartX === null) return;
+          const dx = x - dishWheelState.pointerStartX;
+          dishWheelState.pointerStartX = null;
+          if (Math.abs(dx) >= 35) stepWheelDish(dx < 0 ? 1 : -1);
+        };
+        stage.addEventListener('pointerdown', (e) => startDrag(e.clientX));
+        stage.addEventListener('pointerup', (e) => endDrag(e.clientX));
+        stage.addEventListener('mousedown', (e) => startDrag(e.clientX));
+        stage.addEventListener('mouseup', (e) => endDrag(e.clientX));
+        stage.addEventListener('touchstart', (e) => { if (e.touches[0]) startDrag(e.touches[0].clientX); }, { passive: true });
+        stage.addEventListener('touchend', (e) => { if (e.changedTouches[0]) endDrag(e.changedTouches[0].clientX); }, { passive: true });
+      }
+
+      if (dishWheelState.keyHandler) window.removeEventListener('keydown', dishWheelState.keyHandler);
+      dishWheelState.keyHandler = (e) => {
+        const tabCustom = document.getElementById('ddTabCustom');
+        if (!tabCustom || tabCustom.classList.contains('hidden')) return;
+        const detailsModal = document.getElementById('ddDishDetailsModal');
+        if (detailsModal && !detailsModal.classList.contains('hidden')) return;
+        if (e.key === 'ArrowRight') { e.preventDefault(); stepWheelDish(1); }
+        if (e.key === 'ArrowLeft') { e.preventDefault(); stepWheelDish(-1); }
+      };
+      window.addEventListener('keydown', dishWheelState.keyHandler);
+      if (dishWheelState.resizeHandler) window.removeEventListener('resize', dishWheelState.resizeHandler);
+      dishWheelState.resizeHandler = () => sizeWheelCircle();
+      window.addEventListener('resize', dishWheelState.resizeHandler);
+    }
+
+    function sizeWheelCircle() {
+      const arena = document.getElementById('ddWheelArena');
+      const visual = document.getElementById('ddWheelDishVisual');
+      if (!arena || !visual) return;
+      const w = arena.clientWidth || 320;
+      const h = arena.clientHeight || 280;
+      const d = Math.max(180, Math.floor(Math.min(w * 0.9, h * 1.6)));
+      visual.style.width = `${d}px`;
+      visual.style.height = `${d}px`;
+      visual.style.marginBottom = `-${Math.round(d * 0.48)}px`;
+    }
+
+    function renderDishWheelInner() {
+      const stage = document.getElementById('ddWheelStage');
+      const cat = getActiveWheelCategory();
+      if (!stage || !cat) return;
+
+      const idx = Math.max(0, Math.min(cat.items.length - 1, dishWheelState.activeIndex));
+      dishWheelState.activeIndex = idx;
+      const dish = cat.items[idx];
+      const v = dishWheelState.venue || window._activeDetailVenue;
+      const priceRs = Math.round((dish.pricePaise || 0) / 100);
+      const qty = (window.ddSelectedFood?.items?.[dish.name]?.qty) || 0;
+      const isVeg = dish.isVeg !== false;
+      const multi = cat.items.length > 1;
+      const showArrows = dishWheelState.categories.reduce((s, c) => s + c.items.length, 0) > 1;
+      const safeName = (dish.name || '').replace(/'/g, "\\'");
+      const hasPhoto = Boolean(dish.photoUrl);
+
+      stage.style.backgroundColor = cat.tint;
+      stage.innerHTML = `
+        <!-- Row 1: Category left, Position + Sample photo corner badge right -->
+        <div class="relative z-20 flex items-center justify-between gap-2 shrink-0">
+          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-[30px] bg-[#FFFFFF] border border-[#E5E5E5] text-xs font-semibold text-[#111111]">
+            <span class="font-bold">${cat.label}</span>
+            <span>·</span>
+            <span class="inline-flex items-center justify-center w-3.5 h-3.5 border ${isVeg ? 'border-emerald-700' : 'border-rose-700'}"><span class="w-1.5 h-1.5 rounded-full ${isVeg ? 'bg-emerald-700' : 'bg-rose-700'}"></span></span>
+            <span>${isVeg ? 'Veg' : 'Non-Veg'}</span>
+            <span>·</span>
+            <span>${dish.rating || v?.verifiedRating || '4.8'} ★</span>
+          </div>
+          <div class="flex items-center gap-1.5">
+            ${dish.photoSource === 'placeholder' && hasPhoto
+              ? `<span class="px-2.5 py-1 rounded-[30px] bg-[#FFFFFF] border border-[#E5E5E5] text-[11px] font-semibold text-[#707072]">Sample photo</span>`
+              : ''
+            }
+            ${multi ? `<span class="px-3 py-1 rounded-[30px] bg-[#FFFFFF] border border-[#E5E5E5] text-xs font-semibold text-[#111111]">${idx + 1} of ${cat.items.length}</span>` : ''}
+          </div>
+        </div>
+
+        <!-- Row 2: Single big gray condensed dish name + price on one centered line -->
+        <div class="relative z-20 flex items-center justify-center gap-3 mt-1.5 shrink-0 min-w-0 max-w-full px-2">
+          <h4 class="uppercase tracking-wide truncate text-center" style="font-family: 'Anton', sans-serif; font-size: clamp(28px, 4.8vw, 64px); line-height: 0.98; color: #525255;">${dish.name}</h4>
+          <span class="px-3.5 py-1.5 rounded-[30px] bg-[#111111] text-[#FFFFFF] text-base font-mono font-bold shrink-0">₹${priceRs}</span>
+        </div>
+
+        <!-- Row 3: Wheel arena takes all remaining height -->
+        <div id="ddWheelArena" class="relative flex-1 min-h-0 flex items-end justify-center pt-2 pb-[58px] sm:pb-0">
+          <!-- Desktop Left Side: Arrow + Add to pre-order (48px high at mid wheel height) -->
+          <div class="hidden sm:flex items-center gap-2 absolute left-0 top-1/2 -translate-y-1/2 z-20">
+            ${showArrows ? `<button type="button" onclick="stepWheelDish(-1)" aria-label="Previous dish" class="w-11 h-11 rounded-full bg-[#FFFFFF] border border-[#111111] text-[#111111] font-bold text-lg flex items-center justify-center cursor-pointer hover:bg-[#111111] hover:text-[#FFFFFF]">←</button>` : ''}
+            <button type="button" onclick="addWheelDishToCart('${safeName}', ${dish.pricePaise || 0})" class="min-h-[48px] h-[48px] px-5 rounded-[30px] bg-[#111111] text-[#FFFFFF] text-sm font-semibold cursor-pointer hover:opacity-85 whitespace-nowrap">
+              ${qty > 0 ? `Add to pre-order (${qty})` : 'Add to pre-order'}
+            </button>
+          </div>
+
+          <!-- Mobile Left Arrow -->
+          ${showArrows ? `<button type="button" onclick="stepWheelDish(-1)" aria-label="Previous dish" class="sm:hidden absolute left-0 top-1/2 -translate-y-1/2 z-20 w-10 h-10 rounded-full bg-[#FFFFFF] border border-[#111111] text-[#111111] font-bold text-base flex items-center justify-center cursor-pointer">←</button>` : ''}
+
+          <!-- Dish Circle -->
+          <div id="ddWheelDishVisual" class="dd-wheel-circle-wrap cursor-pointer" onclick="openDishDetailsModal(${idx})">
+            ${hasPhoto
+              ? `<img src="${dish.photoUrl}" alt="${dish.name}" draggable="false" onerror="setDishMenuMode('list')" />`
+              : `<div class="w-full h-full flex items-center justify-center p-6 text-center bg-[#E5E5E5] text-[#111111] font-bold text-xl">${dish.name}</div>`
+            }
+          </div>
+
+          <!-- Mobile Right Arrow -->
+          ${showArrows ? `<button type="button" onclick="stepWheelDish(1)" aria-label="Next dish" class="sm:hidden absolute right-0 top-1/2 -translate-y-1/2 z-20 w-10 h-10 rounded-full bg-[#FFFFFF] border border-[#111111] text-[#111111] font-bold text-base flex items-center justify-center cursor-pointer">→</button>` : ''}
+
+          <!-- Desktop Right Side: View details (48px high at mid wheel height) + Arrow -->
+          <div class="hidden sm:flex items-center gap-2 absolute right-0 top-1/2 -translate-y-1/2 z-20">
+            <button type="button" onclick="openDishDetailsModal(${idx})" class="min-h-[48px] h-[48px] px-5 rounded-[30px] border border-[#111111] bg-[#FFFFFF] text-[#111111] text-sm font-semibold cursor-pointer hover:bg-[#F5F5F5] whitespace-nowrap">
+              View details
+            </button>
+            ${showArrows ? `<button type="button" onclick="stepWheelDish(1)" aria-label="Next dish" class="w-11 h-11 rounded-full bg-[#FFFFFF] border border-[#111111] text-[#111111] font-bold text-lg flex items-center justify-center cursor-pointer hover:bg-[#111111] hover:text-[#FFFFFF]">→</button>` : ''}
+          </div>
+        </div>
+
+        <!-- Row 4: Thumbnail strip overlaid on bottom of stage (on top of clipped wheel) -->
+        ${multi ? `
+          <div id="ddWheelThumbStrip" class="absolute bottom-[58px] sm:bottom-2.5 left-1/2 -translate-x-1/2 z-25 flex items-center justify-center gap-2 overflow-x-auto max-w-[calc(100%-24px)] px-2 py-1 rounded-[30px] bg-[#FFFFFF]/80 backdrop-blur-sm border border-[#E5E5E5]">
+            ${cat.items.map((it, i) => `
+              <button type="button" onclick="jumpWheelDish(${i})" aria-label="Select ${it.name}" class="dd-wheel-thumb ${i === idx ? 'active' : ''}">
+                ${it.photoUrl
+                  ? `<img src="${it.photoUrl}" alt="${it.name}" loading="lazy" />`
+                  : `<span class="w-full h-full flex items-center justify-center text-xs font-bold text-[#111111] tracking-tight">${it.name.split(/\s+/).slice(0, 2).map(w => w[0] || '').join('').toUpperCase()}</span>`
+                }
+              </button>
+            `).join('')}
+          </div>
+        ` : `<div id="ddWheelThumbStrip" class="hidden"></div>`}
+
+        <!-- Mobile sticky action bar -->
+        <div class="sm:hidden absolute bottom-0 left-0 right-0 z-30 px-3 py-2 bg-[#FFFFFF] border-t border-[#E5E5E5] flex items-center gap-2">
+          <button type="button" onclick="openDishDetailsModal(${idx})" class="min-h-[42px] px-4 rounded-[30px] border border-[#111111] bg-[#FFFFFF] text-[#111111] text-sm font-semibold cursor-pointer">Details</button>
+          <button type="button" onclick="addWheelDishToCart('${safeName}', ${dish.pricePaise || 0})" class="flex-1 min-h-[42px] px-4 rounded-[30px] bg-[#111111] text-[#FFFFFF] text-sm font-semibold cursor-pointer">
+            ${qty > 0 ? `Add (${qty} in cart) · ₹${priceRs}` : `Add to pre-order · ₹${priceRs}`}
+          </button>
+        </div>
+      `;
+
+      requestAnimationFrame(() => sizeWheelCircle());
+    }
+
+    let _dishModalState = { dish: null, venue: null, qty: 1, photoIdx: 0 };
+
+    function ensureDishDetailsModal() {
+      if (document.getElementById('ddDishDetailsModal')) return;
+      const m = document.createElement('div');
+      m.id = 'ddDishDetailsModal';
+      m.className = 'hidden fixed inset-0 z-[85] bg-black/50 flex items-center justify-center p-0 sm:p-4';
+      m.setAttribute('role', 'dialog');
+      m.setAttribute('aria-modal', 'true');
+      m.setAttribute('aria-label', 'Dish Details');
+      m.addEventListener('click', (e) => {
+        if (e.target === m) closeDishDetailsModal();
+      });
+      m.innerHTML = `<div id="ddDishDetailsCard" class="w-full h-[100dvh] sm:h-auto sm:max-h-[90dvh] sm:max-w-[680px] sm:rounded-[28px] bg-[#FFFFFF] border border-[#E5E5E5] flex flex-col overflow-hidden"></div>`;
+      document.body.appendChild(m);
+    }
+
+    function closeDishDetailsModal() {
+      document.getElementById('ddDishDetailsModal')?.classList.add('hidden');
+    }
+
+    function openDishDetailsModal(dishIndex) {
+      const cat = getActiveWheelCategory();
+      const dish = cat?.items?.[dishIndex];
+      const venue = dishWheelState.venue || window._activeDetailVenue;
+      if (!dish || !venue) return;
+      ensureDishDetailsModal();
+      _dishModalState = { dish, venue, qty: 1, photoIdx: 0 };
+      renderDishDetailsModal();
+      document.getElementById('ddDishDetailsModal').classList.remove('hidden');
+    }
+
+    function stepDishDetailQty(delta) {
+      _dishModalState.qty = Math.max(1, Math.min(10, (_dishModalState.qty || 1) + delta));
+      const qEl = document.getElementById('ddDetailQtyDisplay');
+      const btnEl = document.getElementById('ddDetailAddBtn');
+      const priceRs = Math.round((_dishModalState.dish.pricePaise || 0) / 100);
+      if (qEl) qEl.textContent = String(_dishModalState.qty);
+      if (btnEl) btnEl.textContent = `Add to pre-order · ₹${priceRs * _dishModalState.qty}`;
+    }
+
+    function addDishDetailsToCart() {
+      const { dish, venue, qty } = _dishModalState;
+      if (!dish || !venue) return;
+      const note = (document.getElementById('ddDetailKitchenNote')?.value || '').trim().slice(0, 200);
+      if (note && typeof ddPreOrderNotes !== 'undefined') {
+        ddPreOrderNotes[dish.name] = note;
+      }
+      updateCustomMealItem(venue.id, dish.name, qty);
+      if (note && window.ddSelectedFood?.items?.[dish.name]) {
+        window.ddSelectedFood.items[dish.name].notes = note;
+      }
+      closeDishDetailsModal();
+      renderDishWheelInner();
+      const qtyInCart = window.ddSelectedFood?.items?.[dish.name]?.qty || qty;
+      showPreOrderAddedPopup(dish.name, qtyInCart, window.ddSelectedFood?.totalPaise || 0);
+    }
+
+    function renderDishDetailsModal() {
+      const card = document.getElementById('ddDishDetailsCard');
+      const { dish, venue, qty, photoIdx } = _dishModalState;
+      if (!card || !dish) return;
+
+      const photos = (dish.photos && dish.photos.length) ? dish.photos.slice(0, 4) : (dish.photoUrl ? [dish.photoUrl] : []);
+      const mainPhoto = photos[photoIdx] || '';
+      const priceRs = Math.round((dish.pricePaise || 0) / 100);
+      const isVeg = dish.isVeg !== false;
+      const allergensText = (dish.allergens && dish.allergens.length) ? dish.allergens.join(', ') : 'Ask the cafe about allergens';
+      const reviews = Array.isArray(venue.reviews) ? venue.reviews : [];
+      const latestRev = reviews.length ? reviews[reviews.length - 1] : null;
+      const existingNote = (typeof ddPreOrderNotes !== 'undefined' && ddPreOrderNotes[dish.name]) ? ddPreOrderNotes[dish.name] : '';
+
+      const metaRows = [
+        dish.prepTime ? { label: 'Prep time', val: dish.prepTime } : null,
+        dish.serves ? { label: 'Serves', val: dish.serves } : null,
+        dish.spiceLevel ? { label: 'Spice level', val: dish.spiceLevel } : null,
+        (dish.dietaryTags && dish.dietaryTags.length) ? { label: 'Dietary tags', val: dish.dietaryTags.join(', ') } : null,
+      ].filter(Boolean);
+
+      card.innerHTML = `
+        <div class="px-5 py-4 border-b border-[#E5E5E5] flex items-center justify-between gap-3 shrink-0 bg-[#FFFFFF]">
+          <div class="flex items-center gap-2 min-w-0">
+            <span class="inline-flex items-center justify-center w-4 h-4 border shrink-0 ${isVeg ? 'border-emerald-700' : 'border-rose-700'}"><span class="w-2 h-2 rounded-full ${isVeg ? 'bg-emerald-700' : 'bg-rose-700'}"></span></span>
+            <h3 class="text-lg sm:text-xl font-bold text-[#111111] truncate">${dish.name}</h3>
+          </div>
+          <button type="button" onclick="closeDishDetailsModal()" aria-label="Close dish details" class="w-10 h-10 rounded-full bg-[#F5F5F5] text-[#111111] font-bold flex items-center justify-center cursor-pointer shrink-0">✕</button>
+        </div>
+
+        <div class="flex-1 overflow-y-auto p-5 space-y-5">
+          <div class="space-y-2.5">
+            <div class="relative h-56 sm:h-64 rounded-[20px] overflow-hidden bg-[#E5E5E5] flex items-center justify-center">
+              ${mainPhoto
+                ? `<img src="${mainPhoto}" alt="${dish.name}" class="w-full h-full object-cover" />`
+                : `<div class="w-40 h-40 rounded-full bg-[#D4D4D8] flex items-center justify-center p-4 text-center text-sm font-bold text-[#111111]">${dish.name}</div>`
+              }
+              ${dish.photoSource === 'placeholder' && mainPhoto ? `<span class="absolute top-3 left-3 px-3 py-1 rounded-[30px] bg-[#FFFFFF]/90 text-[#111111] text-xs font-semibold border border-[#E5E5E5]">Sample photo</span>` : ''}
+            </div>
+            ${photos.length > 1 ? `
+              <div class="flex gap-2 overflow-x-auto">
+                ${photos.map((p, i) => `<button type="button" onclick="_dishModalState.photoIdx=${i}; renderDishDetailsModal();" class="w-16 h-12 rounded-xl overflow-hidden border-2 shrink-0 cursor-pointer ${i === photoIdx ? 'border-[#111111]' : 'border-[#E5E5E5]'}"><img src="${p}" alt="${dish.name} photo ${i + 1}" class="w-full h-full object-cover" loading="lazy" /></button>`).join('')}
+              </div>
+            ` : ''}
+          </div>
+
+          <div class="flex items-center justify-between flex-wrap gap-2">
+            <div class="text-2xl font-bold font-mono text-[#111111]">₹${priceRs}</div>
+            <div class="text-sm font-semibold text-[#111111]">
+              ${dish.rating || venue.verifiedRating || '4.8'} ★ ${venue.reviewsCount > 0 ? `<span class="text-[#707072] font-normal">(${venue.reviewsCount} verified reviews)</span>` : ''}
+            </div>
+          </div>
+
+          ${dish.description ? `<p class="text-base text-[#707072]">${dish.description}</p>` : ''}
+
+          ${metaRows.length ? `
+            <div class="grid grid-cols-2 gap-2.5">
+              ${metaRows.map(r => `
+                <div class="p-3 rounded-[16px] bg-[#F5F5F5]">
+                  <div class="text-xs text-[#707072]">${r.label}</div>
+                  <div class="text-sm font-semibold text-[#111111]">${r.val}</div>
+                </div>
+              `).join('')}
+            </div>
+          ` : ''}
+
+          <div class="p-3.5 rounded-[16px] bg-[#F5F5F5] text-sm">
+            <span class="font-semibold text-[#111111]">Allergens:</span> <span class="text-[#707072]">${allergensText}</span>
+          </div>
+
+          <div class="space-y-1.5">
+            <div class="flex items-center justify-between">
+              <label for="ddDetailKitchenNote" class="text-sm font-semibold text-[#111111]">Optional kitchen note</label>
+              <span id="ddDetailNoteCount" class="text-xs text-[#707072]">${existingNote.length}/200</span>
+            </div>
+            <textarea id="ddDetailKitchenNote" maxlength="200" rows="2" oninput="document.getElementById('ddDetailNoteCount').textContent = this.value.length + '/200'" placeholder="e.g. Less spicy, no onion, extra crispy..." class="w-full p-3 rounded-[16px] border border-[#E5E5E5] bg-[#FFFFFF] text-sm text-[#111111] focus:outline-none focus:border-[#111111]">${existingNote}</textarea>
+          </div>
+
+          ${latestRev ? `
+            <div class="p-4 rounded-[18px] border border-[#E5E5E5] bg-[#FFFFFF] space-y-1.5 text-sm">
+              <div class="flex items-center justify-between">
+                <span class="font-semibold text-[#111111]">Latest verified review · ${latestRev.guestName || 'Diner'}</span>
+                <span class="font-semibold text-[#111111]">${latestRev.rating || 5} ★</span>
+              </div>
+              <p class="text-[#707072]">${latestRev.comment || latestRev.text || 'Verified visit'}</p>
+              ${latestRev.ownerReply ? `<div class="p-2.5 rounded-[12px] bg-[#F5F5F5] text-xs text-[#111111]"><strong>Cafe reply:</strong> ${latestRev.ownerReply}</div>` : ''}
+            </div>
+          ` : ''}
+        </div>
+
+        <div class="p-4 sm:px-5 border-t border-[#E5E5E5] bg-[#FFFFFF] flex items-center justify-between gap-3 shrink-0">
+          <div class="inline-flex items-center gap-2 border border-[#E5E5E5] rounded-[30px] px-2 py-1 bg-[#F5F5F5]">
+            <button type="button" onclick="stepDishDetailQty(-1)" aria-label="Decrease quantity" class="w-9 h-9 rounded-full bg-[#FFFFFF] text-[#111111] font-bold cursor-pointer">−</button>
+            <span id="ddDetailQtyDisplay" class="w-6 text-center text-base font-semibold text-[#111111]">${qty}</span>
+            <button type="button" onclick="stepDishDetailQty(1)" aria-label="Increase quantity" class="w-9 h-9 rounded-full bg-[#FFFFFF] text-[#111111] font-bold cursor-pointer">+</button>
+          </div>
+          <button type="button" id="ddDetailAddBtn" onclick="addDishDetailsToCart()" class="flex-1 min-h-[48px] px-5 rounded-[30px] bg-[#111111] text-[#FFFFFF] text-sm sm:text-base font-semibold cursor-pointer hover:opacity-85">
+            Add to pre-order · ₹${priceRs * qty}
+          </button>
+        </div>
+      `;
     }
 
     function syncSelectedFoodChip() {
@@ -2606,6 +3338,11 @@
         sumEl.innerText = `₹${rs} / ₹${currentBudget} per person • ${diff >= 0 ? `₹${diff} left (Within budget)` : `₹${Math.abs(diff)} over budget`}`;
       }
       syncSelectedFoodChip();
+      const seeBtn = document.getElementById('ddSeePreOrderBtn');
+      if (seeBtn) {
+        const c = Object.values(window.ddSelectedFood?.items || {}).reduce((s, it) => s + (it.qty || 0), 0);
+        seeBtn.textContent = c > 0 ? `See pre-order (${c})` : 'See pre-order';
+      }
     }
 
     function compareSelectedWith(currentId, otherId) {
@@ -4562,6 +5299,11 @@
 
     document.addEventListener('keydown', (e) => {
       if (e.key !== 'Escape') return;
+      const dishDetailsModal = document.getElementById('ddDishDetailsModal');
+      if (dishDetailsModal && !dishDetailsModal.classList.contains('hidden')) {
+        closeDishDetailsModal();
+        return;
+      }
       const seatingPopup = document.getElementById('seatingInfoPopup');
       if (seatingPopup && !seatingPopup.classList.contains('hidden')) {
         closeSeatingInfoPopup();
@@ -9764,6 +10506,217 @@
       <a href="/owner.html" class="hover:text-amber-400">Partner Portal</a>
     </div>
   </footer>
+
+  <!-- PHASE 7: GUEST QR TABLE SCAN MODAL -->
+  <div id="ddGuestQrModal" class="hidden fixed inset-0 z-[90] bg-black/50 flex items-center justify-center p-0 sm:p-4" role="dialog" aria-modal="true" aria-label="Table Service">
+    <div id="ddGuestQrCard" class="w-full h-full sm:h-auto sm:max-h-[90vh] sm:max-w-[680px] bg-[#FFFFFF] sm:rounded-[28px] border border-[#E5E5E5] flex flex-col overflow-hidden">
+      <div class="px-5 py-4 border-b border-[#E5E5E5] flex items-center justify-between">
+        <div>
+          <div id="ddQrVenueName" class="text-xs font-semibold text-[#707072]"></div>
+          <h3 id="ddQrTableTitle" class="text-xl font-bold text-[#111111]">Table</h3>
+        </div>
+        <button type="button" onclick="closeGuestQrModal()" class="w-10 h-10 rounded-full border border-[#E5E5E5] text-[#111111] font-bold cursor-pointer">✕</button>
+      </div>
+      <div id="ddQrBody" class="flex-1 overflow-y-auto p-5 space-y-5"></div>
+    </div>
+  </div>
+
+  <script>
+    let _qrState = { venueId: '', tableId: '', holdId: '', data: null, cart: {}, pollTimer: null };
+
+    function closeGuestQrModal() {
+      document.getElementById('ddGuestQrModal')?.classList.add('hidden');
+      if (_qrState.pollTimer) { clearInterval(_qrState.pollTimer); _qrState.pollTimer = null; }
+    }
+
+    async function openGuestQrTableModal(venueId, tableId, holdId = '') {
+      _qrState = { venueId, tableId, holdId, data: null, cart: {}, pollTimer: null };
+      const qs = new URLSearchParams({ venueId, tableId });
+      if (holdId) qs.set('holdId', holdId);
+      const res = await fetch(`/api/guest/table-scan?${qs.toString()}`, { credentials: 'include' });
+      const data = await res.json();
+      if (res.status === 401 || data.requiresAuth) {
+        document.getElementById('ddQrVenueName').textContent = 'Account required';
+        document.getElementById('ddQrTableTitle').textContent = `Table ${tableId}`;
+        const returnUrl = encodeURIComponent(window.location.pathname + window.location.search);
+        document.getElementById('ddQrBody').innerHTML = `
+          <div class="p-6 rounded-[20px] bg-[#F5F5F5] border border-[#E5E5E5] text-center space-y-4">
+            <div class="text-lg font-bold text-[#111111]">Sign in to order at Table ${tableId}</div>
+            <p class="text-sm text-[#707072]">No guest accounts — sign in with your DineDynamic account to link this table, order food, and use all features.</p>
+            <a href="/auth.html?next=${returnUrl}" class="inline-flex items-center justify-center min-h-[48px] px-6 rounded-[30px] bg-[#111111] text-[#FFFFFF] text-sm font-semibold">Sign in to continue</a>
+          </div>
+        `;
+        document.getElementById('ddGuestQrModal').classList.remove('hidden');
+        return;
+      }
+      if (!data.success) return;
+      _qrState.data = data;
+      renderGuestQrModal();
+      document.getElementById('ddGuestQrModal').classList.remove('hidden');
+      if (data.mode !== 'reserved') {
+        _qrState.pollTimer = setInterval(pollGuestQrStatus, 4000);
+      }
+    }
+
+    async function pollGuestQrStatus() {
+      if (!_qrState.venueId || !_qrState.tableId) return;
+      const res = await fetch(`/api/guest/status?venueId=${encodeURIComponent(_qrState.venueId)}&tableId=${encodeURIComponent(_qrState.tableId)}`);
+      const data = await res.json();
+      if (data.success && _qrState.data) {
+        _qrState.data.requests = data.requests || [];
+        renderGuestQrRequests();
+      }
+    }
+
+    function renderGuestQrRequests() {
+      const box = document.getElementById('ddQrRequestsBox');
+      if (!box) return;
+      const reqs = _qrState.data?.requests || [];
+      if (!reqs.length) {
+        box.innerHTML = `<div class="text-xs text-[#707072]">No active requests yet.</div>`;
+        return;
+      }
+      box.innerHTML = reqs.map(r => `
+        <div class="flex items-center justify-between px-3.5 py-2.5 rounded-[14px] bg-[#F5F5F5] border border-[#E5E5E5] text-sm">
+          <span class="font-semibold text-[#111111] capitalize">${(r.type || '').replace(/_/g, ' ')}</span>
+          <span class="px-2.5 py-0.5 rounded-[30px] text-xs font-semibold ${r.status === 'On the way' ? 'bg-[#111111] text-[#FFFFFF]' : 'bg-[#FFFFFF] text-[#111111] border border-[#E5E5E5]'}">${r.status}</span>
+        </div>
+      `).join('');
+    }
+
+    function renderGuestQrModal() {
+      const d = _qrState.data;
+      if (!d) return;
+      document.getElementById('ddQrVenueName').textContent = d.venueName || '';
+      document.getElementById('ddQrTableTitle').textContent = d.tableLabel || `Table ${d.tableId}`;
+      const body = document.getElementById('ddQrBody');
+      if (d.mode === 'reserved') {
+        body.innerHTML = `
+          <div class="p-6 rounded-[20px] bg-[#F5F5F5] border border-[#E5E5E5] text-center space-y-2">
+            <div class="text-lg font-bold text-[#111111]">This table is reserved</div>
+            <p class="text-sm text-[#707072]">A waiter has been alerted to assist you with an available table.</p>
+          </div>
+        `;
+        return;
+      }
+      const preItems = d.reservation?.preOrder || [];
+      const menu = d.menu || [];
+      body.innerHTML = `
+        ${d.mode === 'booked' ? `
+          <div class="p-4 rounded-[18px] bg-[#F5F5F5] border border-[#E5E5E5] space-y-1">
+            <div class="text-xs font-bold uppercase text-[#707072]">Booked table linked</div>
+            <div class="text-sm font-semibold text-[#111111]">${preItems.length ? `Pre-order: ${preItems.map(i => `${i.qty || 1}x ${i.name}`).join(', ')}` : 'No pre-ordered dishes yet — order below anytime.'}</div>
+          </div>
+        ` : ''}
+
+        <div class="flex flex-wrap gap-2">
+          <button type="button" onclick="sendGuestTableRequest('call_waiter')" class="min-h-[44px] px-4 rounded-[30px] bg-[#111111] text-[#FFFFFF] text-sm font-semibold cursor-pointer">Call waiter</button>
+          <button type="button" onclick="sendGuestTableRequest('bill_request')" class="min-h-[44px] px-4 rounded-[30px] border border-[#111111] bg-[#FFFFFF] text-[#111111] text-sm font-semibold cursor-pointer">Ask for bill</button>
+          <button type="button" onclick="sendGuestTableRequest('payment_problem')" class="min-h-[44px] px-4 rounded-[30px] border border-[#E5E5E5] bg-[#F5F5F5] text-[#111111] text-sm font-semibold cursor-pointer">Payment help</button>
+        </div>
+        <div id="ddQrFeedback" class="hidden text-xs font-semibold text-[#111111]"></div>
+
+        <div class="space-y-2">
+          <div class="text-xs font-bold uppercase text-[#707072]">Request status</div>
+          <div id="ddQrRequestsBox" class="space-y-2"></div>
+        </div>
+
+        <div class="space-y-2.5">
+          <div class="flex items-center justify-between">
+            <div class="text-xs font-bold uppercase text-[#707072]">Order to ${d.tableId}</div>
+            <button type="button" id="ddQrPlaceOrderBtn" onclick="submitGuestQrOrder()" class="min-h-[40px] px-4 rounded-[30px] bg-[#111111] text-[#FFFFFF] text-xs font-semibold cursor-pointer">Place order</button>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            ${menu.map(m => {
+              const q = _qrState.cart[m.name] || 0;
+              return `
+                <div class="p-3 rounded-[16px] border border-[#E5E5E5] flex items-center justify-between gap-2">
+                  <div class="min-w-0">
+                    <div class="text-sm font-semibold text-[#111111] truncate">${m.name}</div>
+                    <div class="text-xs text-[#707072]">₹${Math.round((m.pricePaise || 0) / 100)}</div>
+                  </div>
+                  <div class="flex items-center gap-1.5">
+                    <button type="button" onclick="stepQrCart('${m.name.replace(/'/g, "\\'")}', -1)" class="w-8 h-8 rounded-full border border-[#E5E5E5] font-bold cursor-pointer">-</button>
+                    <span class="w-5 text-center text-sm font-bold">${q}</span>
+                    <button type="button" onclick="stepQrCart('${m.name.replace(/'/g, "\\'")}', 1)" class="w-8 h-8 rounded-full bg-[#111111] text-[#FFFFFF] font-bold cursor-pointer">+</button>
+                  </div>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        </div>
+      `;
+      renderGuestQrRequests();
+    }
+
+    function stepQrCart(name, delta) {
+      const next = Math.max(0, (_qrState.cart[name] || 0) + delta);
+      if (next === 0) delete _qrState.cart[name];
+      else _qrState.cart[name] = next;
+      renderGuestQrModal();
+    }
+
+    async function sendGuestTableRequest(requestType) {
+      const fb = document.getElementById('ddQrFeedback');
+      const res = await fetch('/api/guest/request', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        credentials: 'include',
+        body: JSON.stringify({
+          venueId: _qrState.venueId,
+          tableId: _qrState.tableId,
+          requestType,
+          guestToken: _qrState.guestToken,
+          holdId: _qrState.holdId,
+        }),
+      });
+      const data = await res.json();
+      if (fb) {
+        fb.textContent = data.success ? data.request.status : (data.error || 'Could not send request');
+        fb.classList.remove('hidden');
+      }
+      pollGuestQrStatus();
+    }
+
+    async function submitGuestQrOrder() {
+      const items = Object.entries(_qrState.cart).map(([name, qty]) => ({ name, qty }));
+      if (!items.length) return;
+      const fb = document.getElementById('ddQrFeedback');
+      const res = await fetch('/api/guest/order', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        credentials: 'include',
+        body: JSON.stringify({
+          venueId: _qrState.venueId,
+          tableId: _qrState.tableId,
+          items,
+          guestToken: _qrState.guestToken,
+          holdId: _qrState.holdId,
+        }),
+      });
+      const data = await res.json();
+      if (data.success) {
+        _qrState.cart = {};
+        renderGuestQrModal();
+      }
+      const fb2 = document.getElementById('ddQrFeedback');
+      if (fb2) {
+        fb2.textContent = data.success ? `Order sent · ${data.status}` : (data.error || 'Order failed');
+        fb2.classList.remove('hidden');
+      }
+      pollGuestQrStatus();
+    }
+
+    (function checkQrParamsOnLoad() {
+      const p = new URLSearchParams(window.location.search);
+      const vId = p.get('venueId');
+      const tId = p.get('tableId');
+      const hId = p.get('holdId') || '';
+      if (vId && tId) {
+        openGuestQrTableModal(vId, tId, hId);
+      }
+    })();
+  </script>
 
 </body>
 </html>

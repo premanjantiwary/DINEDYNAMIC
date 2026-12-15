@@ -38,6 +38,67 @@ from app.config import DATA_FILE, DEV_ADMIN_KEY, LIVE_AUTH_MODE, PORT, PUBLIC_DI
 from app.security import generate_session_token, hash_password, sanitize_user, verify_password, verify_session_token
 
 LOCAL_HOST = os.environ.get("DINEDYNAMIC_HOST", "dinedynamic.localhost").strip() or "dinedynamic.localhost"
+SHOW_PLACEHOLDER_PHOTOS = os.environ.get("SHOW_PLACEHOLDER_PHOTOS", "true").strip().lower() not in ("0", "false", "no")
+
+DISH_PLACEHOLDER_RULES = [
+    (("paratha",), "/img/placeholders/paratha.webp"),
+    (("chai", "tea"), "/img/placeholders/chai.webp"),
+    (("lassi", "shake", "cooler", "sangria"), "/img/placeholders/lassi.webp"),
+    (("samosa", "chaat", "pakora", "spring roll"), "/img/placeholders/samosa-chaat.webp"),
+    (("gulab", "jamun"), "/img/placeholders/gulab-jamun.webp"),
+    (("momo", "tingmo", "dumpling"), "/img/placeholders/momos.webp"),
+    (("noodle", "thukpa", "chowmein", "maggi", "wai wai"), "/img/placeholders/noodles.webp"),
+    (("pasta", "penne", "spaghetti"), "/img/placeholders/pasta.webp"),
+    (("toast", "cheese", "panini", "sandwich", "bun", "croissant", "crepe", "breadstick"), "/img/placeholders/sandwich.webp"),
+    (("coffee", "espresso", "latte", "brew", "roaster", "carafe"), "/img/placeholders/coffee.webp"),
+    (("fries", "wedges"), "/img/placeholders/fries.webp"),
+    (("brownie", "muffin", "tart", "crumble", "cake"), "/img/placeholders/brownie.webp"),
+    (("platter", "bhature", "fondue", "sizzler", "board", "feast", "hot pot"), "/img/placeholders/platter.webp"),
+]
+
+
+def enrich_dish_with_placeholder(dish):
+    out = dict(dish)
+    raw_photo = (out.get("photoUrl") or out.get("image") or "").strip()
+    raw_photos = [str(p).strip() for p in (out.get("photos") or []) if p]
+    real_photo = raw_photo if (raw_photo and not raw_photo.startswith("/img/placeholders/")) else ""
+    real_photos = [p for p in raw_photos if not p.startswith("/img/placeholders/")]
+    if real_photo or real_photos:
+        out["photoSource"] = "owner"
+        if not real_photo and real_photos:
+            out["photoUrl"] = real_photos[0]
+        return out
+
+    name_l = str(out.get("name") or "").lower()
+    matched_path = ""
+    for keywords, path in DISH_PLACEHOLDER_RULES:
+        if any(re.search(r"\b" + re.escape(kw), name_l) for kw in keywords):
+            matched_path = path
+            break
+    out["photoSource"] = "placeholder"
+    out["photoUrl"] = matched_path if SHOW_PLACEHOLDER_PHOTOS else ""
+    return out
+
+
+def enrich_menu_placeholders(menu):
+    enriched = []
+    last_by_cat = {}
+    last_overall = ""
+    for m in (menu or []):
+        d = enrich_dish_with_placeholder(m)
+        if d.get("photoSource") == "placeholder" and d.get("photoUrl"):
+            cat = str(d.get("category") or d.get("group") or "main").lower()
+            if d["photoUrl"] == last_by_cat.get(cat) or d["photoUrl"] == last_overall:
+                d["photoUrl"] = ""
+            else:
+                last_by_cat[cat] = d["photoUrl"]
+                last_overall = d["photoUrl"]
+        elif d.get("photoSource") == "placeholder":
+            cat = str(d.get("category") or d.get("group") or "main").lower()
+            last_by_cat[cat] = ""
+            last_overall = ""
+        enriched.append(d)
+    return enriched
 
 # ---------------------------------------------------------------------------
 # REAL GMAIL SMTP EMAIL DISPATCHER (Zero-Cost Email Delivery)
@@ -1397,6 +1458,33 @@ class DineDynamicHandler(http.server.SimpleHTTPRequestHandler):
         data = load_data()
         return data.get("sessions", {}).get(token)
 
+    def require_cafe_staff(self, allowed_roles=("owner", "manager", "waiter", "kitchen"), requested_venue_id=None):
+        """Enforce authenticated cafe role and strict per-cafe isolation."""
+        session = self.get_authenticated_session()
+        if not session:
+            self.send_json_response({"success": False, "error": "UNAUTHORIZED: Staff login required."}, status=401)
+            return None
+        role = session.get("role")
+        is_dev = role == "dev"
+        if not is_dev and role not in allowed_roles:
+            self.send_json_response({"success": False, "error": f"FORBIDDEN: Role '{role}' cannot access this action."}, status=403)
+            return None
+        linked_vid = session.get("linkedVenueId")
+        if requested_venue_id and not is_dev and linked_vid != requested_venue_id:
+            self.send_json_response({"success": False, "error": "FORBIDDEN: You can only access your own cafe."}, status=403)
+            return None
+        venue_id = requested_venue_id if (is_dev and requested_venue_id) else linked_vid
+        if not venue_id and not is_dev:
+            self.send_json_response({"success": False, "error": "FORBIDDEN: No cafe linked to this account."}, status=403)
+            return None
+        return {
+            "role": role,
+            "venueId": venue_id,
+            "staffId": session.get("staffId") or session.get("userId"),
+            "staffName": session.get("staffName") or session.get("userName") or role.title(),
+            "isDev": is_dev,
+        }
+
     # -------------------------------------------------------------------------
     # REST API Route Dispatchers
     # -------------------------------------------------------------------------
@@ -1407,6 +1495,12 @@ class DineDynamicHandler(http.server.SimpleHTTPRequestHandler):
             "/index.html": self.handle_serve_index,
             "/auth": self.handle_serve_auth,
             "/auth.html": self.handle_serve_auth,
+            "/staff": lambda: self.handle_serve_html("staff.html"),
+            "/staff.html": lambda: self.handle_serve_html("staff.html"),
+            "/api/owner/staff": self.handle_owner_get_staff,
+            "/api/staff/dashboard": lambda: self.handle_staff_dashboard(parsed),
+            "/api/guest/table-scan": lambda: self.handle_guest_table_scan(parsed),
+            "/api/guest/status": lambda: self.handle_guest_status(parsed),
             "/api/venues": lambda: self.handle_get_venues(parsed),
             "/api/locations": self.handle_get_locations,
             "/api/owner/reservations": self.handle_get_owner_reservations,
@@ -1521,6 +1615,16 @@ class DineDynamicHandler(http.server.SimpleHTTPRequestHandler):
             "/api/auth/demo-login": self.handle_auth_demo_login,
             "/api/auth/dev-login": self.handle_auth_dev_login,
             "/api/auth/configure-smtp": self.handle_auth_configure_smtp,
+            "/api/staff/login": self.handle_staff_login,
+            "/api/owner/staff/add": self.handle_owner_add_staff,
+            "/api/owner/staff/remove": self.handle_owner_remove_staff,
+            "/api/owner/staff/settings": self.handle_owner_staff_settings,
+            "/api/staff/sections/assign": self.handle_staff_assign_sections,
+            "/api/staff/status": self.handle_staff_set_status,
+            "/api/staff/alert/ack": self.handle_staff_ack_alert,
+            "/api/staff/order/status": self.handle_staff_order_status,
+            "/api/guest/request": self.handle_guest_request,
+            "/api/guest/order": self.handle_guest_order,
         }
         handler = routes.get(parsed.path)
         if handler:
@@ -1672,6 +1776,8 @@ class DineDynamicHandler(http.server.SimpleHTTPRequestHandler):
             item["taxInclusive"] = tax_inclusive
             item["gstPercent"] = gst_pct
             item["optimalCombo"] = combo
+            item["menu"] = enrich_menu_placeholders(item.get("menu", []))
+            item["showPlaceholderPhotos"] = SHOW_PLACEHOLDER_PHOTOS
             item["remainingBudgetPaise"] = remaining_paise
             item["filteredMenu"] = eligible_menu
             if item.get("kycStatus") == "rejected":
@@ -1718,6 +1824,8 @@ class DineDynamicHandler(http.server.SimpleHTTPRequestHandler):
                 item["verifiedRating"] = item.get("rating", 4.6)
             item["distanceKm"] = dist_km
             item["optimalCombo"] = combo
+            item["menu"] = enrich_menu_placeholders(item.get("menu", []))
+            item["showPlaceholderPhotos"] = SHOW_PLACEHOLDER_PHOTOS
             
             # Dynamically generate budget-adaptive combos (2, 3, 4 items scaled to budget + printed at last)
             item["combos"] = generate_cafe_combos(venue.get("menu", []), venue.get("printedCombos", []), budget_paise)
@@ -6606,6 +6714,792 @@ class DineDynamicHandler(http.server.SimpleHTTPRequestHandler):
         gst["rsvp"] = rsvp
         save_data(data)
         self.send_json_response({"success": True, "guest": gst})
+
+    # -------------------------------------------------------------------------
+    # PHASE 5, 6, 7: STAFF ROLES, SECTIONS, ALERTS/ESCALATION & GUEST QR FLOW
+    # -------------------------------------------------------------------------
+    def handle_staff_login(self):
+        body = self.read_json()
+        username = (body.get("username") or "").strip().lower()
+        password = body.get("password") or ""
+        venue_id = (body.get("venueId") or "").strip()
+        if not username or not password:
+            self.send_json_response({"success": False, "error": "Username and password are required."}, status=400)
+            return
+        data = load_data()
+        staff = next(
+            (
+                s for s in data.get("staffMembers", [])
+                if s.get("isActive", True)
+                and s.get("username", "").lower() == username
+                and (not venue_id or s.get("venueId") == venue_id)
+            ),
+            None,
+        )
+        if not staff or not verify_password(staff.get("passwordHash", ""), password):
+            self.send_json_response({"success": False, "error": "Invalid staff username or password."}, status=401)
+            return
+        token = generate_session_token(staff["id"], staff["role"])
+        data.setdefault("sessions", {})[token] = {
+            "userId": staff["id"],
+            "staffId": staff["id"],
+            "staffName": staff["name"],
+            "role": staff["role"],
+            "linkedVenueId": staff["venueId"],
+            "createdAt": time.time(),
+        }
+        save_data(data)
+        safe_staff = {k: v for k, v in staff.items() if k != "passwordHash"}
+        self.send_json_response(
+            {"success": True, "token": token, "staff": safe_staff},
+            set_cookie=build_session_cookie(token),
+        )
+
+    def handle_owner_get_staff(self):
+        auth = self.require_cafe_staff(allowed_roles=("owner", "manager"))
+        if not auth:
+            return
+        data = load_data()
+        vid = auth["venueId"]
+        venue = next((v for v in data.get("venues", []) if v.get("id") == vid), None)
+        if not venue and auth["isDev"]:
+            venue = data.get("venues", [None])[0]
+            vid = venue["id"] if venue else vid
+        staff_list = [
+            {k: v for k, v in s.items() if k != "passwordHash"}
+            for s in data.get("staffMembers", [])
+            if s.get("venueId") == vid and s.get("isActive", True)
+        ]
+        settings = get_venue_staff_settings(data, vid)
+        sections = data.get("shiftSections", {}).get(vid, {})
+        tables = get_venue_tables(venue) if venue else []
+        self.send_json_response({
+            "success": True,
+            "venueId": vid,
+            "staff": staff_list,
+            "settings": settings,
+            "sections": sections,
+            "tables": tables,
+        })
+
+    def handle_owner_add_staff(self):
+        body = self.read_json()
+        auth = self.require_cafe_staff(allowed_roles=("owner",), requested_venue_id=body.get("venueId"))
+        if not auth:
+            return
+        name = (body.get("name") or "").strip()
+        role = (body.get("role") or "").strip().lower()
+        username = (body.get("username") or "").strip().lower()
+        password = body.get("password") or ""
+        if role not in ("owner", "manager", "waiter", "kitchen"):
+            self.send_json_response({"success": False, "error": "Role must be owner, manager, waiter, or kitchen."}, status=400)
+            return
+        if not name or not username or len(password) < 4:
+            self.send_json_response({"success": False, "error": "Name, username, and password (min 4 chars) are required."}, status=400)
+            return
+        data = load_data()
+        vid = auth["venueId"]
+        if any(s.get("username", "").lower() == username and s.get("isActive", True) for s in data.get("staffMembers", [])):
+            self.send_json_response({"success": False, "error": "That staff login username is already in use."}, status=409)
+            return
+        staff_id = f"STF-{secrets.token_hex(4).upper()}"
+        member = {
+            "id": staff_id,
+            "venueId": vid,
+            "name": name,
+            "role": role,
+            "username": username,
+            "passwordHash": hash_password(password),
+            "status": "available",
+            "manualStatus": "available",
+            "autoBusy": False,
+            "assignedTables": [],
+            "isActive": True,
+            "createdAt": time.time(),
+        }
+        data.setdefault("staffMembers", []).append(member)
+        save_data(data)
+        safe = {k: v for k, v in member.items() if k != "passwordHash"}
+        self.send_json_response({"success": True, "staff": safe})
+
+    def handle_owner_remove_staff(self):
+        body = self.read_json()
+        auth = self.require_cafe_staff(allowed_roles=("owner",))
+        if not auth:
+            return
+        staff_id = (body.get("staffId") or "").strip()
+        data = load_data()
+        member = next((s for s in data.get("staffMembers", []) if s.get("id") == staff_id), None)
+        if not member:
+            self.send_json_response({"success": False, "error": "Staff member not found."}, status=404)
+            return
+        if not auth["isDev"] and member.get("venueId") != auth["venueId"]:
+            self.send_json_response({"success": False, "error": "FORBIDDEN: Cannot modify another cafe's staff."}, status=403)
+            return
+        member["isActive"] = False
+        sections = data.setdefault("shiftSections", {}).setdefault(member["venueId"], {})
+        for tbl_id, wid in list(sections.items()):
+            if wid == staff_id:
+                del sections[tbl_id]
+        save_data(data)
+        self.send_json_response({"success": True})
+
+    def handle_owner_staff_settings(self):
+        body = self.read_json()
+        auth = self.require_cafe_staff(allowed_roles=("owner", "manager"), requested_venue_id=body.get("venueId"))
+        if not auth:
+            return
+        data = load_data()
+        vid = auth["venueId"]
+        settings = get_venue_staff_settings(data, vid)
+        if "busyThreshold" in body:
+            settings["busyThreshold"] = max(1, min(20, int(body["busyThreshold"])))
+        if "escalateWaiterSec" in body:
+            settings["escalateWaiterSec"] = max(1, min(600, int(body["escalateWaiterSec"])))
+        if "escalateManagerSec" in body:
+            settings["escalateManagerSec"] = max(2, min(1800, int(body["escalateManagerSec"])))
+        if "foodLateMultiplier" in body:
+            settings["foodLateMultiplier"] = max(1.0, min(5.0, float(body["foodLateMultiplier"])))
+        data.setdefault("venueStaffSettings", {})[vid] = settings
+        recompute_waiter_busy_statuses(data, vid)
+        save_data(data)
+        self.send_json_response({"success": True, "settings": settings})
+
+    def handle_staff_assign_sections(self):
+        body = self.read_json()
+        auth = self.require_cafe_staff(allowed_roles=("owner", "manager"), requested_venue_id=body.get("venueId"))
+        if not auth:
+            return
+        waiter_id = (body.get("waiterId") or "").strip()
+        table_ids = [str(t).strip() for t in (body.get("tableIds") or []) if str(t).strip()]
+        data = load_data()
+        vid = auth["venueId"]
+        waiter = next((s for s in data.get("staffMembers", []) if s.get("id") == waiter_id and s.get("isActive", True)), None)
+        if not waiter or waiter.get("venueId") != vid:
+            self.send_json_response({"success": False, "error": "Waiter not found in this cafe."}, status=404)
+            return
+        sections = data.setdefault("shiftSections", {}).setdefault(vid, {})
+        for tbl_id, wid in list(sections.items()):
+            if wid == waiter_id and tbl_id not in table_ids:
+                del sections[tbl_id]
+        for tbl_id in table_ids:
+            sections[tbl_id] = waiter_id
+        for s in data.get("staffMembers", []):
+            if s.get("venueId") == vid and s.get("isActive", True):
+                s["assignedTables"] = [t for t, wid in sections.items() if wid == s["id"]]
+        save_data(data)
+        self.send_json_response({"success": True, "sections": sections})
+
+    def handle_staff_set_status(self):
+        body = self.read_json()
+        auth = self.require_cafe_staff(allowed_roles=("owner", "manager", "waiter"))
+        if not auth:
+            return
+        new_status = (body.get("status") or "").strip().lower()
+        if new_status not in ("available", "busy"):
+            self.send_json_response({"success": False, "error": "Status must be 'available' or 'busy'."}, status=400)
+            return
+        target_id = (body.get("staffId") or auth["staffId"] or "").strip()
+        data = load_data()
+        member = next((s for s in data.get("staffMembers", []) if s.get("id") == target_id and s.get("isActive", True)), None)
+        if not member:
+            self.send_json_response({"success": False, "error": "Staff profile not found."}, status=404)
+            return
+        if not auth["isDev"] and member.get("venueId") != auth["venueId"]:
+            self.send_json_response({"success": False, "error": "FORBIDDEN: Cannot update another cafe's staff."}, status=403)
+            return
+        if auth["role"] == "waiter" and target_id != auth["staffId"]:
+            self.send_json_response({"success": False, "error": "FORBIDDEN: Waiters can only change their own status."}, status=403)
+            return
+        member["manualStatus"] = new_status
+        recompute_waiter_busy_statuses(data, member["venueId"])
+        save_data(data)
+        self.send_json_response({"success": True, "status": member["status"], "autoBusy": member.get("autoBusy", False)})
+
+    def handle_staff_dashboard(self, parsed):
+        qs = urllib.parse.parse_qs(parsed.query)
+        req_vid = qs.get("venueId", [None])[0]
+        auth = self.require_cafe_staff(allowed_roles=("owner", "manager", "waiter", "kitchen"), requested_venue_id=req_vid)
+        if not auth:
+            return
+        data = load_data()
+        vid = auth["venueId"]
+        venue = next((v for v in data.get("venues", []) if v.get("id") == vid), None)
+        if not venue and auth["isDev"]:
+            venue = data.get("venues", [None])[0]
+            vid = venue["id"] if venue else vid
+        changed = evaluate_venue_escalations(data, vid)
+        if changed:
+            save_data(data)
+
+        sections = data.get("shiftSections", {}).get(vid, {})
+        staff_list = [
+            {k: v for k, v in s.items() if k != "passwordHash"}
+            for s in data.get("staffMembers", [])
+            if s.get("venueId") == vid and s.get("isActive", True)
+        ]
+        me = next((s for s in staff_list if s["id"] == auth["staffId"]), None)
+        my_table_ids = set(me.get("assignedTables", [])) if me else set()
+
+        raw_tables = get_venue_tables(venue) if venue else []
+        now_ts = time.time()
+        live_tables = []
+        for t in raw_tables:
+            tid = t["tableId"]
+            active_res = next(
+                (r for r in data.get("reservations", [])
+                 if r.get("venueId") == vid and r.get("tableId") == tid
+                 and r.get("status") in ("held", "confirmed", "paid_confirmed", "seated")
+                 and r.get("expiresAt", now_ts + 9999) > now_ts),
+                None,
+            )
+            active_walkin = next(
+                (w for w in data.get("walkInSessions", [])
+                 if w.get("venueId") == vid and w.get("tableId") == tid and w.get("status") == "active"),
+                None,
+            )
+            is_mine = tid in my_table_ids
+            live_tables.append({
+                "tableId": tid,
+                "capacity": t.get("capacity", 4),
+                "seatingCategory": t.get("seatingCategory", "Centre"),
+                "assignedWaiterId": sections.get(tid),
+                "isMine": is_mine,
+                "state": "booked" if active_res else ("walk_in" if active_walkin else "free"),
+            })
+        live_tables.sort(key=lambda x: (0 if x["isMine"] else 1, x["tableId"]))
+
+        all_alerts = [a for a in data.get("staffAlerts", []) if a.get("venueId") == vid]
+        open_alerts = [a for a in all_alerts if a.get("status") == "open"]
+        acked_alerts = [a for a in all_alerts if a.get("status") == "acknowledged"]
+        avg_resp = round(sum(a.get("responseTimeSec", 0) for a in acked_alerts) / len(acked_alerts), 1) if acked_alerts else 0.0
+
+        orders = []
+        for w in data.get("walkInSessions", []):
+            if w.get("venueId") == vid and w.get("status") == "active":
+                for o in w.get("orders", []):
+                    orders.append({**o, "tableId": w["tableId"], "sessionId": w["id"]})
+
+        late_orders = [o for o in orders if o.get("lateAlertSent")]
+        self.send_json_response({
+            "success": True,
+            "venueId": vid,
+            "venueName": venue["name"] if venue else "",
+            "me": me or {"id": auth["staffId"], "name": auth["staffName"], "role": auth["role"], "status": "available"},
+            "staff": staff_list,
+            "tables": live_tables,
+            "alerts": sorted(all_alerts, key=lambda a: (0 if a["status"] == "open" else 1, -a["createdAt"]))[:60],
+            "orders": sorted(orders, key=lambda o: -o.get("createdAt", 0))[:40],
+            "settings": get_venue_staff_settings(data, vid),
+            "managerMetrics": {
+                "liveTablesOccupied": len([t for t in live_tables if t["state"] != "free"]),
+                "totalTables": len(live_tables),
+                "openAlerts": len(open_alerts),
+                "avgResponseSec": avg_resp,
+                "lateOrders": len(late_orders),
+            },
+        })
+
+    def handle_staff_ack_alert(self):
+        body = self.read_json()
+        auth = self.require_cafe_staff(allowed_roles=("owner", "manager", "waiter", "kitchen"))
+        if not auth:
+            return
+        alert_id = (body.get("alertId") or "").strip()
+        data = load_data()
+        alert = next((a for a in data.get("staffAlerts", []) if a.get("id") == alert_id), None)
+        if not alert:
+            self.send_json_response({"success": False, "error": "Alert not found."}, status=404)
+            return
+        if not auth["isDev"] and alert.get("venueId") != auth["venueId"]:
+            self.send_json_response({"success": False, "error": "FORBIDDEN: Cannot acknowledge another cafe's alert."}, status=403)
+            return
+        now_ts = time.time()
+        if alert.get("status") != "acknowledged":
+            alert["status"] = "acknowledged"
+            alert["acknowledgedAt"] = now_ts
+            alert["acknowledgedByStaffId"] = auth["staffId"]
+            alert["acknowledgedByName"] = auth["staffName"]
+            alert["responseTimeSec"] = round(max(0.1, now_ts - alert.get("createdAt", now_ts)), 1)
+            recompute_waiter_busy_statuses(data, alert["venueId"])
+            save_data(data)
+        self.send_json_response({"success": True, "alert": alert})
+
+    def handle_staff_order_status(self):
+        body = self.read_json()
+        auth = self.require_cafe_staff(allowed_roles=("owner", "manager", "waiter", "kitchen"))
+        if not auth:
+            return
+        order_id = (body.get("orderId") or "").strip()
+        new_status = (body.get("status") or "").strip().lower()
+        if new_status not in ("preparing", "ready", "served"):
+            self.send_json_response({"success": False, "error": "Invalid order status."}, status=400)
+            return
+        data = load_data()
+        for w in data.get("walkInSessions", []):
+            if not auth["isDev"] and w.get("venueId") != auth["venueId"]:
+                continue
+            for o in w.get("orders", []):
+                if o.get("id") == order_id:
+                    o["status"] = new_status
+                    save_data(data)
+                    self.send_json_response({"success": True, "order": o})
+                    return
+        self.send_json_response({"success": False, "error": "Order not found."}, status=404)
+
+    def require_diner_session(self):
+        """Enforce authenticated user account for table QR scan & dine-in ordering."""
+        session = self.get_authenticated_session()
+        if not session or not session.get("userId"):
+            self.send_json_response(
+                {"success": False, "requiresAuth": True, "error": "LOGIN_REQUIRED: Please sign in to scan and order at a table."},
+                status=401,
+            )
+            return None
+        return session
+
+    def handle_guest_table_scan(self, parsed):
+        qs = urllib.parse.parse_qs(parsed.query)
+        venue_id = (qs.get("venueId", [""])[0] or "").strip()
+        table_id = (qs.get("tableId", [""])[0] or "").strip()
+        hold_id = (qs.get("holdId", [""])[0] or "").strip()
+
+        data = load_data()
+        venue = next((v for v in data.get("venues", []) if v.get("id") == venue_id), None)
+        if not venue or not table_id:
+            self.send_json_response({"success": False, "error": "Cafe or table not found."}, status=404)
+            return
+
+        session = self.require_diner_session()
+        if not session:
+            return
+        user_id = session["userId"]
+        now_ts = time.time()
+
+        booking = find_table_booking_conflict(data, venue_id, table_id, now_ts)
+        menu = enrich_menu_placeholders(venue.get("menu", []))
+
+        if booking:
+            is_owner_of_booking = (
+                (booking.get("userId") and booking.get("userId") == user_id)
+                or (hold_id and booking.get("holdId") == hold_id)
+            )
+            if is_owner_of_booking:
+                reqs = build_guest_safe_requests(data, venue_id, table_id)
+                self.send_json_response({
+                    "success": True,
+                    "mode": "booked",
+                    "tableLabel": f"Your table {table_id}",
+                    "venueName": venue["name"],
+                    "tableId": table_id,
+                    "reservation": {
+                        "id": booking.get("id"),
+                        "holdId": booking.get("holdId"),
+                        "preOrder": booking.get("preOrder", []),
+                        "status": booking.get("status"),
+                    },
+                    "menu": menu,
+                    "requests": reqs,
+                })
+                return
+            client_ip = (self.headers.get("X-Forwarded-For") or self.client_address[0]).split(",")[0].strip()
+            if check_rate_limit(client_ip, bucket=f"reserved_scan:{venue_id}:{table_id}", limit=2, window_sec=30):
+                create_staff_alert(data, venue_id, table_id, "reserved_table_scan", f"Diner scanned reserved table {table_id}")
+                save_data(data)
+            self.send_json_response({
+                "success": True,
+                "mode": "reserved",
+                "message": "This table is reserved",
+                "venueName": venue["name"],
+                "tableId": table_id,
+            })
+            return
+
+        walkin = next(
+            (w for w in data.get("walkInSessions", [])
+             if w.get("venueId") == venue_id and w.get("tableId") == table_id and w.get("status") == "active"),
+            None,
+        )
+        if walkin and walkin.get("userId") and walkin.get("userId") != user_id:
+            client_ip = (self.headers.get("X-Forwarded-For") or self.client_address[0]).split(",")[0].strip()
+            if check_rate_limit(client_ip, bucket=f"reserved_scan:{venue_id}:{table_id}", limit=2, window_sec=30):
+                create_staff_alert(data, venue_id, table_id, "reserved_table_scan", f"Diner scanned occupied table {table_id}")
+                save_data(data)
+            self.send_json_response({
+                "success": True,
+                "mode": "reserved",
+                "message": "This table is reserved",
+                "venueName": venue["name"],
+                "tableId": table_id,
+            })
+            return
+
+        if not walkin:
+            walkin = {
+                "id": f"WLK-{secrets.token_hex(4).upper()}",
+                "venueId": venue_id,
+                "tableId": table_id,
+                "userId": user_id,
+                "userName": session.get("userName") or "Diner",
+                "status": "active",
+                "createdAt": now_ts,
+                "orders": [],
+            }
+            data.setdefault("walkInSessions", []).append(walkin)
+            save_data(data)
+        reqs = build_guest_safe_requests(data, venue_id, table_id)
+        self.send_json_response({
+            "success": True,
+            "mode": "walk_in",
+            "tableLabel": f"Table {table_id}",
+            "venueName": venue["name"],
+            "tableId": table_id,
+            "orders": walkin.get("orders", []),
+            "menu": menu,
+            "requests": reqs,
+        })
+
+    def handle_guest_request(self):
+        session = self.require_diner_session()
+        if not session:
+            return
+        user_id = session["userId"]
+        body = self.read_json()
+        venue_id = (body.get("venueId") or "").strip()
+        table_id = (body.get("tableId") or "").strip()
+        req_type = (body.get("requestType") or "call_waiter").strip().lower()
+        note = (body.get("note") or "").strip()[:160]
+        hold_id = (body.get("holdId") or "").strip()
+        if req_type not in ("call_waiter", "bill_request", "payment_problem"):
+            self.send_json_response({"success": False, "error": "Invalid request type."}, status=400)
+            return
+
+        client_ip = (self.headers.get("X-Forwarded-For") or self.client_address[0]).split(",")[0].strip()
+        if not check_rate_limit(client_ip, bucket=f"guest_req:{venue_id}:{table_id}", limit=3, window_sec=60):
+            self.send_json_response({"success": False, "error": "RATE_LIMITED: Please wait before sending another request."}, status=429)
+            return
+
+        data = load_data()
+        now_ts = time.time()
+        booking = find_table_booking_conflict(data, venue_id, table_id, now_ts)
+        if booking:
+            is_owner = (
+                (booking.get("userId") == user_id)
+                or (hold_id and booking.get("holdId") == hold_id)
+            )
+            if not is_owner:
+                create_staff_alert(data, venue_id, table_id, "reserved_table_scan", f"Diner at reserved table {table_id} requested help")
+                save_data(data)
+                self.send_json_response({"success": False, "reserved": True, "error": "This table is reserved"}, status=409)
+                return
+
+        walkin = next(
+            (w for w in data.get("walkInSessions", [])
+             if w.get("venueId") == venue_id and w.get("tableId") == table_id and w.get("status") == "active"),
+            None,
+        )
+        if walkin and walkin.get("userId") and walkin.get("userId") != user_id:
+            self.send_json_response({"success": False, "reserved": True, "error": "This table is reserved"}, status=409)
+            return
+
+        label_map = {"call_waiter": "Call waiter", "bill_request": "Bill request", "payment_problem": "Payment problem"}
+        msg = f"{label_map[req_type]}" + (f": {note}" if note else "")
+        alert = create_staff_alert(data, venue_id, table_id, req_type, msg)
+        save_data(data)
+        self.send_json_response({
+            "success": True,
+            "request": {
+                "id": alert["id"],
+                "type": req_type,
+                "status": "Waiter notified",
+                "createdAt": alert["createdAt"],
+            },
+        })
+
+    def handle_guest_order(self):
+        session = self.require_diner_session()
+        if not session:
+            return
+        user_id = session["userId"]
+        body = self.read_json()
+        venue_id = (body.get("venueId") or "").strip()
+        table_id = (body.get("tableId") or "").strip()
+        items_in = body.get("items") or []
+        hold_id = (body.get("holdId") or "").strip()
+
+        client_ip = (self.headers.get("X-Forwarded-For") or self.client_address[0]).split(",")[0].strip()
+        if not check_rate_limit(client_ip, bucket=f"guest_order:{venue_id}:{table_id}", limit=3, window_sec=60):
+            self.send_json_response({"success": False, "error": "RATE_LIMITED: Too many orders. Please wait a moment."}, status=429)
+            return
+
+        data = load_data()
+        venue = next((v for v in data.get("venues", []) if v.get("id") == venue_id), None)
+        if not venue or not items_in:
+            self.send_json_response({"success": False, "error": "Cafe or order items missing."}, status=400)
+            return
+
+        now_ts = time.time()
+        booking = find_table_booking_conflict(data, venue_id, table_id, now_ts)
+        if booking:
+            is_owner = (
+                (booking.get("userId") == user_id)
+                or (hold_id and booking.get("holdId") == hold_id)
+            )
+            if not is_owner:
+                create_staff_alert(data, venue_id, table_id, "reserved_table_scan", f"Diner tried ordering at reserved table {table_id}")
+                save_data(data)
+                self.send_json_response({"success": False, "reserved": True, "error": "This table is reserved"}, status=409)
+                return
+
+        walkin = next(
+            (w for w in data.get("walkInSessions", [])
+             if w.get("venueId") == venue_id and w.get("tableId") == table_id and w.get("status") == "active"),
+            None,
+        )
+        if walkin and walkin.get("userId") and walkin.get("userId") != user_id:
+            self.send_json_response({"success": False, "reserved": True, "error": "This table is reserved"}, status=409)
+            return
+
+        menu_by_name = {m["name"]: m for m in venue.get("menu", [])}
+        priced_items = []
+        total_paise = 0
+        max_prep = int(venue.get("prepMinutes", 15) or 15)
+        for it in items_in:
+            name = (it.get("name") or "").strip()
+            qty = max(1, min(20, int(it.get("qty") or 1)))
+            m = menu_by_name.get(name)
+            if not m:
+                continue
+            p = int(m.get("pricePaise", 0))
+            total_paise += p * qty
+            priced_items.append({"name": m["name"], "qty": qty, "pricePaise": p})
+        if not priced_items:
+            self.send_json_response({"success": False, "error": "No valid menu items selected."}, status=400)
+            return
+
+        if not walkin:
+            walkin = {
+                "id": f"WLK-{secrets.token_hex(4).upper()}",
+                "venueId": venue_id,
+                "tableId": table_id,
+                "userId": user_id,
+                "userName": session.get("userName") or "Diner",
+                "status": "active",
+                "createdAt": now_ts,
+                "orders": [],
+            }
+            data.setdefault("walkInSessions", []).append(walkin)
+
+        order = {
+            "id": f"ORD-{secrets.token_hex(4).upper()}",
+            "items": priced_items,
+            "totalPaise": total_paise,
+            "prepMinutes": max_prep,
+            "status": "preparing",
+            "createdAt": now_ts,
+            "lateAlertSent": False,
+        }
+        walkin.setdefault("orders", []).append(order)
+        summary = ", ".join(f"{x['qty']}x {x['name']}" for x in priced_items[:3])
+        create_staff_alert(data, venue_id, table_id, "new_order", f"New table order: {summary}")
+        save_data(data)
+        self.send_json_response({
+            "success": True,
+            "order": order,
+            "status": "Waiter notified",
+        })
+
+    def handle_guest_status(self, parsed):
+        session = self.require_diner_session()
+        if not session:
+            return
+        qs = urllib.parse.parse_qs(parsed.query)
+        venue_id = (qs.get("venueId", [""])[0] or "").strip()
+        table_id = (qs.get("tableId", [""])[0] or "").strip()
+        data = load_data()
+        reqs = build_guest_safe_requests(data, venue_id, table_id)
+        self.send_json_response({"success": True, "requests": reqs})
+
+
+def get_venue_staff_settings(data, venue_id):
+    defaults = {
+        "busyThreshold": 4,
+        "escalateWaiterSec": 60,
+        "escalateManagerSec": 180,
+        "foodLateMultiplier": 1.5,
+    }
+    saved = data.get("venueStaffSettings", {}).get(venue_id, {})
+    return {**defaults, **saved}
+
+
+def recompute_waiter_busy_statuses(data, venue_id):
+    settings = get_venue_staff_settings(data, venue_id)
+    threshold = int(settings.get("busyThreshold", 4))
+    open_counts = {}
+    for a in data.get("staffAlerts", []):
+        if a.get("venueId") == venue_id and a.get("status") == "open" and a.get("assignedStaffId"):
+            wid = a["assignedStaffId"]
+            open_counts[wid] = open_counts.get(wid, 0) + 1
+
+    for s in data.get("staffMembers", []):
+        if s.get("venueId") == venue_id and s.get("isActive", True) and s.get("role") == "waiter":
+            cnt = open_counts.get(s["id"], 0)
+            if cnt >= threshold:
+                s["status"] = "busy"
+                s["autoBusy"] = True
+            else:
+                s["status"] = s.get("manualStatus", "available")
+                s["autoBusy"] = False
+
+
+def create_staff_alert(data, venue_id, table_id, request_type, message, target_role=None):
+    now_ts = time.time()
+    sections = data.get("shiftSections", {}).get(venue_id, {})
+    waiters = [
+        s for s in data.get("staffMembers", [])
+        if s.get("venueId") == venue_id and s.get("isActive", True) and s.get("role") == "waiter"
+    ]
+    assigned_id = None
+    assigned_role = target_role or "waiter"
+    escalation_level = 0
+    tried = []
+
+    if assigned_role == "kitchen":
+        kitchen_staff = next(
+            (s for s in data.get("staffMembers", [])
+             if s.get("venueId") == venue_id and s.get("isActive", True) and s.get("role") == "kitchen"),
+            None,
+        )
+        if kitchen_staff:
+            assigned_id = kitchen_staff["id"]
+            tried.append(assigned_id)
+    else:
+        primary_id = sections.get(table_id)
+        primary = next((w for w in waiters if w["id"] == primary_id), None)
+        if primary and primary.get("status") == "available":
+            assigned_id = primary["id"]
+            tried.append(assigned_id)
+        else:
+            if primary:
+                tried.append(primary["id"])
+                escalation_level = 1
+            avail = next((w for w in waiters if w.get("status") == "available" and w["id"] not in tried), None)
+            if avail:
+                assigned_id = avail["id"]
+                tried.append(assigned_id)
+            elif primary:
+                assigned_id = primary["id"]
+            elif waiters:
+                assigned_id = waiters[0]["id"]
+                tried.append(assigned_id)
+
+    alert = {
+        "id": f"ALT-{secrets.token_hex(4).upper()}",
+        "venueId": venue_id,
+        "tableId": table_id,
+        "requestType": request_type,
+        "message": message,
+        "assignedStaffId": assigned_id,
+        "assignedRole": assigned_role,
+        "triedStaffIds": tried,
+        "status": "open",
+        "escalationLevel": escalation_level,
+        "createdAt": now_ts,
+        "lastEscalatedAt": now_ts if escalation_level > 0 else None,
+        "acknowledgedAt": None,
+        "acknowledgedByStaffId": None,
+        "acknowledgedByName": None,
+        "responseTimeSec": None,
+    }
+    data.setdefault("staffAlerts", []).append(alert)
+    recompute_waiter_busy_statuses(data, venue_id)
+    return alert
+
+
+def evaluate_venue_escalations(data, venue_id, now_ts=None):
+    now_ts = now_ts or time.time()
+    settings = get_venue_staff_settings(data, venue_id)
+    waiter_sec = float(settings.get("escalateWaiterSec", 60))
+    mgr_sec = float(settings.get("escalateManagerSec", 180))
+    late_mult = float(settings.get("foodLateMultiplier", 1.5))
+    changed = False
+
+    staff_by_id = {
+        s["id"]: s for s in data.get("staffMembers", [])
+        if s.get("venueId") == venue_id and s.get("isActive", True)
+    }
+    waiters = [s for s in staff_by_id.values() if s.get("role") == "waiter"]
+    manager = next((s for s in staff_by_id.values() if s.get("role") == "manager"), None)
+
+    for a in data.get("staffAlerts", []):
+        if a.get("venueId") != venue_id or a.get("status") != "open":
+            continue
+        age = now_ts - float(a.get("createdAt", now_ts))
+        cur_staff = staff_by_id.get(a.get("assignedStaffId"))
+        cur_busy = bool(cur_staff and cur_staff.get("manualStatus") == "busy")
+
+        if a.get("escalationLevel", 0) == 0 and (age >= waiter_sec or cur_busy):
+            tried = set(a.get("triedStaffIds") or [])
+            next_w = next((w for w in waiters if w.get("status") == "available" and w["id"] not in tried), None)
+            if next_w:
+                a["assignedStaffId"] = next_w["id"]
+                a.setdefault("triedStaffIds", []).append(next_w["id"])
+                a["escalationLevel"] = 1
+                a["lastEscalatedAt"] = now_ts
+                changed = True
+
+        if a.get("escalationLevel", 0) < 2 and age >= mgr_sec:
+            a["escalationLevel"] = 2
+            a["assignedRole"] = "manager"
+            if manager:
+                a["assignedStaffId"] = manager["id"]
+            a["lastEscalatedAt"] = now_ts
+            changed = True
+
+    for w in data.get("walkInSessions", []):
+        if w.get("venueId") != venue_id or w.get("status") != "active":
+            continue
+        for o in w.get("orders", []):
+            if o.get("status") == "preparing" and not o.get("lateAlertSent"):
+                prep_sec = max(1.0, float(o.get("prepMinutes", 15)) * 60.0)
+                if (now_ts - float(o.get("createdAt", now_ts))) > (prep_sec * late_mult):
+                    o["lateAlertSent"] = True
+                    create_staff_alert(data, venue_id, w["tableId"], "food_late", f"Food late for {w['tableId']} (Order {o['id']})", target_role="kitchen")
+                    create_staff_alert(data, venue_id, w["tableId"], "food_late", f"Food late for {w['tableId']} (Order {o['id']})", target_role="waiter")
+                    changed = True
+
+    recompute_waiter_busy_statuses(data, venue_id)
+    return changed
+
+
+def find_table_booking_conflict(data, venue_id, table_id, now_ts=None):
+    now_ts = now_ts or time.time()
+    for r in data.get("reservations", []):
+        if r.get("venueId") != venue_id or r.get("tableId") != table_id:
+            continue
+        st = r.get("status")
+        if st == "seated":
+            return r
+        if st == "held" and float(r.get("expiresAt", 0)) > now_ts:
+            return r
+        if st in ("confirmed", "paid_confirmed"):
+            sched = float(r.get("scheduledAt") or r.get("createdAt") or now_ts)
+            if abs(now_ts - sched) <= 5400:
+                return r
+    return None
+
+
+def build_guest_safe_requests(data, venue_id, table_id):
+    out = []
+    for a in data.get("staffAlerts", []):
+        if a.get("venueId") == venue_id and a.get("tableId") == table_id and a.get("requestType") in ("call_waiter", "new_order", "bill_request", "payment_problem"):
+            out.append({
+                "id": a["id"],
+                "type": a["requestType"],
+                "status": "On the way" if a.get("status") == "acknowledged" else "Waiter notified",
+                "createdAt": a["createdAt"],
+            })
+    return sorted(out, key=lambda x: -x["createdAt"])[:15]
 
 
 class ReusableTCPServer(socketserver.ThreadingMixIn, socketserver.TCPServer):
