@@ -5096,7 +5096,7 @@ class DineDynamicHandler(http.server.SimpleHTTPRequestHandler):
 
     def handle_auth_send_otp(self):
         body = self.read_json()
-        raw_identifier = body.get("identifier") or body.get("email") or body.get("phone", "")
+        raw_identifier = body.get("identifier") or body.get("email") or body.get("target") or body.get("phone", "")
         raw_identifier = str(raw_identifier).strip()
         role = body.get("role", "user")
         venue_id = body.get("venueId", None)
@@ -5190,7 +5190,7 @@ class DineDynamicHandler(http.server.SimpleHTTPRequestHandler):
 
     def handle_auth_verify_otp(self):
         body = self.read_json()
-        raw_identifier = body.get("identifier") or body.get("email") or body.get("phone", "")
+        raw_identifier = body.get("identifier") or body.get("email") or body.get("target") or body.get("phone", "")
         raw_identifier = str(raw_identifier).strip()
         otp = body.get("otp", "").strip()
         name = body.get("name", "").strip()

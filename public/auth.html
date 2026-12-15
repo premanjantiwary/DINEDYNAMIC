@@ -857,7 +857,7 @@
           const res = await fetch('/api/auth/send-otp', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ target: email, channel: 'email' })
+            body: JSON.stringify({ email, identifier: email, target: email, channel: 'email', role: currentRole })
           });
           const data = await res.json();
           if (!res.ok || !data.success) {
@@ -875,7 +875,7 @@
           const res = await fetch('/api/auth/verify-otp', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ target: email, otp, role: currentRole })
+            body: JSON.stringify({ email, identifier: email, target: email, otp, role: currentRole })
           });
           const data = await res.json();
           if (!res.ok || !data.success) {
